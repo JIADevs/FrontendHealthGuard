@@ -96,9 +96,9 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-a .iconbtn{background:#fff;border:1px solid var(--line)}
 .dir-a .divider{background:var(--line)}
 .dir-a .tabbar{box-shadow:none;border-top:1px solid var(--line);border-radius:0}
-.dir-a .tab{font:500 11px Inter;color:#98A2B3}
+.dir-a .tab{font:500 11px Inter;color:#667085} /* 4,97:1 sobre blanco; #98A2B3 daba 2,58:1 */
 .dir-a .tab.on{color:var(--b)}
-.dir-a .tab.center .tw{background:#98A2B3}
+.dir-a .tab.center .tw{background:#667085}
 .dir-a .tab.center.on .tw{background:var(--b);box-shadow:0 6px 14px -6px rgba(29,78,216,.5)}
 .dir-a .fab{border-bottom:0;border-radius:18px;box-shadow:0 10px 24px -10px rgba(29,78,216,.6)}
 .dir-a .sheet{border-radius:24px 24px 0 0}
@@ -224,10 +224,10 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-c .iconbtn{background:#fff;border:1px solid var(--line);border-radius:10px}
 .dir-c .divider{background:var(--line)}
 .dir-c .tabbar{box-shadow:none;border-top:1px solid var(--line);border-radius:0}
-.dir-c .tab{font:500 11px Inter;color:#9CA3AF}
+.dir-c .tab{font:500 11px Inter;color:#6B7280} /* 4,83:1; #9CA3AF daba 2,54:1 */
 .dir-c .tab.on{color:#0B0F19}
 .dir-c .tab .tw svg{stroke:currentColor}
-.dir-c .tab.center .tw{background:#9CA3AF;width:48px;height:48px;margin-top:-16px}
+.dir-c .tab.center .tw{background:#6B7280;width:48px;height:48px;margin-top:-16px}
 .dir-c .tab.center.on .tw{background:#0B0F19;box-shadow:none}
 .dir-c .fab{border-bottom:0;border-radius:14px;background:#0B0F19;box-shadow:0 8px 20px -10px rgba(11,15,25,.5)}
 .dir-c .sheet{border-radius:16px 16px 0 0}
@@ -396,3 +396,25 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac .h2[style="font-size:19px"]{font-size:24px!important;line-height:1.15}
 .dir-ac [style="font:900 20px Nunito"]{font-size:21px!important}
 .dir-ac [style*="28px/1.1 Nunito"]{font-size:32px!important;line-height:1.05}
+
+/* ───── A + C · ajustes del 2026-11-27 ───── */
+/* Racha sin naranja salvo la llama: días hechos en tinta con ✓, hoy con aro azul, futuros en gris (la línea ya era gris). */
+.dir-ac{--color-motivation-streak:#101828;--color-motivation-streak-solid:#101828}
+.dir-ac [style*="border:2.5px solid var(--color-motivation-streak)"]{border-color:var(--b)!important}
+.dir-ac .row.between>.col:nth-child(2)[style*="motivation-streak-solid"]{color:var(--b)!important}
+.dir-ac [style*="text-align:center;color:var(--color-warning-fg)"]{color:var(--tx2)!important}
+.dir-ac .chip.c-or{background:var(--color-surface-muted);color:var(--tx)}
+
+/* Escala de texto: cinco tamaños por rol (los títulos Display aparte: 21 · 24 · 28 · 32).
+   11 eyebrows y etiquetas de pestaña · 13 metadatos, chips, contadores y etiquetas cortas · 15 cuerpo, subtítulos, campos, botones y enlaces
+   16 títulos de tarjeta y nombres de ítem (filas, pasos, la barra «Ahora») · 18 títulos de sección y etiqueta de la cabecera */
+.dir-ac .chip{font-size:13px}
+.dir-ac [style*="font:800 12.5px Nunito"],.dir-ac [style*="font:800 12px Nunito"]{font-size:13px!important}
+.dir-ac [style*="font:400 14px/1.4 Inter"],.dir-ac [style*="font:700 14px Inter"]{font-size:13px!important}
+.dir-ac .sub{font-size:15px!important}
+.dir-ac .search{font-size:15px}
+.dir-ac .link{font-size:15px}
+.dir-ac .t{font-size:16px!important}
+.dir-ac .h3{font-size:16px}
+.dir-ac [style*="font:700 17px/1.3 Inter"],.dir-ac [style*="font:900 17px Nunito"]{font-size:16px!important}
+

@@ -8,12 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../system/tokens.css">
 <link rel="stylesheet" href="../../mockups/kit.css?v=36">
-<link rel="stylesheet" href="premium.css?v=2">
+<link rel="stylesheet" href="premium.css?v=3">
 </head>
 <body>
 <div class="page">
   <nav class="topnav" aria-label="Secciones">
-    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#lab">Movimiento</a><a href="#decidir">Decidir</a>
+    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#dir-ac" style="background:#0F172A;color:#fff">Elegida · A + C</a><a href="#lab">Movimiento</a><a href="#decidir">Decidir</a>
     <span class="sp"></span>
     <div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div>
   </nav>
@@ -21,6 +21,7 @@
   <header class="hero">
     <h1>Exploración «premium»: la misma estructura, otro estilo</h1>
     <p>Cinco pantallas reales de los mockups v2 (acceso, inicio, agenda de hoy, detalle de misión y documentos) en tres direcciones de estilo. No cambia nada de la estructura ni de la posición de los elementos: solo tipografía, superficies, color, forma de los componentes y movimiento. Debajo, un laboratorio con las variantes de animación para decidir una por una.</p>
+    <p style="font:600 14px/1.5 Inter;color:#0F172A;background:#fff;border:1px solid #DDE1E8;border-radius:12px;padding:10px 14px;max-width:860px">Decisión del 2026-11-27: <a href="#dir-ac" style="color:#1D4ED8">mezcla A + C («Sereno preciso»)</a>, base A con los íconos monocromos y los números tabulares de C, y el paquete de movimiento de A.</p>
   </header>
 
   <section class="sec" id="direcciones">
@@ -32,7 +33,7 @@
   <section class="sec" id="lab">
     <h2>2 · Movimiento</h2>
     <p class="lead">Siete interacciones, cada una con tres variantes. Al elegir una dirección arriba se precargan las variantes que le sugerimos, pero se pueden combinar libremente: la decisión final es por interacción, no por paquete. «Reproducir» repite la animación. Todas respetan <code>prefers-reduced-motion</code>.</p>
-    <div class="topnav" style="position:static;border:0;background:transparent;padding:0 0 14px"><span style="font:600 13px Inter;color:#475569;padding-right:6px">Ver con el estilo de</span><div class="ctl" id="labdir"><button data-dir="actual">Actual</button><button data-dir="a" class="on">A · Sereno</button><button data-dir="b">B · Editorial</button><button data-dir="c">C · Preciso</button></div></div>
+    <div class="topnav" style="position:static;border:0;background:transparent;padding:0 0 14px"><span style="font:600 13px Inter;color:#475569;padding-right:6px">Ver con el estilo de</span><div class="ctl" id="labdir"><button data-dir="actual">Actual</button><button data-dir="a">A · Sereno</button><button data-dir="b">B · Editorial</button><button data-dir="c">C · Preciso</button><button data-dir="ac" class="on">A + C</button></div></div>
     <div id="labgrid" class="lab"></div>
   </section>
 
@@ -58,7 +59,7 @@
 <script src="../../mockups/m3-misiones.js?v=71"></script>
 <script src="../../mockups/m4-documentos.js?v=36"></script>
 <script src="../../mockups/m12-agenda-foco.js?v=31"></script>
-<script src="premium.js?v=2"></script>
+<script src="premium.js?v=3"></script>
 <script>renderPremium()</script>
 </body>
 </html>

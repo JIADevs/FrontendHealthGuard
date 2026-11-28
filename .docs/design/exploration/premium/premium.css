@@ -365,3 +365,17 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 /* semana de racha: los días futuros llevan un borde naranja en línea (#FDE3CC); en las direcciones va en el color de línea */
 .dir-a [style*="#FDE3CC"],.dir-c [style*="#FDE3CC"]{border-color:var(--line)!important}
 .dir-b [style*="#FDE3CC"]{border-color:#E0DBD2!important}
+
+/* ═══════════════════════════ A + C · SERENO PRECISO (elegida 2026-11-27) ═══════════════════════════
+   Base A (superficie, tipografía, radios, azul de acción) + de C: íconos monocromos, color solo para estado, números tabulares. */
+.dir-ac{
+ --color-feature-medication-fg:#475467;--color-feature-appointment-fg:#475467;--color-feature-document-fg:#475467;--color-feature-wellbeing-fg:#475467;--color-feature-ai-fg:#475467;--color-feature-mission-fg:#475467;--color-feature-backpack-fg:#475467;--color-feature-treatment-fg:#475467;
+}
+.dir-ac .phone{font-variant-numeric:tabular-nums}
+.dir-ac .tile{background:var(--color-surface-muted);color:#475467!important}
+.dir-ac .tile.t-gr{background:var(--color-success-bg);color:var(--color-success-fg)!important}
+.dir-ac .tile.t-red{background:var(--color-danger-bg);color:var(--color-danger-fg)!important}
+.dir-ac .tile.t-b{color:var(--b)!important}
+.dir-ac .chip.c-pk,.dir-ac .chip.c-am,.dir-ac .chip.c-sky,.dir-ac .chip.c-teal,.dir-ac .chip.c-em{background:var(--color-surface-muted);color:var(--color-text-on-muted)}
+.dir-ac .chip{font-variant-numeric:tabular-nums}
+.dir-ac .legend svg{stroke:#475467}

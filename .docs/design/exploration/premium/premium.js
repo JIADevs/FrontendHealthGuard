@@ -77,6 +77,23 @@ const DIRS = [
     ],
     motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade' },
   },
+  {
+    id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso',
+    thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido.',
+    swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
+    spec: [
+      ['Tipografía', 'Igual que A: Inter en todo. H1 24/600 (−0,02 em), H2 18/600, H3 15,5/600, cuerpo 15/400. Datos y horas en cifras tabulares (de C).'],
+      ['Superficie', 'Igual que A: fondo #F4F5F7, tarjeta blanca con borde al 6 % y sombra 0 12 32 −22 px, radio 20; botón 14; campo 12. Sin canto.'],
+      ['Color', 'Azul 700 para la acción (botón primario, enlaces, pestaña activa, nodo actual). Íconos y tiles en gris (de C). Verde, rojo y ámbar solo como estado. Violeta solo en el chip «IA». Naranja solo en la llama.'],
+      ['Componentes', 'Botones, chips, campos, segmentado y barra de pestañas de A. Los chips de atributo (tipo de cita, documento, mochila) pasan a gris; conservan tinte los de estado («Tomado», «Hecho») y el de IA.'],
+    ],
+    trade: [
+      ['pro', 'Qué gana', 'La calma de A con una regla de color más simple de mantener: «gris salvo acción o estado». Menos tokens de módulo en @helu/ui y ninguna decisión de color por pantalla.'],
+      ['con', 'Cuidado con', 'Sin color de módulo, Medicamentos, Citas y Documentos se distinguen solo por ícono y texto: hay que cuidar que los íconos Lucide elegidos sean inequívocos (pastilla, calendario, documento) y nunca mezclar dos módulos en una misma fila sin su etiqueta.'],
+      ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
+    ],
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade' },
+  },
 ];
 
 /* ───────── render · direcciones ───────── */
@@ -230,5 +247,5 @@ function renderPremium() {
     fitPhones();
   }));
   document.querySelectorAll('#labdir button').forEach(b => b.addEventListener('click', () => setLabDir(b.dataset.dir)));
-  setLabDir('a');
+  setLabDir('ac');
 }

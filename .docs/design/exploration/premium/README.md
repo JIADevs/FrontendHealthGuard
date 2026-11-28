@@ -9,6 +9,7 @@ Pregunta que responde: ¿cómo se ve Helu menos infantil y más profesional, lim
 | **A · Sereno** | Inter en todo, títulos 600, superficies blancas sobre gris frío con sombra suave en lugar del canto de 3 px, color de módulo solo en el ícono, sin mascota en saludos. El cambio más barato. |
 | **B · Editorial** | Neutros cálidos, tinta negra como primario, Fraunces (serif) en títulos grandes y números, chips con contorno, pestañas subrayadas. La de más personalidad y más cambios. |
 | **C · Preciso** | Blanco, bordes de 1 px, radios de 12, Inter Tight con tracking cerrado, íconos monocromos y un solo acento azul. La más «herramienta». |
+| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. Movimiento: el paquete de A. |
 
 Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
 
@@ -27,7 +28,7 @@ python3 -m http.server 5180 --directory .docs/design
 - El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
 - Tipografías desde Google Fonts: Inter, Inter Tight, Fraunces (y Nunito para la referencia actual).
 
-## Si se elige una dirección
+## Siguiente paso (dirección elegida: A + C)
 
 1. Anotar la decisión en `../../CHANGELOG.md` y actualizar `../../system/MASTER.md` §3–§7 y §10 (estilo, color, tipografía, forma, componentes, movimiento) y `pages/movimiento-interacciones.md`.
 2. Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py` con los valores nuevos y ajustar `mockups/kit.css` (ya sin `[style*]`).

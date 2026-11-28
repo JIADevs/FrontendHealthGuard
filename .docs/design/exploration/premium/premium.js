@@ -152,6 +152,10 @@ function rollNum(el, txt, dir = 1) {
   if (!a || !b || a[1] === b[1] || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = txt; return; }
   const [first, second] = dir > 0 ? [a[1], b[1]] : [b[1], a[1]];
   el.innerHTML = `<span class="rolln"><span class="rcol ${dir > 0 ? 'up' : 'down'}"><span>${first}</span><span>${second}</span></span></span>${b[2]}`;
+  /* la ventana arranca con el ancho del número viejo y llega al del nuevo junto con el giro: así «días» se desliza
+     una sola vez, en el mismo tiempo, y no salta cuando el número vuelve a ser texto (p. ej. 9 → 10) */
+  const win = el.firstChild, [s1, s2] = win.firstChild.children, wOld = (dir > 0 ? s1 : s2).getBoundingClientRect().width, wNew = (dir > 0 ? s2 : s1).getBoundingClientRect().width;   /* ancho exacto, sin redondear a píxel */
+  win.style.width = wOld + 'px'; void win.offsetWidth; win.style.width = wNew + 'px';
   el._rollT = setTimeout(() => { el.textContent = txt; }, 300);
 }
 function lbSwap(el, txt) { el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 100); }

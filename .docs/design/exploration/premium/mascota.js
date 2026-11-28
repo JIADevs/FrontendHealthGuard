@@ -262,29 +262,44 @@ const KINDS = {
       m.ln.setAttribute('d', d);
     },
   },
-  /* Corazón de la racha (A + C): reemplaza a la llama. Corazón azul plano con la línea del latido en blanco: la racha es
-     «tu salud al día», de la misma familia que el Latido de los botones. Quieto en reposo; cuando la racha suma
-     (estado «cele»), late dos veces, suelta dos ondas y un latido recorre la línea hasta quedar al centro. */
+  /* Corazón de la racha (A + C): reemplaza a la llama. Rojo rosado (#E11D48, distinto del rojo de error #B91C1C/#DC2626)
+     con volumen sutil y la línea del latido en blanco: la racha es «tu salud al día», de la familia del Latido.
+     Reposo: un latido muy leve cada tantos segundos. Racha sumada («cele»): se contrae (anticipación), late fuerte y
+     suave estirándose apenas en vertical, brilla, suelta dos ondas y la línea se traza de izquierda a derecha como en un monitor. */
   heart: {
-    svg: () => `<g transform="translate(32 33)"><circle class="rp" fill="none" stroke-width="1.6"/><circle class="rp" fill="none" stroke-width="1.6"/><g class="hg"><path class="hb" d="M0 21C-13 12-23 4-23-7C-23-15-17-21-10.5-21C-5.5-21-2-18 0-14C2-18 5.5-21 10.5-21C17-21 23-15 23-7C23 4 13 12 0 21Z"/><path class="hl" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,
-    init(m) { m.sp.b = spr(0); m.rip = [-1, -1]; m.scan = 0; m.scanning = false; m.hg = m.el.querySelector('.hg'); m.hb = m.el.querySelector('.hb'); m.hl = m.el.querySelector('.hl'); m.rps = [...m.el.querySelectorAll('.rp')]; },
+    svg: () => { const u = 'ht' + (++PREM_ID); return `<defs><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB7185"/><stop offset=".55" stop-color="#E11D48"/><stop offset="1" stop-color="#BE123C"/></linearGradient><radialGradient id="${u}g"><stop offset="0" stop-color="#F43F5E" stop-opacity=".5"/><stop offset="1" stop-color="#F43F5E" stop-opacity="0"/></radialGradient></defs><g transform="translate(32 33)"><circle class="glow" r="30" fill="url(#${u}g)" opacity="0"/><circle class="rp" fill="none" stroke="#E11D48" stroke-width="1.6"/><circle class="rp" fill="none" stroke="#E11D48" stroke-width="1.6"/><g class="hg"><path d="M0 21C-13 12-23 4-23-7C-23-15-17-21-10.5-21C-5.5-21-2-18 0-14C2-18 5.5-21 10.5-21C17-21 23-15 23-7C23 4 13 12 0 21Z" fill="url(#${u}h)"/><ellipse cx="-11" cy="-12.5" rx="5.5" ry="3" fill="#fff" opacity=".28" transform="rotate(-28 -11 -12.5)"/><path class="hl0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="hl" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`; },
+    init(m) {
+      const S = m.sp; S.glow = spr(0); S.tr = spr(1); m.rip = [-1, -1];
+      m.hg = m.el.querySelector('.hg'); m.hl = m.el.querySelector('.hl'); m.hl0 = m.el.querySelector('.hl0'); m.gl = m.el.querySelector('.glow'); m.rps = [...m.el.querySelectorAll('.rp')];
+      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
+      let d = ''; const xs = []; for (let x = -14; x <= 14.01; x += .5) xs.push(x); [-1.1, 0, 1.1].forEach(x => xs.push(x)); xs.sort((p, q) => p - q);
+      xs.forEach(x => { const y = Math.max(-10, Math.min(6, .85 * qrs(x / 4.5))); d += (d ? 'L' : 'M') + f2(x) + ' ' + f2(y - 3); });
+      m.hl.setAttribute('d', d); m.hl0.setAttribute('d', d);
+    },
     ripple(m) { const i = m.rip[0] < 0 || (m.rip[1] >= 0 && m.rip[0] > m.rip[1]) ? 0 : 1; m.rip[i] = 0; },
     enter(m, s) {
-      const S = m.sp;
-      if (s === 'cele') { S.sc.v += 3.2; KINDS.heart.ripple(m); m.later(.2, () => { S.sc.v += 2.2; KINDS.heart.ripple(m); }); m.scan = -24; m.scanning = true; S.b.v += 6; }
+      const S = m.sp, K = KINDS.heart;
+      if (s === 'cele') {
+        S.sc.v -= 1.6;                                   /* anticipación: se contrae */
+        S.tr.x = 0; S.tr.v = 0; S.tr.t = 0;
+        m.later(.12, () => { S.sc.v += 4.4; S.glow.t = 1; S.tr.t = 1; K.ripple(m); });          /* latido fuerte; brilla; empieza el trazo */
+        m.later(.32, () => { S.sc.v += 2.6; K.ripple(m); });                                   /* latido suave */
+        m.later(.45, () => { S.glow.t = 0; });
+      }
     },
-    fidget() {},
+    /* reposo: un latido muy leve, sin trazo ni ondas */
+    fidget(m) { const S = m.sp; S.sc.v += .9; m.later(.18, () => { S.sc.v += .6; }); },
+    calm: true,
     update(m, dt, s, t) {
-      const S = m.sp; S.sc.t = 1; S.b.t = 0; stepS(S.b, dt, 200, 14);
-      if (m.scanning && !RM) { m.scan = Math.min(0, m.scan + 48 * dt); if (m.scan >= 0) m.scanning = false; } else if (RM) { m.scan = 0; m.scanning = false; }
-      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
-      const a = .75 + .5 * Math.max(0, S.b.x); let d = '';
-      for (let x = -14; x <= 14.01; x += .5) { const y = Math.max(-10, Math.min(6, a * qrs((x - m.scan) / 4.5))); d += (d ? 'L' : 'M') + f2(x) + ' ' + f2(y - 3); }
-      m.hl.setAttribute('d', d);
-      m.hg.setAttribute('transform', `scale(${S.sc.x.toFixed(4)})`);
-      const col = `rgb(${m.cB.join(',')})`; m.hb.setAttribute('fill', col);
-      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .8 > 1 ? -1 : p + dt / .8);
-      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 12 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.45 * (1 - p)).toFixed(3)); });
+      const S = m.sp; S.sc.t = 1;
+      stepS(S.glow, dt, 160, 18); stepS(S.tr, dt, 40, 13);
+      const sc = S.sc.x, sy = sc, sx = 1 + (sc - 1) * .7;       /* se estira apenas más en vertical */
+      m.hg.setAttribute('transform', `scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+      const tr = Math.max(0, Math.min(1, S.tr.x));
+      m.hl.setAttribute('stroke-dasharray', `${(tr * 100).toFixed(1)} 100`);
+      m.gl.setAttribute('opacity', (.9 * clamp01(S.glow.x)).toFixed(3)); m.gl.setAttribute('transform', `scale(${(1 + .25 * clamp01(S.glow.x)).toFixed(3)})`);
+      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .9 > 1 ? -1 : p + dt / .9);
+      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 14 * Math.max(0, p))); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (1 - p)).toFixed(3)); });
     },
   },
 };

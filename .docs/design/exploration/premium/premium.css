@@ -15,9 +15,9 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .topnav .ctl{display:flex;gap:4px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px}
 .topnav .ctl button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 10px;border-radius:7px;cursor:pointer;min-height:30px}
 .topnav .ctl button.on{background:#0F172A;color:#fff}
-.sec{margin-top:40px}
-.sec>h2{font:600 22px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.015em;margin-bottom:6px}
-.sec>.lead{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin-bottom:18px}
+.psec{margin-top:40px} /* no «.sec»: choca con el botón secundario del kit (.btn.sec) */
+.psec>h2{font:600 22px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.015em;margin-bottom:6px}
+.psec>.lead{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin-bottom:18px}
 
 /* fila de una dirección */
 .dirblock{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:22px 22px 26px;margin-bottom:22px;display:flex;flex-direction:column;gap:18px}

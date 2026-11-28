@@ -1,0 +1,120 @@
+/* Helu · Exploración «premium» — mascota abstracta (2026-11-27).
+   Cuatro marcas originales con los mismos estados: reposo (idle), pensando (think), mensaje (say) y celebra (cele).
+   El estado vive en data-s del contenedor .mkw. Solo «pensando» se repite; el resto se anima una vez. */
+
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:18px}
+@media (max-width:620px){.mgrid{grid-template-columns:1fr}}
+.mopt{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mopt.rec{border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.mopt .mh{display:flex;align-items:flex-start;gap:10px}
+.mopt .mh .k{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#64748B}
+.mopt .mh h3{font:600 20px/1.2 Inter;letter-spacing:-.02em;margin:2px 0 4px;font-variation-settings:'opsz' 32}
+.mopt .mh p{font:400 14px/1.5 Inter;color:#475569}
+.mopt .badge{flex:none;font:600 12px Inter;color:#fff;background:#1D4ED8;border-radius:999px;padding:5px 10px}
+.mstage{display:flex;align-items:center;gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;flex-wrap:wrap}
+.mstage .big{width:112px;height:112px;display:grid;place-items:center;flex:none}
+.mstage .mside{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mstage .mside .lb{font:600 12px Inter;color:#64748B}
+.mstates{display:flex;flex-wrap:wrap;gap:6px}
+.mstates button,.mplay{font:500 12px Inter;border:1px solid #DDE1E8;background:#fff;color:#475569;border-radius:999px;padding:6px 11px;cursor:pointer;min-height:32px}
+.mstates button.on{background:#0F172A;color:#fff;border-color:#0F172A}
+.mplay{display:inline-flex;align-items:center;gap:6px;border-radius:9px;color:#0F172A;font-weight:600}
+.mstate-note{font:400 12.5px/1.45 Inter;color:#64748B}
+.mctx{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:var(--bg);border-radius:16px;padding:12px}
+.mctx .card{gap:10px}
+.mctx .cap2{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#64748B;margin-bottom:-2px}
+.mmsg{font:400 15px/1.5 Inter;color:var(--tx)}
+.mnotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+@media (max-width:620px){.mnotes{grid-template-columns:1fr}}
+.mnotes div{font:400 13px/1.5 Inter;color:#475569}
+.mnotes b{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin-bottom:2px}
+
+/* entrada del mensaje en los contextos */
+.mx .mkw{opacity:0;transform:scale(.6)}
+.mx.enter .mkw{animation:mIn .35s cubic-bezier(.2,0,0,1) both}
+@keyframes mIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.mx .msg{opacity:0;transform:translateY(6px)}
+.mx.on .msg{opacity:1;transform:none;transition:opacity .3s linear .12s,transform .3s cubic-bezier(.2,0,0,1) .12s}
+.mx .p2{display:none}
+.mx.done .p1{display:none}
+.mx.done .p2{display:flex}
+
+/* ───── común ───── */
+.mk{overflow:visible;display:block}
+/* el origen centrado va solo en lo que se anima: aplicado a todo, también cambia las rotaciones fijas de los grupos (transform del SVG) */
+.mk .core,.mk .ring,.mk .spin,.mk .nd,.mk .halo,.mk .eyes,.mk .fig{transform-box:fill-box;transform-origin:center}
+.mk .ck{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
+.mk .ck.g{stroke:var(--color-success-solid)}
+[data-s="cele"] .mk .ck{opacity:1;animation:mDraw .35s cubic-bezier(.2,0,0,1) .3s forwards}
+@keyframes mDraw{to{stroke-dashoffset:0}}
+@keyframes mBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes mRipple{0%{transform:scale(1);opacity:.45}100%{transform:scale(1.9);opacity:0}}
+@keyframes mNod{0%{transform:scale(1)}35%{transform:scale(1.1,.9)}70%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+@keyframes mPop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+/* ───── 1 · Pulso ───── */
+.mk-pulse .core{fill:var(--b);transition:fill .3s}
+.mk-pulse .ring{fill:none;stroke:var(--b);stroke-width:1.5;opacity:0}
+[data-s="idle"] .mk-pulse .core{animation:mBreathe 3.6s ease-in-out infinite}
+[data-s="think"] .mk-pulse .core{animation:mBreathe 1.2s ease-in-out infinite}
+[data-s="think"] .mk-pulse .ring{animation:mRipple 1.6s cubic-bezier(.2,0,0,1) infinite}
+[data-s="think"] .mk-pulse .r2{animation-delay:.8s}
+[data-s="say"] .mk-pulse .core{animation:mNod .6s cubic-bezier(.2,0,0,1) both}
+[data-s="say"] .mk-pulse .r1{animation:mRipple .9s cubic-bezier(.2,0,0,1) both}
+[data-s="cele"] .mk-pulse .core{fill:var(--color-success-solid);animation:mNod .6s cubic-bezier(.2,0,0,1) both}
+[data-s="cele"] .mk-pulse .ring{stroke:var(--color-success-solid);animation:mRipple 1s cubic-bezier(.2,0,0,1) both}
+[data-s="cele"] .mk-pulse .r2{animation-delay:.15s}
+[data-s="cele"] .mk-pulse .glint{opacity:0}
+
+/* ───── 2 · Destello (cruz de cápsulas, desde el «+» del logo de Helu) ───── */
+.mk-spark .pt{fill:var(--b);transition:fill .3s}
+.mk-spark .o2{opacity:.82}.mk-spark .o3{opacity:.66}.mk-spark .o4{opacity:.5}
+[data-s="idle"] .mk-spark .pt{animation:mPetal 3.6s ease-in-out infinite}
+@keyframes mPetal{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+[data-s="think"] .mk-spark .spin{animation:mSpin 1.1s cubic-bezier(.65,0,.35,1) infinite}
+[data-s="think"] .mk-spark .pt{transform:translateY(2px);transition:transform .3s}
+@keyframes mSpin{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+[data-s="say"] .mk-spark .spin{animation:mSpin .7s cubic-bezier(.2,0,0,1) both}
+[data-s="say"] .mk-spark .pt{animation:mSpread .7s cubic-bezier(.2,0,0,1) both}
+@keyframes mSpread{0%{transform:none}45%{transform:translateY(-4px)}100%{transform:none}}
+[data-s="cele"] .mk-spark .pt{fill:var(--color-success-solid);animation:mSpread .8s cubic-bezier(.2,0,0,1) both}
+[data-s="cele"] .mk-spark .spin{animation:mSpin .8s cubic-bezier(.2,0,0,1) both}
+
+/* ───── 3 · Camino (los pasos de una misión) ───── */
+.mk-path .base{fill:none;stroke:var(--b);stroke-width:4;stroke-linecap:round;opacity:.2}
+.mk-path .draw{fill:none;stroke:var(--b);stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;transition:stroke .3s}
+.mk-path .nd{fill:#fff;stroke:var(--b);stroke-width:3;transition:stroke .3s,fill .3s}
+.mk-path .nd.last{fill:var(--b)}
+.mk-path .halo{fill:var(--b);opacity:0}
+[data-s="idle"] .mk-path .halo{animation:mHalo 3s ease-out infinite}
+@keyframes mHalo{0%{transform:scale(1);opacity:.25}100%{transform:scale(2.2);opacity:0}}
+[data-s="think"] .mk-path .draw{stroke-dasharray:14 86;animation:mTravel 1.3s linear infinite}
+@keyframes mTravel{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+[data-s="say"] .mk-path .draw{animation:mDrawPath .7s cubic-bezier(.2,0,0,1) both}
+@keyframes mDrawPath{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+[data-s="say"] .mk-path .nd{animation:mPop .35s cubic-bezier(.2,0,0,1) both}
+[data-s="say"] .mk-path .n2{animation-delay:.25s}
+[data-s="say"] .mk-path .n3{animation-delay:.55s}
+[data-s="cele"] .mk-path .draw{stroke:var(--color-success-solid);animation:mDrawPath .6s cubic-bezier(.2,0,0,1) both}
+[data-s="cele"] .mk-path .nd{stroke:var(--color-success-solid)}
+[data-s="cele"] .mk-path .nd.last{fill:var(--color-success-solid);animation:mGrow .4s cubic-bezier(.2,0,0,1) .2s both}
+@keyframes mGrow{to{transform:scale(1.55)}}
+
+/* ───── 4 · Cápsula mínima (la mascota actual, sin cara ni brazos) ───── */
+.mk-pill .body{fill:var(--b)}
+.mk-pill .fig{transform-origin:50% 100%!important;transition:transform .4s cubic-bezier(.2,0,0,1)}
+.mk-pill .eyes{transition:transform .3s cubic-bezier(.2,0,0,1)}
+.mk-pill .eye{fill:#fff;transition:opacity .2s}
+.mk-pill .happy{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:0;transition:opacity .2s}
+[data-s="idle"] .mk-pill .eyes{animation:mBlink 4.8s infinite}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+[data-s="think"] .mk-pill .fig{transform:rotate(-7deg)}
+[data-s="think"] .mk-pill .eyes{transform:translate(1.5px,-2.5px)}
+[data-s="say"] .mk-pill .fig{animation:mHop .5s cubic-bezier(.2,0,0,1) both}
+[data-s="say"] .mk-pill .eyes{transform:translateX(2.5px)}
+@keyframes mHop{0%{transform:translateY(0)}40%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+[data-s="cele"] .mk-pill .fig{animation:mHop .45s cubic-bezier(.2,0,0,1) 2 both}
+[data-s="cele"] .mk-pill .eye{opacity:0}
+[data-s="cele"] .mk-pill .happy{opacity:1}
+
+@media (prefers-reduced-motion:reduce){.mk *,.mx .mkw,.mx .msg{animation:none!important;transition:none!important}.mx .mkw{opacity:1;transform:none}}

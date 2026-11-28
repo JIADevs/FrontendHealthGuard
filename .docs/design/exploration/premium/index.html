@@ -8,12 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Inter+Tight:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../system/tokens.css">
 <link rel="stylesheet" href="../../mockups/kit.css?v=36">
-<link rel="stylesheet" href="premium.css?v=11">
+<link rel="stylesheet" href="premium.css?v=12">
+<link rel="stylesheet" href="mascota.css?v=2">
 </head>
 <body>
 <div class="page">
   <nav class="topnav" aria-label="Secciones">
-    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#dir-ac" style="background:#0F172A;color:#fff">Elegida · A + C</a><a href="#lab">Movimiento</a><a href="#decidir">Decidir</a>
+    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#dir-ac" style="background:#0F172A;color:#fff">Elegida · A + C</a><a href="#lab">Movimiento</a><a href="#mascota">Mascota</a><a href="#decidir">Decidir</a>
     <span class="sp"></span>
     <div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div>
   </nav>
@@ -24,21 +25,27 @@
     <p style="font:600 14px/1.5 Inter;color:#0F172A;background:#fff;border:1px solid #DDE1E8;border-radius:12px;padding:10px 14px;max-width:860px">Decisión del 2026-11-27: <a href="#dir-ac" style="color:#1D4ED8">mezcla A + C («Sereno preciso»)</a>, base A con los íconos monocromos y los números tabulares de C, y el paquete de movimiento de A. La Agenda conserva el color de módulo en el ícono. Tipografía: una sola familia, Inter, con Inter Display en títulos de pantalla y números grandes.</p>
   </header>
 
-  <section class="sec" id="direcciones">
+  <section class="psec" id="direcciones">
     <h2>1 · Direcciones de estilo</h2>
     <p class="lead">Cada bloque muestra la referencia actual y una dirección completa. Los teléfonos se escalan para que entren los cinco; con «100 %» se ven al tamaño real. Las notas de cada dirección dicen qué cambia en tokens y componentes, qué gana, con qué hay que tener cuidado y qué movimiento le va.</p>
     <div id="dirs"></div>
   </section>
 
-  <section class="sec" id="lab">
+  <section class="psec" id="lab">
     <h2>2 · Movimiento</h2>
     <p class="lead">Siete interacciones, cada una con tres variantes. Al elegir una dirección arriba se precargan las variantes que le sugerimos, pero se pueden combinar libremente: la decisión final es por interacción, no por paquete. «Reproducir» repite la animación. Todas respetan <code>prefers-reduced-motion</code>.</p>
     <div class="topnav" style="position:static;border:0;background:transparent;padding:0 0 14px"><span style="font:600 13px Inter;color:#475569;padding-right:6px">Ver con el estilo de</span><div class="ctl" id="labdir"><button data-dir="actual">Actual</button><button data-dir="a">A · Sereno</button><button data-dir="b">B · Editorial</button><button data-dir="c">C · Preciso</button><button data-dir="ac" class="on">A + C</button></div></div>
     <div id="labgrid" class="lab"></div>
   </section>
 
-  <section class="sec" id="decidir">
-    <h2>3 · Cómo decidir</h2>
+  <section class="psec" id="mascota">
+    <h2>3 · Mascota</h2>
+    <p class="lead">Una mascota abstracta, sin boca ni brazos, que aparece solo cuando tiene algo que decir: una recomendación, la IA leyendo un documento, un estado vacío o el cierre de una misión. Las cuatro opciones comparten los mismos estados (reposo, pensando, mensaje y celebra) y se muestran en tres contextos reales con el estilo A + C. Reglas que no cambian: una por pantalla; nunca sobre datos clínicos, en borrados ni en el aviso de modo gestión; se anima una vez al entrar, y solo «pensando» se repite (se detiene con movimiento reducido).</p>
+    <div id="mascotas" class="mgrid dir-a dir-ac"></div>
+  </section>
+
+  <section class="psec" id="decidir">
+    <h2>4 · Cómo decidir</h2>
     <p class="lead">Son tres preguntas independientes. Se puede elegir una dirección entera o armar una mezcla (por ejemplo, la superficie de A con los íconos monocromos de C).</p>
     <div class="decide">
       <div><b>¿Cuánta personalidad?</b> A conserva la identidad actual (azul, redondez) y la calma. B le da carácter propio con la serif y los neutros cálidos. C la vuelve herramienta: casi todo gris y un acento.</div>
@@ -60,6 +67,7 @@
 <script src="../../mockups/m4-documentos.js?v=36"></script>
 <script src="../../mockups/m12-agenda-foco.js?v=31"></script>
 <script src="premium.js?v=7"></script>
-<script>renderPremium()</script>
+<script src="mascota.js?v=2"></script>
+<script>renderPremium();renderMascota()</script>
 </body>
 </html>

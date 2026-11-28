@@ -262,14 +262,15 @@ const KINDS = {
       m.ln.setAttribute('d', d);
     },
   },
-  /* Corazón de la racha (A + C), versión premium: geometría precisa y simétrica, degradado tonal sutil entre tres rojos
-     cercanos (sin brillo de caramelo, que lo vuelve emoji), filo de luz interior de 1 px, sombra suave en el piso y una
-     línea de electrocardiograma blanca y fina. Animación con física real: se comprime, late fuerte estirándose hacia
-     arriba y suave; suelta un anillo con forma de corazón y seis partículas en tonos de rojo; la línea se dibuja con un
+  /* Corazón de la racha (A + C), versión premium con los colores de Helu (la mascota, KINDS.prem): el mismo degradado
+     vertical de azules (#6C93E6 → #2A55C4 → #18378C), el sombreado en el borde derecho (#0B1E5B al 30 %), el brillo arriba
+     a la izquierda y la sombra neutra en el piso; filo de luz interior de 1 px y una línea de electrocardiograma blanca y
+     fina. Animación con física real: se comprime, late fuerte estirándose hacia arriba y suave; suelta un anillo con forma
+     de corazón y seis partículas en los azules de la mascota; la línea se dibuja con un
      punto de luz que viaja por el trazo. En reposo, un latido leve cada tanto. Partículas e inclinación varían cada vez. */
   heart: {
     HP: 'M0 20.5C-2.2 19-22 7.5-22-6C-22-14-16-19.5-9.5-19.5C-5.2-19.5-1.8-17.2 0-13.8C1.8-17.2 5.2-19.5 9.5-19.5C16-19.5 22-14 22-6C22 7.5 2.2 19 0 20.5Z',
-    svg() { const u = 'hp' + (++PREM_ID), H = KINDS.heart.HP; return `<defs><linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5C7A"/><stop offset=".5" stop-color="#E11D48"/><stop offset="1" stop-color="#B80F37"/></linearGradient><radialGradient id="${u}s"><stop offset="0" stop-color="#7F1D1D" stop-opacity=".28"/><stop offset="1" stop-color="#7F1D1D" stop-opacity="0"/></radialGradient><radialGradient id="${u}d"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse class="hsh" cx="32" cy="59.5" rx="16" ry="3" fill="url(#${u}s)"/><g transform="translate(32 30) scale(1.2)"><path class="rp" d="${H}" fill="none" stroke="#E11D48" stroke-width="1.5" opacity="0"/><path class="rp" d="${H}" fill="none" stroke="#E11D48" stroke-width="1.5" opacity="0"/><g class="pt">${'<circle opacity="0"/>'.repeat(6)}</g><g class="hg"><path d="${H}" fill="url(#${u}f)"/><path d="${H}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1" transform="scale(.94)"/><path class="hl0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="hl" pathLength="100" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle class="hd" r="3.2" fill="url(#${u}d)" opacity="0"/></g></g>`; },
+    svg() { const u = 'hp' + (++PREM_ID), H = KINDS.heart.HP; return `<defs><linearGradient id="${u}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C93E6"/><stop offset=".55" stop-color="#2A55C4"/><stop offset="1" stop-color="#18378C"/></linearGradient><linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#0B1E5B" stop-opacity="0"/><stop offset="1" stop-color="#0B1E5B" stop-opacity=".3"/></linearGradient><radialGradient id="${u}g" cx=".3" cy=".2" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="${u}s"><stop offset="0" stop-color="#101828" stop-opacity=".22"/><stop offset="1" stop-color="#101828" stop-opacity="0"/></radialGradient><radialGradient id="${u}d"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse class="hsh" cx="32" cy="59.5" rx="16" ry="3" fill="url(#${u}s)"/><g transform="translate(32 30) scale(1.2)"><path class="rp" d="${H}" fill="none" stroke="#2A55C4" stroke-width="1.5" opacity="0"/><path class="rp" d="${H}" fill="none" stroke="#2A55C4" stroke-width="1.5" opacity="0"/><g class="pt">${'<circle opacity="0"/>'.repeat(6)}</g><g class="hg"><path d="${H}" fill="url(#${u}f)"/><path d="${H}" fill="url(#${u}r)"/><path d="${H}" fill="url(#${u}g)"/><path d="${H}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1" transform="scale(.94)"/><path class="hl0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="hl" pathLength="100" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle class="hd" r="3.2" fill="url(#${u}d)" opacity="0"/></g></g>`; },
     init(m) {
       const S = m.sp; S.scx = spr(1); S.scy = spr(1); S.tilt = spr(0);
       ['hg', 'hl', 'hl0', 'hd', 'hsh'].forEach(k => { m['e_' + k] = m.el.querySelector('.' + k); }); /* «hsh», no «sh»: el laboratorio usa .stage .sh para la hoja inferior */
@@ -282,7 +283,7 @@ const KINDS = {
     },
     beat(m, f) { const S = m.sp; S.scy.v += f * 1.25; S.scx.v += f * .78; },
     burst(m) {
-      const base = Math.random() * Math.PI * 2, C = ['#E11D48', '#FB7185', '#F43F5E', '#BE123C', '#FDA4AF', '#E11D48'];
+      const base = Math.random() * Math.PI * 2, C = ['#2A55C4', '#6C93E6', '#18378C', '#9DB6EE', '#C9D6F3', '#2A55C4'];
       m.parts = m.pts.map((el, i) => ({ el, ang: base + i * Math.PI / 3 + (Math.random() - .5) * .5, dist: 24 + Math.random() * 12, r: 1.4 + Math.random() * 1.2, col: C[i], p: 0 }));
     },
     enter(m, s) {

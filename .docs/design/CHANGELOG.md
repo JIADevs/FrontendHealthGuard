@@ -598,3 +598,13 @@ Ajuste del 2026-11-26 (issue #127). En la app, al soltar un deslizamiento comple
 |---|---|
 | Al aplicar, la tarjeta vuelve en 250 ms con la principal todavía estirada y su ícono grande; se reinician recién al llegar | `system/pages/movimiento-interacciones.md` §4b «Al aplicar», `system/movimiento.html` |
 | Gesto rápido: si se suelta antes de que termine el estirado, primero termina (máximo 150 ms) y luego vuelve la tarjeta | ídem |
+
+## 42. Exploración «premium» (no vigente)
+
+Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: que la app se sienta menos infantil y más profesional y limpia, con animaciones más suaves, **sin cambiar la estructura ni la posición de nada**. No modifica el sistema ni los mockups v2; se decide con ella y después se registran los cambios aquí.
+
+| Qué hay | Dónde |
+|---|---|
+| Cinco pantallas v2 (acceso, inicio, agenda de hoy, detalle de misión, documentos) en tres direcciones: A «Sereno» (Inter, sombra suave en lugar del canto, color solo en el ícono), B «Editorial» (neutros cálidos, tinta como primario, Fraunces en títulos) y C «Preciso» (blanco, bordes de 1 px, Inter Tight, íconos monocromos) | `exploration/premium/index.html`, `premium.css` (un wrapper por dirección), `premium.js` |
+| Laboratorio de movimiento: tres variantes para presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña; cada dirección precarga las suyas | ídem, sección 2 |
+| Guía de decisión y costo de llevar cada dirección a `@helu/ui` | ídem, sección 3; `exploration/premium/README.md` |

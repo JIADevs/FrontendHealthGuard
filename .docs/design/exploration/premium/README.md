@@ -1,0 +1,34 @@
+# Exploración «premium» — misma estructura, otro estilo
+
+> **Exploración, no vigente.** No cambia el sistema de diseño (`../../system/`) ni los mockups v2 (`../../mockups/`). Sirve para decidir una dirección de estilo y las variantes de movimiento antes de tocar tokens o código.
+
+Pregunta que responde: ¿cómo se ve Helu menos infantil y más profesional, limpia y «premium», **sin mover nada de lugar**? Cinco pantallas reales de los mockups v2 (acceso, inicio, agenda de hoy, detalle de misión y documentos) se muestran tal cual están y en tres direcciones; debajo, un laboratorio con tres variantes para cada una de siete interacciones.
+
+| Dirección | En una frase |
+|---|---|
+| **A · Sereno** | Inter en todo, títulos 600, superficies blancas sobre gris frío con sombra suave en lugar del canto de 3 px, color de módulo solo en el ícono, sin mascota en saludos. El cambio más barato. |
+| **B · Editorial** | Neutros cálidos, tinta negra como primario, Fraunces (serif) en títulos grandes y números, chips con contorno, pestañas subrayadas. La de más personalidad y más cambios. |
+| **C · Preciso** | Blanco, bordes de 1 px, radios de 12, Inter Tight con tracking cerrado, íconos monocromos y un solo acento azul. La más «herramienta». |
+
+Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
+
+## Ver
+
+```bash
+python3 -m http.server 5180 --directory .docs/design
+```
+
+`http://localhost:5180/exploration/premium/index.html`. Zoom de los teléfonos arriba a la derecha (Auto entra los cinco en el ancho; 100 % es tamaño real).
+
+## Cómo está hecho
+
+- `index.html` carga `../../system/tokens.css`, el kit y los módulos de los mockups (`m1`, `m2`, `m3`, `m4`, `m12`) **sin renderizar el lienzo**, y `premium.js` toma las pantallas por nombre del registro `MODS` (igual que `wvariant()` en `kit.js`).
+- `premium.css` define cada dirección como un wrapper (`.dir-a`, `.dir-b`, `.dir-c`) que redefine las variables de `tokens.css` y los alias del kit (`--b`, `--line`, `--card-bg`…) y sobrescribe las piezas (`.card`, `.btn`, `.chip`, `.tabbar`…). Los selectores `[style*="…"]` pisan estilos en línea de los mockups: son un atajo de exploración, **no** un patrón para el código.
+- El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
+- Tipografías desde Google Fonts: Inter, Inter Tight, Fraunces (y Nunito para la referencia actual).
+
+## Si se elige una dirección
+
+1. Anotar la decisión en `../../CHANGELOG.md` y actualizar `../../system/MASTER.md` §3–§7 y §10 (estilo, color, tipografía, forma, componentes, movimiento) y `pages/movimiento-interacciones.md`.
+2. Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py` con los valores nuevos y ajustar `mockups/kit.css` (ya sin `[style*]`).
+3. En `@helu/ui`: tokens, `Button` (sin canto, estado presionado nuevo), `Card`, fuente de títulos y la barra de pestañas; probar primero Inicio y Agenda en el simulador.

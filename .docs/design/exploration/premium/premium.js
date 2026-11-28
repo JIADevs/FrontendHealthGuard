@@ -1,0 +1,234 @@
+/* Helu · Exploración «premium» — misma estructura, otro estilo.
+   Toma pantallas ya registradas por los módulos de ../../mockups (MODS) y las muestra en tres direcciones de estilo;
+   debajo, un laboratorio de movimiento con variantes para cada interacción. */
+
+/* ───────── pantallas de referencia (las mismas en todas las direcciones) ───────── */
+const SCREENS = [
+  ['acceso', 'Inicio de sesión', 'Acceso'],
+  ['inicio', 'Inicio', 'Inicio'],
+  ['agendaux', 'L1 · Hoy · al abrir', 'Agenda · hoy'],
+  ['misiones', 'Detalle de misión', 'Misión · detalle'],
+  ['docs', 'Documentos', 'Documentos'],
+];
+const pick = (modId, name) => {
+  const m = MODS.find(x => x.id === modId);
+  const s = m && m.mob.find(x => x.n === name);
+  if (!s) throw new Error('No existe la pantalla ' + modId + ' › ' + name);
+  return s.h;
+};
+
+/* ───────── direcciones ───────── */
+const DIRS = [
+  {
+    id: 'actual', cls: '', k: 'Referencia', title: 'Actual · B «Equilibrada» v2',
+    thesis: 'Lo que hay hoy en los mockups: Nunito 900, canto inferior de 3 px en tarjetas y botones, mascota en saludos y vacíos, un tinte de color por módulo y chips píldora. Es el punto de comparación, no una opción.',
+    swatches: ['#F6F8FC', '#FFFFFF', '#E2E8F0', '#2563EB', '#F97316', '#22C55E'],
+    spec: null, trade: null,
+    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4' },
+  },
+  {
+    id: 'a', cls: 'dir-a', k: 'Dirección A', title: 'Sereno',
+    thesis: 'Una sola familia (Inter) con títulos en 600, superficies blancas sobre gris frío con una sombra muy suave en lugar del canto, radios de 20 px y color de módulo solo en el ícono. La mascota sale de los saludos y queda para vacíos y celebración. Es el camino con menos riesgo: cambia la sensación sin tocar la jerarquía.',
+    swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#667085', '#079455'],
+    spec: [
+      ['Tipografía', 'Inter en todo. H1 24/600 con tracking −0,02 em; H2 18/600; H3 15,5/600; cuerpo 15/400. Eyebrows 11/600 en gris, no en azul.'],
+      ['Superficie', 'Fondo #F4F5F7, tarjeta blanca con borde de 1 px al 6 % y sombra 0 12 32 −22 px. Sin canto de 3 px. Radio 20 (tarjeta), 14 (botón), 12 (campo).'],
+      ['Color', 'Azul 700 (#1D4ED8) como único acento de acción. Tiles grises; el color de módulo vive solo en el trazo del ícono. Racha sin degradado naranja: blanco, número en tinta.'],
+      ['Componentes', 'Botón plano sin canto; secundario con borde #D0D5DD. Chips 12/600 sobre gris; estados (hecho, IA) conservan su tinte. Barra de pestañas blanca con línea de 1 px, sin esquinas ni sombra.'],
+    ],
+    trade: [
+      ['pro', 'Qué gana', 'Se siente adulto y tranquilo sin perder calidez; conserva los contrastes AA (azul 700 sobre blanco 8,6:1). Es el cambio más barato de llevar a @helu/ui: tokens y variantes de Button y Card.'],
+      ['con', 'Cuidado con', 'Sin el canto, el estado presionado necesita otra señal (escala u opacidad). Los tiles grises pierden el reconocimiento rápido por color: hay que confiar en el ícono y el texto.'],
+      ['mot', 'Movimiento sugerido', 'Presionar: escala 0,97. Detalle: fundido + subir 10 px (280 ms). Hoja: resorte amortiguado sin rebote. Listas por grupos. Toma: el ✓ se dibuja. Celebración: anillo + ✓ + toast, sin confeti.'],
+    ],
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade' },
+  },
+  {
+    id: 'b', cls: 'dir-b', k: 'Dirección B', title: 'Editorial',
+    thesis: 'Neutros cálidos (#FAF9F6), tinta casi negra y una serif con carácter (Fraunces) en los títulos grandes; el resto en Inter. Botones en tinta negra con forma de píldora, chips con contorno y pestañas subrayadas en vez de segmentado. Es la que más se aleja de «app de salud genérica».',
+    swatches: ['#FAF9F6', '#FFFFFF', '#E8E4DD', '#1C1917', '#1E3A8A', '#6F6A63', '#2F6B3A'],
+    spec: [
+      ['Tipografía', 'Fraunces 500 en H1 (30) y H2 (22) y en los números grandes (racha, fecha). H3, botones y cuerpo en Inter. Eyebrows con tracking de 0,1 em.'],
+      ['Superficie', 'Fondo cálido #FAF9F6; tarjetas blancas con borde de 1 px #E8E4DD y sin sombra; radio 16. Tiles circulares en beige #F3F1EC.'],
+      ['Color', 'Tinta #1C1917 como primario (botones, pestaña activa, botón central). El azul queda como texto de enlace (#1E3A8A). Colores de módulo apagados y solo en el ícono.'],
+      ['Componentes', 'Botón píldora en tinta; secundario con contorno de tinta; fantasma subrayado. Segmentado → pestañas con subrayado de 2 px. Chips con contorno, sin relleno.'],
+    ],
+    trade: [
+      ['pro', 'Qué gana', 'Personalidad propia y sensación de producto cuidado. Los neutros cálidos cansan menos la vista en lecturas largas (documentos, detalle de misión).'],
+      ['con', 'Cuidado con', 'La serif pide tamaños grandes: no sirve en filas ni metadatos (por eso H3 sigue en Inter). El primario negro quita al azul su papel de «acción» y obliga a redefinir el botón «Tomar» (verde) y el de racha. Es la dirección con más cambios en tokens y en la marca.'],
+      ['mot', 'Movimiento sugerido', 'Presionar: opacidad 0,78, sin escala. Detalle: fundido + escala 0,97→1 (260 ms). Hoja: ease-out 320 ms, sin resorte. Listas: un solo fundido, sin escalonar. Toma: fundido cruzado del texto. Celebración: tipográfica, sin partículas.'],
+    ],
+    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade' },
+  },
+  {
+    id: 'c', cls: 'dir-c', k: 'Dirección C', title: 'Preciso',
+    thesis: 'Blanco puro, bordes de 1 px #E5E7EB y radios de 12 px: la tarjeta se define por su línea, no por sombra ni canto. Inter Tight 600 en títulos con tracking cerrado, números tabulares, íconos monocromos (el color queda solo para estado: hecho, atrasado) y un único acento azul en la acción primaria. Botón central y FAB en tinta.',
+    swatches: ['#FFFFFF', '#F3F4F6', '#E5E7EB', '#2563EB', '#0B0F19', '#6B7280', '#059669'],
+    spec: [
+      ['Tipografía', 'Inter Tight 600 en H1 (26), H2 (19) y H3 (16) con tracking −0,025 em; cuerpo Inter 15. Datos en números tabulares. Eyebrows 11/600 gris.'],
+      ['Superficie', 'Fondo y tarjeta blancos; la tarjeta se separa con borde de 1 px #E5E7EB, radio 12, padding 14. Sin sombras salvo en FAB y toast.'],
+      ['Color', 'Íconos y tiles en gris #374151 / #F3F4F6: el módulo ya no se distingue por color. El color queda para estado (verde «hecho», ámbar «atrasado») y para el único acento azul del botón primario.'],
+      ['Componentes', 'Botón 46 px, radio 10; secundario con borde #D1D5DB. Chips rectangulares (radio 6) 12/500. Segmentado compacto. Barra de pestañas con línea de 1 px; botón central de 48 px en tinta #0B0F19.'],
+    ],
+    trade: [
+      ['pro', 'Qué gana', 'Máxima limpieza y densidad legible; cada pantalla parece una herramienta, no un juego. Muy fácil de mantener: casi todo es gris + un acento.'],
+      ['con', 'Cuidado con', 'Para el público de 30–65 el gris uniforme puede sentirse frío y las filas se parecen entre sí: hay que compensar con jerarquía tipográfica fuerte y buenos íconos. El borde de 1 px sobre blanco se pierde en pantallas con brillo bajo: validar en un teléfono real.'],
+      ['mot', 'Movimiento sugerido', 'Todo más corto: presionar escala 0,97 en 100 ms; detalle deslizando desde la derecha (nativo) en 260 ms; hoja con resorte amortiguado rápido; listas sin escalonar; toma: solo cambia el color en 150 ms; celebración: anillo + ✓ en 600 ms; pestaña: fundido de 120 ms.'],
+    ],
+    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade' },
+  },
+];
+
+/* ───────── render · direcciones ───────── */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function dirBlock(d) {
+  const spec = d.spec ? `<div class="spec">${d.spec.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('')}</div>` : '';
+  const trade = d.trade ? `<div class="trade">${d.trade.map(([c, t, v]) => `<div class="${c}"><b>${t}.</b> ${v}</div>`).join('')}</div>` : '';
+  const phones = SCREENS.map(([m, n, cap]) => `<div class="pv">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
+  return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
+    <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
+    <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
+    ${trade}
+  </article>`;
+}
+
+/* escala de los teléfonos: entran los 5 en el ancho disponible, nunca por debajo de 0,42 */
+let userZoom = 0; // 0 = automático
+function fitPhones() {
+  document.querySelectorAll('.phones').forEach(row => {
+    const gap = 20, n = row.children.length;
+    const auto = Math.min(0.78, (row.clientWidth - gap * (n - 1) - 8) / (390 * n));
+    const z = userZoom || Math.max(0.42, auto);
+    row.querySelectorAll('.pv').forEach(pv => {
+      const ph = pv.firstElementChild;
+      ph.style.transform = `scale(${z})`;
+      pv.style.width = Math.round(390 * z) + 'px';
+      pv.style.height = Math.round(ph.offsetHeight * z) + 'px';
+    });
+  });
+}
+
+/* ───────── laboratorio de movimiento ───────── */
+const DEMOS = [
+  {
+    id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
+    vars: { edge: ['Canto baja 3 px', 'actual · 100 / 150 ms'], scale: ['Escala 0,97 + −8 % brillo', '100 / 150 ms'], fade: ['Opacidad 0,78', '100 / 150 ms · sin mover'] },
+    note: { edge: 'Depende del canto de 3 px: solo tiene sentido si se conserva ese estilo.', scale: 'Funciona sin canto y se lee como «se hundió». Es lo que hace iOS en celdas y la mayoría de apps premium.', fade: 'La más discreta. Suficiente para enlaces y botones fantasma; en el primario puede sentirse como «deshabilitado».' },
+    stage: () => `<div class="col g10" style="margin-top:auto">${card(`<div class="h3">Metformina 850 mg</div><div class="sub">1:00 p. m. · 1 tableta con el almuerzo</div>`, '', 'gap:4px')}${btn('Tomar', 'ok block pressable', ic('check', 17, '#fff', 3))}${btn('Más tarde', 'sec block pressable')}</div>`,
+    play(st) { const b = st.querySelectorAll('.pressable'); b[0].classList.add('pressing'); setTimeout(() => b[0].classList.remove('pressing'), 180); },
+  },
+  {
+    id: 'detail', title: 'Entrar a un detalle', q: '¿Dónde estoy?',
+    vars: { slide: ['Deslizar desde la derecha', 'actual · 350 / 220 ms'], rise: ['Fundido + subir 10 px', '280 / 180 ms'], zoom: ['Fundido + escala 0,97→1', '260 / 160 ms · la lista se aleja'] },
+    note: { slide: 'La convención nativa de iOS y Android: la más clara para «bajé un nivel» y la que mejor acompaña el gesto de volver.', rise: 'Más suave y silenciosa. Pierde la pista de dirección; hay que confiar en la cabecera con «Volver».', zoom: 'Sensación de «abrir» la tarjeta. Elegante, pero cuesta más en Reanimated y marea a algunas personas si se abusa.' },
+    stage: () => `<div class="layer list"><div class="h2" style="font-size:18px">Documentos</div>${card(row('sky', 'fileText', 'Orden médica · Resonancia', '28 oct · Orden', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}${card(row('sky', 'activity', 'Hemograma completo', '15 oct · Resultado', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}${card(row('sky', 'shield', 'Autorización N.º 48213', '30 oct', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}</div>
+      <div class="layer detail"><div class="row g8"><div class="iconbtn" style="width:36px;height:36px">${ic('chevL', 18, 'currentColor', 2.4)}</div><div class="h3">Orden médica</div></div>${card(`${row('sky', 'fileText', 'Resonancia magnética de rodilla', 'Orden · 28 oct · Dr. Castillo')}<div class="divider"></div><div class="s">Rodilla derecha · Ortopedia · Vigente hasta el 28 ene</div>`)}${btn('Compartir', 'sec block', ic('share', 16, 'currentColor'))}</div>`,
+    play(st) { st.classList.add('open'); setTimeout(() => { st.classList.remove('open'); st.classList.add('closing'); setTimeout(() => st.classList.remove('closing'), 400); }, 1500); },
+  },
+  {
+    id: 'sheet', title: 'Hoja inferior', q: '¿Dónde estoy?',
+    vars: { bounce: ['Resorte con rebote', 'actual · damping 18'], damped: ['Resorte amortiguado', '380 ms · sin rebote'], ease: ['Ease-out', '320 ms · sin resorte'] },
+    note: { bounce: 'El rebote de 3 % es lo que hoy se siente «juguetón». Comunica energía, no calma.', damped: 'Sigue siendo física (frena al llegar) pero no pasa de largo. Es el estándar de iOS 17 y la opción recomendada.', ease: 'Una curva fija: predecible y barata. Un poco más «web»; va bien con la dirección Editorial.' },
+    stage: () => `<div class="layer"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm')), 'tight')}${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight')}</div><div class="ov"></div>
+      <div class="sh"><div class="grab"></div><div class="row g10">${tile('am', 'pill', 20)}<div class="grow"><div class="ey">TOMA · 1:00 P. M.</div><div class="h3">Metformina 850 mg</div></div></div>${btn('Ya la tomé', 'ok block', ic('check', 17, '#fff', 3))}${btn('No la tomé', 'sec block')}</div>`,
+    play(st) { st.classList.add('open'); setTimeout(() => { st.classList.remove('open'); st.classList.add('closing'); setTimeout(() => st.classList.remove('closing'), 300); }, 1700); },
+  },
+  {
+    id: 'list', title: 'Lista al cargar', q: '¿Qué cambió?',
+    vars: { stagger: ['Escalonado 40 ms por tarjeta', 'actual · máx. 6'], groups: ['Por grupos', 'cada grupo entra entero · 90 ms'], none: ['Sin escalonar', 'un fundido de 180 ms'] },
+    note: { stagger: 'Las tarjetas «caen» una a una. Vistoso la primera vez, cansa a la décima y suma hasta 200 ms de espera.', groups: 'Respeta cómo se lee (grupos con nombre) y dura la mitad. Es lo que ya pide movimiento-interacciones.md §2.', none: 'La pantalla aparece lista. Es lo más rápido y lo que hacen Linear o Things: la confianza viene de no esperar.' },
+    stage: () => `<div class="ey li">ESTA TARDE</div>${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight li')}<div class="ey li g2">CUANDO PUEDAS HOY</div>${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight li g2')}${card(row('mis', 'route', 'Preparar la resonancia', 'Misión · paso 2 de 4'), 'tight li g2')}`,
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); },
+  },
+  {
+    id: 'take', title: '«Tomar» → «Tomado»', q: '¿Funcionó?',
+    vars: { ft: ['Fundido cruzado + rebote del chip', 'actual · 100 + 250 ms spring'], draw: ['El ✓ se dibuja', '100 + 320 ms · trazo'], color: ['Solo cambia el color', '150 ms · fila en verde'] },
+    note: { ft: 'El rebote (`ease-spring` 1,56) es la firma «gamificada» del sistema actual. Confirma con alegría; en un contexto clínico puede sobrar.', draw: 'El trazo que se dibuja es el gesto premium por excelencia (Apple Pay, Things). Mismo tiempo total, cero rebote.', color: 'Nada se mueve: la fila cambia de tinte y el texto pasa a «Tomado». Mínimo y suficiente; ideal con movimiento reducido.' },
+    stage: () => `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row takeRow" style="border-radius:12px;margin:-6px;padding:6px">${tile('am', 'pill')}<div class="grow"><div class="t takeTitle">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div><div class="takeWrap"><div class="takeA">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}</div><div class="takeB">${chip('Tomado', 'gr', `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`)}</div></div></div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); setTimeout(() => st.classList.remove('open'), 1900); },
+  },
+  {
+    id: 'cele', title: 'Misión completada', q: '¿Funcionó?',
+    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'] },
+    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».' },
+    stage: (v) => {
+      if (v === 'confetti') return `<div class="cele"><div style="position:absolute;inset:0">${conf(28, 300, 40, 11, 10)}</div>${mas(90, 'joy', true)}<div class="h2" style="font-size:20px">¡Misión completada!</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
+      if (v === 'ring') return `<div class="cele"><div style="position:relative;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-motivation-track,#E2E8F0)" stroke-width="7"/><circle class="ringfg" cx="48" cy="48" r="40" fill="none" stroke="var(--color-success-graphic)" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.3 1000" transform="rotate(-90 48 48)"/></svg><svg class="celeCheck" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:28px;top:28px"><path d="M20 6 9 17l-5-5"/></svg></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div><div class="ctoast">${tile('gr', 'trophy', 16, '').replace('class="tile', 'style="width:30px;height:30px;border-radius:9px" class="tile')}<span>Sumaste 40 puntos · Nivel 4</span></div>`;
+      return `<div class="cele"><div class="ey celeSub" style="margin-bottom:-4px">MISIÓN · RESONANCIA DE RODILLA</div><div class="h1 celeTitle" style="font-size:28px;max-width:240px">Completada</div><div class="celeRule" style="height:2px;background:var(--tx)"></div><div class="sub celeSub">4 de 4 pasos · 12 días</div></div>`;
+    },
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); },
+  },
+  {
+    id: 'tab', title: 'Cambiar de pestaña', q: '¿Dónde estoy?',
+    vars: { rise4: ['Subir 4 px + fundido', 'actual · 250 ms'], fade: ['Fundido puro', '150 ms'], xfade: ['Fundido cruzado + escala 0,995', '220 / 120 ms'] },
+    note: { rise4: 'El pequeño salto hace visible el cambio. Correcto, pero cada toque en la barra «mueve» la pantalla.', fade: 'Lo que hace iOS en sus pestañas: casi instantáneo, nada se desplaza. La pestaña activa de la barra basta como señal.', xfade: 'Las dos vistas se cruzan con una escala imperceptible. Suave; cuidado con que no se encimen contenidos de alturas distintas.' },
+    stage: () => `<div class="tabA"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · Toma'), 'tight')}${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight')}</div><div class="tabB"><div class="h2" style="font-size:18px">Mochilas</div>${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="fakebar"><span></span><span class="tA on"></span><span style="width:34px;height:34px;border-radius:50%"></span><span class="tB"></span><span></span></div>`,
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); st.querySelector('.tA').classList.remove('on'); st.querySelector('.tB').classList.add('on'); setTimeout(() => { st.classList.remove('open'); st.querySelector('.tA').classList.add('on'); st.querySelector('.tB').classList.remove('on'); }, 1800); },
+  },
+];
+
+const labState = { dir: 'a', v: {} };
+function demoCard(d) {
+  const v = labState.v[d.id];
+  return `<section class="demo" id="demo-${d.id}" data-demo="${d.id}">
+    <div class="hd"><h3>${d.title}<span style="display:block;font:500 12px Inter;color:#64748B;margin-top:3px;letter-spacing:0">${d.q}</span></h3><button class="play" type="button">${ic('rotate', 14, 'currentColor', 2.4)}Reproducir</button></div>
+    <div class="vars">${Object.entries(d.vars).map(([k, [l, t]]) => `<button type="button" data-v="${k}" class="${k === v ? 'on' : ''}">${l}<span class="tag">${t}</span></button>`).join('')}</div>
+    <div class="stage" data-v="${v}">${d.stage(v)}</div>
+    <div class="meta"><b>${d.vars[v][0]}.</b> ${d.note[v]}</div>
+  </section>`;
+}
+function renderLab() {
+  const d = DIRS.find(x => x.id === labState.dir);
+  const lab = document.getElementById('labgrid');
+  lab.className = 'lab ' + d.cls;
+  lab.innerHTML = DEMOS.map(demoCard).join('');
+  // al entrar o cambiar de dirección, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
+  setTimeout(() => lab.querySelectorAll('.demo').forEach(el => DEMOS.find(x => x.id === el.dataset.demo).play(el.querySelector('.stage'))), 250);
+  lab.querySelectorAll('.demo').forEach(el => {
+    const d = DEMOS.find(x => x.id === el.dataset.demo);
+    const st = el.querySelector('.stage');
+    el.querySelector('.play').addEventListener('click', () => d.play(st));
+    el.querySelectorAll('.vars button').forEach(b => b.addEventListener('click', () => {
+      labState.v[d.id] = b.dataset.v;
+      el.outerHTML = demoCard(d);
+      renderLabBind(d.id);
+      const s2 = document.querySelector(`#demo-${d.id} .stage`);
+      setTimeout(() => d.play(s2), 60);
+    }));
+  });
+}
+function renderLabBind(id) {
+  const el = document.getElementById('demo-' + id);
+  const d = DEMOS.find(x => x.id === id);
+  const st = el.querySelector('.stage');
+  el.querySelector('.play').addEventListener('click', () => d.play(st));
+  el.querySelectorAll('.vars button').forEach(b => b.addEventListener('click', () => {
+    labState.v[d.id] = b.dataset.v;
+    el.outerHTML = demoCard(d);
+    renderLabBind(d.id);
+    const s2 = document.querySelector(`#demo-${d.id} .stage`);
+    setTimeout(() => d.play(s2), 60);
+  }));
+}
+function setLabDir(id) {
+  labState.dir = id;
+  labState.v = { ...DIRS.find(x => x.id === id).motion };
+  document.querySelectorAll('#labdir button').forEach(b => b.classList.toggle('on', b.dataset.dir === id));
+  renderLab();
+}
+
+/* ───────── arranque ───────── */
+function renderPremium() {
+  document.getElementById('dirs').innerHTML = DIRS.map(dirBlock).join('');
+  fitPhones();
+  // las fuentes cambian el alto: volver a medir cuando carguen
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhones);
+  addEventListener('resize', fitPhones);
+  document.querySelectorAll('#zoom button').forEach(b => b.addEventListener('click', () => {
+    userZoom = +b.dataset.z || 0;
+    document.querySelectorAll('#zoom button').forEach(x => x.classList.toggle('on', x === b));
+    fitPhones();
+  }));
+  document.querySelectorAll('#labdir button').forEach(b => b.addEventListener('click', () => setLabDir(b.dataset.dir)));
+  setLabDir('a');
+}

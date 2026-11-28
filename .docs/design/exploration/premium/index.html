@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helu · Exploración premium · Direcciones de estilo y movimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../system/tokens.css">
+<link rel="stylesheet" href="../../mockups/kit.css?v=36">
+<link rel="stylesheet" href="premium.css?v=2">
+</head>
+<body>
+<div class="page">
+  <nav class="topnav" aria-label="Secciones">
+    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#lab">Movimiento</a><a href="#decidir">Decidir</a>
+    <span class="sp"></span>
+    <div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div>
+  </nav>
+
+  <header class="hero">
+    <h1>Exploración «premium»: la misma estructura, otro estilo</h1>
+    <p>Cinco pantallas reales de los mockups v2 (acceso, inicio, agenda de hoy, detalle de misión y documentos) en tres direcciones de estilo. No cambia nada de la estructura ni de la posición de los elementos: solo tipografía, superficies, color, forma de los componentes y movimiento. Debajo, un laboratorio con las variantes de animación para decidir una por una.</p>
+  </header>
+
+  <section class="sec" id="direcciones">
+    <h2>1 · Direcciones de estilo</h2>
+    <p class="lead">Cada bloque muestra la referencia actual y una dirección completa. Los teléfonos se escalan para que entren los cinco; con «100 %» se ven al tamaño real. Las notas de cada dirección dicen qué cambia en tokens y componentes, qué gana, con qué hay que tener cuidado y qué movimiento le va.</p>
+    <div id="dirs"></div>
+  </section>
+
+  <section class="sec" id="lab">
+    <h2>2 · Movimiento</h2>
+    <p class="lead">Siete interacciones, cada una con tres variantes. Al elegir una dirección arriba se precargan las variantes que le sugerimos, pero se pueden combinar libremente: la decisión final es por interacción, no por paquete. «Reproducir» repite la animación. Todas respetan <code>prefers-reduced-motion</code>.</p>
+    <div class="topnav" style="position:static;border:0;background:transparent;padding:0 0 14px"><span style="font:600 13px Inter;color:#475569;padding-right:6px">Ver con el estilo de</span><div class="ctl" id="labdir"><button data-dir="actual">Actual</button><button data-dir="a" class="on">A · Sereno</button><button data-dir="b">B · Editorial</button><button data-dir="c">C · Preciso</button></div></div>
+    <div id="labgrid" class="lab"></div>
+  </section>
+
+  <section class="sec" id="decidir">
+    <h2>3 · Cómo decidir</h2>
+    <p class="lead">Son tres preguntas independientes. Se puede elegir una dirección entera o armar una mezcla (por ejemplo, la superficie de A con los íconos monocromos de C).</p>
+    <div class="decide">
+      <div><b>¿Cuánta personalidad?</b> A conserva la identidad actual (azul, redondez) y la calma. B le da carácter propio con la serif y los neutros cálidos. C la vuelve herramienta: casi todo gris y un acento.</div>
+      <div><b>¿Qué pasa con el color de módulo?</b> Hoy cada módulo tiene su tinte. A lo deja solo en el ícono (tile gris). B lo apaga. C lo quita y reserva el color para estados (hecho, atrasado). Menos color = más premium, pero más dependencia del ícono y el texto.</div>
+      <div><b>¿Mascota, racha y celebración?</b> En las tres direcciones la mascota sale de saludos y cabeceras y queda, como mucho, en vacíos. La racha se mantiene como dato (número y semana), sin degradado naranja. La celebración de misión cambia de confeti a anillo + ✓ (A, C) o tipográfica (B).</div>
+      <div><b>Qué cuesta llevarlo al código.</b> A: tokens (bg, borde, radios, sombra), Button sin canto, fuente de títulos; una tarde. C: lo mismo más íconos monocromos y chips rectangulares. B: además cambia el primario (tinta), el segmentado por pestañas subrayadas y carga Fraunces; es la más larga.</div>
+      <div><b>Qué se mantiene igual.</b> Posición de todo, jerarquía de acciones (una primaria por pantalla), barra de pestañas con Inicio al centro, barra del pulgar en Agenda, línea de tiempo de la misión, textos y tamaños mínimos (≥ 13 px, táctil ≥ 44 px).</div>
+      <div><b>Siguiente paso sugerido.</b> Elegir dirección y variantes de movimiento; después, un PR que agregue el tema como tokens alternativos en <code>@helu/ui</code> y lo pruebe en Inicio y Agenda en el simulador antes de tocar el resto.</div>
+    </div>
+  </section>
+
+  <p class="foot">Exploración, no vigente: no cambia el sistema de diseño ni los mockups v2. Los selectores <code>[style*="…"]</code> de <code>premium.css</code> pisan estilos en línea de los mockups y son solo para explorar. Tipografías: Inter, Inter Tight y Fraunces desde Google Fonts.</p>
+</div>
+
+<script src="../../mockups/kit.js?v=35"></script>
+<script src="../../mockups/m1-acceso-inicio.js?v=37"></script>
+<script src="../../mockups/m2-agenda.js?v=35"></script>
+<script src="../../mockups/m3-misiones.js?v=71"></script>
+<script src="../../mockups/m4-documentos.js?v=36"></script>
+<script src="../../mockups/m12-agenda-foco.js?v=31"></script>
+<script src="premium.js?v=2"></script>
+<script>renderPremium()</script>
+</body>
+</html>

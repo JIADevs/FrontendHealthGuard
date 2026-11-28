@@ -420,3 +420,10 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:22px 0 -6px}
 /* A + C celebra sin confeti (decisión de la exploración): el Latido hace el ✓ */
 .dir-ac .conf{display:none}
+/* A + C sin la cruz del logo: queda solo «helu»; la mascota (Latido) es la que lleva la forma */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]{display:none!important}
+/* el saludo de Inicio alineaba la mascota al pie (estaba «parada»); el Latido va centrado con el mensaje */
+.dir-ac .row:has(> .lvw){align-items:center!important}
+/* demo «Mascota · Latido»: el mensaje entra solo cuando habla */
+.stage .mmsgcard{opacity:.35;transform:translateY(4px);transition:opacity .3s,transform .3s cubic-bezier(.2,0,0,1)}
+.stage .mmsgcard.on{opacity:1;transform:none}

@@ -24,7 +24,7 @@ const DIRS = [
     thesis: 'Lo que hay hoy en los mockups: Nunito 900, canto inferior de 3 px en tarjetas y botones, mascota en saludos y vacíos, un tinte de color por módulo y chips píldora. Es el punto de comparación, no una opción.',
     swatches: ['#F6F8FC', '#FFFFFF', '#E2E8F0', '#2563EB', '#F97316', '#22C55E'],
     spec: null, trade: null,
-    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4' },
+    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say' },
   },
   {
     id: 'a', cls: 'dir-a', k: 'Dirección A', title: 'Sereno',
@@ -41,7 +41,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'Sin el canto, el estado presionado necesita otra señal (escala u opacidad). Los tiles grises pierden el reconocimiento rápido por color: hay que confiar en el ícono y el texto.'],
       ['mot', 'Movimiento sugerido', 'Presionar: escala 0,97. Detalle: fundido + subir 10 px (280 ms). Hoja: resorte amortiguado sin rebote. Listas por grupos. Toma: el ✓ se dibuja. Celebración: anillo + ✓ + toast, sin confeti.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say' },
   },
   {
     id: 'b', cls: 'dir-b', k: 'Dirección B', title: 'Editorial',
@@ -58,7 +58,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La serif pide tamaños grandes: no sirve en filas ni metadatos (por eso H3 sigue en Inter). El primario negro quita al azul su papel de «acción» y obliga a redefinir el botón «Tomar» (verde) y el de racha. Es la dirección con más cambios en tokens y en la marca.'],
       ['mot', 'Movimiento sugerido', 'Presionar: opacidad 0,78, sin escala. Detalle: fundido + escala 0,97→1 (260 ms). Hoja: ease-out 320 ms, sin resorte. Listas: un solo fundido, sin escalonar. Toma: fundido cruzado del texto. Celebración: tipográfica, sin partículas.'],
     ],
-    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade' },
+    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say' },
   },
   {
     id: 'c', cls: 'dir-c', k: 'Dirección C', title: 'Preciso',
@@ -75,7 +75,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'Para el público de 30–65 el gris uniforme puede sentirse frío y las filas se parecen entre sí: hay que compensar con jerarquía tipográfica fuerte y buenos íconos. El borde de 1 px sobre blanco se pierde en pantallas con brillo bajo: validar en un teléfono real.'],
       ['mot', 'Movimiento sugerido', 'Todo más corto: presionar escala 0,97 en 100 ms; detalle deslizando desde la derecha (nativo) en 260 ms; hoja con resorte amortiguado rápido; listas sin escalonar; toma: solo cambia el color en 150 ms; celebración: anillo + ✓ en 600 ms; pestaña: fundido de 120 ms.'],
     ],
-    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade' },
+    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say' },
   },
   {
     id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
@@ -93,7 +93,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). Inter Display tiene que salir de un único componente de título de pantalla en `@helu/ui`; un uso fuera de lugar no rompe la familia, pero sí la jerarquía.'],
       ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'latido', tab: 'fade', mascot: 'say' },
   },
 ];
 
@@ -168,14 +168,15 @@ const DEMOS = [
   },
   {
     id: 'cele', title: 'Misión completada', q: '¿Funcionó?',
-    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'] },
-    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».' },
+    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'], latido: ['Latido: el latido se vuelve ✓', 'A + C · ≈ 500 ms'] },
+    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».', latido: 'La mascota de la A + C: da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras pasa a verde, y la misma línea del latido se dobla hasta formar el ✓. Celebra con el gesto propio del personaje, sin confeti.' },
     stage: (v) => {
       if (v === 'confetti') return `<div class="cele"><div style="position:absolute;inset:0">${conf(28, 300, 40, 11, 10)}</div>${mas(90, 'joy', true)}<div class="h2" style="font-size:20px">¡Misión completada!</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
+      if (v === 'latido') return `<div class="cele"><div class="mkw lvw" data-kind="beat" data-s="idle" data-z="92" style="width:104px;height:104px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
       if (v === 'ring') return `<div class="cele"><div style="position:relative;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-motivation-track,#E2E8F0)" stroke-width="7"/><circle class="ringfg" cx="48" cy="48" r="40" fill="none" stroke="var(--color-success-graphic)" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.3 1000" transform="rotate(-90 48 48)"/></svg><svg class="celeCheck" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:28px;top:28px"><path d="M20 6 9 17l-5-5"/></svg></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div><div class="ctoast">${tile('gr', 'trophy', 16, '').replace('class="tile', 'style="width:30px;height:30px;border-radius:9px" class="tile')}<span>Sumaste 40 puntos · Nivel 4</span></div>`;
       return `<div class="cele"><div class="ey celeSub" style="margin-bottom:-4px">MISIÓN · RESONANCIA DE RODILLA</div><div class="h1 celeTitle" style="font-size:28px;max-width:240px">Completada</div><div class="celeRule" style="height:2px;background:var(--tx)"></div><div class="sub celeSub">4 de 4 pasos · 12 días</div></div>`;
     },
-    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); },
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); const w = st.querySelector('.lvw'); if (w && window.setMk) { setMk(w, 'idle'); setTimeout(() => setMk(w, 'cele'), 200); } },
   },
   {
     id: 'tab', title: 'Cambiar de pestaña', q: '¿Dónde estoy?',
@@ -183,6 +184,13 @@ const DEMOS = [
     note: { rise4: 'El pequeño salto hace visible el cambio. Correcto, pero cada toque en la barra «mueve» la pantalla.', fade: 'Lo que hace iOS en sus pestañas: casi instantáneo, nada se desplaza. La pestaña activa de la barra basta como señal.', xfade: 'Las dos vistas se cruzan con una escala imperceptible. Suave; cuidado con que no se encimen contenidos de alturas distintas.' },
     stage: () => `<div class="tabA"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · Toma'), 'tight')}${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight')}</div><div class="tabB"><div class="h2" style="font-size:18px">Mochilas</div>${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="fakebar"><span></span><span class="tA on"></span><span style="width:34px;height:34px;border-radius:50%"></span><span class="tB"></span><span></span></div>`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); st.querySelector('.tA').classList.remove('on'); st.querySelector('.tB').classList.add('on'); setTimeout(() => { st.classList.remove('open'); st.querySelector('.tA').classList.add('on'); st.querySelector('.tB').classList.remove('on'); }, 1800); },
+  },
+  {
+    id: 'mascot', title: 'Mascota · Latido', q: '¿Quién me habla?',
+    vars: { idle: ['Reposo', 'respira · gestos al azar cada 3,5–8,5 s'], think: ['Pensando', 'continuo e irregular'], say: ['Mensaje', 'latido doble · ≈ 400 ms'], cele: ['Celebra', 'el latido se vuelve ✓ · ≈ 500 ms'] },
+    note: { idle: 'Casi quieta: el cuerpo respira y la línea late suave. Cada tanto, sin patrón, un latido más fuerte o una onda en el contorno.', think: 'Los latidos recorren la línea como en un monitor y el cuerpo se expande con una onda cada vez que uno pasa por el centro. Es el único estado que se repite; se detiene con movimiento reducido.', say: 'Late dos veces y el mensaje entra al lado. Es el gesto de una recomendación o de una respuesta de la IA.', cele: 'Latido fuerte, rebote y dos ondas mientras el cuerpo pasa a verde; la línea del latido se dobla hasta formar el ✓. Solo al completar una misión.' },
+    stage: () => `<div class="col center" style="gap:14px;margin:auto"><div class="mkw lvw" data-kind="beat" data-s="idle" data-z="92" style="width:104px;height:104px"></div>${card(`<div class="row g8"><div class="ey" style="margin:0">Recomendación</div></div><div class="mmsg" style="font-size:14px">Sube la orden de la resonancia antes del jueves.</div>`, 'tight mmsgcard', 'width:250px;gap:4px')}</div>`,
+    play(st) { const w = st.querySelector('.lvw'), v = st.dataset.v, msg = st.querySelector('.mmsgcard'); if (!w || !window.setMk) return; msg.classList.remove('on'); setMk(w, 'idle'); setTimeout(() => { setMk(w, v); if (v === 'say') msg.classList.add('on'); }, 200); if (v === 'say') setTimeout(() => setMk(w, 'idle'), 1600); },
   },
 ];
 
@@ -201,6 +209,7 @@ function renderLab() {
   const lab = document.getElementById('labgrid');
   lab.className = 'lab ' + d.cls;
   lab.innerHTML = DEMOS.map(demoCard).join('');
+  if (window.mountLive) mountLive(lab);
   // al entrar o cambiar de dirección, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
   setTimeout(() => lab.querySelectorAll('.demo').forEach(el => DEMOS.find(x => x.id === el.dataset.demo).play(el.querySelector('.stage'))), 250);
   lab.querySelectorAll('.demo').forEach(el => {
@@ -218,6 +227,7 @@ function renderLab() {
 }
 function renderLabBind(id) {
   const el = document.getElementById('demo-' + id);
+  if (window.mountLive) mountLive(el);
   const d = DEMOS.find(x => x.id === id);
   const st = el.querySelector('.stage');
   el.querySelector('.play').addEventListener('click', () => d.play(st));

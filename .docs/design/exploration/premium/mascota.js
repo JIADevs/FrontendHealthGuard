@@ -194,7 +194,13 @@ class LiveMark {
   }
 }
 let lvLast = 0;
-function lvLoop(ts) { const dt = Math.min(.05, lvLast ? (ts - lvLast) / 1000 : 0); lvLast = ts; for (const m of LIVE) if (m.vis) m.frame(dt); requestAnimationFrame(lvLoop); }
+function lvLoop(ts) {
+  const dt = Math.min(.05, lvLast ? (ts - lvLast) / 1000 : 0); lvLast = ts;
+  for (let i = LIVE.length - 1; i >= 0; i--) { const x = LIVE[i]; if (!x.w.isConnected) { LIVE.splice(i, 1); if (lvIO) lvIO.unobserve(x.w); continue; } if (x.vis) x.frame(dt); }
+  requestAnimationFrame(lvLoop);
+}
+/* monta un Latido (o cualquier forma) en cada .lvw que todavía no tenga motor; el laboratorio lo llama al redibujar */
+function mountLive(root) { (root || document).querySelectorAll('.lvw:not([data-live])').forEach(w => { w.dataset.live = '1'; const x = new LiveMark(w); LIVE.push(x); if (lvIO) lvIO.observe(w); }); }
 /* las marcas fuera de pantalla se pausan */
 const lvIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const m = LIVE.find(x => x.w === e.target); if (m) m.vis = e.isIntersecting; })) : null;
 
@@ -237,7 +243,7 @@ function lOpt(v) {
 function renderVivas() {
   const root = document.getElementById('vivas');
   root.innerHTML = LVARS.map(lOpt).join('');
-  root.querySelectorAll('.lvw').forEach(w => { const m = new LiveMark(w); LIVE.push(m); if (lvIO) lvIO.observe(w); });
+  mountLive(root);
   root.querySelectorAll('.mopt').forEach(art => {
     const big = art.querySelector('.mstage .mkw');
     art.querySelectorAll('.mstates button').forEach(b => b.addEventListener('click', () => {
@@ -248,6 +254,7 @@ function renderVivas() {
     setTimeout(() => playCtx(art), 600);
   });
   latidoInMockups();
+  mountLive(document.getElementById('labgrid')); /* el laboratorio se dibujó antes de que cargara este archivo */
   requestAnimationFrame(lvLoop);
 }
 
@@ -262,9 +269,9 @@ function latidoInMockups(root = document.getElementById('dir-ac')) {
     const z = +svg.getAttribute('width'), h = +svg.getAttribute('height'), st = POSE2STATE[svg.dataset.pose] || 'idle';
     const w = document.createElement('div');
     w.className = 'mkw lvw'; w.dataset.kind = 'beat'; w.dataset.z = Math.round(z * .9); w.dataset.s = st === 'say' ? 'idle' : st;
-    w.style.cssText = `width:${z}px;height:${h}px;flex:none`;
+    w.style.cssText = `width:${z}px;height:${z}px;flex:none`; /* caja cuadrada: el Latido es redondo (la mascota vieja era más alta que ancha) */
     svg.replaceWith(w);
-    const m = new LiveMark(w); LIVE.push(m); if (lvIO) lvIO.observe(w);
+    mountLive(w.parentElement);
     if (st === 'say' || st === 'cele') {
       const loop = () => { setMk(w, st); setTimeout(() => { if (st === 'say') setMk(w, 'idle'); }, 1400); setTimeout(loop, (st === 'cele' ? 6500 : 5000) + Math.random() * 3000); };
       setTimeout(loop, 700 + Math.random() * 1500);

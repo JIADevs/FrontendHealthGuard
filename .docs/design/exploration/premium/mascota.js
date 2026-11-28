@@ -177,17 +177,16 @@ const KINDS = {
      panza con degradado y sombra de contacto, ojos azul marino con dos reflejos, boca más fina, rubor difuso y brazos
      más finos con su propio sombreado. Se anima con el mismo motor. */
   prem: {
-    vb: '0 0 120 140', ratio: 140 / 120,
+    vb: '0 0 120 140', ratio: 140 / 120, calm: true, /* gestos en reposo cada 5–11 s */
     svg: () => { const u = 'pm' + (++PREM_ID); return `<defs>
-<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7AA7F7"/><stop offset=".55" stop-color="#2F62DE"/><stop offset="1" stop-color="#1A3FA6"/></linearGradient>
+<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C93E6"/><stop offset=".55" stop-color="#2A55C4"/><stop offset="1" stop-color="#18378C"/></linearGradient>
 <linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="0"><stop offset=".62" stop-color="#0B1E5B" stop-opacity="0"/><stop offset="1" stop-color="#0B1E5B" stop-opacity=".3"/></linearGradient>
-<radialGradient id="${u}s" cx=".3" cy=".2" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FB"/></linearGradient>
-<linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F62DE"/><stop offset="1" stop-color="#1A3FA6"/></linearGradient>
+<radialGradient id="${u}s" cx=".3" cy=".2" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EFFC"/><stop offset="1" stop-color="#C9D6F3"/></linearGradient>
+<linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A55C4"/><stop offset="1" stop-color="#18378C"/></linearGradient>
 <radialGradient id="${u}g"><stop offset="0" stop-color="#101828" stop-opacity=".22"/><stop offset="1" stop-color="#101828" stop-opacity="0"/></radialGradient>
-<radialGradient id="${u}c"><stop offset="0" stop-color="#F9A8D4" stop-opacity=".6"/><stop offset="1" stop-color="#F9A8D4" stop-opacity="0"/></radialGradient>
 <linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#15803D"/></linearGradient>
-</defs><ellipse class="sh" cx="60" cy="133" rx="34" ry="6" fill="url(#${u}g)"/><g class="bg"><path class="al" fill="none" stroke="url(#${u}a)" stroke-width="9" stroke-linecap="round"/><path class="ar" fill="none" stroke="url(#${u}a)" stroke-width="9" stroke-linecap="round"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}b)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}r)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}s)"/><rect x="24.5" y="16.5" width="71" height="111" rx="35.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><rect x="38" y="70.5" width="44" height="46" rx="20" fill="#0B1E5B" opacity=".16"/><rect x="38" y="68" width="44" height="46" rx="20" fill="url(#${u}w)"/><ellipse cx="44" cy="29" rx="9" ry="4.2" fill="#fff" opacity=".38" transform="rotate(-20 44 29)"/><g class="ey"><ellipse cx="48" cy="46" rx="5.4" ry="6.8" fill="#0F1B3D"/><ellipse cx="72" cy="46" rx="5.4" ry="6.8" fill="#0F1B3D"/><circle cx="49.9" cy="43.4" r="1.8" fill="#fff"/><circle cx="73.9" cy="43.4" r="1.8" fill="#fff"/><circle cx="46.5" cy="48.8" r=".9" fill="#fff" opacity=".6"/><circle cx="70.5" cy="48.8" r=".9" fill="#fff" opacity=".6"/></g><path class="ej" d="M42 48Q48 41 54 48M66 48Q72 41 78 48" stroke="#0F1B3D" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="58" rx="7.5" ry="4.6" fill="url(#${u}c)"/><ellipse cx="84" cy="58" rx="7.5" ry="4.6" fill="url(#${u}c)"/><path class="ms" d="M53.5 58Q60 63.5 66.5 58" stroke="#0F1B3D" stroke-width="2.6" fill="none" stroke-linecap="round"/><path class="mf" d="M54.5 60H65.5" stroke="#0F1B3D" stroke-width="2.6" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="60" rx="4.2" ry="3.4" fill="#0F1B3D"/><path class="mj" d="M51.5 57Q60 68 68.5 57Z" fill="#0F1B3D"/></g><g class="bdg"><circle r="11" fill="url(#${u}k)"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; },
+</defs><ellipse class="sh" cx="60" cy="133" rx="34" ry="6" fill="url(#${u}g)"/><g class="bg"><path class="al" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><path class="ar" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}b)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}r)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}s)"/><rect x="24.5" y="16.5" width="71" height="111" rx="35.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><rect x="38" y="69.5" width="44" height="46" rx="20" fill="#0B1E5B" opacity=".1"/><rect x="38" y="68" width="44" height="46" rx="20" fill="url(#${u}w)"/><ellipse cx="43" cy="28" rx="6.5" ry="3" fill="#fff" opacity=".26" transform="rotate(-20 43 28)"/><g class="ey"><ellipse cx="49" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><ellipse cx="71" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><circle cx="50.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/><circle cx="72.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/></g><path class="ej" d="M45 45.5Q49 41.5 53 45.5M67 45.5Q71 41.5 75 45.5" stroke="#0F1B3D" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="ms" d="M55.5 56.5Q60 59.5 64.5 56.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="mf" d="M55.5 57.5H64.5" stroke="#0F1B3D" stroke-width="2.2" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="57.5" rx="3" ry="2.2" fill="#0F1B3D"/><path class="mj" d="M53.5 55.5Q60 61.5 66.5 55.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><g class="bdg"><circle r="11" fill="url(#${u}k)"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; },
     ARMS: { happy: [30, 78, 14, 86, 18, 102, 90, 78, 106, 86, 102, 102], wave: [30, 78, 14, 86, 18, 102, 90, 76, 110, 64, 106, 40], point: [30, 78, 14, 86, 18, 102, 90, 78, 108, 76, 116, 66], joy: [30, 76, 10, 62, 14, 38, 90, 76, 110, 62, 106, 38], think: [30, 78, 14, 86, 18, 102, 90, 78, 104, 70, 86, 58] },
     init(m) {
       const S = m.sp; m.base = m.w.dataset.pose || 'happy';
@@ -201,24 +200,25 @@ const KINDS = {
     },
     enter(m, s) {
       const S = m.sp;
-      if (s === 'say') { S.hop.v -= 95; S.sc.v -= 1.2; m.waveUntil = m.t + .9; S.mo.t = 1; S.ms.t = 0; m.later(.6, () => { if (m.state === 'say') { S.mo.t = 0; S.ms.t = 1; } }); }
-      if (s === 'cele') { S.hop.v -= 120; S.bdg.t = 1; m.later(.45, () => { S.hop.v -= 95; }); }
+      if (s === 'say') { S.hop.v -= 50; S.sc.v -= .6; m.waveUntil = m.t + .7; S.mo.t = 1; S.ms.t = 0; m.later(.6, () => { if (m.state === 'say') { S.mo.t = 0; S.ms.t = 1; } }); }
+      if (s === 'cele') { S.hop.v -= 70; m.later(.15, () => { S.bdg.t = 1; }); } /* un solo salto, contenido */
       else S.bdg.t = 0;
     },
     fidget(m) {
       const S = m.sp, r = Math.random();
-      if (r < .3) S.hop.v -= 60;
-      else if (r < .55) { S.ex.v += (Math.random() - .5) * 40; S.ey.v -= Math.random() * 18; }
-      else if (r < .8) m.waveUntil = m.t + .6;
-      else S.tilt.v += (Math.random() < .5 ? -1 : 1) * 40;
+      /* gestos contenidos: mirar es lo más frecuente; saltar y saludar, lo menos */
+      if (r < .5) { S.ex.v += (Math.random() - .5) * 26; S.ey.v -= Math.random() * 10; }
+      else if (r < .75) S.tilt.v += (Math.random() < .5 ? -1 : 1) * 28;
+      else if (r < .9) S.hop.v -= 30;
+      else m.waveUntil = m.t + .5;
     },
     update(m, dt, s, t) {
       const S = m.sp, K = KINDS.prem;
       const pose = s === 'think' ? 'think' : s === 'cele' ? 'joy' : s === 'say' ? (m.base === 'point' ? 'point' : 'wave') : m.rest;
       const target = K.ARMS[pose];
       m.arm.forEach((a, i) => { a.t = target[i]; stepS(a, dt, 220, 20); });
-      if (t < m.waveUntil && !RM) { m.arm[10].x += Math.sin(t * 16) * 1.6; m.arm[11].x += Math.cos(t * 16) * 1.2; }
-      if (s === 'think') { S.ex.t = 3; S.ey.t = -3.5; S.tilt.t = -5 + 1.5 * Math.sin(1.1 * t); S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
+      if (t < m.waveUntil && !RM) { m.arm[10].x += Math.sin(t * 14) * 1; m.arm[11].x += Math.cos(t * 14) * .8; }
+      if (s === 'think') { S.ex.t = 2; S.ey.t = -2.2; S.tilt.t = -3.5 + 1 * Math.sin(1.1 * t); S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
       else { S.ex.t = 0; S.ey.t = 0; S.tilt.t = s === 'static' ? 0 : .8 * Math.sin(.7 * t + m.ph[0]); S.mf.t = 0; if (s !== 'say') { S.ms.t = s === 'cele' ? 0 : 1; S.mo.t = 0; } }
       S.mj.t = s === 'cele' ? 1 : 0; S.ej.t = s === 'cele' ? 1 : 0;
       if (s !== 'static' && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.5 + Math.random() * 3.5; }
@@ -230,7 +230,7 @@ const KINDS = {
       const A = m.arm.map(a => f2(a.x));
       m.e_al.setAttribute('d', `M${A[0]} ${A[1]}Q${A[2]} ${A[3]} ${A[4]} ${A[5]}`);
       m.e_ar.setAttribute('d', `M${A[6]} ${A[7]}Q${A[8]} ${A[9]} ${A[10]} ${A[11]}`);
-      m.e_ey.setAttribute('transform', `translate(${f2(S.ex.x)} ${f2(S.ey.x)}) translate(60 46) scale(1 ${Math.max(.05, S.blink.x).toFixed(3)}) translate(-60 -46)`);
+      m.e_ey.setAttribute('transform', `translate(${f2(S.ex.x)} ${f2(S.ey.x)}) translate(60 44) scale(1 ${Math.max(.05, S.blink.x).toFixed(3)}) translate(-60 -44)`);
       m.e_ey.setAttribute('opacity', clamp01(1 - S.ej.x).toFixed(3)); m.e_ej.setAttribute('opacity', clamp01(S.ej.x).toFixed(3));
       ['ms', 'mf', 'mo', 'mj'].forEach(k => m['e_' + k].setAttribute('opacity', clamp01(S[k].x).toFixed(3)));
       m.e_sh.setAttribute('rx', f2(34 * (1 + hop / 140))); m.e_sh.setAttribute('opacity', (1 + hop / 120).toFixed(3));
@@ -257,7 +257,7 @@ class LiveMark {
     if (key !== this.key) { this.key = key; this.state = s; this.timers = []; this.sp.col.t = s === 'cele' ? 1 : 0; this.kind.enter(this, s); }
     if (s !== 'static' && !RM) this.t += dt;
     this.timers = this.timers.filter(([at, fn]) => { if (this.t >= at) { fn(); return false; } return true; });
-    if (s === 'idle' && !RM && this.t > this.next) { this.kind.fidget(this); this.next = this.t + 3.5 + Math.random() * 5; }
+    if (s === 'idle' && !RM && this.t > this.next) { this.kind.fidget(this); this.next = this.t + (this.kind.calm ? 5 + Math.random() * 6 : 3.5 + Math.random() * 5); }
     stepS(this.sp.rot, dt); stepS(this.sp.sc, dt, 260, 16); stepS(this.sp.col, dt, 120, 22);
     this.kind.update(this, dt, s, this.t);
   }
@@ -285,11 +285,11 @@ const LVARS = [
     motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
     pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
     con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
-  { id: 'prem', group: 'Mascota actual · acabado premium', title: 'Mascota de Helu', rec: true,
-    meaning: 'La misma mascota que hoy tiene la app (Mascot.tsx): cápsula, panza, ojos con brillo, boca, mejillas, brazos y sus cinco poses. Cambia el acabado: volumen en lugar de un relleno plano, bordes y líneas más finos y detalles más sobrios.',
-    motion: 'En reposo respira, parpadea y, al azar, mira a un lado, da un saltito o saluda. Al pensar mira hacia arriba, inclina el cuerpo y pone la boca recta. Al hablar salta, abre la boca y saluda (o señala). Al celebrar levanta los brazos, entrecierra los ojos, salta dos veces y aparece un ✓ verde a su lado.',
-    pro: 'Conserva el personaje que la gente ya conoce y lo lleva a un acabado de ilustración cuidada: degradado vertical con sombra lateral, brillo suave de estudio, filo de luz de 1 px, panza con sombra de contacto, ojos azul marino con dos reflejos, boca de 2,6 (antes 3,5), rubor difuso en lugar de óvalos rosados y brazos de 9 (antes 12) con su propio sombreado.',
-    con: 'Es el único elemento con volumen en una interfaz plana (A + C): hay que mantenerlo en los lugares de la mascota (bienvenida, consejos, vacíos, celebración) para que no compita con los datos. En móvil el sombreado sale de degradados de react-native-svg, sin filtros, así que no pesa.' },
+  { id: 'prem', group: 'Mascota actual · acabado premium y sobrio', title: 'Mascota de Helu', rec: true,
+    meaning: 'La misma mascota que hoy tiene la app (Mascot.tsx): cápsula, panza, ojos, boca, brazos y sus cinco poses, con acabado de volumen y sin los rasgos de «bebé» que la hacían tierna: ojos más chicos y algo más altos con un solo reflejo, sin rubor, sonrisa leve, panza de menos contraste, azul más sobrio y brazos finos.',
+    motion: 'Contenida. En reposo respira, parpadea y, cada 5–11 s, mira a un lado o se inclina; rara vez da un saltito o saluda. Al pensar mira hacia arriba y pone la boca recta. Al hablar da un salto bajo y abre apenas la boca. Al celebrar da un solo salto, levanta los brazos, sonríe y aparece un ✓ verde a su lado.',
+    pro: 'Conserva el personaje que la gente ya conoce, pero se lee adulto: los rasgos que disparan «tierno» (ojos grandes y bajos con varios brillos, mejillas, boca abierta, saltos repetidos) se reducen o se quitan, y el acabado de volumen le da calidad de ilustración.',
+    con: 'Al quitarle ternura pierde algo de calidez; si se siente distante, el primer ajuste es devolverle una sonrisa un poco más marcada, no el rubor. Sigue siendo el único elemento con volumen en una interfaz plana.' },
   { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
     meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
     motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',

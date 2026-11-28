@@ -15,6 +15,8 @@ La sección «Mascota» deja la **Cápsula que se abre** y el **Latido** (un cue
 
 Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
 
+**Concepto de la mascota:** [`mascota-concepto.md`](./mascota-concepto.md). Define qué es, qué rol cumple, su personalidad, qué nunca hace y con qué criterios se elige la forma, con cinco decisiones a validar antes de seguir dibujando.
+
 ## Ver
 
 ```bash

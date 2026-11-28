@@ -93,7 +93,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). Inter Display tiene que salir de un único componente de título de pantalla en `@helu/ui`; un uso fuera de lugar no rompe la familia, pero sí la jerarquía.'],
       ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido', streak: 'heart' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido', streak: 'daily' },
   },
 ];
 
@@ -143,21 +143,16 @@ function lbFit(b) {
   t.textContent = orig; b.classList.remove('lb-measure');
   if (w) { b.style.minWidth = w + 'px'; b.dataset.fit = '1'; }
 }
-/* número de la racha que cambia como una hoja de calendario, en secuencia y sin superponerse:
-   1) el número viejo se levanta girando desde su borde de arriba hasta desaparecer (260 ms);
-   2) recién entonces baja el nuevo desde arriba y se asienta con un rebote mínimo (360 ms).
-   Nunca se ven los dos a la vez. Solo gira el número; «días» queda fijo. Con movimiento reducido, cambia sin animación. */
-function flipTo(el, txt) {
+/* número de la racha con giro vertical, como un cuentakilómetros (el patrón de iOS para números):
+   viejo y nuevo están apilados en una ventana del alto de una línea y suben juntos (260 ms), así nunca se enciman.
+   dir = -1 hace el giro al revés (cuando la racha se revierte). Con movimiento reducido, cambia sin animación. */
+function rollNum(el, txt, dir = 1) {
   const cur = el.dataset.cur || el.textContent.trim(), a = /^(\d+)(.*)$/.exec(cur), b = /^(\d+)(.*)$/.exec(txt);
-  (el._flipT || []).forEach(clearTimeout); el.dataset.cur = txt;
+  clearTimeout(el._rollT); el.dataset.cur = txt;
   if (!a || !b || a[1] === b[1] || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = txt; return; }
-  const o = a[1], nw = b[1], ph = o.length >= nw.length ? o : nw;
-  el.innerHTML = `<span class="flipn"><span class="fph">${ph}</span><span class="fpg fo-out">${o}</span></span>${b[2]}`;
-  const pg = el.querySelector('.fpg');
-  el._flipT = [
-    setTimeout(() => { pg.textContent = nw; pg.className = 'fpg fo-in'; }, 270),
-    setTimeout(() => { el.textContent = txt; }, 270 + 380),
-  ];
+  const [first, second] = dir > 0 ? [a[1], b[1]] : [b[1], a[1]];
+  el.innerHTML = `<span class="rolln"><span class="rcol ${dir > 0 ? 'up' : 'down'}"><span>${first}</span><span>${second}</span></span></span>${b[2]}`;
+  el._rollT = setTimeout(() => { el.textContent = txt; }, 300);
 }
 function lbSwap(el, txt) { el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 100); }
 function playButton(b, fail = false) {
@@ -166,6 +161,7 @@ function playButton(b, fail = false) {
   b.style.width = b.offsetWidth + 'px';
   b.classList.add('lb-press');
   const at = (ms, fn) => setTimeout(fn, ms);
+  if (b._onPress) b._onPress();
   at(110, () => { b.classList.remove('lb-press'); b.classList.add('lb-loading'); lbSwap(t, b.dataset.loading); if (line && window.setMk) setMk(line, 'think'); });
   at(1700, () => {
     if (fail) { b.classList.remove('lb-loading'); b.classList.add('lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); }
@@ -234,17 +230,27 @@ const DEMOS = [
   },
   {
     id: 'streak', title: 'Racha · se suma el día', q: '¿Funcionó?',
-    vars: { heart: ['Corazón con latido', 'A + C · ≈ 1 s'], flame: ['Llama', 'actual · crece con rebote'] },
-    note: { heart: 'Concepto A + C: la racha es «tu salud al día». Corazón premium: geometría precisa y simétrica, degradado tonal sutil entre tres rojos (sin brillo de caramelo, que lo vuelve emoji), filo de luz de 1 px, sombra suave y una línea de electrocardiograma blanca y fina. Al sumar la racha se comprime, late fuerte estirándose hacia arriba y suave, suelta un anillo con forma de corazón y seis partículas en tonos de rojo, y la línea se dibuja con un punto de luz que viaja por el trazo. En reposo, un latido leve cada tanto. Partículas e inclinación varían cada vez.', flame: 'Lo de hoy: la llama naranja crece con un rebote. Es el gesto de los juegos (tipo Duolingo) y el último naranja que quedaba en la A + C.' },
-    stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none">${v === 'heart' ? '<div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div>' : `<span class="stk-fl" style="display:grid">${flame(34)}</span>`}</div><div class="grow"><div class="stk-n" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">12 días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i === 0 ? 'var(--tx)' : i === 1 ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i === 0 ? 'background:#101828;border:2px solid #101828' : i === 1 ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i === 0 ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>`, '', 'gap:16px')}</div>`,
+    vars: { daily: ['Diaria', 'A + C · < 400 ms'], milestone: ['Hito (7 días)', 'A + C · animación completa'], fail: ['Si falla', 'vuelve atrás y avisa'], flame: ['Llama', 'actual'] },
+    note: {
+      daily: 'Umbral de Doherty y Von Restorff: al guardar el check-in la racha responde al instante (se guarda de fondo) con un solo gesto. El día de hoy se completa con ✓ en la semana (la señal principal: progreso visible, junto a lo que tocaste), el número sube con un giro vertical de 260 ms y el corazón da un solo latido. Todo termina antes de 400 ms.',
+      milestone: 'Regla pico-final: la animación grande se reserva para los hitos (7 días, 30 días, un récord nuevo), así es un pico de verdad y no se vuelve rutina. Se comprime, late fuerte y suave, suelta un anillo con forma de corazón y partículas, y la línea se dibuja con un punto de luz; el número y la semana se actualizan al instante igual que en la diaria.',
+      fail: 'Se ve el cambio al instante; si el servidor falla, el número vuelve con el giro al revés, el día se desmarca y se explica qué pasó y qué hacer. Nada queda en un estado falso.',
+      flame: 'Lo de hoy: la llama naranja crece con rebote. Ley de Jakob: los juegos usan este gesto; la A + C lo cambia por el corazón y un gesto diario más sobrio.',
+    },
+    stage: (v) => { const ms = v === 'milestone', start = ms ? 6 : 12, done = ms ? 6 : 1;
+      return `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none">${v === 'flame' ? `<span class="stk-fl" style="display:grid">${flame(34)}</span>` : '<div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div>'}</div><div class="grow"><div class="stk-n" data-start="${start}" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">${start} días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i < done ? 'var(--tx)' : i === done ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i < done ? 'background:#101828;border:2px solid #101828' : i === done ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i < done ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar tu check-in. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:16px')}</div>`; },
     play(st) {
-      const n = st.querySelector('.stk-n'), today = st.querySelectorAll('.stk-wk > .col > div')[1], h = st.querySelector('.lvw'), fl = st.querySelector('.stk-fl');
-      today.classList.remove('wk-done'); (n._flipT || []).forEach(clearTimeout); n.textContent = '12 días'; n.dataset.cur = '12 días';
-      (st._t || []).forEach(clearTimeout);
-      st._t = [
-        setTimeout(() => { if (h && window.setMk) setMk(h, 'cele'); if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); } }, 250),
-        setTimeout(() => { flipTo(n, '13 días'); today.classList.add('wk-done'); }, 250 + (h ? 1000 : 600)), /* primero la animación; después cambia el día */
-      ];
+      const v = st.dataset.v, n = st.querySelector('.stk-n'), start = +n.dataset.start, today = st.querySelectorAll('.stk-wk > .col > div')[v === 'milestone' ? 6 : 1];
+      const h = st.querySelector('.lvw'), fl = st.querySelector('.stk-fl'), err = st.querySelector('.lb-err');
+      (st._t || []).forEach(clearTimeout); clearTimeout(n._rollT);
+      n.textContent = start + ' días'; n.dataset.cur = n.textContent; today.classList.remove('wk-done'); if (err) err.classList.remove('on');
+      const up = () => { today.classList.add('wk-done'); rollNum(n, (start + 1) + ' días'); };
+      st._t = [setTimeout(() => {                                   /* «toque»: todo responde al mismo tiempo */
+        up();
+        if (h && window.setMk) setMk(h, v === 'milestone' ? 'cele' : 'say');
+        if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); }
+      }, 250)];
+      if (v === 'fail') st._t.push(setTimeout(() => { rollNum(n, start + ' días', -1); today.classList.remove('wk-done'); if (h && window.setMk) setMk(h, 'idle'); if (err) err.classList.add('on'); }, 1500));
     },
   },
   {

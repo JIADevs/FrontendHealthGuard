@@ -286,7 +286,8 @@ const KINDS = {
       m.parts = m.pts.map((el, i) => ({ el, ang: base + i * Math.PI / 3 + (Math.random() - .5) * .5, dist: 24 + Math.random() * 12, r: 1.4 + Math.random() * 1.2, col: C[i], p: 0 }));
     },
     enter(m, s) {
-      if (s !== 'cele') return;
+      if (s === 'say') { KINDS.heart.beat(m, 2.4); return; }   /* racha diaria: un solo latido, sin anillo ni partículas */
+      if (s !== 'cele') return;               /* «cele»: la animación completa, solo en los hitos */
       const S = m.sp, K = KINDS.heart;
       S.scx.v += 1.4; S.scy.v -= 2.2;                                   /* anticipación: se comprime */
       S.tilt.v += (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 30);
@@ -491,21 +492,26 @@ function heartInMockups(root = document.getElementById('dir-ac')) {
   });
 }
 function rollTo(el, txt) { el.classList.remove('roll'); void el.offsetWidth; el.textContent = txt; el.classList.add('roll'); }
+/* racha optimista (umbral de Doherty): al tocar, el día se marca, el número gira y el corazón late, todo a la vez y
+   en menos de 400 ms; el guardado sigue de fondo en el botón. En los hitos (7, 30 días o récord) el corazón hace la
+   animación completa. Al revertir, el número gira al revés y el día se desmarca. */
+const STREAK_MILESTONES = [7, 30];
 function streakUp(card, up = true) {
   const h = card.querySelector('.lvw[data-kind="heart"]');
-  const n = [...card.querySelectorAll('div')].find(d => /^\d+ días$/.test(d.textContent.trim()) && !d.children.length);
+  const n = card._stkN || (card._stkN = [...card.querySelectorAll('div')].find(d => /^\d+ días$/.test(d.textContent.trim()) && !d.children.length));
   const today = card.querySelector('.row.between > .col:nth-child(2) > div');
+  if (!n) return;
+  n.dataset.orig = n.dataset.orig || n.textContent.trim();
+  const base = parseInt(n.dataset.orig, 10), rec = parseInt((card.textContent.match(/Récord (\d+)/) || [])[1] || '0', 10);
   if (up) {
-    if (h) setMk(h, 'cele');
-    if (n) n.dataset.orig = n.dataset.orig || n.textContent.trim();
-    /* primero la animación del corazón (≈ 1 s); después cambia el día y se marca en la semana */
-    clearTimeout(card._stkT);
-    card._stkT = setTimeout(() => { if (n) flipTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); if (today) today.classList.add('wk-done'); }, 1000);
+    const next = base + 1, milestone = STREAK_MILESTONES.includes(next) || (rec && next > rec);
+    if (today) today.classList.add('wk-done');
+    rollNum(n, next + ' días');
+    if (h) setMk(h, milestone ? 'cele' : 'say');
   } else {
-    clearTimeout(card._stkT);
-    if (h) setMk(h, 'idle');
-    if (n && n.dataset.orig) flipTo(n, n.dataset.orig);
+    rollNum(n, base + ' días', -1);
     if (today) today.classList.remove('wk-done');
+    if (h) setMk(h, 'idle');
   }
 }
 function streakWire(root = document.getElementById('dir-ac')) {
@@ -513,14 +519,14 @@ function streakWire(root = document.getElementById('dir-ac')) {
   root.querySelectorAll('.lb').forEach(b => {
     if ((b.dataset.label || b.querySelector('.lb-t').textContent).trim() !== 'Hacer check-in de hoy') return;
     const card = b.closest('.card'); if (!card) return;
-    b._onDone = () => setTimeout(() => streakUp(card, true), 150);
+    b._onPress = () => streakUp(card, true);                    /* responde al tocar; el botón guarda de fondo */
     b._onReset = () => setTimeout(() => streakUp(card, false), 900);
   });
   /* «Racha sumada»: la racha ya se sumó; el corazón repite su latido cada tanto para mostrarlo */
   root.querySelectorAll('.pv').forEach(pv => {
     if (pv.querySelector('.cap').textContent !== 'Inicio · racha sumada') return;
     const h = pv.querySelector('.lvw[data-kind="heart"]'); if (!h) return;
-    const loop = () => { setMk(h, 'cele'); setTimeout(loop, 5500 + Math.random() * 2500); };
+    const loop = () => { setMk(h, 'say'); setTimeout(loop, 5500 + Math.random() * 2500); };
     setTimeout(loop, 900);
   });
 }

@@ -112,37 +112,59 @@ const KINDS = {
   },
 
   /* Latido: un cuerpo que respira (el movimiento de la Gota) atravesado por la línea de un electrocardiograma.
-     Al hablar late dos veces; al pensar, los latidos recorren la línea; al celebrar, el trazo deja lugar a un ✓. */
+     Al pensar, el cuerpo ondula más rápido, respira y se expande cada vez que un latido pasa por el centro.
+     Al celebrar, el cuerpo rebota, se vuelve verde y suelta ondas, y la misma línea del latido se transforma en el ✓. */
   beat: {
-    svg: () => `<g transform="translate(32 32)"><path class="bd"/><path class="ecg" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g><path class="ck" d="M26 32.5l4 4 8-9"/>`,
-    init(m) { m.sp.amp = spr(.022); m.sp.b1 = spr(0); m.sp.b2 = spr(0); m.sp.eo = spr(1); m.bd = m.el.querySelector('.bd'); m.ecg = m.el.querySelector('.ecg'); m.base = circlePts(22, 8); m.scan = -24; },
+    svg: () => `<g transform="translate(32 32)"><circle class="rp" fill="none" stroke-width="1.8"/><circle class="rp" fill="none" stroke-width="1.8"/><path class="bd"/><path class="ecg" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+    init(m) {
+      m.sp.amp = spr(.022); m.sp.b1 = spr(0); m.sp.b2 = spr(0); m.sp.mo = spr(0); m.sp.sw = spr(3.2);
+      m.bd = m.el.querySelector('.bd'); m.ecg = m.el.querySelector('.ecg'); m.rps = [...m.el.querySelectorAll('.rp')];
+      m.base = circlePts(22, 8); m.scan = -24; m.rip = [-1, -1];
+      /* el ✓ como recorrido A → B → C, muestreado por longitud con la misma cantidad de puntos que la línea del latido */
+      const A = [-9, .5], B = [-3, 6.5], C = [10, -7.5], l1 = Math.hypot(B[0] - A[0], B[1] - A[1]), l2 = Math.hypot(C[0] - B[0], C[1] - B[1]);
+      m.NP = 61; m.ck = [...Array(m.NP)].map((_, i) => { const d = i / (m.NP - 1) * (l1 + l2); if (d <= l1) { const u = d / l1; return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]; } const u = (d - l1) / l2; return [B[0] + (C[0] - B[0]) * u, B[1] + (C[1] - B[1]) * u]; });
+    },
+    ripple(m, strong) { const i = m.rip[0] < 0 || (m.rip[1] >= 0 && m.rip[0] > m.rip[1]) ? 0 : 1; m.rip[i] = 0; m.ripS = strong ? 1 : .45; },
     enter(m, s) {
       const S = m.sp;
       if (s === 'say') { S.b1.v += 9; S.sc.v += 2.2; m.later(.2, () => { S.b2.v += 7; S.sc.v += 1.6; }); }
-      if (s === 'cele') { S.b1.v += 9; S.eo.t = 0; S.sc.v += 1.6; } else S.eo.t = 1;
+      if (s === 'cele') {
+        S.b1.v += 10; S.sc.v += 3.4; S.amp.v += .9; KINDS.beat.ripple(m, true);
+        m.later(.22, () => { S.mo.t = 1; S.sw.t = 3.8; S.sc.v -= 1.4; });
+        m.later(.42, () => { KINDS.beat.ripple(m, true); S.amp.v += .4; });
+      } else { S.mo.t = 0; S.sw.t = 3.2; }
     },
     fidget(m) { const S = m.sp, r = Math.random(); if (r < .5) S.b1.v += 4 + Math.random() * 3; else if (r < .8) S.amp.v += .3; else S.sc.v += 1; },
     update(m, dt, s, t) {
-      const S = m.sp;
-      S.amp.t = s === 'think' ? .05 : s === 'static' ? 0 : .022;
-      S.b1.t = 0; S.b2.t = 0; S.sc.t = 1;
-      ['amp', 'eo'].forEach(k => stepS(S[k], dt));
-      stepS(S.b1, dt, 260, 14); stepS(S.b2, dt, 260, 14);
-      const sy = S.sc.x, sx = 2 - sy, think = s === 'think';
-      m.bd.setAttribute('d', organic(m, m.base, S.amp.x, think ? 2 : 1, t, sx, sy));
-      m.bd.setAttribute('fill', mix(m.cB, m.cG, S.col.x));
-      /* complejo P-QRS-T simplificado: y positivo es hacia abajo */
+      const S = m.sp, think = s === 'think', cele = s === 'cele';
+      S.amp.t = think ? .09 : cele ? .045 : s === 'static' ? 0 : .022;
+      S.b1.t = 0; S.b2.t = 0;
+      S.sc.t = think ? 1 + .035 * Math.sin(3.1 * t + m.ph[4]) : 1;
+      stepS(S.amp, dt); stepS(S.b1, dt, 260, 14); stepS(S.b2, dt, 260, 14); stepS(S.mo, dt, 150, 15); stepS(S.sw, dt);
+      if (think) {
+        const prev = m.scan;
+        m.scan += (26 + 12 * Math.sin(1.3 * t + m.ph[2])) * dt;
+        if (prev < 0 && m.scan >= 0) { S.sc.v += 1.5; KINDS.beat.ripple(m, false); } /* el cuerpo se expande cuando el latido pasa por el centro */
+        if (m.scan > 24) m.scan = -24;
+      }
+      const sy = S.sc.x, sx = 2 - sy, col = mix(m.cB, m.cG, S.col.x);
+      m.bd.setAttribute('d', organic(m, m.base, S.amp.x, think ? 2.8 : cele ? 2 : 1, t, sx, sy));
+      m.bd.setAttribute('fill', col);
+      /* ondas que salen del cuerpo */
+      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .8 > 1 ? -1 : p + dt / .8);
+      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 12 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (m.ripS || .45) * (1 - p)).toFixed(3)); });
+      /* línea del latido (complejo P-QRS-T simplificado; y positivo es hacia abajo) */
       const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
-      if (think) { m.scan += (26 + 12 * Math.sin(1.3 * t + m.ph[2])) * dt; if (m.scan > 24) m.scan = -24; }
-      const c = think ? m.scan : -2.5, a = think ? 1.05 : s === 'static' ? 1.1 : .95 + .6 * (S.b1.x + S.b2.x); /* el latido tiene que leerse hasta a 16 px */
-      let d = '';
-      /* muestras parejas + los vértices exactos del latido (si no, el pico cae entre dos muestras y se dibuja más bajo) */
-      const xs = [];
-      for (let x = -15; x <= 15.01; x += .75) xs.push(x);
-      [-.45, -.2, 0, .25, .45].forEach(u => { const x = c + 6 * u; if (x > -15 && x < 15) xs.push(x); });
-      xs.sort((p, q) => p - q).forEach(x => { const y = Math.max(-15, Math.min(9, a * qrs((x - c) / 6))); d += (d ? 'L' : 'M') + f2(x * sx) + ' ' + f2(y * sy); });
+      const c = think ? m.scan : -2.5, a = think ? 1.05 : s === 'static' ? 1.1 : .95 + .6 * (S.b1.x + S.b2.x);
+      /* misma cantidad de puntos que el ✓: la línea se transforma punto por punto (mo = 0 latido, 1 ✓) */
+      const mo = S.mo.x; let d = '';
+      for (let i = 0; i < m.NP; i++) {
+        const x = -15 + 30 * i / (m.NP - 1), y = Math.max(-15, Math.min(9, a * qrs((x - c) / 6)));
+        const px = x + (m.ck[i][0] - x) * mo, py = y + (m.ck[i][1] - y) * mo;
+        d += (i ? 'L' : 'M') + f2(px * sx) + ' ' + f2(py * sy);
+      }
       m.ecg.setAttribute('d', d);
-      m.ecg.setAttribute('opacity', clamp01(S.eo.x).toFixed(3));
+      m.ecg.setAttribute('stroke-width', S.sw.x.toFixed(2));
     },
   },
 
@@ -246,9 +268,9 @@ const LVARS = [
     motion: 'En reposo se balancea apenas y a veces da un saltito o se entreabre. Al pensar gira y sus mitades respiran. Al hablar se abre y aparece un punto entre las mitades: el mensaje. Al celebrar se abre del todo y deja ver el ✓.',
     pro: 'La animación cuenta una historia propia (abrir y entregar) que ninguna otra marca usa.',
     con: 'Es la más literal: una pastilla puede reforzar «app de medicamentos» y achicar la idea de Helu (documentos, citas, misiones).' },
-  { id: 'beat', group: 'Medicina', title: 'Latido', rec: true,
+  { id: 'beat', group: 'Elegida', title: 'Latido', rec: true,
     meaning: 'El signo vital por excelencia: la línea del latido. Helu cuida que tu salud esté al día: tus tomas, tus citas, tus resultados.',
-    motion: 'El cuerpo respira y ondula como la Gota que te gustó, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor. Al hablar late dos veces. Al celebrar el trazo se apaga y aparece el ✓.',
+    motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
     pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
     con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
   { id: 'steth', group: 'Medicina', title: 'Estetoscopio',

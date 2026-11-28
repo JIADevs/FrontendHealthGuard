@@ -105,7 +105,7 @@ function dirBlock(d) {
   const phones = SCREENS.concat(d.extra || []).map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
   return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
     <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
-    ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Mascota en los mockups</span><button type="button" data-mk="beat" class="on">Latido</button><button type="button" data-mk="charm">Cápsula con carácter</button></div>' : ''}
+    ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Mascota en los mockups</span><button type="button" data-mk="beat" class="on">Latido</button><button type="button" data-mk="prem">Mascota premium</button></div>' : ''}
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
     ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
     ${trade}

@@ -159,7 +159,9 @@ const KINDS = {
       /* misma cantidad de puntos que el ✓: la línea se transforma punto por punto (mo = 0 latido, 1 ✓) */
       const mo = S.mo.x; let d = '';
       for (let i = 0; i < m.NP; i++) {
-        const x = -15 + 30 * i / (m.NP - 1), y = Math.max(-15, Math.min(9, a * qrs((x - c) / 6)));
+        /* al pensar van dos latidos separados 24 px: siempre hay uno a la vista (una raya plana en un círculo se lee como «prohibido») */
+        const x = -15 + 30 * i / (m.NP - 1), c2 = c < 0 ? c + 24 : c - 24;
+        const y = Math.max(-15, Math.min(9, a * (qrs((x - c) / 6) + (think ? qrs((x - c2) / 6) : 0))));
         const px = x + (m.ck[i][0] - x) * mo, py = y + (m.ck[i][1] - y) * mo;
         d += (i ? 'L' : 'M') + f2(px * sx) + ' ' + f2(py * sy);
       }
@@ -168,71 +170,6 @@ const KINDS = {
     },
   },
 
-  /* Estetoscopio: la herramienta para escuchar. La campana se balancea como un péndulo; al pensar escucha (ondas). */
-  steth: {
-    svg: () => `<g class="sg"><circle class="rp" fill="none" stroke-width="1.6"/><circle class="rp" fill="none" stroke-width="1.6"/><path class="yk" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M20 8V18Q20 29 32 29Q44 29 44 18V8"/><circle class="ep" cx="20" cy="7" r="2.6"/><circle class="ep" cx="44" cy="7" r="2.6"/><path class="tb" fill="none" stroke-width="4.5" stroke-linecap="round"/><g class="cp"><circle class="cpb" r="8"/><circle r="3.6" fill="none" stroke="#fff" stroke-width="2" opacity=".55" class="cpi"/><path class="ck" d="M-3.6 .3l2.4 2.4 4.8-5.2" style="stroke-width:2.4"/></g></g>`,
-    init(m) {
-      m.sp.sw = spr(0); m.sp.cs = spr(1); m.sp.hop = spr(0);
-      m.sg = m.el.querySelector('.sg'); m.yk = m.el.querySelector('.yk'); m.eps = [...m.el.querySelectorAll('.ep')]; m.tb = m.el.querySelector('.tb');
-      m.cp = m.el.querySelector('.cp'); m.cpb = m.el.querySelector('.cpb'); m.cpi = m.el.querySelector('.cpi'); m.rps = [...m.el.querySelectorAll('.rp')];
-      m.rip = [-1, -1]; m.nextRip = 0;
-    },
-    ripple(m) { const i = m.rip[0] < 0 || m.rip[0] > m.rip[1] ? 0 : 1; m.rip[i] = 0; },
-    enter(m, s) {
-      const S = m.sp;
-      if (s === 'say') { S.cs.v += 3; m.later(.2, () => { S.cs.v += 2; }); KINDS.steth.ripple(m); S.sw.v += (Math.random() < .5 ? -1 : 1) * 60; }
-      if (s === 'cele') { S.cs.v += 2.4; S.sw.t = 0; S.hop.v -= 30; }
-    },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .5) S.sw.v += (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 60); else if (r < .8) S.hop.v -= 26; else KINDS.steth.ripple(m); },
-    update(m, dt, s, t) {
-      const S = m.sp, think = s === 'think';
-      S.sw.t = think ? 10 * Math.sin(1.4 * t + m.ph[0]) : s === 'static' ? 0 : 4 * Math.sin(.7 * t + m.ph[1]);
-      S.cs.t = 1;
-      stepS(S.sw, dt, 60, 4); stepS(S.cs, dt, 260, 14); stepS(S.hop, dt);
-      if (think && t > m.nextRip) { KINDS.steth.ripple(m); m.nextRip = t + .9; }
-      const a = S.sw.x * Math.PI / 180, dx = Math.sin(a), dy = Math.cos(a), cx = 32 + 21 * dx, cy = 29 + 21 * dy;
-      m.sg.setAttribute('transform', `translate(0 ${f2(S.hop.x)})`);
-      m.tb.setAttribute('d', `M32 29Q32 40 ${f2(cx - 8 * dx)} ${f2(cy - 8 * dy)}`);
-      m.cp.setAttribute('transform', `translate(${f2(cx)} ${f2(cy)}) scale(${S.cs.x.toFixed(3)})`);
-      const col = mix(m.cB, m.cG, S.col.x);
-      m.yk.setAttribute('stroke', col); m.tb.setAttribute('stroke', col); m.cpb.setAttribute('fill', col); m.eps.forEach(e => e.setAttribute('fill', col));
-      m.cpi.setAttribute('opacity', (.55 * (1 - clamp01(S.col.x))).toFixed(3));
-      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .9 > 1 ? -1 : p + dt / .9);
-      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('cx', f2(cx)); c.setAttribute('cy', f2(cy)); c.setAttribute('r', f2(8 + 11 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (1 - p)).toFixed(3)); });
-    },
-  },
-
-  /* Historia clínica: tu expediente, ordenado, con la cruz del cuidado en el encabezado. Al pensar, una franja de luz lo lee. */
-  chart: {
-    svg: () => `<g transform="translate(32 32)"><g class="dg"><rect class="dc" x="-17" y="-22" width="34" height="44" rx="7"/><rect class="scan" x="-17" width="34" height="6" rx="3" fill="#fff"/><rect x="-12" y="-16" width="9" height="9" rx="2.5" fill="#fff" class="hb"/><rect class="pls" x="-10.3" y="-12.3" width="5.6" height="1.6" rx=".8"/><rect class="pls" x="-8.3" y="-14.3" width="1.6" height="5.6" rx=".8"/><rect class="tt" x="0" y="-13" width="10" height="3" rx="1.5" fill="#fff" opacity=".55"/>${[0, 1, 2].map(i => `<rect class="ln" x="-11" y="${-1 + i * 6.5}" height="3" rx="1.5" fill="#fff"/>`).join('')}</g></g><path class="ck" d="M27 33l3.5 3.5 6.5-7.5"/>`,
-    init(m) {
-      m.sp.rot = spr(-3); m.sp.hop = spr(0); m.sp.lo = spr(1); m.W = [22, 18, 12]; m.lw = m.W.map(w => spr(w));
-      m.dg = m.el.querySelector('.dg'); m.dc = m.el.querySelector('.dc'); m.lns = [...m.el.querySelectorAll('.ln')]; m.scanEl = m.el.querySelector('.scan');
-      m.pls = [...m.el.querySelectorAll('.pls')]; m.hb = m.el.querySelector('.hb'); m.tt = m.el.querySelector('.tt'); m.sy = -30;
-    },
-    enter(m, s) {
-      const S = m.sp;
-      if (s === 'say') { S.hop.v -= 34; m.lw[0].v += 60; S.rot.v += (Math.random() < .5 ? -1 : 1) * 50; }
-      if (s === 'cele') { S.lo.t = 0; S.hop.v -= 30; S.rot.t = 0; } else S.lo.t = 1;
-    },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .4) S.rot.v += (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 40); else if (r < .7) S.hop.v -= 26; else { const l = m.lw[Math.floor(Math.random() * 3)]; l.v += 40; } },
-    update(m, dt, s, t) {
-      const S = m.sp, think = s === 'think';
-      if (s !== 'cele') S.rot.t = s === 'static' ? -3 : -3 + 2 * Math.sin(.6 * t + m.ph[0]);
-      stepS(S.hop, dt); stepS(S.lo, dt, 140, 18);
-      m.lw.forEach((l, i) => { l.t = m.W[i]; stepS(l, dt, 200, 12); });
-      if (think) { m.sy += (22 + 10 * Math.sin(1.2 * t + m.ph[1])) * dt; if (m.sy > 16) m.sy = -18; } else m.sy = -30;
-      m.dg.setAttribute('transform', `translate(0 ${f2(S.hop.x)}) rotate(${f2(S.rot.x)})`);
-      const col = mix(m.cB, m.cG, S.col.x), lo = clamp01(S.lo.x);
-      m.dc.setAttribute('fill', col); m.pls.forEach(p => { p.setAttribute('fill', col); p.setAttribute('opacity', lo.toFixed(3)); });
-      m.hb.setAttribute('opacity', (.92 * lo).toFixed(3)); m.tt.setAttribute('opacity', (.55 * lo).toFixed(3));
-      m.lns.forEach((ln, i) => {
-        const y = -1 + i * 6.5, lit = think ? clamp01(1 - Math.abs(m.sy + 3 - y) / 7) : 0;
-        ln.setAttribute('width', f2(Math.max(2, m.lw[i].x))); ln.setAttribute('opacity', ((.55 + .45 * lit) * lo).toFixed(3));
-      });
-      m.scanEl.setAttribute('y', f2(m.sy)); m.scanEl.setAttribute('opacity', think ? '.16' : '0');
-    },
-  },
 };
 
 class LiveMark {
@@ -273,16 +210,6 @@ const LVARS = [
     motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
     pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
     con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
-  { id: 'steth', group: 'Medicina', title: 'Estetoscopio',
-    meaning: 'La herramienta del médico para escuchar. Helu te escucha y te acompaña: lee tus documentos, sigue tus tratamientos y te avisa lo que viene.',
-    motion: 'La campana se balancea como un péndulo y, cada tanto, algo la empuja. Al pensar se balancea lento y emite ondas, como si escuchara. Al hablar golpea dos veces y suelta una onda. Al celebrar la campana se vuelve verde con ✓.',
-    pro: 'El símbolo de la atención médica más reconocible, y su gesto (escuchar) es justo lo que hace Helu al leer un documento o recomendar el siguiente paso.',
-    con: 'Es la forma más compleja: a 16 px el tubo se vuelve fino. Y es el símbolo del médico, no del paciente: Helu podría leerse como «un doctor» en lugar de tu acompañante.' },
-  { id: 'chart', group: 'Medicina', title: 'Historia clínica',
-    meaning: 'Tu expediente médico, ordenado: el corazón de Helu (órdenes, resultados, autorizaciones), con la cruz del cuidado en el encabezado.',
-    motion: 'Se inclina apenas y a veces se levanta o acomoda un renglón. Al pensar, una franja de luz lo recorre y los renglones se encienden a su paso, como al leer. Al hablar se levanta y resalta un renglón. Al celebrar los renglones se ordenan y aparece el ✓.',
-    pro: 'Es la que más se parece a lo que Helu hace todos los días; su «pensando» es literalmente la IA leyendo un documento.',
-    con: 'Un documento se siente más ícono que compañía, y es la menos «medicina» en lo emocional.' },
   { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
     meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
     motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',
@@ -320,5 +247,28 @@ function renderVivas() {
     art.querySelector('.mplay').addEventListener('click', () => playCtx(art));
     setTimeout(() => playCtx(art), 600);
   });
+  latidoInMockups();
   requestAnimationFrame(lvLoop);
+}
+
+/* ═════ Latido en los mockups A + C ═════
+   Cada mascota de las pantallas (svg.mascot, con data-pose que agrega index.html) se reemplaza por el Latido vivo,
+   en el mismo lugar y con el mismo tamaño. El estado sale de la pose: saludo y consejo hablan, alegría y celebración
+   celebran, la pensativa piensa y la feliz queda en reposo. Los que hablan o celebran repiten el gesto cada tanto. */
+const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', joy: 'cele', cele: 'cele' };
+function latidoInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  root.querySelectorAll('svg.mascot').forEach(svg => {
+    const z = +svg.getAttribute('width'), h = +svg.getAttribute('height'), st = POSE2STATE[svg.dataset.pose] || 'idle';
+    const w = document.createElement('div');
+    w.className = 'mkw lvw'; w.dataset.kind = 'beat'; w.dataset.z = Math.round(z * .9); w.dataset.s = st === 'say' ? 'idle' : st;
+    w.style.cssText = `width:${z}px;height:${h}px;flex:none`;
+    svg.replaceWith(w);
+    const m = new LiveMark(w); LIVE.push(m); if (lvIO) lvIO.observe(w);
+    if (st === 'say' || st === 'cele') {
+      const loop = () => { setMk(w, st); setTimeout(() => { if (st === 'say') setMk(w, 'idle'); }, 1400); setTimeout(loop, (st === 'cele' ? 6500 : 5000) + Math.random() * 3000); };
+      setTimeout(loop, 700 + Math.random() * 1500);
+    }
+  });
+  if (typeof fitPhones === 'function') fitPhones(); /* el Latido ocupa el lugar que la mascota oculta liberaba: volver a medir los teléfonos */
 }

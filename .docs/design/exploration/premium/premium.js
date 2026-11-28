@@ -79,6 +79,7 @@ const DIRS = [
   },
   {
     id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
+    row2: { title: 'Con el Latido: donde hoy aparece la mascota', screens: [['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
     thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido. Excepción: en la Agenda (lista del día y hoja del mes), donde conviven varios módulos, el trazo del ícono recupera su color. Tipografía: una sola familia, Inter, con Inter Display en los títulos de pantalla y los números grandes (Fraunces se comparó y se descartó).',
     swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
     spec: [
@@ -105,6 +106,7 @@ function dirBlock(d) {
   return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
     <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
+    ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
     ${trade}
   </article>`;
 }

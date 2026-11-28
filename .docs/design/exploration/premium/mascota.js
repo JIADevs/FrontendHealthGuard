@@ -77,7 +77,7 @@ function playCtx(art) {
   const at = (ms, fn) => T.push(setTimeout(fn, ms));
   (art._t || []).forEach(clearTimeout);
   const a = art.querySelector('.ctxA'), b = art.querySelector('.ctxB'), c = art.querySelector('.ctxC');
-  [a, b, c].forEach(x => { x.classList.remove('enter', 'on', 'done'); void x.offsetWidth; });
+  [a, b, c].filter(Boolean).forEach(x => { x.classList.remove('enter', 'on', 'done'); void x.offsetWidth; });
   // A · recomendación: entra la marca, habla y aparece el mensaje
   a.classList.add('enter'); setMk(a.querySelector('.mkw'), 'idle');
   at(260, () => { setMk(a.querySelector('.mkw'), 'say'); a.classList.add('on'); });
@@ -87,8 +87,10 @@ function playCtx(art) {
   at(2200, () => { b.classList.add('done'); setMk(b.querySelector('.mkw'), 'say'); });
   at(3400, () => setMk(b.querySelector('.mkw'), 'idle'));
   // C · vacío: entra en reposo con el texto
-  at(120, () => { c.classList.add('enter'); setMk(c.querySelector('.mkw'), 'idle'); });
-  at(300, () => c.classList.add('on'));
+  if (c) {
+    at(120, () => { c.classList.add('enter'); setMk(c.querySelector('.mkw'), 'idle'); });
+    at(300, () => c.classList.add('on'));
+  }
   art._t = T;
 }
 
@@ -105,5 +107,55 @@ function renderMascota() {
     }));
     art.querySelector('.mplay').addEventListener('click', () => playCtx(art));
     setTimeout(() => playCtx(art), 400);
+  });
+}
+
+/* ═════ Variantes de Destello (2026-11-27) ═════ */
+const CK = (d = 'M27 32.5l3.5 3.5 6.5-7.5', w = 3) => `<path class="ck" d="${d}" style="stroke-width:${w}"/>`;
+Object.assign(MK, {
+  soft: z => `<svg class="mk mk-soft" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true"><g class="spin"><rect class="arm" x="24" y="8" width="16" height="48" rx="8"/><rect class="arm" x="8" y="24" width="48" height="16" rx="8"/></g>${CK()}</svg>`,
+  cross: z => `<svg class="mk mk-cross" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true"><g class="hz"><rect x="8" y="24" width="48" height="16" rx="8"/></g><g class="vg"><path class="vt" d="M24 32V16a8 8 0 0 1 16 0v16z"/><path class="vb" d="M24 32v16a8 8 0 0 0 16 0V32z"/></g>${CK()}</svg>`,
+  mods: z => { const P = [['c', 25, 25, 0, 0], ['a t1', 25, 7, 0, -3], ['a t2', 43, 25, 3, 0], ['a t3', 25, 43, 0, 3], ['a t4', 7, 25, -3, 0]]; return `<svg class="mk mk-mod" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true">${P.map(([k, x, y, dx, dy]) => `<rect class="md ${k}" x="${x}" y="${y}" width="14" height="14" rx="4.5" style="--dx:${dx}px;--dy:${dy}px"/>`).join('')}${CK('M28.4 32.3l2.6 2.6 4.6-5.2', 2.6)}</svg>`; },
+  quatre: z => { const P = [[32, 20, 0, -3], [44, 32, 3, 0], [32, 44, 0, 3], [20, 32, -3, 0]]; return `<svg class="mk mk-quatre" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true"><g class="spin">${P.map(([x, y, dx, dy]) => `<circle class="lf" cx="${x}" cy="${y}" r="12.5" style="--dx:${dx}px;--dy:${dy}px"/>`).join('')}</g>${CK()}</svg>`; },
+  seal: z => `<svg class="mk mk-seal" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true"><rect class="sealbg" x="6" y="6" width="52" height="52" rx="16"/><g transform="translate(32 32)"><g class="spin">${[0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><rect class="pw" x="-3.5" y="-17" width="7" height="11" rx="3.5"/></g>`).join('')}</g></g>${CK()}</svg>`,
+});
+
+const DVARS = [
+  { id: 'spark', title: 'Destello (original)', ref: true, desc: 'Cuatro cápsulas separadas, con hueco al centro.', pro: 'Liviana y se lee como asistente.', con: 'Separada puede parecer el ícono de «mover» o un indicador de carga; a 16 px se vuelve cuatro puntos.' },
+  { id: 'cross', title: 'Cápsulas cruzadas', rec: true, desc: 'Dos cápsulas superpuestas: una vertical en dos tonos, como un medicamento, y una horizontal translúcida detrás. Al pensar, la horizontal gira como un giroscopio; al hablar, da media vuelta.', pro: 'La más propia de Helu: medicamento y cruz en una sola forma. Da profundidad sin degradados, y su «pensando» no se confunde con un indicador de carga.', con: 'Los dos tonos y la transparencia piden cuidado en modo oscuro y a 16 px.' },
+  { id: 'soft', title: 'Cruz suave', desc: 'Una sola cruz de brazos redondeados, sin huecos: el «+» del logo con volumen. Al hablar gira 45° hasta ser una × y vuelve.', pro: 'La más reconocible como Helu y la más legible a 16 px.', con: 'Una cruz llena se acerca al símbolo de farmacia o de primeros auxilios: es la más genérica.' },
+  { id: 'seal', title: 'Sello', desc: 'La cruz de cápsulas en blanco, dentro del cuadrado azul del ícono de la app. Es el logo animado.', pro: 'Máxima coherencia de marca; se ve bien sobre cualquier fondo y a cualquier tamaño.', con: 'Es un ícono más que un personaje: como «quien habla» transmite menos compañía.' },
+  { id: 'mods', title: 'Módulos', desc: 'La cruz armada con cinco cuadrados redondeados. Al pensar, los brazos se encienden en orden, como pasos.', pro: 'Encaja con lo «preciso» de A + C y con los pasos de Misiones.', con: 'Puede leerse como píxeles o como un juego de bloques; es la más fría.' },
+  { id: 'quatre', title: 'Trébol', desc: 'Cuatro círculos translúcidos que se superponen en cruz; donde se cruzan, el azul se intensifica.', pro: 'La más cálida y orgánica, con un brillo sutil sin degradados.', con: 'Se parece a una flor o a un trébol de la suerte: es la más cercana a lo tierno.' },
+];
+
+function dOpt(v) {
+  const mk = MK[v.id];
+  return `<article class="mopt ${v.rec ? 'rec' : ''}" id="dv-${v.id}" data-m="${v.id}">
+  <div class="mh"><div style="flex:1;min-width:0"><div class="k">${v.ref ? 'Referencia' : 'Variante'}</div><h3>${v.title}</h3><p>${v.desc}</p></div>${v.rec ? '<span class="badge">Recomendada</span>' : ''}</div>
+  <div class="mstage"><div class="big mkw" data-s="idle">${mk(96)}</div><div class="mside"><span class="lb">Estados</span><div class="mstates">${STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'idle' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${STATE_NOTE.idle}</div></div></div>
+  <div class="msizes">${[64, 40, 24, 16].map(z => `<div><div class="mkw" data-s="static">${mk(z)}</div><span>${z} px</span></div>`).join('')}</div>
+  <div class="row between" style="align-items:center"><span style="font:600 12px Inter;color:#64748B">En contexto</span><button type="button" class="mplay">${ic('rotate', 13, 'currentColor', 2.4)}Reproducir mensajes</button></div>
+  <div class="mctx">
+    <div class="col g6"><div class="cap2">Recomendación · Inicio</div>${card(`<div class="row mx ctxA" style="align-items:flex-start;gap:12px"><div class="mkw" data-s="idle">${mk(36)}</div><div class="grow col g6 msg"><div class="ey">Recomendación</div><div class="mmsg">Sube la orden de la resonancia antes del jueves: la clínica la pide el día del examen.</div><span class="link" style="min-height:32px">Subir ahora ${ic('chevR', 14, 'currentColor', 2.4)}</span></div></div>`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">La IA lee un documento</div>${card(`<div class="row mx ctxB" style="align-items:flex-start;gap:12px"><div class="mkw" data-s="think">${mk(36)}</div><div class="grow col g6"><div class="p1 col g4"><div class="mmsg">Leyendo tu orden médica…</div><div class="s">Tarda unos segundos.</div></div><div class="p2 col g6 msg">${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}<div class="mmsg">Es una orden de Ortopedia para una resonancia de rodilla. ¿La guardo en «Rodilla derecha»?</div><div class="row g8">${btn('Guardar', 'sm')}${btn('Elegir otra', 'sec sm')}</div></div></div></div>`, 'tight')}</div>
+  </div>
+  <div class="mnotes"><div><b>A favor</b>${v.pro}</div><div><b>En contra</b>${v.con}</div></div>
+</article>`;
+}
+
+function renderDestellos() {
+  const root = document.getElementById('destellos');
+  root.innerHTML = DVARS.map(dOpt).join('');
+  root.querySelectorAll('.mopt').forEach(art => {
+    const big = art.querySelector('.mstage .mkw');
+    const note = art.querySelector('.mstate-note');
+    art.querySelectorAll('.mstates button').forEach(b => b.addEventListener('click', () => {
+      art.querySelectorAll('.mstates button').forEach(x => x.classList.toggle('on', x === b));
+      setMk(big, b.dataset.st);
+      note.textContent = STATE_NOTE[b.dataset.st];
+    }));
+    art.querySelector('.mplay').addEventListener('click', () => playCtx(art));
+    setTimeout(() => playCtx(art), 500);
   });
 }

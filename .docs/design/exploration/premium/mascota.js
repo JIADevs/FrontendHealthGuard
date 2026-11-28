@@ -483,8 +483,8 @@ function heartInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('svg').forEach(svg => {
     const p = svg.querySelector('path'); if (!p || !(p.getAttribute('d') || '').startsWith('M12 1.5c.6 3.2')) return;
-    /* en la tarjeta de racha el corazón crece (34 → 42 px) dentro de su recuadro de 56 px; en chips y estadísticas queda igual */
-    const z0 = +svg.getAttribute('width'), z = z0 >= 30 ? Math.round(z0 * 1.25) : z0, w = document.createElement('div');
+    /* en la tarjeta de racha el corazón crece un poco (34 → 37 px; ≈ 30 px visibles en su recuadro de 56); en chips y estadísticas queda igual */
+    const z0 = +svg.getAttribute('width'), z = z0 >= 30 ? Math.round(z0 * 1.1) : z0, w = document.createElement('div');
     w.className = 'mkw lvw stk-heart'; w.dataset.kind = 'heart'; w.dataset.s = 'idle'; w.dataset.z = z;
     w.style.cssText = `width:${z}px;height:${z}px;flex:none;display:inline-grid`;
     svg.replaceWith(w); mountLive(w.parentElement);
@@ -497,11 +497,11 @@ function streakUp(card, up = true) {
   const today = card.querySelector('.row.between > .col:nth-child(2) > div');
   if (up) {
     if (h) setMk(h, 'cele');
-    if (n) { n.dataset.orig = n.dataset.orig || n.textContent.trim(); rollTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); }
+    if (n) { n.dataset.orig = n.dataset.orig || n.textContent.trim(); flipTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); }
     if (today) today.classList.add('wk-done');
   } else {
     if (h) setMk(h, 'idle');
-    if (n && n.dataset.orig) rollTo(n, n.dataset.orig);
+    if (n && n.dataset.orig) flipTo(n, n.dataset.orig);
     if (today) today.classList.remove('wk-done');
   }
 }

@@ -468,3 +468,16 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 @keyframes fpop{0%{transform:scale(1)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.roll,.wk-done,.flamepop{animation:none}}
 
+/* número de la racha como calendario de hojas (split-flap) */
+.flipn{position:relative;display:inline-block;perspective:260px;vertical-align:baseline}
+.flipn>.fph{visibility:hidden}
+.flipn>span:not(.fph){position:absolute;left:0;top:0;width:100%;text-align:center;backface-visibility:hidden}
+.flipn>.ft,.flipn>.fft{clip-path:inset(0 0 50% 0)}
+.flipn>.fb,.flipn>.ffb{clip-path:inset(50% 0 0 0)}
+.flipn>.fft{transform-origin:50% 50%;animation:flipTop .24s cubic-bezier(.45,0,1,1) forwards}
+.flipn>.ffb{transform-origin:50% 50%;transform:rotateX(90deg);animation:flipBot .34s cubic-bezier(.2,.9,.3,1.25) .24s forwards}
+@keyframes flipTop{from{transform:rotateX(0);filter:brightness(1)}to{transform:rotateX(-90deg);filter:brightness(.55)}}
+@keyframes flipBot{from{transform:rotateX(90deg);filter:brightness(.7)}to{transform:rotateX(0);filter:brightness(1)}}
+.flipn::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:1px;background:currentColor;opacity:0;animation:flipLine .58s linear forwards}
+@keyframes flipLine{0%,100%{opacity:0}15%,70%{opacity:.18}}
+

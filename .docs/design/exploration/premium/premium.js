@@ -24,7 +24,7 @@ const DIRS = [
     thesis: 'Lo que hay hoy en los mockups: Nunito 900, canto inferior de 3 px en tarjetas y botones, mascota en saludos y vacíos, un tinte de color por módulo y chips píldora. Es el punto de comparación, no una opción.',
     swatches: ['#F6F8FC', '#FFFFFF', '#E2E8F0', '#2563EB', '#F97316', '#22C55E'],
     spec: null, trade: null,
-    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say' },
+    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say', button: 'spinner' },
   },
   {
     id: 'a', cls: 'dir-a', k: 'Dirección A', title: 'Sereno',
@@ -41,7 +41,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'Sin el canto, el estado presionado necesita otra señal (escala u opacidad). Los tiles grises pierden el reconocimiento rápido por color: hay que confiar en el ícono y el texto.'],
       ['mot', 'Movimiento sugerido', 'Presionar: escala 0,97. Detalle: fundido + subir 10 px (280 ms). Hoja: resorte amortiguado sin rebote. Listas por grupos. Toma: el ✓ se dibuja. Celebración: anillo + ✓ + toast, sin confeti.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner' },
   },
   {
     id: 'b', cls: 'dir-b', k: 'Dirección B', title: 'Editorial',
@@ -58,7 +58,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La serif pide tamaños grandes: no sirve en filas ni metadatos (por eso H3 sigue en Inter). El primario negro quita al azul su papel de «acción» y obliga a redefinir el botón «Tomar» (verde) y el de racha. Es la dirección con más cambios en tokens y en la marca.'],
       ['mot', 'Movimiento sugerido', 'Presionar: opacidad 0,78, sin escala. Detalle: fundido + escala 0,97→1 (260 ms). Hoja: ease-out 320 ms, sin resorte. Listas: un solo fundido, sin escalonar. Toma: fundido cruzado del texto. Celebración: tipográfica, sin partículas.'],
     ],
-    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say' },
+    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say', button: 'spinner' },
   },
   {
     id: 'c', cls: 'dir-c', k: 'Dirección C', title: 'Preciso',
@@ -75,11 +75,11 @@ const DIRS = [
       ['con', 'Cuidado con', 'Para el público de 30–65 el gris uniforme puede sentirse frío y las filas se parecen entre sí: hay que compensar con jerarquía tipográfica fuerte y buenos íconos. El borde de 1 px sobre blanco se pierde en pantallas con brillo bajo: validar en un teléfono real.'],
       ['mot', 'Movimiento sugerido', 'Todo más corto: presionar escala 0,97 en 100 ms; detalle deslizando desde la derecha (nativo) en 260 ms; hoja con resorte amortiguado rápido; listas sin escalonar; toma: solo cambia el color en 150 ms; celebración: anillo + ✓ en 600 ms; pestaña: fundido de 120 ms.'],
     ],
-    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say' },
+    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner' },
   },
   {
     id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
-    row2: { title: 'Con el Latido: donde hoy aparece la mascota', screens: [['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
+    row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
     thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido. Excepción: en la Agenda (lista del día y hoja del mes), donde conviven varios módulos, el trazo del ícono recupera su color. Tipografía: una sola familia, Inter, con Inter Display en los títulos de pantalla y los números grandes (Fraunces se comparó y se descartó).',
     swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
     spec: [
@@ -93,7 +93,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). Inter Display tiene que salir de un único componente de título de pantalla en `@helu/ui`; un uso fuera de lugar no rompe la familia, pero sí la jerarquía.'],
       ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'latido', tab: 'fade', mascot: 'say' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido' },
   },
 ];
 
@@ -105,7 +105,7 @@ function dirBlock(d) {
   const phones = SCREENS.concat(d.extra || []).map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
   return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
     <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
-    ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Mascota en los mockups</span><button type="button" data-mk="beat" class="on">Latido</button><button type="button" data-mk="prem">Mascota premium</button></div>' : ''}
+    ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Cara de los mensajes</span><button type="button" data-mk="prem" class="on">Helu</button><button type="button" data-mk="beat">Latido</button></div>' : ''}
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
     ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
     ${trade}
@@ -126,6 +126,36 @@ function fitPhones() {
       pv.style.height = Math.round(ph.offsetHeight * z) + 'px';
     });
   });
+}
+
+/* ───────── botón con Latido (concepto 2026-11-28: Helu habla en los mensajes; el Latido responde en los controles) ─────────
+   La línea del latido reemplaza al spinner dentro del botón: late mientras el servidor trabaja y se dobla en ✓ al confirmar.
+   El ancho del botón no cambia. Si falla, la línea se desvanece (nunca queda plana: en un electrocardiograma eso es grave). */
+const SPIN = `<svg class="lb-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>`;
+const lbtn = (label, cls = '', icon = '', loading = 'Guardando…', done = 'Guardado', mode = 'beat', st = '') =>
+  `<div class="btn ${cls} lb" data-loading="${loading}" data-done="${done}" data-mode="${mode}" style="${st}"><span class="lb-slot ${icon ? '' : 'empty'}">${icon ? `<span class="lb-ic">${icon}</span>` : ''}${mode === 'spin' ? `<span class="lb-line">${SPIN}</span><span class="lb-ok">${ic('check', 16, 'currentColor', 3)}</span>` : `<span class="mkw lvw lb-line" data-kind="line" data-s="idle" data-z="14"></span>`}</span><span class="lb-t">${label}</span></div>`;
+/* reserva desde el inicio el ancho del texto más largo (normal, cargando, listo): el botón nunca salta ni corta el texto */
+function lbFit(b) {
+  if (!b || b.dataset.fit) return;
+  const t = b.querySelector('.lb-t'), orig = t.textContent; let w = 0;
+  b.classList.add('lb-measure');
+  [orig, b.dataset.loading, b.dataset.done].forEach(x => { t.textContent = x; w = Math.max(w, b.offsetWidth); });
+  t.textContent = orig; b.classList.remove('lb-measure');
+  if (w) { b.style.minWidth = w + 'px'; b.dataset.fit = '1'; }
+}
+function lbSwap(el, txt) { el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 100); }
+function playButton(b, fail = false) {
+  if (!b || b._busy) return; b._busy = true; lbFit(b);
+  const t = b.querySelector('.lb-t'), line = b.querySelector('.lvw.lb-line'), label = b.dataset.label || (b.dataset.label = t.textContent);
+  b.style.width = b.offsetWidth + 'px';
+  b.classList.add('lb-press');
+  const at = (ms, fn) => setTimeout(fn, ms);
+  at(110, () => { b.classList.remove('lb-press'); b.classList.add('lb-loading'); lbSwap(t, b.dataset.loading); if (line && window.setMk) setMk(line, 'think'); });
+  at(1700, () => {
+    if (fail) { b.classList.remove('lb-loading'); b.classList.add('lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); }
+    else { b.classList.add('lb-done'); lbSwap(t, b.dataset.done); if (line && window.setMk) setMk(line, 'cele'); }
+  });
+  at(fail ? 4200 : 3700, () => { b.classList.remove('lb-loading', 'lb-done', 'lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); b.style.width = ''; b._busy = false; });
 }
 
 /* ───────── laboratorio de movimiento ───────── */
@@ -162,18 +192,18 @@ const DEMOS = [
   },
   {
     id: 'take', title: '«Tomar» → «Tomado»', q: '¿Funcionó?',
-    vars: { ft: ['Fundido cruzado + rebote del chip', 'actual · 100 + 250 ms spring'], draw: ['El ✓ se dibuja', '100 + 320 ms · trazo'], color: ['Solo cambia el color', '150 ms · fila en verde'] },
-    note: { ft: 'El rebote (`ease-spring` 1,56) es la firma «gamificada» del sistema actual. Confirma con alegría; en un contexto clínico puede sobrar.', draw: 'El trazo que se dibuja es el gesto premium por excelencia (Apple Pay, Things). Mismo tiempo total, cero rebote.', color: 'Nada se mueve: la fila cambia de tinte y el texto pasa a «Tomado». Mínimo y suficiente; ideal con movimiento reducido.' },
-    stage: () => `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row takeRow" style="border-radius:12px;margin:-6px;padding:6px">${tile('am', 'pill')}<div class="grow"><div class="t takeTitle">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div><div class="takeWrap"><div class="takeA">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}</div><div class="takeB">${chip('Tomado', 'gr', `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`)}</div></div></div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
-    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); setTimeout(() => st.classList.remove('open'), 1900); },
+    vars: { ft: ['Fundido cruzado + rebote del chip', 'actual · 100 + 250 ms spring'], draw: ['El ✓ se dibuja', '100 + 320 ms · trazo'], color: ['Solo cambia el color', '150 ms · fila en verde'], beat: ['Latido: carga y se vuelve ✓', 'A + C · ≈ 1,6 s con el servidor'] },
+    note: { ft: 'El rebote (`ease-spring` 1,56) es la firma «gamificada» del sistema actual. Confirma con alegría; en un contexto clínico puede sobrar.', draw: 'El trazo que se dibuja es el gesto premium por excelencia (Apple Pay, Things). Mismo tiempo total, cero rebote.', color: 'Nada se mueve: la fila cambia de tinte y el texto pasa a «Tomado». Mínimo y suficiente; ideal con movimiento reducido.', beat: 'Concepto A + C: al tocar «Tomar», el botón se hunde, la línea del latido late adentro mientras el servidor guarda (en un botón chico ocupa el lugar del texto, para no ensanchar la fila) y, cuando confirma, la misma línea se dobla en ✓; después la fila pasa al chip «✓ Tomado». El ancho del botón no cambia. Es el Latido como respuesta del sistema, no como personaje.' },
+    stage: (v) => v === 'beat' ? `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}` : `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row takeRow" style="border-radius:12px;margin:-6px;padding:6px">${tile('am', 'pill')}<div class="grow"><div class="t takeTitle">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div><div class="takeWrap"><div class="takeA">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}</div><div class="takeB">${chip('Tomado', 'gr', `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`)}</div></div></div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
+    play(st) { const b = st.querySelector('.lb'); if (b) { playButton(b); return; } st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); setTimeout(() => st.classList.remove('open'), 1900); },
   },
   {
     id: 'cele', title: 'Misión completada', q: '¿Funcionó?',
-    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'], latido: ['Latido: el latido se vuelve ✓', 'A + C · ≈ 500 ms'] },
-    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».', latido: 'La mascota de la A + C: da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras pasa a verde, y la misma línea del latido se dobla hasta formar el ✓. Celebra con el gesto propio del personaje, sin confeti.' },
+    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'], helu: ['Helu celebra', 'A + C · un salto + ✓'] },
+    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».', helu: 'Concepto A + C: Helu es la cara de los mensajes, así que el cierre de una misión lo celebra ella: un solo salto, los brazos arriba, una sonrisa y el ✓ verde a su lado. Sin confeti.' },
     stage: (v) => {
       if (v === 'confetti') return `<div class="cele"><div style="position:absolute;inset:0">${conf(28, 300, 40, 11, 10)}</div>${mas(90, 'joy', true)}<div class="h2" style="font-size:20px">¡Misión completada!</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
-      if (v === 'latido') return `<div class="cele"><div class="mkw lvw" data-kind="beat" data-s="idle" data-z="92" style="width:104px;height:104px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
+      if (v === 'helu') return `<div class="cele"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="118" style="width:104px;height:120px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
       if (v === 'ring') return `<div class="cele"><div style="position:relative;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-motivation-track,#E2E8F0)" stroke-width="7"/><circle class="ringfg" cx="48" cy="48" r="40" fill="none" stroke="var(--color-success-graphic)" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.3 1000" transform="rotate(-90 48 48)"/></svg><svg class="celeCheck" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:28px;top:28px"><path d="M20 6 9 17l-5-5"/></svg></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div><div class="ctoast">${tile('gr', 'trophy', 16, '').replace('class="tile', 'style="width:30px;height:30px;border-radius:9px" class="tile')}<span>Sumaste 40 puntos · Nivel 4</span></div>`;
       return `<div class="cele"><div class="ey celeSub" style="margin-bottom:-4px">MISIÓN · RESONANCIA DE RODILLA</div><div class="h1 celeTitle" style="font-size:28px;max-width:240px">Completada</div><div class="celeRule" style="height:2px;background:var(--tx)"></div><div class="sub celeSub">4 de 4 pasos · 12 días</div></div>`;
     },
@@ -187,10 +217,17 @@ const DEMOS = [
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); st.querySelector('.tA').classList.remove('on'); st.querySelector('.tB').classList.add('on'); setTimeout(() => { st.classList.remove('open'); st.querySelector('.tA').classList.add('on'); st.querySelector('.tB').classList.remove('on'); }, 1800); },
   },
   {
-    id: 'mascot', title: 'Mascota · Latido', q: '¿Quién me habla?',
-    vars: { idle: ['Reposo', 'respira · gestos al azar cada 3,5–8,5 s'], think: ['Pensando', 'continuo e irregular'], say: ['Mensaje', 'latido doble · ≈ 400 ms'], cele: ['Celebra', 'el latido se vuelve ✓ · ≈ 500 ms'] },
-    note: { idle: 'Casi quieta: el cuerpo respira y la línea late suave. Cada tanto, sin patrón, un latido más fuerte o una onda en el contorno.', think: 'Los latidos recorren la línea como en un monitor y el cuerpo se expande con una onda cada vez que uno pasa por el centro. Es el único estado que se repite; se detiene con movimiento reducido.', say: 'Late dos veces y el mensaje entra al lado. Es el gesto de una recomendación o de una respuesta de la IA.', cele: 'Latido fuerte, rebote y dos ondas mientras el cuerpo pasa a verde; la línea del latido se dobla hasta formar el ✓. Solo al completar una misión.' },
-    stage: () => `<div class="col center" style="gap:14px;margin:auto"><div class="mkw lvw" data-kind="beat" data-s="idle" data-z="92" style="width:104px;height:104px"></div>${card(`<div class="row g8"><div class="ey" style="margin:0">Recomendación</div></div><div class="mmsg" style="font-size:14px">Sube la orden de la resonancia antes del jueves.</div>`, 'tight mmsgcard', 'width:250px;gap:4px')}</div>`,
+    id: 'button', title: 'Botón · carga y confirmación', q: '¿Me escuchó? ¿Funcionó?',
+    vars: { latido: ['Latido', 'A + C · late y se vuelve ✓'], spinner: ['Spinner', 'actual · círculo que gira'], fail: ['Latido · si falla', 'la línea se desvanece'] },
+    note: { latido: 'El Latido es la respuesta del sistema: dentro del botón primario va en blanco y en el secundario en azul, solo la línea, sin el círculo. Late mientras el servidor trabaja y se dobla en ✓ al confirmar. Solo en acciones que esperan al servidor (guardar, tomar, subir); el hundimiento del botón sigue siendo la respuesta a cualquier toque.', spinner: 'Lo que hay hoy: el spinner del sistema gira y, al terminar, el texto cambia. Correcto, pero genérico: no dice nada de Helu.', fail: 'Si el servidor falla, la línea no queda plana (en un electrocardiograma una línea plana es grave): se desvanece, el botón vuelve a su texto y el error se explica debajo, en el lugar donde se tocó.' },
+    stage: (v) => `<div class="col g10" style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="s">Control de odontología · Jue 5 nov · 10:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada', v === 'spinner' ? 'spin' : 'beat')}${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido', v === 'spinner' ? 'spin' : 'beat')}${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:10px')}</div>`,
+    play(st) { const bs = st.querySelectorAll('.lb'), fail = st.dataset.v === 'fail', err = st.querySelector('.lb-err'); if (err) { err.classList.remove('on'); setTimeout(() => err.classList.add('on'), 1800); setTimeout(() => err.classList.remove('on'), 4200); } bs.forEach((b, i) => setTimeout(() => playButton(b, fail), i * 450)); },
+  },
+  {
+    id: 'mascot', title: 'Mascota · Helu', q: '¿Quién me habla?',
+    vars: { idle: ['Reposo', 'respira · gestos cada 5–11 s'], think: ['Pensando', 'mira hacia arriba'], say: ['Mensaje', 'salto bajo · ≈ 0,6 s'], cele: ['Celebra', 'un salto + ✓'] },
+    note: { idle: 'Helu es la cara de los mensajes. En reposo respira, parpadea y, cada tanto, mira a un lado o se inclina. Aparece en la bienvenida, en los vacíos y en el primer uso.', think: 'Mira hacia arriba y pone la boca recta: la IA está leyendo o Helu busca algo. En los botones, la espera la muestra el Latido, no Helu.', say: 'Un salto bajo, la boca apenas abierta y el mensaje entra al lado. Es el gesto de una recomendación o de una respuesta de la IA.', cele: 'Solo al completar una misión: un salto, los brazos arriba y el ✓ verde a su lado.' },
+    stage: () => `<div class="col center" style="gap:14px;margin:auto"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="110" style="width:96px;height:112px"></div>${card(`<div class="row g8"><div class="ey" style="margin:0">Recomendación</div></div><div class="mmsg" style="font-size:14px">Sube la orden de la resonancia antes del jueves.</div>`, 'tight mmsgcard', 'width:250px;gap:4px')}</div>`,
     play(st) { const w = st.querySelector('.lvw'), v = st.dataset.v, msg = st.querySelector('.mmsgcard'); if (!w || !window.setMk) return; msg.classList.remove('on'); setMk(w, 'idle'); setTimeout(() => { setMk(w, v); if (v === 'say') msg.classList.add('on'); }, 200); if (v === 'say') setTimeout(() => setMk(w, 'idle'), 1600); },
   },
 ];
@@ -211,6 +248,7 @@ function renderLab() {
   lab.className = 'lab ' + d.cls;
   lab.innerHTML = DEMOS.map(demoCard).join('');
   if (window.mountLive) mountLive(lab);
+  lab.querySelectorAll('.lb').forEach(lbFit);
   // al entrar o cambiar de dirección, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
   setTimeout(() => lab.querySelectorAll('.demo').forEach(el => DEMOS.find(x => x.id === el.dataset.demo).play(el.querySelector('.stage'))), 250);
   lab.querySelectorAll('.demo').forEach(el => {
@@ -229,6 +267,7 @@ function renderLab() {
 function renderLabBind(id) {
   const el = document.getElementById('demo-' + id);
   if (window.mountLive) mountLive(el);
+  el.querySelectorAll('.lb').forEach(lbFit);
   const d = DEMOS.find(x => x.id === id);
   const st = el.querySelector('.stage');
   el.querySelector('.play').addEventListener('click', () => d.play(st));

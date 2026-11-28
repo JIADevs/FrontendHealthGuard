@@ -431,3 +431,29 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dirblock .mocktog span{font:600 12px Inter;color:#64748B;padding:0 6px}
 .dirblock .mocktog button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 10px;border-radius:7px;cursor:pointer;min-height:30px}
 .dirblock .mocktog button.on{background:#0F172A;color:#fff}
+
+/* botón con Latido: la línea reemplaza al spinner; el ancho no cambia (lo fija playButton) */
+.lb{transition:transform .15s cubic-bezier(.2,0,0,1),background .2s}
+.lb.lb-press{transform:scale(.97)}
+.lb-slot{position:relative;display:inline-grid;place-items:center;width:20px;height:16px;flex:none;transition:width .15s}
+.lb-slot.empty{width:0}
+.lb-loading .lb-slot.empty,.lb-done .lb-slot.empty{width:20px}
+.lb-slot>*{grid-area:1/1;transition:opacity .15s}
+.lb-line,.lb-ok{opacity:0}
+.lb-loading .lb-ic,.lb-done .lb-ic{opacity:0}
+.lb-loading .lb-line{opacity:1}
+.lb-done .lb-line{opacity:1}
+.lb[data-mode="spin"].lb-done .lb-line{opacity:0}
+.lb[data-mode="spin"].lb-done .lb-ok{opacity:1}
+.lb-t{transition:opacity .1s linear}
+.lb-spin{animation:lbspin .8s linear infinite}
+@keyframes lbspin{to{transform:rotate(360deg)}}
+.lb-err{opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+.lb-err.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.lb-spin{animation:none}}
+.lb-measure .lb-slot.empty{width:20px;transition:none}
+/* sin texto mientras carga: la línea queda centrada sola */
+.lb .lb-t:empty{display:none}
+/* en el botón chico el hueco de la línea mide lo mismo que el ícono */
+.btn.sm .lb-slot{width:16px}
+.btn.sm.lb-loading .lb-slot.empty,.btn.sm.lb-done .lb-slot.empty{width:16px}

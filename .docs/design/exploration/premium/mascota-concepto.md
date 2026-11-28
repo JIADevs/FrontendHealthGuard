@@ -1,10 +1,37 @@
-# Mascota de Helu · Concepto (borrador para validar)
+# Mascota de Helu · Concepto (validado el 2026-11-28)
 
-> **Exploración, no vigente.** Define qué es la mascota antes de decidir cómo se ve. Cuando se valide, lo que corresponda pasa a [`../../system/MASTER.md`](../../system/MASTER.md) §9 y se anota en el [`CHANGELOG`](../../CHANGELOG.md).
+> **Exploración validada, todavía no vigente.** Define qué es la mascota antes de decidir cómo se ve. Pasa a [`../../system/MASTER.md`](../../system/MASTER.md) §9 junto con el resto de la dirección A + C, y se anota en el [`CHANGELOG`](../../CHANGELOG.md).
 >
 > 2026-11-28 · Fuentes: [`BackendHealthGuard/.docs/product/vision.md`](../../../../../BackendHealthGuard/.docs/product/vision.md), [`personas.md`](../../../../../BackendHealthGuard/.docs/product/personas.md), MASTER §1–§2, §8–§11, y el PRD de Misiones.
 
-## Por qué hace falta este documento
+## Decisión 2026-11-28: dos piezas, dos roles
+
+Las cinco decisiones se validaron con un cambio en la tercera. **No es «símbolo o personaje»: son los dos, con roles separados.**
+
+| | **Helu** (la mascota azul, versión sobria) | **El Latido** (la línea del latido) |
+|---|---|---|
+| Qué es | La cara de los mensajes: Helu hablando | La respuesta del sistema a lo que la persona hace |
+| Dónde | Bienvenida, saludo de Inicio, recomendaciones y consejos, respuestas de la IA, estados vacíos, celebración de una misión | Botones que esperan al servidor (guardar, tomar, subir, iniciar sesión), «Tirar para actualizar», la confirmación de una acción |
+| Cómo se ve | Personaje con volumen y rasgos sobrios, 30–130 px | Solo la línea, en el color del texto del botón (blanca en el primario, azul en el secundario), 14 px de alto |
+| Cómo se mueve | Reposo, pensando, mensaje, celebra | Late mientras carga; al confirmar, la misma línea se dobla en ✓ |
+
+**Reglas del Latido en los controles**
+
+1. **Reemplaza al spinner**, no a los esqueletos: una pantalla que carga sigue mostrando la forma del contenido.
+2. **Solo en acciones que esperan al servidor** o que confirman algo importante. La respuesta básica a cualquier toque sigue siendo que el botón se hunda.
+3. **El ancho del botón no cambia.** En un botón grande el texto pasa a gerundio («Iniciando sesión…»). En un botón chico dentro de una fila («Tomar»), la línea ocupa el lugar del texto y al confirmar queda el ✓; después la fila pasa al chip «✓ Tomado».
+4. **Si falla, la línea se desvanece**, el botón vuelve a su texto y el error se explica debajo. **Nunca queda plana:** en un electrocardiograma una línea plana es grave.
+5. **Nunca en rojo** ni con picos agresivos.
+
+**Qué cambia respecto del borrador**
+
+- Decisión 3: Helu (personaje) para hablar, Latido (símbolo) para responder.
+- El riesgo del criterio B (la mascota es una pastilla y habla de medicamentos) sigue en pie, pero baja: Helu solo aparece cuando hay un mensaje, no como símbolo de toda la app.
+- Validadas sin cambios: 1 (es Helu hablando), 2 (calmada, precisa, cercana), 4 (sin nombre propio) y 5 (habla en plural).
+
+Mockups y demos: bloque A + C y laboratorio de movimiento («Botón · carga y confirmación», «Tomar → Tomado», «Mascota · Helu», «Misión completada») de [`index.html`](./index.html).
+
+## Por qué hacía falta este documento
 
 Hoy la mascota está definida solo por su forma: MASTER §9 dice «personaje en forma de cápsula azul con degradado, barriga blanca lisa (sin cruz), mejillas rosadas y brazos azules», y después lista sus poses y en qué momentos aparece. Ningún documento dice **qué representa, qué rol cumple, qué personalidad tiene ni cómo se llama**.
 
@@ -119,7 +146,7 @@ Mantiene las reglas de MASTER §9 y las ordena por estado:
 
 Una por pantalla, como máximo. Nunca en las situaciones de la sección 4.
 
-## 9. Resumen de decisiones a validar
+## 9. Resumen de las decisiones (borrador original)
 
 1. La mascota es **Helu hablando**, no un personaje aparte.
 2. Personalidad: **calmada, precisa y cercana**, en ese orden.
@@ -129,8 +156,6 @@ Una por pantalla, como máximo. Nunca en las situaciones de la sección 4.
 
 ## Siguiente paso
 
-Con las decisiones validadas:
-
-1. Se elige la forma con la tabla de la sección 5.
+1. La forma ya está elegida: Helu en su versión sobria para los mensajes y el Latido para los controles.
 2. Se actualiza MASTER §9 con el concepto, las reglas de la sección 4 y la tabla de estados.
-3. Se diseña el componente en `@helu/ui`: un solo `Mascot` con los cuatro estados, animado con Reanimated, que reemplaza al estático de `apps/mobile/src/components/brand/Mascot.tsx`.
+3. En `@helu/ui`: `Mascot` con los cuatro estados, animado con Reanimated, que reemplaza al estático de `apps/mobile/src/components/brand/Mascot.tsx`, y el Latido como estado de carga del `Button` (reemplaza al `Spinner` dentro de los botones).

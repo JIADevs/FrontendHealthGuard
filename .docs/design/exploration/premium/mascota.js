@@ -237,6 +237,31 @@ const KINDS = {
       m.e_bdg.setAttribute('transform', `translate(100 24) scale(${Math.max(0, S.bdg.x).toFixed(3)})`);
     },
   },
+  /* Latido de los controles: solo la línea del latido, en el color del texto del botón (currentColor).
+     Pensando = carga (dos latidos que recorren la línea); celebra = la línea se dobla en ✓. En reposo no se muestra. */
+  line: {
+    vb: '-16 -10 32 20', ratio: 20 / 32,
+    svg: () => `<path class="ln" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    init(m) {
+      m.sp.mo = spr(0); m.sp.amp = spr(0); m.scan = -20; m.NP = 41; m.ln = m.el.querySelector('.ln');
+      const A = [-7, .5], B = [-2.5, 5], C = [8, -6], l1 = Math.hypot(B[0] - A[0], B[1] - A[1]), l2 = Math.hypot(C[0] - B[0], C[1] - B[1]);
+      m.ck = [...Array(m.NP)].map((_, i) => { const d = i / (m.NP - 1) * (l1 + l2); if (d <= l1) { const u = d / l1; return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]; } const u = (d - l1) / l2; return [B[0] + (C[0] - B[0]) * u, B[1] + (C[1] - B[1]) * u]; });
+    },
+    enter(m, s) { const S = m.sp; S.mo.t = s === 'cele' ? 1 : 0; S.amp.t = s === 'think' ? 1 : 0; if (s === 'think') m.scan = -20; },
+    fidget() {},
+    update(m, dt, s, t) {
+      const S = m.sp; stepS(S.mo, dt, 170, 16); stepS(S.amp, dt, 200, 18);
+      if (s === 'think') { m.scan += (30 + 10 * Math.sin(1.7 * t)) * dt; if (m.scan > 22) m.scan = -22; }
+      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
+      const c = m.scan, c2 = c < 0 ? c + 22 : c - 22, a = .8 * Math.max(0, S.amp.x), mo = S.mo.x;
+      let d = '';
+      for (let i = 0; i < m.NP; i++) {
+        const x = -14 + 28 * i / (m.NP - 1), y = Math.max(-9, Math.min(7, a * (qrs((x - c) / 4.5) + qrs((x - c2) / 4.5))));
+        d += (i ? 'L' : 'M') + f2(x + (m.ck[i][0] - x) * mo) + ' ' + f2(y + (m.ck[i][1] - y) * mo);
+      }
+      m.ln.setAttribute('d', d);
+    },
+  },
 };
 
 class LiveMark {
@@ -328,6 +353,7 @@ function renderVivas() {
     setTimeout(() => playCtx(art), 600);
   });
   latidoInMockups();
+  latidoButtons();
   mountLive(document.getElementById('labgrid')); /* el laboratorio se dibujó antes de que cargara este archivo */
   requestAnimationFrame(lvLoop);
 }
@@ -337,7 +363,7 @@ function renderVivas() {
    en el mismo lugar y con el mismo tamaño. El estado sale de la pose: saludo y consejo hablan, alegría y celebración
    celebran, la pensativa piensa y la feliz queda en reposo. Los que hablan o celebran repiten el gesto cada tanto. */
 const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', joy: 'cele', cele: 'cele' };
-let mockMascot = 'beat';
+let mockMascot = 'prem'; /* concepto 2026-11-28: Helu (la mascota) es la cara de los mensajes */
 /* tamaño de la caja según la forma: el Latido es redondo (caja cuadrada); la cápsula conserva la proporción original */
 function sizeMock(w) {
   const z0 = +w.dataset.z0, tall = !!(KINDS[w.dataset.kind] || {}).ratio;
@@ -370,4 +396,26 @@ function latidoInMockups(root = document.getElementById('dir-ac')) {
   });
   document.querySelectorAll('.mocktog button').forEach(b => b.addEventListener('click', () => setMockMascot(b.dataset.mk)));
   if (typeof fitPhones === 'function') fitPhones(); /* el Latido ocupa el lugar que la mascota oculta liberaba: volver a medir los teléfonos */
+}
+
+/* ═════ El Latido en los botones de los mockups A + C ═════
+   «Tomar» (Inicio y barra de la Agenda) e «Iniciar sesión» pasan a botones con Latido y se «tocan» solos cada 7–11 s. */
+/* en un botón chico dentro de una fila, la línea ocupa el lugar del texto mientras carga y al confirmar queda el ✓ solo
+   (después la fila pasa al chip «✓ Tomado»): el botón mide lo mismo que hoy y la fila no se ensancha */
+const LB_TARGETS = { 'Tomar': ['', ''], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'] };
+function latidoButtons(root = document.getElementById('dir-ac')) {
+  if (!root || typeof lbtn !== 'function') return;
+  root.querySelectorAll('.phone .btn').forEach(b => {
+    const label = b.textContent.trim(), tgt = LB_TARGETS[label];
+    if (!tgt || b.classList.contains('lb')) return;
+    const icon = b.querySelector('svg') ? b.querySelector('svg').outerHTML : '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = lbtn(label, '', icon, tgt[0], tgt[1]);
+    const nb = tmp.firstElementChild;
+    b.classList.add('lb'); Object.assign(b.dataset, { loading: nb.dataset.loading, done: nb.dataset.done, mode: 'beat' });
+    b.innerHTML = nb.innerHTML;
+    mountLive(b); lbFit(b);
+    const loop = () => { playButton(b); setTimeout(loop, 7000 + Math.random() * 4000); };
+    setTimeout(loop, 1200 + Math.random() * 3500);
+  });
 }

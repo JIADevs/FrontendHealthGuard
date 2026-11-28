@@ -383,24 +383,16 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
    en una sola lista y en la hoja del mes, así que ahí el trazo del ícono recupera su color (valores de A). El tile sigue gris: sin bordes ni tintes. */
 .dir-ac .pv[data-mod="agendaux"]{--color-feature-medication-fg:#B54708;--color-feature-appointment-fg:#C11574;--color-feature-wellbeing-fg:#067647;--color-feature-mission-fg:#1D4ED8;--color-feature-document-fg:#026AA2;--color-feature-backpack-fg:#0E7090}
 
-/* Comparación tipográfica (2026-11-27) sobre A + C. Misma regla en las dos opciones: la fuente de títulos va SOLO en el título de pantalla
-   (.h1 y el título de la cabecera de un detalle) y en los números grandes (racha, fecha del día); todo lo demás es Inter 600/500/400, sin 700.
+/* Tipografía de A + C (decisión 2026-11-27): una sola familia, Inter. Inter Display (la misma Inter con el eje de tamaño óptico en 32)
+   va SOLO en el título de pantalla y en los números grandes; todo lo demás es Inter 600/500/400, sin 700.
+   Título de pantalla = el .h1 de una pestaña, o en un detalle el nombre del objeto (la misión, la cita, el documento), nunca la etiqueta
+   de la cabecera («Misión»), que es navegación y queda en Inter 600 18.
+   El título de una hoja inferior («Ir a una fecha») cuenta como título de pantalla: es el título de esa capa (en los mockups comparte el estilo .h2 de 19 px).
    La fecha de la Agenda es exactamente «font:900 20px Nunito»; el logo comparte tamaño pero lleva color, así que no entra (el logo no cambia). */
 .page{font-optical-sizing:none} /* Inter variable: el cuerpo queda en el corte de texto (opsz 14), igual que la Inter estática */
 .dir-ac [style*="font:700"],.dir-ac [style*="font-weight:700"],.dir-ac [style*="font-weight: 700"]{font-weight:600!important}
-/* Inter Display: la misma Inter con el eje de tamaño óptico al máximo (32): trazos más finos y más juntos para tamaños grandes */
-.dir-ac-display .h1,.dir-ac-display .mhead .h3,.dir-ac-display [style="font:900 20px Nunito"],.dir-ac-display [style*="28px/1.1 Nunito"]{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;font-variation-settings:'opsz' 32!important;letter-spacing:-.025em} /* !important: el atajo «font:» en línea de los mockups resetea la variación */
-.dir-ac-display .h1{font-size:28px;line-height:1.1}
-.dir-ac-display .mhead .h3{font-size:20px!important}
-.dir-ac-display [style="font:900 20px Nunito"]{font-size:21px!important}
-.dir-ac-display [style*="28px/1.1 Nunito"]{font-size:32px!important;line-height:1.05}
-/* Fraunces con la misma regla */
-.dir-ac-serif .h1,.dir-ac-serif .mhead .h3,.dir-ac-serif [style="font:900 20px Nunito"],.dir-ac-serif [style*="28px/1.1 Nunito"]{font-family:Fraunces,Georgia,serif!important;font-weight:500!important;font-variation-settings:'opsz' 36!important;letter-spacing:-.01em}
-.dir-ac-serif .h1{font-size:30px;line-height:1.1}
-.dir-ac-serif .mhead .h3{font-size:21px!important}
-.dir-ac-serif [style="font:900 20px Nunito"]{font-size:21px!important}
-.dir-ac-serif [style*="28px/1.1 Nunito"]{font-size:32px!important;line-height:1.05}
-.dirblock .fonttog{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px;margin-top:12px}
-.dirblock .fonttog span{font:600 12px Inter;color:#64748B;padding:0 6px}
-.dirblock .fonttog button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 10px;border-radius:7px;cursor:pointer;min-height:30px}
-.dirblock .fonttog button.on{background:#0F172A;color:#fff}
+.dir-ac .h1,.dir-ac .h2[style="font-size:19px"],.dir-ac [style="font:900 20px Nunito"],.dir-ac [style*="28px/1.1 Nunito"]{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;font-variation-settings:'opsz' 32!important;letter-spacing:-.025em} /* !important: el atajo «font:» en línea de los mockups resetea la variación */
+.dir-ac .h1{font-size:28px;line-height:1.1}
+.dir-ac .h2[style="font-size:19px"]{font-size:24px!important;line-height:1.15}
+.dir-ac [style="font:900 20px Nunito"]{font-size:21px!important}
+.dir-ac [style*="28px/1.1 Nunito"]{font-size:32px!important;line-height:1.05}

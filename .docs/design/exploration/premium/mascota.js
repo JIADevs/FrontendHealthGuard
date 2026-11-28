@@ -111,92 +111,104 @@ const KINDS = {
     },
   },
 
-  /* Gota real: una gota de verdad, con punta. La punta se mece como un líquido; al hablar sube, cae y se aplasta. */
-  tear: {
-    svg: () => `<g transform="translate(32 32)"><path class="bl"/><ellipse class="hl" rx="3.2" ry="5.4" fill="#fff" opacity=".32"/></g><path class="ck" d="M27 39.5l3.5 3.5 6.5-7.5"/>`,
-    init(m) {
-      m.sp.amp = spr(.02); m.sp.sway = spr(0); m.sp.hop = spr(0);
-      m.bl = m.el.querySelector('.bl'); m.hl = m.el.querySelector('.hl');
-      const N = 18; m.base = [...Array(N)].map((_, k) => { const u = k / N * Math.PI * 2; return [21 * Math.sin(u) * Math.sin(u / 2), -23 * Math.cos(u) - 3]; });
-    },
+  /* Latido: un cuerpo que respira (el movimiento de la Gota) atravesado por la línea de un electrocardiograma.
+     Al hablar late dos veces; al pensar, los latidos recorren la línea; al celebrar, el trazo deja lugar a un ✓. */
+  beat: {
+    svg: () => `<g transform="translate(32 32)"><path class="bd"/><path class="ecg" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g><path class="ck" d="M26 32.5l4 4 8-9"/>`,
+    init(m) { m.sp.amp = spr(.022); m.sp.b1 = spr(0); m.sp.b2 = spr(0); m.sp.eo = spr(1); m.bd = m.el.querySelector('.bd'); m.ecg = m.el.querySelector('.ecg'); m.base = circlePts(22, 8); m.scan = -24; },
     enter(m, s) {
       const S = m.sp;
-      if (s === 'say') { S.hop.v -= 46; m.later(.24, () => { S.sc.v -= 2.6; S.amp.v += .4; }); S.sway.v += (Math.random() < .5 ? -1 : 1) * 30; }
-      if (s === 'cele') { S.sc.v -= 2; S.amp.v += .3; S.hop.v -= 30; }
+      if (s === 'say') { S.b1.v += 9; S.sc.v += 2.2; m.later(.2, () => { S.b2.v += 7; S.sc.v += 1.6; }); }
+      if (s === 'cele') { S.b1.v += 9; S.eo.t = 0; S.sc.v += 1.6; } else S.eo.t = 1;
     },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .45) S.sway.v += (Math.random() < .5 ? -1 : 1) * (28 + Math.random() * 18); else if (r < .75) S.amp.v += .3; else S.hop.v -= 26; },
+    fidget(m) { const S = m.sp, r = Math.random(); if (r < .5) S.b1.v += 4 + Math.random() * 3; else if (r < .8) S.amp.v += .3; else S.sc.v += 1; },
     update(m, dt, s, t) {
       const S = m.sp;
-      S.amp.t = s === 'think' ? .055 : s === 'static' ? 0 : .02;
-      S.sway.t = s === 'think' ? 5 * Math.sin(2.6 * t + m.ph[4]) : s === 'static' ? 0 : 1.6 * Math.sin(.9 * t + m.ph[5]);
-      S.sc.t = 1;
-      ['amp', 'sway', 'hop'].forEach(k => stepS(S[k], dt, 170, 14));
-      const sy = S.sc.x, sx = 2 - sy, sw = S.sway.x;
-      /* la punta se mece más que el cuerpo (como un líquido); el aplastado sale desde la base */
-      const warp = (x, y) => { const up = clamp01((-y - 4) / 22); return [x + sw * up * up, y]; };
-      m.bl.setAttribute('d', organic(m, m.base, S.amp.x, s === 'think' ? 2.2 : 1, t, sx, sy, warp));
-      m.bl.setAttribute('transform', `translate(0 ${f2(S.hop.x + (1 - sy) * 18)})`);
-      m.bl.setAttribute('fill', mix(m.cB, m.cG, S.col.x));
-      m.hl.setAttribute('transform', `translate(${f2(-6.5 + sw * .15)} ${f2(4 + S.hop.x + (1 - sy) * 14)}) rotate(20)`);
-      m.hl.setAttribute('opacity', (.32 * (1 - clamp01(S.col.x))).toFixed(3));
+      S.amp.t = s === 'think' ? .05 : s === 'static' ? 0 : .022;
+      S.b1.t = 0; S.b2.t = 0; S.sc.t = 1;
+      ['amp', 'eo'].forEach(k => stepS(S[k], dt));
+      stepS(S.b1, dt, 260, 14); stepS(S.b2, dt, 260, 14);
+      const sy = S.sc.x, sx = 2 - sy, think = s === 'think';
+      m.bd.setAttribute('d', organic(m, m.base, S.amp.x, think ? 2 : 1, t, sx, sy));
+      m.bd.setAttribute('fill', mix(m.cB, m.cG, S.col.x));
+      /* complejo P-QRS-T simplificado: y positivo es hacia abajo */
+      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
+      if (think) { m.scan += (26 + 12 * Math.sin(1.3 * t + m.ph[2])) * dt; if (m.scan > 24) m.scan = -24; }
+      const c = think ? m.scan : -2.5, a = think ? 1.05 : s === 'static' ? 1.1 : .95 + .6 * (S.b1.x + S.b2.x); /* el latido tiene que leerse hasta a 16 px */
+      let d = '';
+      /* muestras parejas + los vértices exactos del latido (si no, el pico cae entre dos muestras y se dibuja más bajo) */
+      const xs = [];
+      for (let x = -15; x <= 15.01; x += .75) xs.push(x);
+      [-.45, -.2, 0, .25, .45].forEach(u => { const x = c + 6 * u; if (x > -15 && x < 15) xs.push(x); });
+      xs.sort((p, q) => p - q).forEach(x => { const y = Math.max(-15, Math.min(9, a * qrs((x - c) / 6))); d += (d ? 'L' : 'M') + f2(x * sx) + ' ' + f2(y * sy); });
+      m.ecg.setAttribute('d', d);
+      m.ecg.setAttribute('opacity', clamp01(S.eo.x).toFixed(3));
     },
   },
 
-  /* Célula: la unidad de la vida. Membrana translúcida, citoplasma y núcleo; al pensar, el núcleo recorre la célula. */
-  cell: {
-    svg: () => `<g transform="translate(32 32)"><path class="mb"/><path class="cy"/><circle class="nu" r="6" fill="#fff"/></g><path class="ck" d="M27 32.5l3.5 3.5 6.5-7.5"/>`,
-    init(m) { m.sp.amp = spr(.03); m.sp.nx = spr(-3); m.sp.ny = spr(-3); m.sp.no = spr(1); m.mb = m.el.querySelector('.mb'); m.cy = m.el.querySelector('.cy'); m.nu = m.el.querySelector('.nu'); m.outer = circlePts(23, 9); m.inner = circlePts(18, 8); },
+  /* Estetoscopio: la herramienta para escuchar. La campana se balancea como un péndulo; al pensar escucha (ondas). */
+  steth: {
+    svg: () => `<g class="sg"><circle class="rp" fill="none" stroke-width="1.6"/><circle class="rp" fill="none" stroke-width="1.6"/><path class="yk" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M20 8V18Q20 29 32 29Q44 29 44 18V8"/><circle class="ep" cx="20" cy="7" r="2.6"/><circle class="ep" cx="44" cy="7" r="2.6"/><path class="tb" fill="none" stroke-width="4.5" stroke-linecap="round"/><g class="cp"><circle class="cpb" r="8"/><circle r="3.6" fill="none" stroke="#fff" stroke-width="2" opacity=".55" class="cpi"/><path class="ck" d="M-3.6 .3l2.4 2.4 4.8-5.2" style="stroke-width:2.4"/></g></g>`,
+    init(m) {
+      m.sp.sw = spr(0); m.sp.cs = spr(1); m.sp.hop = spr(0);
+      m.sg = m.el.querySelector('.sg'); m.yk = m.el.querySelector('.yk'); m.eps = [...m.el.querySelectorAll('.ep')]; m.tb = m.el.querySelector('.tb');
+      m.cp = m.el.querySelector('.cp'); m.cpb = m.el.querySelector('.cpb'); m.cpi = m.el.querySelector('.cpi'); m.rps = [...m.el.querySelectorAll('.rp')];
+      m.rip = [-1, -1]; m.nextRip = 0;
+    },
+    ripple(m) { const i = m.rip[0] < 0 || m.rip[0] > m.rip[1] ? 0 : 1; m.rip[i] = 0; },
     enter(m, s) {
       const S = m.sp;
-      if (s === 'say') { S.sc.v += 2.3; m.later(.2, () => { S.sc.v += 1.6; }); S.amp.v += .45; S.nx.v += (Math.random() - .5) * 60; S.ny.v -= 30; }
-      if (s === 'cele') { S.no.t = 0; S.sc.v += 1.5; S.amp.v += .35; } else S.no.t = 1;
+      if (s === 'say') { S.cs.v += 3; m.later(.2, () => { S.cs.v += 2; }); KINDS.steth.ripple(m); S.sw.v += (Math.random() < .5 ? -1 : 1) * 60; }
+      if (s === 'cele') { S.cs.v += 2.4; S.sw.t = 0; S.hop.v -= 30; }
     },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .45) { S.nx.v += (Math.random() - .5) * 70; S.ny.v += (Math.random() - .5) * 70; } else if (r < .8) S.amp.v += .35; else S.sc.v += 1; },
+    fidget(m) { const S = m.sp, r = Math.random(); if (r < .5) S.sw.v += (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 60); else if (r < .8) S.hop.v -= 26; else KINDS.steth.ripple(m); },
     update(m, dt, s, t) {
-      const S = m.sp;
-      S.amp.t = s === 'think' ? .065 : s === 'static' ? 0 : .03;
-      if (s === 'think') { S.nx.t = 6 * Math.cos(1.6 * t + m.ph[0]); S.ny.t = 6 * Math.sin(1.9 * t + m.ph[1]); }
-      else if (s === 'static') { S.nx.t = -3; S.ny.t = -3; }
-      else { S.nx.t = -3 + 1.5 * Math.sin(.6 * t + m.ph[2]); S.ny.t = -3 + 1.5 * Math.sin(.5 * t + m.ph[3]); }
-      S.sc.t = 1;
-      ['amp', 'nx', 'ny', 'no'].forEach(k => stepS(S[k], dt, 120, 12));
-      const sy = S.sc.x, sx = 2 - sy, w = s === 'think' ? 2.2 : 1, col = mix(m.cB, m.cG, S.col.x);
-      m.mb.setAttribute('d', organic(m, m.outer, S.amp.x, w, t, sx, sy));
-      m.cy.setAttribute('d', organic(m, m.inner, S.amp.x * 1.3, w * 1.2, t + 3, sx, sy));
-      m.mb.setAttribute('fill', col); m.mb.setAttribute('fill-opacity', '.28');
-      m.cy.setAttribute('fill', col);
-      m.nu.setAttribute('transform', `translate(${f2(S.nx.x * sx)} ${f2(S.ny.x * sy)})`);
-      m.nu.setAttribute('opacity', (.34 * clamp01(S.no.x)).toFixed(3));
+      const S = m.sp, think = s === 'think';
+      S.sw.t = think ? 10 * Math.sin(1.4 * t + m.ph[0]) : s === 'static' ? 0 : 4 * Math.sin(.7 * t + m.ph[1]);
+      S.cs.t = 1;
+      stepS(S.sw, dt, 60, 4); stepS(S.cs, dt, 260, 14); stepS(S.hop, dt);
+      if (think && t > m.nextRip) { KINDS.steth.ripple(m); m.nextRip = t + .9; }
+      const a = S.sw.x * Math.PI / 180, dx = Math.sin(a), dy = Math.cos(a), cx = 32 + 21 * dx, cy = 29 + 21 * dy;
+      m.sg.setAttribute('transform', `translate(0 ${f2(S.hop.x)})`);
+      m.tb.setAttribute('d', `M32 29Q32 40 ${f2(cx - 8 * dx)} ${f2(cy - 8 * dy)}`);
+      m.cp.setAttribute('transform', `translate(${f2(cx)} ${f2(cy)}) scale(${S.cs.x.toFixed(3)})`);
+      const col = mix(m.cB, m.cG, S.col.x);
+      m.yk.setAttribute('stroke', col); m.tb.setAttribute('stroke', col); m.cpb.setAttribute('fill', col); m.eps.forEach(e => e.setAttribute('fill', col));
+      m.cpi.setAttribute('opacity', (.55 * (1 - clamp01(S.col.x))).toFixed(3));
+      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .9 > 1 ? -1 : p + dt / .9);
+      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('cx', f2(cx)); c.setAttribute('cy', f2(cy)); c.setAttribute('r', f2(8 + 11 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (1 - p)).toFixed(3)); });
     },
   },
 
-  /* Brote: una hoja que crece. Bienestar y cuidado diario; se mece con la brisa y al hablar se abre. */
-  leaf: {
-    svg: () => `<g transform="translate(21.7 29.4)"><g class="lg"><path class="lf"/><path class="rib" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/></g></g><path class="ck" d="M27 32.5l3.5 3.5 6.5-7.5"/>`,
+  /* Historia clínica: tu expediente, ordenado, con la cruz del cuidado en el encabezado. Al pensar, una franja de luz lo lee. */
+  chart: {
+    svg: () => `<g transform="translate(32 32)"><g class="dg"><rect class="dc" x="-17" y="-22" width="34" height="44" rx="7"/><rect class="scan" x="-17" width="34" height="6" rx="3" fill="#fff"/><rect x="-12" y="-16" width="9" height="9" rx="2.5" fill="#fff" class="hb"/><rect class="pls" x="-10.3" y="-12.3" width="5.6" height="1.6" rx=".8"/><rect class="pls" x="-8.3" y="-14.3" width="1.6" height="5.6" rx=".8"/><rect class="tt" x="0" y="-13" width="10" height="3" rx="1.5" fill="#fff" opacity=".55"/>${[0, 1, 2].map(i => `<rect class="ln" x="-11" y="${-1 + i * 6.5}" height="3" rx="1.5" fill="#fff"/>`).join('')}</g></g><path class="ck" d="M27 33l3.5 3.5 6.5-7.5"/>`,
     init(m) {
-      m.sp.amp = spr(.02); m.sp.sway = spr(0); m.sp.open = spr(1);
-      m.lg = m.el.querySelector('.lg'); m.lf = m.el.querySelector('.lf'); m.rib = m.el.querySelector('.rib');
-      const N = 16; m.base = [...Array(N)].map((_, k) => { const u = k / N * Math.PI * 2, s = Math.sin(u); return [12.5 * s * Math.pow(Math.abs(s), .45), -24 * Math.cos(u)]; });
+      m.sp.rot = spr(-3); m.sp.hop = spr(0); m.sp.lo = spr(1); m.W = [22, 18, 12]; m.lw = m.W.map(w => spr(w));
+      m.dg = m.el.querySelector('.dg'); m.dc = m.el.querySelector('.dc'); m.lns = [...m.el.querySelectorAll('.ln')]; m.scanEl = m.el.querySelector('.scan');
+      m.pls = [...m.el.querySelectorAll('.pls')]; m.hb = m.el.querySelector('.hb'); m.tt = m.el.querySelector('.tt'); m.sy = -30;
     },
     enter(m, s) {
       const S = m.sp;
-      if (s === 'say') { S.open.v += 2.6; S.sway.v += (Math.random() < .5 ? -1 : 1) * 70; S.amp.v += .3; }
-      if (s === 'cele') { S.open.v += 2.2; S.sway.v += 60; }
+      if (s === 'say') { S.hop.v -= 34; m.lw[0].v += 60; S.rot.v += (Math.random() < .5 ? -1 : 1) * 50; }
+      if (s === 'cele') { S.lo.t = 0; S.hop.v -= 30; S.rot.t = 0; } else S.lo.t = 1;
     },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .55) S.sway.v += (Math.random() < .5 ? -1 : 1) * (55 + Math.random() * 40); else if (r < .8) S.amp.v += .3; else S.open.v += 1.4; },
+    fidget(m) { const S = m.sp, r = Math.random(); if (r < .4) S.rot.v += (Math.random() < .5 ? -1 : 1) * (50 + Math.random() * 40); else if (r < .7) S.hop.v -= 26; else { const l = m.lw[Math.floor(Math.random() * 3)]; l.v += 40; } },
     update(m, dt, s, t) {
-      const S = m.sp;
-      S.amp.t = s === 'think' ? .05 : s === 'static' ? 0 : .02;
-      S.sway.t = s === 'think' ? 9 * Math.sin(2.1 * t + m.ph[6]) + 4 * Math.sin(3.7 * t) : s === 'static' ? 0 : 3 * Math.sin(.8 * t + m.ph[7]);
-      S.open.t = 1;
-      ['amp', 'sway', 'open'].forEach(k => stepS(S[k], dt, 150, 12));
-      const op = S.open.x, warp = (x, y) => [x * op, y];
-      m.lf.setAttribute('d', organic(m, m.base, S.amp.x, s === 'think' ? 2 : 1, t, 1, 1, warp));
-      m.lf.setAttribute('fill', mix(m.cB, m.cG, S.col.x));
-      const bend = S.sway.x * .25;
-      m.rib.setAttribute('d', `M0 20Q${f2(bend)} 0 ${f2(bend * .4)} -17`);
-      m.rib.setAttribute('opacity', (.5 * (1 - clamp01(S.col.x))).toFixed(3));
-      m.lg.setAttribute('transform', `rotate(${f2(28 + S.sway.x)} 0 22)`);
+      const S = m.sp, think = s === 'think';
+      if (s !== 'cele') S.rot.t = s === 'static' ? -3 : -3 + 2 * Math.sin(.6 * t + m.ph[0]);
+      stepS(S.hop, dt); stepS(S.lo, dt, 140, 18);
+      m.lw.forEach((l, i) => { l.t = m.W[i]; stepS(l, dt, 200, 12); });
+      if (think) { m.sy += (22 + 10 * Math.sin(1.2 * t + m.ph[1])) * dt; if (m.sy > 16) m.sy = -18; } else m.sy = -30;
+      m.dg.setAttribute('transform', `translate(0 ${f2(S.hop.x)}) rotate(${f2(S.rot.x)})`);
+      const col = mix(m.cB, m.cG, S.col.x), lo = clamp01(S.lo.x);
+      m.dc.setAttribute('fill', col); m.pls.forEach(p => { p.setAttribute('fill', col); p.setAttribute('opacity', lo.toFixed(3)); });
+      m.hb.setAttribute('opacity', (.92 * lo).toFixed(3)); m.tt.setAttribute('opacity', (.55 * lo).toFixed(3));
+      m.lns.forEach((ln, i) => {
+        const y = -1 + i * 6.5, lit = think ? clamp01(1 - Math.abs(m.sy + 3 - y) / 7) : 0;
+        ln.setAttribute('width', f2(Math.max(2, m.lw[i].x))); ln.setAttribute('opacity', ((.55 + .45 * lit) * lo).toFixed(3));
+      });
+      m.scanEl.setAttribute('y', f2(m.sy)); m.scanEl.setAttribute('opacity', think ? '.16' : '0');
     },
   },
 };
@@ -234,26 +246,26 @@ const LVARS = [
     motion: 'En reposo se balancea apenas y a veces da un saltito o se entreabre. Al pensar gira y sus mitades respiran. Al hablar se abre y aparece un punto entre las mitades: el mensaje. Al celebrar se abre del todo y deja ver el ✓.',
     pro: 'La animación cuenta una historia propia (abrir y entregar) que ninguna otra marca usa.',
     con: 'Es la más literal: una pastilla puede reforzar «app de medicamentos» y achicar la idea de Helu (documentos, citas, misiones).' },
-  { id: 'drop', group: 'Gota · referencia', title: 'Gota (versión actual)',
-    meaning: 'La describí como «la forma orgánica de la vida», pero es un círculo que ondula con una cruz adentro.',
+  { id: 'beat', group: 'Medicina', title: 'Latido', rec: true,
+    meaning: 'El signo vital por excelencia: la línea del latido. Helu cuida que tu salud esté al día: tus tomas, tus citas, tus resultados.',
+    motion: 'El cuerpo respira y ondula como la Gota que te gustó, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor. Al hablar late dos veces. Al celebrar el trazo se apaga y aparece el ✓.',
+    pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
+    con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
+  { id: 'steth', group: 'Medicina', title: 'Estetoscopio',
+    meaning: 'La herramienta del médico para escuchar. Helu te escucha y te acompaña: lee tus documentos, sigue tus tratamientos y te avisa lo que viene.',
+    motion: 'La campana se balancea como un péndulo y, cada tanto, algo la empuja. Al pensar se balancea lento y emite ondas, como si escuchara. Al hablar golpea dos veces y suelta una onda. Al celebrar la campana se vuelve verde con ✓.',
+    pro: 'El símbolo de la atención médica más reconocible, y su gesto (escuchar) es justo lo que hace Helu al leer un documento o recomendar el siguiente paso.',
+    con: 'Es la forma más compleja: a 16 px el tubo se vuelve fino. Y es el símbolo del médico, no del paciente: Helu podría leerse como «un doctor» en lugar de tu acompañante.' },
+  { id: 'chart', group: 'Medicina', title: 'Historia clínica',
+    meaning: 'Tu expediente médico, ordenado: el corazón de Helu (órdenes, resultados, autorizaciones), con la cruz del cuidado en el encabezado.',
+    motion: 'Se inclina apenas y a veces se levanta o acomoda un renglón. Al pensar, una franja de luz lo recorre y los renglones se encienden a su paso, como al leer. Al hablar se levanta y resalta un renglón. Al celebrar los renglones se ordenan y aparece el ✓.',
+    pro: 'Es la que más se parece a lo que Helu hace todos los días; su «pensando» es literalmente la IA leyendo un documento.',
+    con: 'Un documento se siente más ícono que compañía, y es la menos «medicina» en lo emocional.' },
+  { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
+    meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
     motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',
-    pro: 'El movimiento: el contorno vivo y el latido doble. Es lo que conservan las tres alternativas.',
-    con: 'La forma no cuenta la idea: no tiene punta (no es una gota) y nada en ella es vivo; la cruz la convierte en un botón o una insignia médica.' },
-  { id: 'tear', group: 'Alternativa', title: 'Gota real', rec: true,
-    meaning: 'Una gota de verdad, con punta: lo más básico de la vida y de la salud (el agua, la sangre de un examen). Sin cruz: la salud la dice la forma.',
-    motion: 'La punta se mece como un líquido y el cuerpo ondula. Al pensar se mece más. Al hablar sube, cae y se aplasta contra el piso, como una gota. Al celebrar se vuelve verde con ✓.',
-    pro: 'Cumple lo que promete el nombre y es la que mejor aprovecha el movimiento que te gustó: un líquido se mueve así. Hace pareja con la Cápsula (las dos son objetos de la salud). Se lee clara hasta 16 px.',
-    con: 'Una gota sola también es el ícono de apps de agua o de donación de sangre; la diferencia la hacen el azul de Helu y el movimiento.' },
-  { id: 'cell', group: 'Alternativa', title: 'Célula',
-    meaning: 'La unidad de la vida: una membrana translúcida, el citoplasma y un núcleo. Helu cuida tu salud desde lo más pequeño.',
-    motion: 'La membrana y el interior ondulan desfasados, y el núcleo flota. Al pensar, el núcleo recorre la célula. Al hablar late dos veces. Al celebrar el núcleo se disuelve y aparece el ✓.',
-    pro: 'Es la más literal para «forma orgánica de la vida» y la más viva: tiene capas que se mueven distinto.',
-    con: 'Un círculo con un punto adentro puede leerse como un ojo; a 16 px pierde las capas. Tiene algo de «clase de biología».' },
-  { id: 'leaf', group: 'Alternativa', title: 'Brote',
-    meaning: 'Una hoja que crece: el bienestar y el cuidado de todos los días, que se notan de a poco. Encaja con la racha y con las misiones (avanzar paso a paso).',
-    motion: 'Se mece como con brisa, desde su base. Al pensar se mece más. Al hablar se abre y da un vaivén. Al celebrar se abre y se vuelve verde, como una hoja.',
-    pro: 'El significado más positivo (crecer, cuidarse) y una silueta elegante.',
-    con: 'Una hoja se asocia con marcas ecológicas o naturistas; en azul se aleja de eso, pero se vuelve menos obvia.' },
+    pro: 'El movimiento: el contorno vivo y el latido doble. Es lo que conserva el Latido.',
+    con: 'La forma no cuenta una idea de medicina: es un círculo con una cruz, que se lee como un botón o una insignia.' },
 ];
 
 function lOpt(v) {

@@ -143,16 +143,21 @@ function lbFit(b) {
   t.textContent = orig; b.classList.remove('lb-measure');
   if (w) { b.style.minWidth = w + 'px'; b.dataset.fit = '1'; }
 }
-/* número de la racha que cambia como un calendario de hojas (split-flap): la mitad de arriba del número viejo cae
-   girando sobre la línea del medio y descubre el nuevo, que se asienta con un rebote. Solo gira el número; el resto
-   del texto («días») queda fijo. Con movimiento reducido, cambia sin animación. */
+/* número de la racha que cambia como una hoja de calendario, en secuencia y sin superponerse:
+   1) el número viejo se levanta girando desde su borde de arriba hasta desaparecer (260 ms);
+   2) recién entonces baja el nuevo desde arriba y se asienta con un rebote mínimo (360 ms).
+   Nunca se ven los dos a la vez. Solo gira el número; «días» queda fijo. Con movimiento reducido, cambia sin animación. */
 function flipTo(el, txt) {
   const cur = el.dataset.cur || el.textContent.trim(), a = /^(\d+)(.*)$/.exec(cur), b = /^(\d+)(.*)$/.exec(txt);
-  clearTimeout(el._flipT); el.dataset.cur = txt;
+  (el._flipT || []).forEach(clearTimeout); el.dataset.cur = txt;
   if (!a || !b || a[1] === b[1] || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = txt; return; }
   const o = a[1], nw = b[1], ph = o.length >= nw.length ? o : nw;
-  el.innerHTML = `<span class="flipn"><span class="fph">${ph}</span><span class="ft">${nw}</span><span class="fb">${o}</span><span class="fft">${o}</span><span class="ffb">${nw}</span></span>${b[2]}`;
-  el._flipT = setTimeout(() => { el.textContent = txt; }, 640);
+  el.innerHTML = `<span class="flipn"><span class="fph">${ph}</span><span class="fpg fo-out">${o}</span></span>${b[2]}`;
+  const pg = el.querySelector('.fpg');
+  el._flipT = [
+    setTimeout(() => { pg.textContent = nw; pg.className = 'fpg fo-in'; }, 270),
+    setTimeout(() => { el.textContent = txt; }, 270 + 380),
+  ];
 }
 function lbSwap(el, txt) { el.style.opacity = 0; setTimeout(() => { el.textContent = txt; el.style.opacity = 1; }, 100); }
 function playButton(b, fail = false) {
@@ -234,8 +239,12 @@ const DEMOS = [
     stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none">${v === 'heart' ? '<div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div>' : `<span class="stk-fl" style="display:grid">${flame(34)}</span>`}</div><div class="grow"><div class="stk-n" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">12 días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i === 0 ? 'var(--tx)' : i === 1 ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i === 0 ? 'background:#101828;border:2px solid #101828' : i === 1 ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i === 0 ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>`, '', 'gap:16px')}</div>`,
     play(st) {
       const n = st.querySelector('.stk-n'), today = st.querySelectorAll('.stk-wk > .col > div')[1], h = st.querySelector('.lvw'), fl = st.querySelector('.stk-fl');
-      today.classList.remove('wk-done'); clearTimeout(n._flipT); n.textContent = '12 días'; n.dataset.cur = '12 días';
-      setTimeout(() => { if (h && window.setMk) setMk(h, 'cele'); if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); } flipTo(n, '13 días'); today.classList.add('wk-done'); }, 250);
+      today.classList.remove('wk-done'); (n._flipT || []).forEach(clearTimeout); n.textContent = '12 días'; n.dataset.cur = '12 días';
+      (st._t || []).forEach(clearTimeout);
+      st._t = [
+        setTimeout(() => { if (h && window.setMk) setMk(h, 'cele'); if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); } }, 250),
+        setTimeout(() => { flipTo(n, '13 días'); today.classList.add('wk-done'); }, 250 + (h ? 1000 : 600)), /* primero la animación; después cambia el día */
+      ];
     },
   },
   {

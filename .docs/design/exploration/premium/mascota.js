@@ -497,9 +497,12 @@ function streakUp(card, up = true) {
   const today = card.querySelector('.row.between > .col:nth-child(2) > div');
   if (up) {
     if (h) setMk(h, 'cele');
-    if (n) { n.dataset.orig = n.dataset.orig || n.textContent.trim(); flipTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); }
-    if (today) today.classList.add('wk-done');
+    if (n) n.dataset.orig = n.dataset.orig || n.textContent.trim();
+    /* primero la animación del corazón (≈ 1 s); después cambia el día y se marca en la semana */
+    clearTimeout(card._stkT);
+    card._stkT = setTimeout(() => { if (n) flipTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); if (today) today.classList.add('wk-done'); }, 1000);
   } else {
+    clearTimeout(card._stkT);
     if (h) setMk(h, 'idle');
     if (n && n.dataset.orig) flipTo(n, n.dataset.orig);
     if (today) today.classList.remove('wk-done');

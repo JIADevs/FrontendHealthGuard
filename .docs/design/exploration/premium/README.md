@@ -9,7 +9,7 @@ Pregunta que responde: ¿cómo se ve Helu menos infantil y más profesional, lim
 | **A · Sereno** | Inter en todo, títulos 600, superficies blancas sobre gris frío con sombra suave en lugar del canto de 3 px, color de módulo solo en el ícono, sin mascota en saludos. El cambio más barato. |
 | **B · Editorial** | Neutros cálidos, tinta negra como primario, Fraunces (serif) en títulos grandes y números, chips con contorno, pestañas subrayadas. La de más personalidad y más cambios. |
 | **C · Preciso** | Blanco, bordes de 1 px, radios de 12, Inter Tight con tracking cerrado, íconos monocromos y un solo acento azul. La más «herramienta». |
-| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. **Excepción:** en la Agenda (lista del día y hoja del mes), donde conviven módulos, el trazo del ícono recupera su color; el tile sigue gris. **En prueba:** títulos en Fraunces (la serif de B), con un interruptor para compararlos contra Inter. Movimiento: el paquete de A. |
+| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. **Excepción:** en la Agenda (lista del día y hoja del mes), donde conviven módulos, el trazo del ícono recupera su color; el tile sigue gris. **En comparación:** la fuente de los títulos de pantalla y de los números grandes, con un interruptor entre Inter Display (recomendada: una sola familia) y Fraunces (la serif de B). Todo lo demás en Inter 600/500/400, sin 700. Movimiento: el paquete de A. |
 
 Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
 
@@ -26,7 +26,7 @@ python3 -m http.server 5180 --directory .docs/design
 - `index.html` carga `../../system/tokens.css`, el kit y los módulos de los mockups (`m1`, `m2`, `m3`, `m4`, `m12`) **sin renderizar el lienzo**, y `premium.js` toma las pantallas por nombre del registro `MODS` (igual que `wvariant()` en `kit.js`).
 - `premium.css` define cada dirección como un wrapper (`.dir-a`, `.dir-b`, `.dir-c`) que redefine las variables de `tokens.css` y los alias del kit (`--b`, `--line`, `--card-bg`…) y sobrescribe las piezas (`.card`, `.btn`, `.chip`, `.tabbar`…). Los selectores `[style*="…"]` pisan estilos en línea de los mockups: son un atajo de exploración, **no** un patrón para el código.
 - El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
-- Tipografías desde Google Fonts: Inter, Inter Tight, Fraunces (y Nunito para la referencia actual).
+- Tipografías desde Google Fonts: Inter variable con eje de tamaño óptico (`opsz` 14–32; el cuerpo queda en 14 con `font-optical-sizing:none` y los títulos de A + C en 32, que es Inter Display), Inter Tight, Fraunces (y Nunito para la referencia actual).
 
 ## Siguiente paso (dirección elegida: A + C)
 

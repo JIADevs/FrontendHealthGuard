@@ -78,18 +78,18 @@ const DIRS = [
     motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade' },
   },
   {
-    id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso',
-    thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido.',
+    id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
+    thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido. Excepción: en la Agenda (lista del día y hoja del mes), donde conviven varios módulos, el trazo del ícono recupera su color. En prueba: títulos en Fraunces, la serif de B (interruptor abajo).',
     swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
     spec: [
-      ['Tipografía', 'Igual que A: Inter en todo. H1 24/600 (−0,02 em), H2 18/600, H3 15,5/600, cuerpo 15/400. Datos y horas en cifras tabulares (de C).'],
+      ['Tipografía', 'En prueba: H1 (30) y H2 (22), títulos de cabecera y números grandes (racha, fecha) en Fraunces 500, como B. H3, botones, filas y cuerpo siguen en Inter. Con «Inter» en el interruptor: H1 24/600, H2 18/600, como A. Cifras tabulares (de C).'],
       ['Superficie', 'Igual que A: fondo #F4F5F7, tarjeta blanca con borde al 6 % y sombra 0 12 32 −22 px, radio 20; botón 14; campo 12. Sin canto.'],
-      ['Color', 'Azul 700 para la acción (botón primario, enlaces, pestaña activa, nodo actual). Íconos y tiles en gris (de C). Verde, rojo y ámbar solo como estado. Violeta solo en el chip «IA». Naranja solo en la llama.'],
+      ['Color', 'Azul 700 para la acción (botón primario, enlaces, pestaña activa, nodo actual). Íconos y tiles en gris (de C), salvo en la Agenda: ahí el trazo del ícono lleva el color de su módulo porque es la única vista que los mezcla. Verde, rojo y ámbar solo como estado. Violeta solo en el chip «IA». Naranja solo en la llama.'],
       ['Componentes', 'Botones, chips, campos, segmentado y barra de pestañas de A. Los chips de atributo (tipo de cita, documento, mochila) pasan a gris; conservan tinte los de estado («Tomado», «Hecho») y el de IA.'],
     ],
     trade: [
       ['pro', 'Qué gana', 'La calma de A con una regla de color más simple de mantener: «gris salvo acción o estado». Menos tokens de módulo en @helu/ui y ninguna decisión de color por pantalla.'],
-      ['con', 'Cuidado con', 'Sin color de módulo, Medicamentos, Citas y Documentos se distinguen solo por ícono y texto: hay que cuidar que los íconos Lucide elegidos sean inequívocos (pastilla, calendario, documento) y nunca mezclar dos módulos en una misma fila sin su etiqueta.'],
+      ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). La serif pide tamaños grandes: nunca en filas, metadatos ni botones.'],
       ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
     ],
     motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade' },
@@ -98,12 +98,14 @@ const DIRS = [
 
 /* ───────── render · direcciones ───────── */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+let acSerif = true; // prueba: títulos en Fraunces sobre A + C
 function dirBlock(d) {
   const spec = d.spec ? `<div class="spec">${d.spec.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('')}</div>` : '';
   const trade = d.trade ? `<div class="trade">${d.trade.map(([c, t, v]) => `<div class="${c}"><b>${t}.</b> ${v}</div>`).join('')}</div>` : '';
-  const phones = SCREENS.map(([m, n, cap]) => `<div class="pv">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
-  return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
-    <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
+  const phones = SCREENS.concat(d.extra || []).map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
+  const tog = d.id === 'ac' ? `<div class="fonttog" role="group" aria-label="Fuente de los títulos"><span>Títulos</span><button type="button" data-f="serif" class="${acSerif ? 'on' : ''}">Fraunces</button><button type="button" data-f="sans" class="${acSerif ? '' : 'on'}">Inter</button></div>` : '';
+  return `<article class="dirblock ${d.cls}${d.id === 'ac' && acSerif ? ' dir-ac-serif' : ''}" id="dir-${d.id}" data-dir="${d.id}">
+    <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div>${tog}</div>${spec}</header>
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
     ${trade}
   </article>`;
@@ -197,7 +199,7 @@ function demoCard(d) {
 function renderLab() {
   const d = DIRS.find(x => x.id === labState.dir);
   const lab = document.getElementById('labgrid');
-  lab.className = 'lab ' + d.cls;
+  lab.className = 'lab ' + d.cls + (d.id === 'ac' && acSerif ? ' dir-ac-serif' : '');
   lab.innerHTML = DEMOS.map(demoCard).join('');
   // al entrar o cambiar de dirección, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
   setTimeout(() => lab.querySelectorAll('.demo').forEach(el => DEMOS.find(x => x.id === el.dataset.demo).play(el.querySelector('.stage'))), 250);
@@ -247,5 +249,12 @@ function renderPremium() {
     fitPhones();
   }));
   document.querySelectorAll('#labdir button').forEach(b => b.addEventListener('click', () => setLabDir(b.dataset.dir)));
+  document.querySelectorAll('.fonttog button').forEach(b => b.addEventListener('click', () => {
+    acSerif = b.dataset.f === 'serif';
+    document.querySelectorAll('.fonttog button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('dir-ac').classList.toggle('dir-ac-serif', acSerif);
+    if (labState.dir === 'ac') document.getElementById('labgrid').classList.toggle('dir-ac-serif', acSerif);
+    fitPhones();
+  }));
   setLabDir('ac');
 }

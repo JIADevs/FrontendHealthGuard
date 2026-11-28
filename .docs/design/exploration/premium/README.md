@@ -9,7 +9,7 @@ Pregunta que responde: ¿cómo se ve Helu menos infantil y más profesional, lim
 | **A · Sereno** | Inter en todo, títulos 600, superficies blancas sobre gris frío con sombra suave en lugar del canto de 3 px, color de módulo solo en el ícono, sin mascota en saludos. El cambio más barato. |
 | **B · Editorial** | Neutros cálidos, tinta negra como primario, Fraunces (serif) en títulos grandes y números, chips con contorno, pestañas subrayadas. La de más personalidad y más cambios. |
 | **C · Preciso** | Blanco, bordes de 1 px, radios de 12, Inter Tight con tracking cerrado, íconos monocromos y un solo acento azul. La más «herramienta». |
-| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. Movimiento: el paquete de A. |
+| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. **Excepción:** en la Agenda (lista del día y hoja del mes), donde conviven módulos, el trazo del ícono recupera su color; el tile sigue gris. **En prueba:** títulos en Fraunces (la serif de B), con un interruptor para compararlos contra Inter. Movimiento: el paquete de A. |
 
 Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
 

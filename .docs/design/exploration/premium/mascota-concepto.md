@@ -29,7 +29,7 @@ Las cinco decisiones se validaron con un cambio en la tercera. **No es «símbol
 - El riesgo del criterio B (la mascota es una pastilla y habla de medicamentos) sigue en pie, pero baja: Helu solo aparece cuando hay un mensaje, no como símbolo de toda la app.
 - Validadas sin cambios: 1 (es Helu hablando), 2 (calmada, precisa, cercana), 4 (sin nombre propio) y 5 (habla en plural).
 
-**Racha (2026-11-28).** La llama se reemplaza por un **corazón rojo rosado (`#E11D48`) con la línea del latido** (excepción acotada: el rojo corazón solo en la racha; el rojo de error sigue siendo `#B91C1C` / `#DC2626`), de la misma familia que el Latido: quieto en reposo, late cuando la racha suma (al guardar el check-in), mientras el número sube y el día se marca en la semana.
+**Racha (2026-11-28).** La llama se reemplaza por un **corazón rojo (`#E11D48`) dibujado como el cuerpo del Latido (forma orgánica plana, contorno vivo, línea del latido en blanco) y de animación impredecible** (excepción acotada: el rojo corazón solo en la racha; el rojo de error sigue siendo `#B91C1C` / `#DC2626`), de la misma familia que el Latido: quieto en reposo, late cuando la racha suma (al guardar el check-in), mientras el número sube y el día se marca en la semana.
 
 Mockups y demos: bloque A + C y laboratorio de movimiento («Botón · carga y confirmación», «Tomar → Tomado», «Mascota · Helu», «Misión completada») de [`index.html`](./index.html).
 

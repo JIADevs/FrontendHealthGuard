@@ -262,44 +262,65 @@ const KINDS = {
       m.ln.setAttribute('d', d);
     },
   },
-  /* Corazón de la racha (A + C): reemplaza a la llama. Rojo rosado (#E11D48, distinto del rojo de error #B91C1C/#DC2626)
-     con volumen sutil y la línea del latido en blanco: la racha es «tu salud al día», de la familia del Latido.
-     Reposo: un latido muy leve cada tantos segundos. Racha sumada («cele»): se contrae (anticipación), late fuerte y
-     suave estirándose apenas en vertical, brilla, suelta dos ondas y la línea se traza de izquierda a derecha como en un monitor. */
+  /* Corazón de la racha (A + C), dibujado en el estilo del Latido: forma orgánica (curva de corazón con contorno vivo,
+     organic()), rojo plano #E11D48 sin brillo ni volumen, la línea del latido en blanco y ondas con forma de corazón.
+     Animación impredecible: en reposo late a intervalos y con fuerza al azar (uno, dos o un aleteo), se deforma hacia
+     un lado u otro y el latido aparece en distintos puntos de la línea. Al sumar la racha elige al azar entre cuatro
+     coreografías (latido doble, aleteo, giro, inhalar) y nunca repite la anterior. Los latidos fuertes, solo al sumar. */
   heart: {
-    svg: () => { const u = 'ht' + (++PREM_ID); return `<defs><linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB7185"/><stop offset=".55" stop-color="#E11D48"/><stop offset="1" stop-color="#BE123C"/></linearGradient><radialGradient id="${u}g"><stop offset="0" stop-color="#F43F5E" stop-opacity=".5"/><stop offset="1" stop-color="#F43F5E" stop-opacity="0"/></radialGradient></defs><g transform="translate(32 33)"><circle class="glow" r="30" fill="url(#${u}g)" opacity="0"/><circle class="rp" fill="none" stroke="#E11D48" stroke-width="1.6"/><circle class="rp" fill="none" stroke="#E11D48" stroke-width="1.6"/><g class="hg"><path d="M0 21C-13 12-23 4-23-7C-23-15-17-21-10.5-21C-5.5-21-2-18 0-14C2-18 5.5-21 10.5-21C17-21 23-15 23-7C23 4 13 12 0 21Z" fill="url(#${u}h)"/><ellipse cx="-11" cy="-12.5" rx="5.5" ry="3" fill="#fff" opacity=".28" transform="rotate(-28 -11 -12.5)"/><path class="hl0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="hl" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`; },
     init(m) {
-      const S = m.sp; S.glow = spr(0); S.tr = spr(1); m.rip = [-1, -1];
-      m.hg = m.el.querySelector('.hg'); m.hl = m.el.querySelector('.hl'); m.hl0 = m.el.querySelector('.hl0'); m.gl = m.el.querySelector('.glow'); m.rps = [...m.el.querySelectorAll('.rp')];
-      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
-      let d = ''; const xs = []; for (let x = -14; x <= 14.01; x += .5) xs.push(x); [-1.1, 0, 1.1].forEach(x => xs.push(x)); xs.sort((p, q) => p - q);
-      xs.forEach(x => { const y = Math.max(-10, Math.min(6, .85 * qrs(x / 4.5))); d += (d ? 'L' : 'M') + f2(x) + ' ' + f2(y - 3); });
-      m.hl.setAttribute('d', d); m.hl0.setAttribute('d', d);
+      const S = m.sp; ['sqx', 'skew', 'tilt', 'bk', 'tr'].forEach(k => { S[k] = spr(0); }); S.tr.x = S.tr.t = 1; S.amp = spr(.02);
+      m.N = 40; m.base = [...Array(m.N)].map((_, k) => { const u = k / m.N * Math.PI * 2, sn = Math.sin(u); return [1.32 * 16 * sn * sn * sn, -1.32 * (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) - 3]; });
+      m.bx = 0; m.rip = [-1, -1, -1]; m.scT = 1; m.nextBeat = .8 + Math.random() * 2.5; m.lastChoreo = -1;
+      m.g = m.el.querySelector('.hg'); m.bd = m.el.querySelector('.hb'); m.ln = m.el.querySelector('.hl'); m.rps = [...m.el.querySelectorAll('.rp')];
     },
-    ripple(m) { const i = m.rip[0] < 0 || (m.rip[1] >= 0 && m.rip[0] > m.rip[1]) ? 0 : 1; m.rip[i] = 0; },
+    svg: () => `<g transform="translate(32 33)">${'<path class="rp" fill="none" stroke="#E11D48" stroke-width="1.6"/>'.repeat(3)}<g class="hg"><path class="hb" fill="#E11D48"/><path class="hl" pathLength="100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,
+    ripple(m, k = 1) { const i = m.rip.findIndex(p => p < 0); m.rip[i < 0 ? 0 : i] = 0; m.ripK = k; },
+    kick(m, f) { const S = m.sp, r = (a, b) => a + Math.random() * (b - a); S.sc.v += f; S.sqx.v += r(-.5, .5) * f * .4; S.skew.v += r(-.35, .35) * f * .4; S.bk.v += f * 1.6; S.amp.v += f * .08; },
+    /* reposo: latidos suaves a intervalos y con forma al azar */
+    restBeat(m) {
+      const K = KINDS.heart, r = Math.random(); m.bx = -6 + Math.random() * 12;
+      if (r < .5) K.kick(m, .8 + Math.random() * .7);
+      else if (r < .8) { K.kick(m, .9); m.later(.16 + Math.random() * .08, () => K.kick(m, .6)); }
+      else { [0, .09, .18].forEach(at => m.later(at, () => K.kick(m, .45))); }
+      if (Math.random() < .35) m.sp.tilt.v += (Math.random() - .5) * 60;
+    },
     enter(m, s) {
+      if (s !== 'cele') { m.scT = 1; return; }
       const S = m.sp, K = KINDS.heart;
-      if (s === 'cele') {
-        S.sc.v -= 1.6;                                   /* anticipación: se contrae */
-        S.tr.x = 0; S.tr.v = 0; S.tr.t = 0;
-        m.later(.12, () => { S.sc.v += 4.4; S.glow.t = 1; S.tr.t = 1; K.ripple(m); });          /* latido fuerte; brilla; empieza el trazo */
-        m.later(.32, () => { S.sc.v += 2.6; K.ripple(m); });                                   /* latido suave */
-        m.later(.45, () => { S.glow.t = 0; });
+      let c; do { c = Math.floor(Math.random() * 4); } while (c === m.lastChoreo); m.lastChoreo = c;
+      m.bx = -5 + Math.random() * 10; S.tr.x = 0; S.tr.v = 0; S.tr.t = 0;
+      const trace = () => { S.tr.t = 1; };
+      if (c === 0) {            /* latido doble: anticipación, fuerte y suave */
+        S.sc.v -= 1.6; m.later(.12, () => { K.kick(m, 4.2); K.ripple(m); trace(); }); m.later(.32, () => { K.kick(m, 2.6); K.ripple(m, .7); });
+      } else if (c === 1) {     /* aleteo: tres rápidos y uno grande */
+        [0, .09, .18].forEach(at => m.later(at, () => K.kick(m, 1.3))); m.later(.42, () => { K.kick(m, 4.4); K.ripple(m); trace(); }); m.later(.62, () => K.ripple(m, .7));
+      } else if (c === 2) {     /* giro con rebote */
+        S.tilt.v += (Math.random() < .5 ? -1 : 1) * (160 + Math.random() * 80); m.later(.05, () => { K.kick(m, 3.6); K.ripple(m); trace(); }); m.later(.36, () => { K.kick(m, 2.2); K.ripple(m, .7); });
+      } else {                  /* inhalar: se hincha despacio y suelta */
+        m.scT = 1.14; m.later(.38, () => { m.scT = 1; K.kick(m, 3); K.ripple(m); trace(); m.later(.1, () => K.ripple(m, .8)); m.later(.2, () => K.ripple(m, .6)); });
       }
     },
-    /* reposo: un latido muy leve, sin trazo ni ondas */
-    fidget(m) { const S = m.sp; S.sc.v += .9; m.later(.18, () => { S.sc.v += .6; }); },
-    calm: true,
+    fidget() {}, calm: true,
     update(m, dt, s, t) {
-      const S = m.sp; S.sc.t = 1;
-      stepS(S.glow, dt, 160, 18); stepS(S.tr, dt, 40, 13);
-      const sc = S.sc.x, sy = sc, sx = 1 + (sc - 1) * .7;       /* se estira apenas más en vertical */
-      m.hg.setAttribute('transform', `scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
-      const tr = Math.max(0, Math.min(1, S.tr.x));
-      m.hl.setAttribute('stroke-dasharray', `${(tr * 100).toFixed(1)} 100`);
-      m.gl.setAttribute('opacity', (.9 * clamp01(S.glow.x)).toFixed(3)); m.gl.setAttribute('transform', `scale(${(1 + .25 * clamp01(S.glow.x)).toFixed(3)})`);
-      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .9 > 1 ? -1 : p + dt / .9);
-      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 14 * Math.max(0, p))); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (1 - p)).toFixed(3)); });
+      const S = m.sp, K = KINDS.heart;
+      if (s === 'idle' && !RM && t > m.nextBeat) { K.restBeat(m); m.nextBeat = t + 2.2 + Math.random() * 4.8; }
+      S.sc.t = s === 'static' ? 1 : m.scT; S.sqx.t = 0; S.skew.t = 0; S.tilt.t = 0; S.bk.t = 0; S.amp.t = s === 'static' ? 0 : .02;
+      stepS(S.sqx, dt, 220, 12); stepS(S.skew, dt, 200, 12); stepS(S.tilt, dt, 120, 9); stepS(S.bk, dt, 240, 14); stepS(S.amp, dt, 140, 10); stepS(S.tr, dt, 40, 13);
+      const sc = S.sc.x, sy = sc, sx = 2 - sc + S.sqx.x, sk = S.skew.x;
+      const warp = (x, y) => [x + sk * y * .3, y];
+      m.bd.setAttribute('d', organic(m, m.base, S.amp.x, 1.3, t, sx, sy, warp));
+      m.g.setAttribute('transform', `rotate(${f2(S.tilt.x)})`);
+      /* línea del latido: baseline suave + un pico que salta con cada latido, en una posición al azar */
+      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
+      const a = s === 'static' ? .8 : .55 + .5 * Math.max(0, S.bk.x); let d = ''; const xs = [];
+      for (let x = -13; x <= 13.01; x += .5) xs.push(x); [-1.1, 0, 1.1].forEach(o => { const x = m.bx * .9 + o * 4.5 / 4.5; if (x > -13 && x < 13) xs.push(x); }); xs.sort((p, q) => p - q);
+      xs.forEach(x => { const [wx, wy] = warp(x, Math.max(-11, Math.min(6, a * qrs((x - m.bx * .9) / 4.2))) - 1); d += (d ? 'L' : 'M') + f2(wx * sx) + ' ' + f2(wy * sy); });
+      m.ln.setAttribute('d', d);
+      m.ln.setAttribute('stroke-dasharray', `${(Math.max(0, Math.min(1, S.tr.x)) * 100).toFixed(1)} 100`);
+      /* ondas con forma de corazón */
+      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .85 > 1 ? -1 : p + dt / .85);
+      m.rps.forEach((c, i) => { const p = m.rip[i]; if (p < 0) { c.setAttribute('opacity', '0'); return; } const k = 1 + .5 * p; c.setAttribute('d', organic(m, m.base, .01, 1, t, k, k)); c.setAttribute('opacity', (.5 * (m.ripK || 1) * (1 - p)).toFixed(3)); });
     },
   },
 };

@@ -170,64 +170,60 @@ const KINDS = {
     },
   },
 
-  /* Mascota del código (apps/mobile/src/components/brand/Mascot.tsx) con el aire de la A + C:
-     misma silueta, poses y rasgos; relleno plano sin degradado ni brillo, ojos blancos sin pupila, boca de línea,
-     sin mejillas, brazos del color del cuerpo y más finos, panza como panel sutil. Se anima con el mismo motor. */
-  buddy: {
-    vb: '0 0 120 140', ratio: 140 / 120,
-    svg: () => `<ellipse class="sh" cx="60" cy="134" rx="30" ry="5" fill="#101828"/><g class="bg"><path class="al" fill="none" stroke-width="10" stroke-linecap="round"/><path class="ar" fill="none" stroke-width="10" stroke-linecap="round"/><rect class="bd" x="24" y="16" width="72" height="112" rx="36"/><rect x="38" y="68" width="44" height="46" rx="20" fill="#fff" opacity=".16"/><g class="ey"><ellipse cx="48" cy="46" rx="5.2" ry="6.6" fill="#fff"/><ellipse cx="72" cy="46" rx="5.2" ry="6.6" fill="#fff"/></g><path class="ej" d="M42 48Q48 40 54 48M66 48Q72 40 78 48" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path class="ms" d="M53 58Q60 64 67 58" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path class="mf" d="M54 60H66" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="60" rx="4.6" ry="3.6" fill="#fff"/><path class="mj" d="M51 57Q60 69 69 57Z" fill="#fff"/></g><g class="bdg"><circle r="11"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
-    ARMS: { happy: [30, 78, 14, 86, 18, 102, 90, 78, 106, 86, 102, 102], wave: [30, 78, 14, 86, 18, 102, 90, 76, 110, 64, 106, 40], point: [30, 78, 14, 86, 18, 102, 90, 78, 108, 76, 116, 66], joy: [30, 76, 10, 62, 14, 38, 90, 76, 110, 62, 106, 38], think: [30, 78, 14, 86, 18, 102, 90, 78, 104, 70, 86, 58] },
+  /* Cápsula con carácter: la mascota de Helu reducida a lo que la hace reconocible (la cápsula y su mirada), sin brazos,
+     mejillas, panza ni boca dibujada. Dos tonos del mismo azul, inclinada; su boca es la unión de las dos mitades
+     (la idea de la Cápsula que se abre). Lo elegante está en la forma; lo divertido, en el movimiento. */
+  charm: {
+    svg: () => `<ellipse class="sh" cx="32" cy="59" rx="12" ry="2.6" fill="#101828"/><g class="cg"><ellipse class="mi" rx="9" ry="0" fill="#0B1B4D"/><g class="bt"><path d="M-12 0V10a12 12 0 0 0 24 0V0Z"/></g><g class="tp"><path d="M-12 0V-10a12 12 0 0 1 24 0V0Z"/><g class="ey"><ellipse cx="-4.6" cy="-9" rx="2.2" ry="3" fill="#fff"/><ellipse cx="4.6" cy="-9" rx="2.2" ry="3" fill="#fff"/></g><path class="eh" d="M-7 -8.5q2.4-3 4.8 0M2.2 -8.5q2.4-3 4.8 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></g><g class="bdg"><circle r="7"/><path d="M-3 .3l2 2 4-4.4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
     init(m) {
-      const S = m.sp; m.base = m.w.dataset.pose || 'happy';
-      /* pose de reposo: las de saludo y celebración (wave, joy, cele) descansan en «happy»; cualquier pose desconocida también */
-      m.rest = ['happy', 'point', 'think'].includes(m.base) ? m.base : 'happy';
-      m.arm = KINDS.buddy.ARMS[m.rest].map(v => spr(v));
-      ['hop', 'tilt', 'ex', 'ey', 'bdg'].forEach(k => { S[k] = spr(0); }); S.blink = spr(1);
-      ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => { S[k] = spr(k === 'ms' ? 1 : 0); });
-      m.q = k => m.el.querySelector('.' + k);
-      ['bg', 'al', 'ar', 'bd', 'ey', 'ej', 'ms', 'mf', 'mo', 'mj', 'sh', 'bdg'].forEach(k => { m['e_' + k] = m.q(k); });
-      m.nextBlink = 1 + Math.random() * 3; m.waveUntil = 0;
+      const S = m.sp; ['bob', 'gap', 'ex', 'ey', 'eh', 'bdg'].forEach(k => { S[k] = spr(0); }); S.tilt = spr(-14); S.blink = spr(1);
+      ['cg', 'mi', 'bt', 'tp', 'ey', 'eh', 'sh', 'bdg'].forEach(k => { m['e_' + k] = m.el.querySelector('.' + k); });
+      m.nextBlink = 1 + Math.random() * 3; m.talk = [];
     },
     enter(m, s) {
       const S = m.sp;
-      if (s === 'say') { S.hop.v -= 95; S.sc.v -= 1.2; m.waveUntil = m.t + .9; S.mo.t = 1; S.ms.t = 0; m.later(.6, () => { if (m.state === 'say') { S.mo.t = 0; S.ms.t = 1; } }); }
-      if (s === 'cele') { S.hop.v -= 120; S.bdg.t = 1; m.later(.45, () => { S.hop.v -= 95; }); }
-      else S.bdg.t = 0;
+      if (s !== 'cele') { const k = Math.round((S.tilt.x + 14) / 360); S.tilt.x -= 360 * k; S.tilt.t = -14; S.bdg.t = 0; }
+      if (s === 'say') {
+        S.bob.v -= 40; S.eh.t = 1;
+        /* «habla»: la unión se abre y se cierra dos veces */
+        [[0, 3.2], [.17, .8], [.3, 2.8], [.48, 0]].forEach(([at, g]) => m.later(at, () => { S.gap.t = g; }));
+        m.later(.9, () => { if (m.state === 'say') S.eh.t = 0; });
+      }
+      if (s === 'cele') {
+        S.bob.v -= 58; S.eh.t = 1; S.gap.t = 5; S.tilt.t = r90(S.tilt.x, -14, 360) + 360; /* una vuelta completa en el aire */
+        m.later(.25, () => { S.bdg.t = 1; });
+        m.later(.5, () => { S.sc.v -= 2.2; S.gap.t = 1.6; }); /* aterriza con un rebote */
+      }
+      if (s === 'idle' || s === 'static' || s === 'think') { S.eh.t = 0; S.gap.t = 0; }
     },
     fidget(m) {
       const S = m.sp, r = Math.random();
-      if (r < .3) S.hop.v -= 60;
-      else if (r < .55) { S.ex.v += (Math.random() - .5) * 40; S.ey.v -= Math.random() * 18; }
-      else if (r < .8) m.waveUntil = m.t + .6;
-      else S.tilt.v += (Math.random() < .5 ? -1 : 1) * 40;
+      if (r < .3) { S.gap.t = 1.6; S.eh.t = 1; m.later(.5, () => { if (m.state === 'idle') { S.gap.t = 0; S.eh.t = 0; } }); } /* se entreabre como si sonriera */
+      else if (r < .55) { S.ex.v += (Math.random() < .5 ? -1 : 1) * 30; m.later(.9, () => { S.ex.t = 0; }); }
+      else if (r < .8) S.bob.v -= 32;
+      else S.tilt.v += (Math.random() < .5 ? -1 : 1) * 90;
     },
     update(m, dt, s, t) {
-      const S = m.sp, K = KINDS.buddy;
-      const pose = s === 'think' ? 'think' : s === 'cele' ? 'joy' : s === 'say' ? (m.base === 'point' ? 'point' : 'wave') : m.rest;
-      const target = K.ARMS[pose];
-      m.arm.forEach((a, i) => { a.t = target[i]; stepS(a, dt, 220, 20); });
-      if (t < m.waveUntil && !RM) { m.arm[10].x += Math.sin(t * 16) * 1.6; m.arm[11].x += Math.cos(t * 16) * 1.2; }
-      /* mirada, inclinación, boca y ojos según el estado */
-      if (s === 'think') { S.ex.t = 3; S.ey.t = -3.5; S.tilt.t = -5 + 1.5 * Math.sin(1.1 * t); S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
-      else { S.ex.t = 0; S.ey.t = 0; S.tilt.t = s === 'static' ? 0 : .8 * Math.sin(.7 * t + m.ph[0]); S.mf.t = 0; if (s !== 'say') { S.ms.t = s === 'cele' ? 0 : 1; S.mo.t = 0; } }
-      S.mj.t = s === 'cele' ? 1 : 0; S.ej.t = s === 'cele' ? 1 : 0;
-      if (s !== 'static' && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.5 + Math.random() * 3.5; }
-      S.sc.t = s === 'static' ? 1 : 1 + .012 * Math.sin(2.2 * t + m.ph[1]);
-      stepS(S.hop, dt, 260, 18); stepS(S.tilt, dt, 120, 12); stepS(S.ex, dt, 160, 16); stepS(S.ey, dt, 160, 16); stepS(S.blink, dt, 900, 45); stepS(S.bdg, dt, 220, 16);
-      ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => stepS(S[k], dt, 300, 30));
-      const hop = Math.min(0, S.hop.x), sy = S.sc.x, sx = 2 - sy;
-      m.e_bg.setAttribute('transform', `translate(0 ${f2(hop)}) rotate(${f2(S.tilt.x)} 60 128) translate(60 128) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-60 -128)`);
-      const A = m.arm.map(a => f2(a.x));
-      m.e_al.setAttribute('d', `M${A[0]} ${A[1]}Q${A[2]} ${A[3]} ${A[4]} ${A[5]}`);
-      m.e_ar.setAttribute('d', `M${A[6]} ${A[7]}Q${A[8]} ${A[9]} ${A[10]} ${A[11]}`);
-      const col = `rgb(${m.cB.join(',')})`;
-      [m.e_al, m.e_ar].forEach(e => e.setAttribute('stroke', col)); m.e_bd.setAttribute('fill', col);
-      const eyeOpen = clamp01(1 - S.ej.x);
-      m.e_ey.setAttribute('transform', `translate(${f2(S.ex.x)} ${f2(S.ey.x)}) translate(60 46) scale(1 ${Math.max(.05, S.blink.x).toFixed(3)}) translate(-60 -46)`);
-      m.e_ey.setAttribute('opacity', eyeOpen.toFixed(3)); m.e_ej.setAttribute('opacity', clamp01(S.ej.x).toFixed(3));
-      ['ms', 'mf', 'mo', 'mj'].forEach(k => m['e_' + k].setAttribute('opacity', clamp01(S[k].x).toFixed(3)));
-      m.e_sh.setAttribute('rx', f2(30 * (1 + hop / 140))); m.e_sh.setAttribute('opacity', (.08 * (1 + hop / 120)).toFixed(3));
-      m.e_bdg.setAttribute('transform', `translate(100 24) scale(${Math.max(0, S.bdg.x).toFixed(3)})`);
+      const S = m.sp, think = s === 'think', still = s === 'static';
+      S.bob.t = still ? 0 : (think ? .8 : 1.3) * Math.sin((think ? 1.1 : 1.6) * t + m.ph[0]);
+      if (s === 'idle') S.tilt.t = -14 + 2 * Math.sin(.7 * t + m.ph[1]);
+      if (think) { S.tilt.t = -14 + 8 * Math.sin(1.1 * t + m.ph[2]); S.gap.t = .8 + .6 * Math.sin(3 * t); S.ex.t = 1.3; S.ey.t = -1.5; }
+      else if (s !== 'idle') { S.ex.t = 0; S.ey.t = 0; }
+      else S.ey.t = 0;
+      if (!still && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.4 + Math.random() * 3.6; }
+      stepS(S.bob, dt, 200, 14); stepS(S.tilt, dt, 110, 13); stepS(S.gap, dt, 320, 20); stepS(S.ex, dt, 160, 16); stepS(S.ey, dt, 160, 16);
+      stepS(S.blink, dt, 900, 45); stepS(S.eh, dt, 260, 26); stepS(S.bdg, dt, 200, 15);
+      const sy = S.sc.x, sx = 2 - sy, gap = Math.max(0, S.gap.x), col = `rgb(${m.cB.join(',')})`;
+      const k = 1.15; /* la cápsula ocupa más de su caja (al lado del Latido se veía chica) */
+      m.e_cg.setAttribute('transform', `translate(32 ${f2(30 + S.bob.x)}) rotate(${f2(S.tilt.x)}) scale(${(sx * k).toFixed(4)} ${(sy * k).toFixed(4)})`);
+      m.e_tp.setAttribute('transform', `translate(0 ${f2(-gap)})`); m.e_bt.setAttribute('transform', `translate(0 ${f2(gap)})`);
+      m.e_tp.firstChild.setAttribute('fill', col); m.e_bt.firstChild.setAttribute('fill', col); m.e_bt.firstChild.setAttribute('fill-opacity', '.55');
+      m.e_mi.setAttribute('ry', f2(gap * 1.05));
+      m.e_ey.setAttribute('transform', `translate(${f2(S.ex.x)} ${f2(S.ey.x)}) translate(0 -9) scale(1 ${Math.max(.05, S.blink.x).toFixed(3)}) translate(0 9)`);
+      m.e_ey.setAttribute('opacity', clamp01(1 - S.eh.x).toFixed(3)); m.e_eh.setAttribute('opacity', clamp01(S.eh.x).toFixed(3));
+      m.e_sh.setAttribute('rx', f2(12 * (1 - Math.min(0, S.bob.x) / 40))); m.e_sh.setAttribute('opacity', (.08 * (1 + Math.min(0, S.bob.x) / 30)).toFixed(3));
+      const b = Math.max(0, S.bdg.x);
+      m.e_bdg.setAttribute('transform', `translate(${f2(32 + 15 * b)} ${f2(30 - 18 * b)}) scale(${b.toFixed(3)})`);
       m.e_bdg.firstChild.setAttribute('fill', `rgb(${m.cG.join(',')})`);
     },
   },
@@ -279,11 +275,11 @@ const LVARS = [
     motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
     pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
     con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
-  { id: 'buddy', group: 'Del código · con el aire A + C', title: 'Cápsula (mascota actual)',
-    meaning: 'La mascota que hoy está en la app (Mascot.tsx), con el estilo de la A + C: misma silueta, poses y rasgos, pero relleno plano en el azul de la A + C, ojos blancos sin pupila ni brillo, boca de línea, sin mejillas, brazos del color del cuerpo y la panza como un panel sutil.',
-    motion: 'En reposo respira, parpadea y, cada tanto, mira a un lado, da un saltito o saluda. Al pensar mira hacia arriba, inclina el cuerpo y pone la boca recta. Al hablar salta, abre la boca y saluda (o señala, si la pantalla usa esa pose). Al celebrar levanta los brazos, entrecierra los ojos, salta dos veces y aparece un ✓ verde a su lado.',
-    pro: 'Conserva todo lo que la gente ya conoce de Helu y la calidez de un personaje, sin degradado ni mejillas: se ve más adulta y más limpia. Es la que menos cambia en la app (es el mismo componente, otra pintura).',
-    con: 'Sigue siendo un personaje con cara y brazos: aun limpia, es la más cercana a lo infantil que se quería dejar atrás. Junto al resto de la A + C (sin color de módulo, sin canto) puede verse como lo único «dibujado» de la app.' },
+  { id: 'charm', group: 'Personaje · nueva propuesta', title: 'Cápsula con carácter', rec: true,
+    meaning: 'La mascota de Helu reducida a lo que la hace reconocible: la cápsula y su mirada. Sin brazos, mejillas, panza ni boca dibujada; dos tonos del mismo azul, inclinada, con dos ojos. Su boca es la unión de las dos mitades: la idea de la Cápsula que se abre, ahora con carácter.',
+    motion: 'Flota y respira; parpadea, mira a los lados, se inclina y a veces se entreabre como si sonriera. Al pensar mira hacia arriba y se balancea, con las mitades respirando. Al hablar da un saltito y abre y cierra la unión como una boca, con los ojos sonriendo. Al celebrar salta, da una vuelta completa en el aire, aterriza con un rebote y de su interior sale un ✓ verde.',
+    pro: 'Elegante por la forma (geometría simple, dos tonos de un azul, sin adornos) y divertida por el movimiento (la vuelta, la boca que es la unión de la cápsula). Une las dos ideas que te gustaron: un personaje y la cápsula que se abre. Sigue siendo reconocible como la mascota de Helu.',
+    con: 'Junto a la Cápsula que se abre son casi la misma forma: si se elige esta, aquella sobra. A 16 px los ojos se pierden y queda una píldora (sirve igual, pero sin expresión).' },
   { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
     meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
     motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',
@@ -334,7 +330,7 @@ const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', j
 let mockMascot = 'beat';
 /* tamaño de la caja según la forma: el Latido es redondo (caja cuadrada); la cápsula conserva la proporción original */
 function sizeMock(w) {
-  const z0 = +w.dataset.z0, tall = w.dataset.kind === 'buddy';
+  const z0 = +w.dataset.z0, tall = !!(KINDS[w.dataset.kind] || {}).ratio;
   w.dataset.z = tall ? Math.round(z0 * 140 / 120) : Math.round(z0 * .9);
   w.style.cssText = `width:${z0}px;height:${tall ? Math.round(z0 * 140 / 120) : z0}px;flex:none`;
 }

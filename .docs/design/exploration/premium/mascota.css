@@ -174,3 +174,11 @@
 [data-s="say"] .mk-seal .pw{animation:mSpread .6s cubic-bezier(.2,0,0,1) both}
 [data-s="cele"] .mk-seal .sealbg{fill:var(--color-success-solid);animation:mNod .6s cubic-bezier(.2,0,0,1) both}
 [data-s="cele"] .mk-seal .pw{opacity:0}
+
+/* ═════ Mascota viva (2026-11-27): el movimiento lo calcula mascota.js cuadro a cuadro ═════ */
+.lvw{display:grid;place-items:center}
+.lv .la.h{opacity:.78}
+.mprinc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}
+.mprinc div{background:#fff;border:1px solid #DDE1E8;border-radius:14px;padding:12px 14px;font:400 13px/1.5 Inter;color:#475569}
+.mprinc b{display:block;font:600 13px Inter;color:#0F172A;margin-bottom:2px}
+

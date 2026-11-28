@@ -9,12 +9,12 @@
 <link rel="stylesheet" href="../../system/tokens.css">
 <link rel="stylesheet" href="../../mockups/kit.css?v=36">
 <link rel="stylesheet" href="premium.css?v=12">
-<link rel="stylesheet" href="mascota.css?v=4">
+<link rel="stylesheet" href="mascota.css?v=5">
 </head>
 <body>
 <div class="page">
   <nav class="topnav" aria-label="Secciones">
-    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#dir-ac" style="background:#0F172A;color:#fff">Elegida · A + C</a><a href="#lab">Movimiento</a><a href="#mascota">Mascota</a><a href="#decidir">Decidir</a>
+    <a href="#dir-actual">Actual</a><a href="#dir-a">A · Sereno</a><a href="#dir-b">B · Editorial</a><a href="#dir-c">C · Preciso</a><a href="#dir-ac" style="background:#0F172A;color:#fff">Elegida · A + C</a><a href="#lab">Movimiento</a><a href="#mascota-viva">Mascota</a><a href="#decidir">Decidir</a>
     <span class="sp"></span>
     <div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div>
   </nav>
@@ -41,6 +41,17 @@
   <section class="psec" id="mascota">
     <h2>3 · Mascota</h2>
     <p class="lead">Una mascota abstracta, sin boca ni brazos, que aparece solo cuando tiene algo que decir: una recomendación, la IA leyendo un documento, un estado vacío o el cierre de una misión. Las cuatro opciones comparten los mismos estados (reposo, pensando, mensaje y celebra) y se muestran en tres contextos reales con el estilo A + C. Reglas que no cambian: una por pantalla; nunca sobre datos clínicos, en borrados ni en el aviso de modo gestión; se anima una vez al entrar, y solo «pensando» se repite (se detiene con movimiento reducido).</p>
+    <h2 id="mascota-viva" style="font:600 19px/1.2 Inter;letter-spacing:-.015em;margin:8px 0 6px">Propuesta: mascota viva</h2>
+    <p class="lead">Tres formas con un significado de salud, animadas con el mismo motor de movimiento para que la comparación sea sobre la forma. Del logo de Claude se toman solo principios de animación, no su forma: la forma sale de Helu.</p>
+    <div class="mprinc">
+      <div><b>Resortes, no curvas fijas</b>Todo se mueve con física: llega, se pasa un poco (≈ 7 %) y se asienta. Se siente vivo sin rebotar como un juguete.</div>
+      <div><b>Cada parte a su ritmo</b>Los brazos, las mitades o el contorno se mueven desfasados; nada es simétrico ni se repite igual.</div>
+      <div><b>Espontánea en reposo</b>Cada 3,5–8,5 s, al azar, un gesto chico: estirarse, girar un poco, un saltito. Nunca dos seguidos iguales.</div>
+      <div><b>Amplitudes chicas</b>Giros de pocos grados, estiramientos de hasta 15–22 %, un solo color: divertida, pero profesional.</div>
+      <div><b>Quieta cuando debe</b>Con movimiento reducido no se mueve; nunca aparece sobre datos clínicos ni en borrados.</div>
+    </div>
+    <div id="vivas" class="mgrid dir-a dir-ac"></div>
+    <h2 style="font:600 19px/1.2 Inter;letter-spacing:-.015em;margin:34px 0 6px">Primera ronda: cuatro ideas</h2>
     <div id="mascotas" class="mgrid dir-a dir-ac"></div>
     <h2 id="destello-variantes" style="font:600 19px/1.2 Inter;letter-spacing:-.015em;margin:34px 0 6px">Variantes de Destello</h2>
     <p class="lead">La misma idea (la cruz del logo de Helu, con cápsulas, que se abre al hablar) en cinco formas distintas, con el Destello original como referencia. Cada una se ve en sus cuatro estados, a 64, 40, 24 y 16 px (como ícono y en una línea de texto) y en dos contextos.</p>
@@ -70,7 +81,7 @@
 <script src="../../mockups/m4-documentos.js?v=36"></script>
 <script src="../../mockups/m12-agenda-foco.js?v=31"></script>
 <script src="premium.js?v=7"></script>
-<script src="mascota.js?v=4"></script>
-<script>renderPremium();renderMascota();renderDestellos()</script>
+<script src="mascota.js?v=5"></script>
+<script>renderPremium();renderMascota();renderDestellos();renderVivas()</script>
 </body>
 </html>

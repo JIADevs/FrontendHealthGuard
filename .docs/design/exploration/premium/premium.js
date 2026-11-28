@@ -24,7 +24,7 @@ const DIRS = [
     thesis: 'Lo que hay hoy en los mockups: Nunito 900, canto inferior de 3 px en tarjetas y botones, mascota en saludos y vacíos, un tinte de color por módulo y chips píldora. Es el punto de comparación, no una opción.',
     swatches: ['#F6F8FC', '#FFFFFF', '#E2E8F0', '#2563EB', '#F97316', '#22C55E'],
     spec: null, trade: null,
-    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say', button: 'spinner' },
+    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say', button: 'spinner', streak: 'flame' },
   },
   {
     id: 'a', cls: 'dir-a', k: 'Dirección A', title: 'Sereno',
@@ -41,7 +41,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'Sin el canto, el estado presionado necesita otra señal (escala u opacidad). Los tiles grises pierden el reconocimiento rápido por color: hay que confiar en el ícono y el texto.'],
       ['mot', 'Movimiento sugerido', 'Presionar: escala 0,97. Detalle: fundido + subir 10 px (280 ms). Hoja: resorte amortiguado sin rebote. Listas por grupos. Toma: el ✓ se dibuja. Celebración: anillo + ✓ + toast, sin confeti.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner', streak: 'flame' },
   },
   {
     id: 'b', cls: 'dir-b', k: 'Dirección B', title: 'Editorial',
@@ -58,7 +58,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La serif pide tamaños grandes: no sirve en filas ni metadatos (por eso H3 sigue en Inter). El primario negro quita al azul su papel de «acción» y obliga a redefinir el botón «Tomar» (verde) y el de racha. Es la dirección con más cambios en tokens y en la marca.'],
       ['mot', 'Movimiento sugerido', 'Presionar: opacidad 0,78, sin escala. Detalle: fundido + escala 0,97→1 (260 ms). Hoja: ease-out 320 ms, sin resorte. Listas: un solo fundido, sin escalonar. Toma: fundido cruzado del texto. Celebración: tipográfica, sin partículas.'],
     ],
-    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say', button: 'spinner' },
+    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say', button: 'spinner', streak: 'flame' },
   },
   {
     id: 'c', cls: 'dir-c', k: 'Dirección C', title: 'Preciso',
@@ -75,11 +75,11 @@ const DIRS = [
       ['con', 'Cuidado con', 'Para el público de 30–65 el gris uniforme puede sentirse frío y las filas se parecen entre sí: hay que compensar con jerarquía tipográfica fuerte y buenos íconos. El borde de 1 px sobre blanco se pierde en pantallas con brillo bajo: validar en un teléfono real.'],
       ['mot', 'Movimiento sugerido', 'Todo más corto: presionar escala 0,97 en 100 ms; detalle deslizando desde la derecha (nativo) en 260 ms; hoja con resorte amortiguado rápido; listas sin escalonar; toma: solo cambia el color en 150 ms; celebración: anillo + ✓ en 600 ms; pestaña: fundido de 120 ms.'],
     ],
-    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner' },
+    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner', streak: 'flame' },
   },
   {
     id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
-    row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
+    row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Racha sumada', 'Inicio · racha sumada'], ['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
     thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha conserva su llama naranja como único acento cálido. Excepción: en la Agenda (lista del día y hoja del mes), donde conviven varios módulos, el trazo del ícono recupera su color. Tipografía: una sola familia, Inter, con Inter Display en los títulos de pantalla y los números grandes (Fraunces se comparó y se descartó).',
     swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
     spec: [
@@ -93,7 +93,7 @@ const DIRS = [
       ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). Inter Display tiene que salir de un único componente de título de pantalla en `@helu/ui`; un uso fuera de lugar no rompe la familia, pero sí la jerarquía.'],
       ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
     ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido' },
+    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido', streak: 'heart' },
   },
 ];
 
@@ -153,9 +153,9 @@ function playButton(b, fail = false) {
   at(110, () => { b.classList.remove('lb-press'); b.classList.add('lb-loading'); lbSwap(t, b.dataset.loading); if (line && window.setMk) setMk(line, 'think'); });
   at(1700, () => {
     if (fail) { b.classList.remove('lb-loading'); b.classList.add('lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); }
-    else { b.classList.add('lb-done'); lbSwap(t, b.dataset.done); if (line && window.setMk) setMk(line, 'cele'); }
+    else { b.classList.add('lb-done'); lbSwap(t, b.dataset.done); if (line && window.setMk) setMk(line, 'cele'); if (b._onDone) b._onDone(); }
   });
-  at(fail ? 4200 : 3700, () => { b.classList.remove('lb-loading', 'lb-done', 'lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); b.style.width = ''; b._busy = false; });
+  at(fail ? 4200 : 3700, () => { b.classList.remove('lb-loading', 'lb-done', 'lb-fail'); lbSwap(t, label); if (line && window.setMk) setMk(line, 'idle'); b.style.width = ''; b._busy = false; if (b._onReset) b._onReset(); });
 }
 
 /* ───────── laboratorio de movimiento ───────── */
@@ -215,6 +215,18 @@ const DEMOS = [
     note: { rise4: 'El pequeño salto hace visible el cambio. Correcto, pero cada toque en la barra «mueve» la pantalla.', fade: 'Lo que hace iOS en sus pestañas: casi instantáneo, nada se desplaza. La pestaña activa de la barra basta como señal.', xfade: 'Las dos vistas se cruzan con una escala imperceptible. Suave; cuidado con que no se encimen contenidos de alturas distintas.' },
     stage: () => `<div class="tabA"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · Toma'), 'tight')}${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight')}</div><div class="tabB"><div class="h2" style="font-size:18px">Mochilas</div>${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="fakebar"><span></span><span class="tA on"></span><span style="width:34px;height:34px;border-radius:50%"></span><span class="tB"></span><span></span></div>`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); st.querySelector('.tA').classList.remove('on'); st.querySelector('.tB').classList.add('on'); setTimeout(() => { st.classList.remove('open'); st.querySelector('.tA').classList.add('on'); st.querySelector('.tB').classList.remove('on'); }, 1800); },
+  },
+  {
+    id: 'streak', title: 'Racha · se suma el día', q: '¿Funcionó?',
+    vars: { heart: ['Corazón con latido', 'A + C · ≈ 0,8 s'], flame: ['Llama', 'actual · crece con rebote'] },
+    note: { heart: 'Concepto A + C: la racha es «tu salud al día», así que su símbolo es un corazón con la línea del latido, de la misma familia que el Latido de los botones. En reposo está quieto; cuando la racha suma (al guardar el check-in), late dos veces, suelta dos ondas y un latido recorre la línea, mientras el número sube y el día de hoy se marca en la semana.', flame: 'Lo de hoy: la llama naranja crece con un rebote. Es el gesto de los juegos (tipo Duolingo) y el último naranja que quedaba en la A + C.' },
+    stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none">${v === 'heart' ? '<div class="mkw lvw" data-kind="heart" data-s="idle" data-z="38" style="width:38px;height:38px"></div>' : `<span class="stk-fl" style="display:grid">${flame(34)}</span>`}</div><div class="grow"><div class="stk-n" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">12 días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i === 0 ? 'var(--tx)' : i === 1 ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i === 0 ? 'background:#101828;border:2px solid #101828' : i === 1 ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i === 0 ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>`, '', 'gap:16px')}</div>`,
+    play(st) {
+      const n = st.querySelector('.stk-n'), today = st.querySelectorAll('.stk-wk > .col > div')[1], h = st.querySelector('.lvw'), fl = st.querySelector('.stk-fl');
+      const roll = (txt) => { n.classList.remove('roll'); void n.offsetWidth; n.textContent = txt; n.classList.add('roll'); };
+      today.classList.remove('wk-done'); roll('12 días');
+      setTimeout(() => { if (h && window.setMk) setMk(h, 'cele'); if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); } roll('13 días'); today.classList.add('wk-done'); }, 250);
+    },
   },
   {
     id: 'button', title: 'Botón · carga y confirmación', q: '¿Me escuchó? ¿Funcionó?',

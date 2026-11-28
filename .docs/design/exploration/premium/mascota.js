@@ -262,6 +262,31 @@ const KINDS = {
       m.ln.setAttribute('d', d);
     },
   },
+  /* Corazón de la racha (A + C): reemplaza a la llama. Corazón azul plano con la línea del latido en blanco: la racha es
+     «tu salud al día», de la misma familia que el Latido de los botones. Quieto en reposo; cuando la racha suma
+     (estado «cele»), late dos veces, suelta dos ondas y un latido recorre la línea hasta quedar al centro. */
+  heart: {
+    svg: () => `<g transform="translate(32 33)"><circle class="rp" fill="none" stroke-width="1.6"/><circle class="rp" fill="none" stroke-width="1.6"/><g class="hg"><path class="hb" d="M0 21C-13 12-23 4-23-7C-23-15-17-21-10.5-21C-5.5-21-2-18 0-14C2-18 5.5-21 10.5-21C17-21 23-15 23-7C23 4 13 12 0 21Z"/><path class="hl" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,
+    init(m) { m.sp.b = spr(0); m.rip = [-1, -1]; m.scan = 0; m.scanning = false; m.hg = m.el.querySelector('.hg'); m.hb = m.el.querySelector('.hb'); m.hl = m.el.querySelector('.hl'); m.rps = [...m.el.querySelectorAll('.rp')]; },
+    ripple(m) { const i = m.rip[0] < 0 || (m.rip[1] >= 0 && m.rip[0] > m.rip[1]) ? 0 : 1; m.rip[i] = 0; },
+    enter(m, s) {
+      const S = m.sp;
+      if (s === 'cele') { S.sc.v += 3.2; KINDS.heart.ripple(m); m.later(.2, () => { S.sc.v += 2.2; KINDS.heart.ripple(m); }); m.scan = -24; m.scanning = true; S.b.v += 6; }
+    },
+    fidget() {},
+    update(m, dt, s, t) {
+      const S = m.sp; S.sc.t = 1; S.b.t = 0; stepS(S.b, dt, 200, 14);
+      if (m.scanning && !RM) { m.scan = Math.min(0, m.scan + 48 * dt); if (m.scan >= 0) m.scanning = false; } else if (RM) { m.scan = 0; m.scanning = false; }
+      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
+      const a = .75 + .5 * Math.max(0, S.b.x); let d = '';
+      for (let x = -14; x <= 14.01; x += .5) { const y = Math.max(-10, Math.min(6, a * qrs((x - m.scan) / 4.5))); d += (d ? 'L' : 'M') + f2(x) + ' ' + f2(y - 3); }
+      m.hl.setAttribute('d', d);
+      m.hg.setAttribute('transform', `scale(${S.sc.x.toFixed(4)})`);
+      const col = `rgb(${m.cB.join(',')})`; m.hb.setAttribute('fill', col);
+      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .8 > 1 ? -1 : p + dt / .8);
+      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 12 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.45 * (1 - p)).toFixed(3)); });
+    },
+  },
 };
 
 class LiveMark {
@@ -353,7 +378,9 @@ function renderVivas() {
     setTimeout(() => playCtx(art), 600);
   });
   latidoInMockups();
+  heartInMockups();
   latidoButtons();
+  streakWire();
   mountLive(document.getElementById('labgrid')); /* el laboratorio se dibujó antes de que cargara este archivo */
   requestAnimationFrame(lvLoop);
 }
@@ -402,7 +429,7 @@ function latidoInMockups(root = document.getElementById('dir-ac')) {
    «Tomar» (Inicio y barra de la Agenda) e «Iniciar sesión» pasan a botones con Latido y se «tocan» solos cada 7–11 s. */
 /* en un botón chico dentro de una fila, la línea ocupa el lugar del texto mientras carga y al confirmar queda el ✓ solo
    (después la fila pasa al chip «✓ Tomado»): el botón mide lo mismo que hoy y la fila no se ensancha */
-const LB_TARGETS = { 'Tomar': ['', ''], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'] };
+const LB_TARGETS = { 'Tomar': ['', ''], 'Hacer check-in de hoy': ['Guardando…', 'Check-in hecho'], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'] };
 function latidoButtons(root = document.getElementById('dir-ac')) {
   if (!root || typeof lbtn !== 'function') return;
   root.querySelectorAll('.phone .btn').forEach(b => {
@@ -417,5 +444,50 @@ function latidoButtons(root = document.getElementById('dir-ac')) {
     mountLive(b); lbFit(b);
     const loop = () => { playButton(b); setTimeout(loop, 7000 + Math.random() * 4000); };
     setTimeout(loop, 1200 + Math.random() * 3500);
+  });
+}
+
+/* ═════ Racha con corazón en los mockups A + C ═════
+   La llama (flame() del kit) se reemplaza por el corazón en el mismo lugar y tamaño. En Inicio, al guardar el check-in
+   («Hacer check-in de hoy» con Latido), la racha suma: el corazón late, el número sube y el día de hoy se marca. */
+function heartInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  root.querySelectorAll('svg').forEach(svg => {
+    const p = svg.querySelector('path'); if (!p || !(p.getAttribute('d') || '').startsWith('M12 1.5c.6 3.2')) return;
+    const z = +svg.getAttribute('width'), w = document.createElement('div');
+    w.className = 'mkw lvw stk-heart'; w.dataset.kind = 'heart'; w.dataset.s = 'idle'; w.dataset.z = z;
+    w.style.cssText = `width:${z}px;height:${z}px;flex:none;display:inline-grid`;
+    svg.replaceWith(w); mountLive(w.parentElement);
+  });
+}
+function rollTo(el, txt) { el.classList.remove('roll'); void el.offsetWidth; el.textContent = txt; el.classList.add('roll'); }
+function streakUp(card, up = true) {
+  const h = card.querySelector('.lvw[data-kind="heart"]');
+  const n = [...card.querySelectorAll('div')].find(d => /^\d+ días$/.test(d.textContent.trim()) && !d.children.length);
+  const today = card.querySelector('.row.between > .col:nth-child(2) > div');
+  if (up) {
+    if (h) setMk(h, 'cele');
+    if (n) { n.dataset.orig = n.dataset.orig || n.textContent.trim(); rollTo(n, (parseInt(n.dataset.orig, 10) + 1) + ' días'); }
+    if (today) today.classList.add('wk-done');
+  } else {
+    if (h) setMk(h, 'idle');
+    if (n && n.dataset.orig) rollTo(n, n.dataset.orig);
+    if (today) today.classList.remove('wk-done');
+  }
+}
+function streakWire(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  root.querySelectorAll('.lb').forEach(b => {
+    if ((b.dataset.label || b.querySelector('.lb-t').textContent).trim() !== 'Hacer check-in de hoy') return;
+    const card = b.closest('.card'); if (!card) return;
+    b._onDone = () => setTimeout(() => streakUp(card, true), 150);
+    b._onReset = () => setTimeout(() => streakUp(card, false), 900);
+  });
+  /* «Racha sumada»: la racha ya se sumó; el corazón repite su latido cada tanto para mostrarlo */
+  root.querySelectorAll('.pv').forEach(pv => {
+    if (pv.querySelector('.cap').textContent !== 'Inicio · racha sumada') return;
+    const h = pv.querySelector('.lvw[data-kind="heart"]'); if (!h) return;
+    const loop = () => { setMk(h, 'cele'); setTimeout(loop, 5500 + Math.random() * 2500); };
+    setTimeout(loop, 900);
   });
 }

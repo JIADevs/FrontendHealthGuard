@@ -170,12 +170,75 @@ const KINDS = {
     },
   },
 
+  /* Mascota del código (apps/mobile/src/components/brand/Mascot.tsx) con el aire de la A + C:
+     misma silueta, poses y rasgos; relleno plano sin degradado ni brillo, ojos blancos sin pupila, boca de línea,
+     sin mejillas, brazos del color del cuerpo y más finos, panza como panel sutil. Se anima con el mismo motor. */
+  buddy: {
+    vb: '0 0 120 140', ratio: 140 / 120,
+    svg: () => `<ellipse class="sh" cx="60" cy="134" rx="30" ry="5" fill="#101828"/><g class="bg"><path class="al" fill="none" stroke-width="10" stroke-linecap="round"/><path class="ar" fill="none" stroke-width="10" stroke-linecap="round"/><rect class="bd" x="24" y="16" width="72" height="112" rx="36"/><rect x="38" y="68" width="44" height="46" rx="20" fill="#fff" opacity=".16"/><g class="ey"><ellipse cx="48" cy="46" rx="5.2" ry="6.6" fill="#fff"/><ellipse cx="72" cy="46" rx="5.2" ry="6.6" fill="#fff"/></g><path class="ej" d="M42 48Q48 40 54 48M66 48Q72 40 78 48" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path class="ms" d="M53 58Q60 64 67 58" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path class="mf" d="M54 60H66" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="60" rx="4.6" ry="3.6" fill="#fff"/><path class="mj" d="M51 57Q60 69 69 57Z" fill="#fff"/></g><g class="bdg"><circle r="11"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+    ARMS: { happy: [30, 78, 14, 86, 18, 102, 90, 78, 106, 86, 102, 102], wave: [30, 78, 14, 86, 18, 102, 90, 76, 110, 64, 106, 40], point: [30, 78, 14, 86, 18, 102, 90, 78, 108, 76, 116, 66], joy: [30, 76, 10, 62, 14, 38, 90, 76, 110, 62, 106, 38], think: [30, 78, 14, 86, 18, 102, 90, 78, 104, 70, 86, 58] },
+    init(m) {
+      const S = m.sp; m.base = m.w.dataset.pose || 'happy';
+      /* pose de reposo: las de saludo y celebración (wave, joy, cele) descansan en «happy»; cualquier pose desconocida también */
+      m.rest = ['happy', 'point', 'think'].includes(m.base) ? m.base : 'happy';
+      m.arm = KINDS.buddy.ARMS[m.rest].map(v => spr(v));
+      ['hop', 'tilt', 'ex', 'ey', 'bdg'].forEach(k => { S[k] = spr(0); }); S.blink = spr(1);
+      ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => { S[k] = spr(k === 'ms' ? 1 : 0); });
+      m.q = k => m.el.querySelector('.' + k);
+      ['bg', 'al', 'ar', 'bd', 'ey', 'ej', 'ms', 'mf', 'mo', 'mj', 'sh', 'bdg'].forEach(k => { m['e_' + k] = m.q(k); });
+      m.nextBlink = 1 + Math.random() * 3; m.waveUntil = 0;
+    },
+    enter(m, s) {
+      const S = m.sp;
+      if (s === 'say') { S.hop.v -= 95; S.sc.v -= 1.2; m.waveUntil = m.t + .9; S.mo.t = 1; S.ms.t = 0; m.later(.6, () => { if (m.state === 'say') { S.mo.t = 0; S.ms.t = 1; } }); }
+      if (s === 'cele') { S.hop.v -= 120; S.bdg.t = 1; m.later(.45, () => { S.hop.v -= 95; }); }
+      else S.bdg.t = 0;
+    },
+    fidget(m) {
+      const S = m.sp, r = Math.random();
+      if (r < .3) S.hop.v -= 60;
+      else if (r < .55) { S.ex.v += (Math.random() - .5) * 40; S.ey.v -= Math.random() * 18; }
+      else if (r < .8) m.waveUntil = m.t + .6;
+      else S.tilt.v += (Math.random() < .5 ? -1 : 1) * 40;
+    },
+    update(m, dt, s, t) {
+      const S = m.sp, K = KINDS.buddy;
+      const pose = s === 'think' ? 'think' : s === 'cele' ? 'joy' : s === 'say' ? (m.base === 'point' ? 'point' : 'wave') : m.rest;
+      const target = K.ARMS[pose];
+      m.arm.forEach((a, i) => { a.t = target[i]; stepS(a, dt, 220, 20); });
+      if (t < m.waveUntil && !RM) { m.arm[10].x += Math.sin(t * 16) * 1.6; m.arm[11].x += Math.cos(t * 16) * 1.2; }
+      /* mirada, inclinación, boca y ojos según el estado */
+      if (s === 'think') { S.ex.t = 3; S.ey.t = -3.5; S.tilt.t = -5 + 1.5 * Math.sin(1.1 * t); S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
+      else { S.ex.t = 0; S.ey.t = 0; S.tilt.t = s === 'static' ? 0 : .8 * Math.sin(.7 * t + m.ph[0]); S.mf.t = 0; if (s !== 'say') { S.ms.t = s === 'cele' ? 0 : 1; S.mo.t = 0; } }
+      S.mj.t = s === 'cele' ? 1 : 0; S.ej.t = s === 'cele' ? 1 : 0;
+      if (s !== 'static' && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.5 + Math.random() * 3.5; }
+      S.sc.t = s === 'static' ? 1 : 1 + .012 * Math.sin(2.2 * t + m.ph[1]);
+      stepS(S.hop, dt, 260, 18); stepS(S.tilt, dt, 120, 12); stepS(S.ex, dt, 160, 16); stepS(S.ey, dt, 160, 16); stepS(S.blink, dt, 900, 45); stepS(S.bdg, dt, 220, 16);
+      ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => stepS(S[k], dt, 300, 30));
+      const hop = Math.min(0, S.hop.x), sy = S.sc.x, sx = 2 - sy;
+      m.e_bg.setAttribute('transform', `translate(0 ${f2(hop)}) rotate(${f2(S.tilt.x)} 60 128) translate(60 128) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(-60 -128)`);
+      const A = m.arm.map(a => f2(a.x));
+      m.e_al.setAttribute('d', `M${A[0]} ${A[1]}Q${A[2]} ${A[3]} ${A[4]} ${A[5]}`);
+      m.e_ar.setAttribute('d', `M${A[6]} ${A[7]}Q${A[8]} ${A[9]} ${A[10]} ${A[11]}`);
+      const col = `rgb(${m.cB.join(',')})`;
+      [m.e_al, m.e_ar].forEach(e => e.setAttribute('stroke', col)); m.e_bd.setAttribute('fill', col);
+      const eyeOpen = clamp01(1 - S.ej.x);
+      m.e_ey.setAttribute('transform', `translate(${f2(S.ex.x)} ${f2(S.ey.x)}) translate(60 46) scale(1 ${Math.max(.05, S.blink.x).toFixed(3)}) translate(-60 -46)`);
+      m.e_ey.setAttribute('opacity', eyeOpen.toFixed(3)); m.e_ej.setAttribute('opacity', clamp01(S.ej.x).toFixed(3));
+      ['ms', 'mf', 'mo', 'mj'].forEach(k => m['e_' + k].setAttribute('opacity', clamp01(S[k].x).toFixed(3)));
+      m.e_sh.setAttribute('rx', f2(30 * (1 + hop / 140))); m.e_sh.setAttribute('opacity', (.08 * (1 + hop / 120)).toFixed(3));
+      m.e_bdg.setAttribute('transform', `translate(100 24) scale(${Math.max(0, S.bdg.x).toFixed(3)})`);
+      m.e_bdg.firstChild.setAttribute('fill', `rgb(${m.cG.join(',')})`);
+    },
+  },
 };
 
 class LiveMark {
   constructor(w) {
     this.w = w; this.kind = KINDS[w.dataset.kind]; const z = +w.dataset.z || 64;
-    w.innerHTML = `<svg class="mk lv" width="${z}" height="${z}" viewBox="0 0 64 64" aria-hidden="true">${this.kind.svg()}</svg>`;
+    /* data-z es el alto; las formas más altas que anchas (ratio) calculan su ancho */
+    const W = this.kind.ratio ? Math.round(z / this.kind.ratio) : z;
+    w.innerHTML = `<svg class="mk lv" width="${W}" height="${z}" viewBox="${this.kind.vb || '0 0 64 64'}" aria-hidden="true">${this.kind.svg()}</svg>`;
     this.el = w.firstChild; this.t = Math.random() * 10;
     this.ph = [...Array(8)].map(() => Math.random() * 6.283); this.ph2 = this.ph.map(p => p * 1.7);
     this.sp = { rot: spr(0), sc: spr(1), col: spr(0) }; this.spin = 0; this.timers = []; this.next = 1.5 + Math.random() * 4; this.key = null; this.vis = true;
@@ -216,6 +279,11 @@ const LVARS = [
     motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
     pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
     con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
+  { id: 'buddy', group: 'Del código · con el aire A + C', title: 'Cápsula (mascota actual)',
+    meaning: 'La mascota que hoy está en la app (Mascot.tsx), con el estilo de la A + C: misma silueta, poses y rasgos, pero relleno plano en el azul de la A + C, ojos blancos sin pupila ni brillo, boca de línea, sin mejillas, brazos del color del cuerpo y la panza como un panel sutil.',
+    motion: 'En reposo respira, parpadea y, cada tanto, mira a un lado, da un saltito o saluda. Al pensar mira hacia arriba, inclina el cuerpo y pone la boca recta. Al hablar salta, abre la boca y saluda (o señala, si la pantalla usa esa pose). Al celebrar levanta los brazos, entrecierra los ojos, salta dos veces y aparece un ✓ verde a su lado.',
+    pro: 'Conserva todo lo que la gente ya conoce de Helu y la calidez de un personaje, sin degradado ni mejillas: se ve más adulta y más limpia. Es la que menos cambia en la app (es el mismo componente, otra pintura).',
+    con: 'Sigue siendo un personaje con cara y brazos: aun limpia, es la más cercana a lo infantil que se quería dejar atrás. Junto al resto de la A + C (sin color de módulo, sin canto) puede verse como lo único «dibujado» de la app.' },
   { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
     meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
     motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',
@@ -263,13 +331,30 @@ function renderVivas() {
    en el mismo lugar y con el mismo tamaño. El estado sale de la pose: saludo y consejo hablan, alegría y celebración
    celebran, la pensativa piensa y la feliz queda en reposo. Los que hablan o celebran repiten el gesto cada tanto. */
 const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', joy: 'cele', cele: 'cele' };
+let mockMascot = 'beat';
+/* tamaño de la caja según la forma: el Latido es redondo (caja cuadrada); la cápsula conserva la proporción original */
+function sizeMock(w) {
+  const z0 = +w.dataset.z0, tall = w.dataset.kind === 'buddy';
+  w.dataset.z = tall ? Math.round(z0 * 140 / 120) : Math.round(z0 * .9);
+  w.style.cssText = `width:${z0}px;height:${tall ? Math.round(z0 * 140 / 120) : z0}px;flex:none`;
+}
+/* interruptor del bloque A + C: Latido o la mascota del código con el aire A + C */
+function setMockMascot(kind) {
+  mockMascot = kind;
+  document.querySelectorAll('#dir-ac .lvw[data-z0]').forEach(w => {
+    for (let i = LIVE.length - 1; i >= 0; i--) if (LIVE[i].w === w) { if (lvIO) lvIO.unobserve(w); LIVE.splice(i, 1); }
+    w.dataset.kind = kind; delete w.dataset.live; sizeMock(w); mountLive(w.parentElement);
+  });
+  document.querySelectorAll('.mocktog button').forEach(b => b.classList.toggle('on', b.dataset.mk === kind));
+  if (typeof fitPhones === 'function') fitPhones();
+}
 function latidoInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('svg.mascot').forEach(svg => {
     const z = +svg.getAttribute('width'), h = +svg.getAttribute('height'), st = POSE2STATE[svg.dataset.pose] || 'idle';
     const w = document.createElement('div');
-    w.className = 'mkw lvw'; w.dataset.kind = 'beat'; w.dataset.z = Math.round(z * .9); w.dataset.s = st === 'say' ? 'idle' : st;
-    w.style.cssText = `width:${z}px;height:${z}px;flex:none`; /* caja cuadrada: el Latido es redondo (la mascota vieja era más alta que ancha) */
+    w.className = 'mkw lvw'; w.dataset.kind = mockMascot; w.dataset.pose = svg.dataset.pose || 'happy'; w.dataset.z0 = z; w.dataset.s = st === 'say' ? 'idle' : st;
+    sizeMock(w);
     svg.replaceWith(w);
     mountLive(w.parentElement);
     if (st === 'say' || st === 'cele') {
@@ -277,5 +362,6 @@ function latidoInMockups(root = document.getElementById('dir-ac')) {
       setTimeout(loop, 700 + Math.random() * 1500);
     }
   });
+  document.querySelectorAll('.mocktog button').forEach(b => b.addEventListener('click', () => setMockMascot(b.dataset.mk)));
   if (typeof fitPhones === 'function') fitPhones(); /* el Latido ocupa el lugar que la mascota oculta liberaba: volver a medir los teléfonos */
 }

@@ -427,3 +427,7 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 /* demo «Mascota · Latido»: el mensaje entra solo cuando habla */
 .stage .mmsgcard{opacity:.35;transform:translateY(4px);transition:opacity .3s,transform .3s cubic-bezier(.2,0,0,1)}
 .stage .mmsgcard.on{opacity:1;transform:none}
+.dirblock .mocktog{display:inline-flex;align-self:flex-start;align-items:center;gap:4px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px}
+.dirblock .mocktog span{font:600 12px Inter;color:#64748B;padding:0 6px}
+.dirblock .mocktog button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 10px;border-radius:7px;cursor:pointer;min-height:30px}
+.dirblock .mocktog button.on{background:#0F172A;color:#fff}

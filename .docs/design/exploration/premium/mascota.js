@@ -365,7 +365,7 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
     tmp.innerHTML = heluMoodBody(m, z + 4);   /* selector (48 px: más alto desbordaba «Excelente»), cabecera y lista: Helu entero con su banderita */
     svg.replaceWith(tmp.firstChild);
   });
-  root.querySelectorAll('.row').forEach(r => { if (r.querySelector(':scope > .col > [data-mood]')) moodBoxes(r); });
+  root.querySelectorAll('.row').forEach(r => { if (!r.querySelector(':scope > .col > [data-mood]')) return; const cap = r.closest('.pv') && r.closest('.pv').querySelector('.cap'); moodBoxes(r, cap && cap.textContent === 'Bienestar · 20 check-ins en un día' ? MOOD_WEEK_20 : MOOD_WEEK); });
   if (typeof fitPhones === 'function') fitPhones();
 }
 /* gráfico del Bienestar (2026-11-29, pedido del usuario): barras verticales hechas de cuadrados, uno por check-in, del
@@ -375,6 +375,8 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
    el alto del gráfico sigue a la barra más alta (mínimo 3 cuadrados, 40 px) y crece 14 px por check-in. Cada día dice su
    contenido al lector de pantalla. */
 const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
+/* el mismo semana con 20 check-ins el sábado (4 excelente, 7 bien, 5 regular, 3 mal y 1 muy mal), para la pantalla de prueba */
+const MOOD_WEEK_20 = MOOD_WEEK.map(([d, c]) => d === 'sábado' ? [d, [...Array(4).fill(4), ...Array(7).fill(3), ...Array(5).fill(2), ...Array(3).fill(1), 0]] : [d, c]);
 function moodBoxes(row, week = MOOD_WEEK) {
   const SEAM = 2, W = 1, box = 12;   /* W = 1: barra vertical (con W = 3 era la cara de un cubo) */
   const rows = Math.max(3, ...week.map(([, c]) => Math.ceil(c.length / W)));   /* al menos 3 cuadrados de alto */

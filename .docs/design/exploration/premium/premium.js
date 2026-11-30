@@ -27,6 +27,11 @@ const AC_DOCS = [
   ['Escáner', 'docs', ['Escáner', 'Escáner · revisar páginas', 'Escáner · sin permiso de cámara']],
 ];
 
+/* caso de prueba (2026-11-29, pedido del usuario): la misma pantalla Bienestar con 20 check-ins en un día, para ver cómo
+   crece la barra. Se registra como una pantalla más del módulo Agenda; los datos los pone moodInMockups() (MOOD_WEEK_20). */
+const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
+{ const m = MODS.find(x => x.id === 'agenda'), b = m && m.mob.find(x => x.n === 'Bienestar'); if (b && !m.mob.some(x => x.n === CAP_MOOD20)) m.mob.push({ n: CAP_MOOD20, h: b.h, nt: '' }); }
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
 const AC_MISSIONS = [
@@ -51,7 +56,7 @@ const AC_AGENDA = [
   ['Calendario · primer uso, estados y agregar', 'agendaux', ['L19 · Primer uso · agenda vacía', 'L20 · Cargando', 'L21 · Sin conexión', 'L22 · Gestionando a otra persona', 'L23 · Agregar («+»)', 'L24 · Teléfono chico']],
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
   ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
-  ['Bienestar y tareas', 'agenda', ['Bienestar', 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
+  ['Bienestar y tareas', 'agenda', ['Bienestar', CAP_MOOD20, 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
 ];
 function acModule(id, title, lead, groups) {
   const n = groups.reduce((a, g) => a + g[2].length, 0), many = groups.length > 1;

@@ -426,6 +426,8 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]{display:none!important}
 /* 2026-11-29: la palabra del logo toma el azul de la mascota (cuerpo de KINDS.prem, #2A55C4; 6,6:1 sobre blanco) y va con mayúscula: «Helu» */
 .dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span[style*="color:#1D4ED8"]{color:#2A55C4!important;text-transform:capitalize}
+/* 2026-11-29: el aviso (toast) traía Nunito 800 de la clase .toast del kit, no de un estilo en línea, así que la regla [style*="Nunito"] no lo alcanzaba */
+.dir-ac .toast,.dir-ac .toast .act{font-family:Inter,system-ui,sans-serif;font-weight:600}
 /* el saludo de Inicio alineaba la mascota al pie (estaba «parada»); el Latido va centrado con el mensaje */
 .dir-ac .row:has(> .lvw){align-items:center!important}
 /* demo «Mascota · Latido»: el mensaje entra solo cuando habla */

@@ -7,7 +7,14 @@
 body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 /* índice lateral fijo + contenido (2026-11-29): secciones, subsecciones y grupos; en pantallas angostas pasa a una barra arriba */
 :root{--toc-off:0px}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-y:scroll}
+/* barra de scroll de la página siempre visible y fácil de agarrar, para recorrer el documento arrastrándola
+   (en macOS la del sistema se oculta hasta que se mueve la rueda); mismos colores que la del índice */
+html::-webkit-scrollbar{width:14px}
+html::-webkit-scrollbar-track{background:#E4E7EC;border-left:1px solid #DDE1E8}
+html::-webkit-scrollbar-thumb{background:#98A2B3;border-radius:8px;border:3px solid #E4E7EC;min-height:48px}
+html::-webkit-scrollbar-thumb:hover{background:#667085}
+html::-webkit-scrollbar-thumb:active{background:#475467}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .page{max-width:1720px;margin:0 auto;padding:0 24px 120px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:36px}
 .main{min-width:0;padding-top:28px}

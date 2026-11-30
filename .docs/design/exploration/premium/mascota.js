@@ -368,25 +368,25 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
   root.querySelectorAll('.row').forEach(r => { if (r.querySelector(':scope > .col > [data-mood]')) moodBoxes(r); });
   if (typeof fitPhones === 'function') fitPhones();
 }
-/* gráfico del Bienestar con cajitas (2026-11-29, pedido del usuario): cada check-in del día es una cajita del color de su
-   ánimo, apiladas en la columna del día y agrupadas por ánimo (el mejor arriba). Si el lunes hubo 2 «Bien» y 3 «Mal», la
-   columna tiene 2 cajitas verdes y 3 naranjas. Las cajitas son cuadrados chicos sobre el ritmo de 4 px del sistema: 16 px
-   con 4 px de separación y radio 4. El tamaño escala: cuando el día con más check-ins ya no entra en el alto del gráfico,
-   los cuadrados bajan de a 4 px (16 → 12 → 8; nunca menos de 8) y, si aun así no entran, el gráfico crece en alto.
-   Cada columna dice su contenido al lector de pantalla. */
+/* gráfico del Bienestar como cubo de Rubik (2026-11-29, pedido del usuario): cada check-in del día es un cuadrado del
+   color de su ánimo y los cuadrados de cada día se acomodan como la cara de un cubo, máximo 3 de ancho, llenando desde
+   abajo a la izquierda hacia arriba; agrupados por ánimo, con el mejor arriba. Si el lunes hubo 2 «Bien» y 3 «Mal», el
+   cubo del lunes tiene 3 naranjas abajo y 2 verdes arriba. Cuadrados de 12 px con juntas de 2 px (3 × 12 + 2 × 2 = 40
+   px, lo que entra en cada día con 4 px entre días). Escala: el alto del gráfico sigue al cubo más alto, con un mínimo
+   de una cara completa de 3 × 3 (40 px), y crece una fila (14 px) cada 3 check-ins. Cada día dice su contenido al
+   lector de pantalla. */
 const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
 function moodBoxes(row, week = MOOD_WEEK) {
-  const H = +row.dataset.h0 || parseFloat(row.style.height) || 118, GAP = 4, max = Math.max(...week.map(([, c]) => c.length));
-  const box = Math.max(8, Math.min(16, Math.floor((H - GAP * (max - 1)) / max / 4) * 4));   /* múltiplo de 4, entre 8 y 16 */
+  const SEAM = 2, W = 3, box = 12;
+  const rows = Math.max(3, ...week.map(([, c]) => Math.ceil(c.length / W)));   /* al menos una cara completa de 3 × 3 */
+  row.style.height = (rows * box + (rows - 1) * SEAM) + 'px';                 /* el gráfico crece con el cubo más alto */
+  row.style.gap = '4px'; if (row.nextElementSibling) row.nextElementSibling.style.gap = '4px';   /* días a 4 px: el cubo de 3 entra en cada columna; las letras siguen alineadas */
   row.innerHTML = week.map(([day, checks]) => {
-    const sorted = [...checks].sort((a, b) => b - a);
-    const count = sorted.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});
+    const up = [...checks].sort((a, b) => a - b);   /* del peor al mejor: el cubo se llena desde abajo, así el mejor queda arriba */
+    const count = up.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});
     const label = `${day[0].toUpperCase() + day.slice(1)}: ${Object.keys(count).sort((a, b) => b - a).map(m => `${count[m]} ${MOOD_LABELS[m].toLowerCase()}`).join(', ')}`;
-    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;gap:${GAP}px;justify-content:flex-end;align-items:center;height:100%">${sorted.map(m => `<i class="mood-box" data-mood="${m}" style="width:${box}px;height:${box}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div>`;
+    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;justify-content:flex-end;align-items:center;height:100%"><div class="mood-cube" style="width:${W * box + (W - 1) * SEAM}px;gap:${SEAM}px">${up.map(m => `<i class="mood-box" data-mood="${m}" style="width:${box}px;height:${box}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div></div>`;
   }).join('');
-  /* si aun con 8 px no entran (12 o más check-ins en un día), el gráfico crece en alto en lugar de desbordarse */
-  const need = max * box + (max - 1) * GAP;
-  row.dataset.h0 = row.dataset.h0 || H; row.style.height = Math.max(+row.dataset.h0, need) + 'px';
   row.dataset.boxes = box;
 }
 

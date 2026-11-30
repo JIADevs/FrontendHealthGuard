@@ -97,6 +97,29 @@ const DIRS = [
   },
 ];
 
+/* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
+   Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
+const AC_MISSIONS = [
+  ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso', 'Misiones sugeridas']],
+  ['Misión de examen: detalle, pasos y cierre', 'misiones', ['Detalle de misión', 'Paso 1 · Autorizar y programar', 'Paso 2 · Prepararte', 'Paso 3 · Realizar el examen', 'Paso 4 · Obtener resultados', 'Paso que no aplica', 'Paso ya completado', 'Paso desbloqueado', 'Celebración', 'Seguimiento posterior', 'Nueva misión · después', 'Misión completada · detalle']],
+  ['Hoja de paso «Autorización» (4b)', 'misiones-paso', ['Autorización · sin documento', 'Autorización · con el documento', 'Autorización · paso omitido']],
+  ['Misión de cita', 'misiones', ['Misión de cita · detalle', 'Cita · ¿Pudiste asistir?', 'Cita · No pude asistir', 'Paso final · Guardar documentos', 'Seguimiento de cita · ¿algo más?']],
+  ['Misión de medicamento', 'misiones', ['Misión de medicamento · detalle', 'Medicamento · ¿Lo recibiste?', 'Medicamento · Recepción parcial', 'Primer medicamento · ¿lo tienes?']],
+  ['Misión de terapia', 'misiones', ['Misión de terapia', 'Sesiones · próxima agendada', 'Sesiones · ¿Asististe?', 'Sesiones · Programar #11', 'Cantidad de sesiones', 'Sesiones · ¿Terminaste?', 'Sesiones · tus sesiones']],
+  ['Opciones, pausa, historial y apoyo', 'misiones', ['Opciones de la misión', '¿Cancelar la misión?', 'Misión pausada', 'Historial de la misión', 'Compartir documentos de la misión', 'Paso con tarea de apoyo', 'Nuevo recordatorio del paso']],
+  ['Crear una misión', 'misiones', ['Nueva misión · MVP', 'Crear misión desde una sugerencia', 'Sugerencia descartada · deshacer']],
+  ['Misiones desde documentos y citas (4c)', 'sugerencias', ['D1 · Subir documento · orden', 'D2 · Orden guardada · elegir el tipo', 'D2b · Orden sin subtipo · elegir', 'D3 · Crear misión desde el documento', 'D4 · Autorización guardada', 'D5 · Ya hay una misión parecida', 'D5b · Varias misiones parecidas', 'D6 · Misión creada', 'D7 · Ahora no → Sugeridas', 'C1 · Cita guardada · misión creada', 'C2 · Detalle de cita · con su misión', 'C3 · Cita que ya pasó', 'C4 · Cita antigua sin misión', 'C5 · Cancelar una cita con misión', 'C6 · Modo gestión']],
+  ['Modo gestión', 'misiones', ['Modo gestión · misión de Juan', 'Celebración · gestor', 'Inicio · misión completada por el gestor']],
+];
+function acMissions() {
+  const n = AC_MISSIONS.reduce((a, g) => a + g[2].length, 0);
+  return `<section class="acmod" id="ac-misiones">
+    <h4>Módulo Misiones en A + C <span>${n} pantallas</span></h4>
+    <p>Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c) con el estilo A + C, sin mover nada de lugar. Mismas reglas que arriba: Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.</p>
+    ${AC_MISSIONS.map(([t, m, names]) => `<div class="rowlbl">${t} · ${names.length}</div><div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
+  </section>`;
+}
+
 /* ───────── render · direcciones ───────── */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function dirBlock(d) {
@@ -108,6 +131,7 @@ function dirBlock(d) {
     ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Cara de los mensajes</span><button type="button" data-mk="prem" class="on">Helu</button><button type="button" data-mk="beat">Latido</button></div>' : ''}
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
     ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
+    ${d.id === 'ac' ? acMissions() : ''}
     ${trade}
   </article>`;
 }
@@ -116,7 +140,7 @@ function dirBlock(d) {
 let userZoom = 0; // 0 = automático
 function fitPhones() {
   document.querySelectorAll('.phones').forEach(row => {
-    const gap = 20, n = row.children.length;
+    const gap = 20, n = row.classList.contains('grid') ? Math.min(5, row.children.length) : row.children.length; /* la grilla de Misiones se mide como una fila de 5 */
     const auto = Math.min(0.78, (row.clientWidth - gap * (n - 1) - 8) / (390 * n));
     const z = userZoom || Math.max(0.42, auto);
     row.querySelectorAll('.pv').forEach(pv => {

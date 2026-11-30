@@ -420,6 +420,13 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac .h3{font-size:16px}
 .dir-ac [style*="font:700 17px/1.3 Inter"],.dir-ac [style*="font:900 17px Nunito"]{font-size:16px!important}
 .dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:22px 0 -6px}
+/* módulo Misiones en la A + C: grilla que envuelve (5 por fila en «Auto»), con espacio para el pie de cada teléfono */
+.acmod{border-top:1px solid #DDE1E8;padding-top:22px;margin-top:6px;scroll-margin-top:64px}
+.acmod h4{font:600 20px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.015em;color:#0F172A}
+.acmod h4 span{font:500 13px Inter;color:#64748B;margin-left:8px;letter-spacing:0}
+.acmod>p{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin:6px 0 0}
+.phones.grid{flex-wrap:wrap;overflow:visible;row-gap:48px;padding-bottom:34px}
+.phones.grid .pv .cap{white-space:normal;line-height:1.3}
 /* A + C celebra sin confeti (decisión de la exploración): el Latido hace el ✓ */
 .dir-ac .conf{display:none}
 /* A + C sin la cruz del logo: queda solo «helu»; la mascota (Latido) es la que lleva la forma */
@@ -428,6 +435,30 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span[style*="color:#1D4ED8"]{color:#2A55C4!important;text-transform:capitalize}
 /* 2026-11-29: el aviso (toast) traía Nunito 800 de la clase .toast del kit, no de un estilo en línea, así que la regla [style*="Nunito"] no lo alcanzaba */
 .dir-ac .toast,.dir-ac .toast .act{font-family:Inter,system-ui,sans-serif;font-weight:600}
+/* ───── A + C · módulo Misiones completo (2026-11-29): restos del estilo v2 que aparecían al sumar sus 68 pantallas ───── */
+/* insignia y nivel de la celebración: sin ámbar (el ámbar es «atrasado»); tile gris, ícono gris, tarjeta blanca */
+.dir-ac .card[style*="background:var(--color-warning-bg);border-color:var(--primitive-color-amber-200)"]{background:var(--card-bg)!important;border-color:rgba(16,24,40,.06)!important}
+.dir-ac [style*="background:var(--color-motivation-level);border-bottom:3px solid var(--color-warning-fg)"]{background:var(--color-surface-muted)!important;border-bottom:0!important}
+.dir-ac [style*="background:var(--color-motivation-level);border-bottom:3px solid var(--color-warning-fg)"] svg{stroke:#475467}
+.dir-ac .card[style*="--primitive-color-amber-200"] .ey[style*="--color-warning-fg"]{color:var(--tx2)!important}
+.dir-ac svg path[fill="#F59E0B"]{fill:#475467;stroke:#475467}
+/* «Misión completada» es un estado: verde de éxito, no ámbar */
+.dir-ac .ey[style*="color:var(--color-warning-fg);letter-spacing:.12em"]{color:var(--color-success-fg)!important}
+/* modales sin canto inferior de 4 px */
+.dir-ac .modal{border-bottom-width:1px;border-radius:20px}
+/* sin 700: los énfasis dentro del texto van en 600 */
+.dir-ac .phone b,.dir-ac .phone strong{font-weight:600}
+/* contador del anillo de la misión («4/10»): 14 → 13, la escala de contadores */
+.dir-ac [style*="font:900 14px Nunito"]{font-size:13px!important}
+/* barra de progreso: verde y riel de la A + C (antes #22C55E sobre #E2E8F0) */
+.dir-ac .bar[style*="#E2E8F0"]{background:var(--line)!important}
+.dir-ac .bar>i[style*="#22C55E"]{background:var(--color-success-graphic)!important}
+/* número grande del selector de sesiones: Inter Display, como los demás números grandes */
+.dir-ac [style*="font:900 44px Nunito"]{font-variation-settings:'opsz' 32!important;letter-spacing:-.025em}
+/* el chip del tipo «Terminar una terapia» es un atributo: gris como los otros tipos (el violeta queda para la IA) */
+.dir-ac .chip.c-vi:has(path[d^="M19 14c1.49"]){background:var(--color-surface-muted);color:var(--color-text-on-muted)}
+/* interruptor encendido: el verde de la A + C (antes #22C55E del kit) */
+.dir-ac .tog.on{background:var(--color-success-graphic)}
 /* el saludo de Inicio alineaba la mascota al pie (estaba «parada»); el Latido va centrado con el mensaje */
 .dir-ac .row:has(> .lvw){align-items:center!important}
 /* demo «Mascota · Latido»: el mensaje entra solo cuando habla */

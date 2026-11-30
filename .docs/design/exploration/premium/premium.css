@@ -473,6 +473,8 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .wk-done::after{content:'';width:9px;height:4.5px;border-left:2.6px solid #fff;border-bottom:2.6px solid #fff;transform:translate(0,-1px) rotate(-45deg);animation:wkck .18s ease-out .06s both}
 .col:has(> .wk-done){color:var(--tx)!important;transition:color .18s ease-out}
 @keyframes wkck{from{opacity:0}to{opacity:1}}
+/* día ya marcado al cargar (tarjetas «Check-in hecho»): estado fijo, sin fundido */
+.wk-done.wk-static,.wk-done.wk-static::after{transition:none;animation:none}
 /* en la A + C el aro azul de hoy y su letra azul (reglas del 2026-11-27) le ganaban a .wk-done: hoy marcado quedaba verde con aro y letra azules */
 .dir-ac .row.between>.col>.wk-done{border-color:var(--color-success-solid)!important}
 .dir-ac .row.between>.col[style]:nth-child(n):has(> .wk-done){color:var(--tx)!important}

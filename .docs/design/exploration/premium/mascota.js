@@ -523,6 +523,12 @@ function streakWire(root = document.getElementById('dir-ac')) {
     b._onPress = () => streakUp(card, true);                    /* responde al tocar; el botón guarda de fondo */
     b._onReset = () => setTimeout(() => streakUp(card, false), 900);
   });
+  /* tarjetas con el check-in ya hecho (aviso «Check-in hecho. Mañana sumas…»): el día de hoy queda marcado, sin animar */
+  root.querySelectorAll('.card .banner').forEach(bn => {
+    if (!/^Check-in hecho\./.test(bn.textContent.trim())) return;
+    const today = bn.closest('.card').querySelector('.row.between > .col:nth-child(2) > div');
+    if (today) today.classList.add('wk-done', 'wk-static');
+  });
   /* «Racha sumada»: la racha ya se sumó; el corazón repite su latido cada tanto para mostrarlo */
   root.querySelectorAll('.pv').forEach(pv => {
     if (pv.querySelector('.cap').textContent !== 'Inicio · racha sumada') return;

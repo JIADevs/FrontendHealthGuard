@@ -101,7 +101,7 @@ const DS_COLORS = [
     ['#2A55C4', 'nuevo · brand-helu', 'Logo «Helu» y cuerpo de Helu', '#FFFFFF', 4.5],
     ['linear-gradient(#6C93E6,#2A55C4,#18378C)', 'nuevo · helu-volume', 'Volumen de Helu y del corazón de la racha (#6C93E6 → #2A55C4 → #18378C)'],
   ]],
-  ['Estado', 'El color dice qué pasó, nunca de qué módulo es, y siempre va con un ícono o un texto. Rojo solo para error y eliminar.', [
+  ['Estado', 'El color dice qué pasó, nunca de qué módulo es, y siempre va con un ícono o un texto. Rojo solo para error y eliminar (y la escala de ánimo, abajo).', [
     ['#079455', 'color-success-solid', 'Botón de éxito («Tomar») y días hechos de la racha, con texto o ✓ blanco', '#FFFFFF', 4.5],
     ['#067647', 'color-success-fg', 'Texto de estado («✓ Tomado», «Hecho») sobre #ECFDF3', '#ECFDF3', 4.5],
     ['#ECFDF3', 'color-success-bg', 'Fondo de chip y tile de éxito'],
@@ -110,6 +110,13 @@ const DS_COLORS = [
     ['#B91C1C', 'color-danger-fg', 'Texto de error y enlace «Eliminar»', '#FFFFFF', 4.5],
     ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
     ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
+  ]],
+  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Solo en las barras del gráfico y su leyenda; Helu sigue en su azul. El valor también lo dicen la altura de la barra, la expresión de Helu y el texto.', [
+    ['#D92D20', 'Muy mal', 'Barra del gráfico y su muestra en la leyenda', '#FFFFFF', 3],
+    ['#F38744', 'Mal', 'Barra y leyenda', '#FFFFFF', 3],
+    ['#FAC515', 'Regular', 'Barra y leyenda', '#FFFFFF', 3],
+    ['#66C61C', 'Bien', 'Barra y leyenda', '#FFFFFF', 3],
+    ['#079455', 'Excelente', 'Barra y leyenda (el verde de éxito)', '#FFFFFF', 3],
   ]],
   ['Color de módulo · solo en el Calendario', 'La Agenda es la única vista que mezcla tomas, citas, check-in, tareas y misiones: ahí el trazo del ícono lleva el color de su módulo. El tile sigue gris, sin bordes ni tintes. En el resto de la app, los íconos son monocromos.', [
     ['#B54708', 'Medicamentos', 'Trazo del ícono, sobre el tile #F2F4F7', '#F2F4F7', 3],
@@ -174,10 +181,10 @@ const DS_DONT = [
   'Tamaños fuera de la escala (11 · 13 · 15 · 16 · 18, y Display 21 · 24 · 28 · 32).',
   'Canto inferior de 3 px en tarjetas y botones: la elevación es borde + sombra suave.',
   'Color de módulo fuera del Calendario: en el resto, íconos y tiles en gris.',
-  'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado.',
+  'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
-  'Helu sobre datos clínicos, en borrados o en el aviso de modo gestión; más de un Helu por pantalla.',
+  'Helu sobre datos clínicos, en borrados o en el aviso de modo gestión; más de un Helu por pantalla (salvo la escala de ánimo, donde Helu es cada opción).',
   'Un estado que se entiende solo por el color.',
 ];
 function dsSection() {

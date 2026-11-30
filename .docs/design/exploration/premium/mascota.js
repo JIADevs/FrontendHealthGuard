@@ -321,30 +321,28 @@ function heluInMockups(root = document.getElementById('dir-ac')) {
 
 /* ═════ Escala de ánimo con Helu (decisión 2026-11-29: alternativa C) ═════
    Las caras de colores del kit (mood(): círculos rojo, naranja, ámbar y dos verdes) se reemplazan según dónde están:
-   · selector de la hoja del check-in (44 px): Helu de cuerpo entero con postura (brazos caídos e inclinado en «Muy mal»,
-     brazos arriba en «Excelente»), en su azul;
-   · cabecera y lista de check-ins (36 y 40 px): solo la cara de Helu, con la misma expresión;
+   · selector de la hoja del check-in (44 px), cabecera «Cómo te sentiste últimamente» (36 px) y lista de check-ins (40 px):
+     Helu de cuerpo entero con postura (brazos caídos e inclinado en «Muy mal», brazos arriba en «Excelente»), en su azul,
+     con una banderita del color de su ánimo (2026-11-29, pedido del usuario);
    · barras del gráfico (20 px): la cara se quita y la barra toma el color de la escala (rojo → amarillo → verde);
    · leyenda (14 px): una muestra de ese color, para leer las barras.
-   El valor nunca va solo en el color: lo dicen también la altura de la barra, la expresión y el texto. */
+   El valor nunca va solo en el color: lo dicen también la altura de la barra, la postura, el banderín y el texto. */
 const MOOD_FILL = { '#EF4444': 0, '#F97316': 1, '#F59E0B': 2, '#22C55E': 3, '#10B981': 4 };
 const MOOD_COLORS = ['#D92D20', '#F38744', '#FAC515', '#66C61C', '#079455'];
 const MINK = '#0F1B3D';
 function moodGrad() { const u = 'md' + (++PREM_ID); return [u, `<linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C93E6"/><stop offset=".55" stop-color="#2A55C4"/><stop offset="1" stop-color="#18378C"/></linearGradient>`]; }
-/* solo la cara: el círculo de la cabeza de Helu con sus ojos y su boca */
-function heluMoodFace(m, z) {
-  const [u, d] = moodGrad(), st = `stroke="${MINK}" stroke-width="2.6" fill="none" stroke-linecap="round"`;
-  const eye = (cx, cy, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="3.5" ry="${ry}" fill="${MINK}"/><circle cx="${cx + 1}" cy="${cy - 1.4}" r="1" fill="#fff" opacity=".85"/>`;
-  const F = [`<path d="M21 27L30 24.5M51 27L42 24.5" ${st}/>${eye(27, 34, 2.8)}${eye(45, 34, 2.8)}<path d="M29 49Q36 43.5 43 49" ${st}/>`,
-    `${eye(27, 33, 4)}${eye(45, 33, 4)}<path d="M30 48Q36 44.5 42 48" ${st}/>`,
-    `${eye(27, 32, 4.4)}${eye(45, 32, 4.4)}<path d="M30 46H42" ${st}/>`,
-    `${eye(27, 32, 4.4)}${eye(45, 32, 4.4)}<path d="M30 44Q36 49 42 44" ${st}/>`,
-    `<path d="M23 33Q27 28.5 31 33M41 33Q45 28.5 49 33" ${st}/><path d="M28 43Q36 52 44 43" ${st}/>`][m];
-  return `<svg class="helu-mood" width="${z}" height="${z}" viewBox="0 0 72 72" role="img" aria-label="${MOOD_LABELS[m]}"><defs>${d}</defs><circle cx="36" cy="36" r="34" fill="url(#${u})"/><ellipse cx="24" cy="15" rx="8" ry="3.6" fill="#fff" opacity=".26" transform="rotate(-20 24 15)"/>${F}</svg>`;
-}
 /* cuerpo entero: la forma de KINDS.prem con la postura del ánimo */
 const MOOD_LABELS = ['Muy mal', 'Mal', 'Regular', 'Bien', 'Excelente'];
-const MOOD_ARMS = [['M30 82Q25 98 29 112', 'M90 82Q95 98 91 112'], ['M30 80Q20 92 24 106', 'M90 80Q100 92 96 106'], ['M30 78Q14 86 18 102', 'M90 78Q106 86 102 102'], ['M30 78Q14 86 18 102', 'M90 76Q110 64 106 40'], ['M30 76Q10 62 14 38', 'M90 76Q110 62 106 38']];
+const MOOD_ARMS = [['M30 82Q25 98 29 112', 'M90 82Q97 96 93 110'], ['M30 80Q20 92 24 106', 'M90 80Q101 90 98 104'], ['M30 78Q14 86 18 102', 'M90 78Q106 86 103 100'], ['M30 78Q14 86 18 102', 'M90 76Q110 64 106 42'], ['M30 76Q10 62 14 38', 'M90 76Q110 62 106 40']];
+/* banderita del ánimo (2026-11-29): Helu sostiene con la mano derecha un banderín del color de su ánimo. El banderín
+   cuelga caído en «Muy mal», se levanta de a poco y flamea arriba en «Bien» y «Excelente». El asta es gris neutro. */
+const MOOD_FLAG = [   /* [base del asta (la mano), punta del asta, ángulo del banderín en grados: + cae, − sube] */
+  [[93, 110], [114, 58], 74], [[98, 104], [117, 50], 44], [[103, 100], [120, 44], 14], [[106, 42], [106, 6], -6], [[106, 40], [106, 2], -14]];
+function moodFlag(m) {
+  const [[hx, hy], [tx, ty], ang] = MOOD_FLAG[m], L = 20, len = 32, r = ang * Math.PI / 180;   /* banderín grande: tiene que leerse a 40 px */
+  const tipX = tx + len * Math.cos(r), tipY = ty + L / 2 + len * Math.sin(r);
+  return `<g class="mflag"><path d="M${hx} ${hy}L${tx} ${ty}" stroke="#475467" stroke-width="3.5" stroke-linecap="round"/><path d="M${tx} ${ty}L${f2(tipX)} ${f2(tipY)}L${tx} ${ty + L}Z" fill="${MOOD_COLORS[m]}" stroke="#101828" stroke-opacity=".18" stroke-width="1" stroke-linejoin="round"/></g>`;
+}
 function heluMoodBody(m, z) {
   const [u, d] = moodGrad(), st = `stroke="${MINK}" stroke-width="2.3" fill="none" stroke-linecap="round"`;
   const eye = (cx, cy, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="3.9" ry="${ry}" fill="${MINK}"/><circle cx="${cx + 1.2}" cy="${cy - 1.6}" r="1.1" fill="#fff" opacity=".85"/>`;
@@ -353,7 +351,8 @@ function heluMoodBody(m, z) {
     `${eye(49, 44, 4.9)}${eye(71, 44, 4.9)}<path d="M55.5 57.5H64.5" ${st}/>`,
     `${eye(49, 44, 4.9)}${eye(71, 44, 4.9)}<path d="M55.5 56.5Q60 59.5 64.5 56.5" ${st}/>`,
     `<path d="M45 45.5Q49 41.5 53 45.5M67 45.5Q71 41.5 75 45.5" ${st}/><path d="M53.5 55.5Q60 61.5 66.5 55.5" ${st}/>`][m];
-  return `<svg class="helu-mood" width="${Math.round(z * 120 / 140)}" height="${z}" viewBox="0 0 120 140" role="img" aria-label="${MOOD_LABELS[m]}"><defs>${d}</defs><ellipse cx="60" cy="133" rx="30" ry="5" fill="#101828" opacity=".12"/><g${m === 0 ? ' transform="rotate(-4 60 128)"' : ''}><path d="${MOOD_ARMS[m][0]}" stroke="#2A55C4" stroke-width="8" stroke-linecap="round" fill="none"/><path d="${MOOD_ARMS[m][1]}" stroke="#2A55C4" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u})"/><rect x="38" y="68" width="44" height="46" rx="20" fill="#DCE5F8"/><ellipse cx="43" cy="28" rx="6.5" ry="3" fill="#fff" opacity=".26" transform="rotate(-20 43 28)"/>${F}</g></svg>`;
+  /* el lienzo se ensancha a 156 para que entre el banderín a la derecha; Helu no cambia de lugar */
+  return `<svg class="helu-mood" width="${Math.round(z * 156 / 140)}" height="${z}" viewBox="0 0 156 140" role="img" aria-label="${MOOD_LABELS[m]}"><defs>${d}</defs><ellipse cx="60" cy="133" rx="30" ry="5" fill="#101828" opacity=".12"/><g${m === 0 ? ' transform="rotate(-4 60 128)"' : ''}><path d="${MOOD_ARMS[m][0]}" stroke="#2A55C4" stroke-width="8" stroke-linecap="round" fill="none"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u})"/><rect x="38" y="68" width="44" height="46" rx="20" fill="#DCE5F8"/><ellipse cx="43" cy="28" rx="6.5" ry="3" fill="#fff" opacity=".26" transform="rotate(-20 43 28)"/>${F}${moodFlag(m)}<path d="${MOOD_ARMS[m][1]}" stroke="#2A55C4" stroke-width="8" stroke-linecap="round" fill="none"/></g></svg>`;
 }
 function moodInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
@@ -363,7 +362,7 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
     const z = +svg.getAttribute('width'), next = svg.nextElementSibling, tmp = document.createElement('div');
     if (z === 20 && next && next.tagName === 'DIV') { next.style.background = MOOD_COLORS[m]; next.dataset.mood = m; svg.remove(); return; }   /* barra: sin cara, con el color */
     if (z <= 16) { tmp.innerHTML = `<i class="mood-sw" style="background:${MOOD_COLORS[m]}"></i>`; svg.replaceWith(tmp.firstChild); return; }  /* leyenda: la muestra del color */
-    tmp.innerHTML = z >= 44 ? heluMoodBody(m, z + 8) : heluMoodFace(m, z);   /* selector: cuerpo entero; cabecera y lista: la cara */
+    tmp.innerHTML = heluMoodBody(m, z >= 44 ? z + 8 : z + 4);   /* selector, cabecera y lista: Helu entero con su banderita */
     svg.replaceWith(tmp.firstChild);
   });
   if (typeof fitPhones === 'function') fitPhones();

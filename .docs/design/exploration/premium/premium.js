@@ -111,8 +111,8 @@ const DS_COLORS = [
     ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
     ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
   ]],
-  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Solo en las barras del gráfico y su leyenda; Helu sigue en su azul. El valor también lo dicen la altura de la barra, la expresión de Helu y el texto.', [
-    ['#D92D20', 'Muy mal', 'Barra del gráfico y su muestra en la leyenda', '#FFFFFF', 3],
+  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Va en la banderita que sostiene Helu, en las barras del gráfico y en la leyenda; Helu sigue en su azul. El valor también lo dicen la postura de Helu, la altura de la barra y el texto.', [
+    ['#D92D20', 'Muy mal', 'Banderita de Helu, barra del gráfico y leyenda', '#FFFFFF', 3],
     ['#F38744', 'Mal', 'Barra y leyenda', '#FFFFFF', 3],
     ['#FAC515', 'Regular', 'Barra y leyenda', '#FFFFFF', 3],
     ['#66C61C', 'Bien', 'Barra y leyenda', '#FFFFFF', 3],

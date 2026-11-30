@@ -362,10 +362,27 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
     const z = +svg.getAttribute('width'), next = svg.nextElementSibling, tmp = document.createElement('div');
     if (z === 20 && next && next.tagName === 'DIV') { next.style.background = MOOD_COLORS[m]; next.dataset.mood = m; svg.remove(); return; }   /* barra: sin cara, con el color */
     if (z <= 16) { tmp.innerHTML = `<i class="mood-sw" style="background:${MOOD_COLORS[m]}"></i>`; svg.replaceWith(tmp.firstChild); return; }  /* leyenda: la muestra del color */
-    tmp.innerHTML = heluMoodBody(m, z >= 44 ? z + 8 : z + 4);   /* selector, cabecera y lista: Helu entero con su banderita */
+    tmp.innerHTML = heluMoodBody(m, z + 4);   /* selector (48 px: más alto desbordaba «Excelente»), cabecera y lista: Helu entero con su banderita */
     svg.replaceWith(tmp.firstChild);
   });
+  root.querySelectorAll('.row').forEach(r => { if (r.querySelector(':scope > .col > [data-mood]')) moodBoxes(r); });
   if (typeof fitPhones === 'function') fitPhones();
+}
+/* gráfico del Bienestar con cajitas (2026-11-29, pedido del usuario): cada check-in del día es una cajita del color de su
+   ánimo, apiladas en la columna del día y agrupadas por ánimo (el mejor arriba). Si el lunes hubo 2 «Bien» y 3 «Mal», la
+   columna tiene 2 cajitas verdes y 3 naranjas. El tamaño escala: el día con más check-ins llena el alto del gráfico y las
+   cajitas se achican cuando crecen (máx. 20 px, mín. 6 px). Cada columna dice su contenido al lector de pantalla. */
+const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
+function moodBoxes(row, week = MOOD_WEEK) {
+  const H = parseFloat(row.style.height) || 118, GAP = 3, max = Math.max(...week.map(([, c]) => c.length));
+  const box = Math.max(6, Math.min(20, (H - GAP * (max - 1)) / max));
+  row.innerHTML = week.map(([day, checks]) => {
+    const sorted = [...checks].sort((a, b) => b - a);
+    const count = sorted.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});
+    const label = `${day[0].toUpperCase() + day.slice(1)}: ${Object.keys(count).sort((a, b) => b - a).map(m => `${count[m]} ${MOOD_LABELS[m].toLowerCase()}`).join(', ')}`;
+    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;gap:${GAP}px;justify-content:flex-end;height:100%">${sorted.map(m => `<i class="mood-box" data-mood="${m}" style="height:${f2(box)}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div>`;
+  }).join('');
+  row.dataset.boxes = f2(box);
 }
 
 /* ═════ El Latido en los botones de los mockups A + C ═════

@@ -111,12 +111,12 @@ const DS_COLORS = [
     ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
     ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
   ]],
-  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Va en la banderita que sostiene Helu, en las barras del gráfico y en la leyenda; Helu sigue en su azul. El valor también lo dicen la postura de Helu, la altura de la barra y el texto.', [
-    ['#D92D20', 'Muy mal', 'Banderita de Helu, barra del gráfico y leyenda', '#FFFFFF', 3],
-    ['#F38744', 'Mal', 'Barra y leyenda', '#FFFFFF', 3],
-    ['#FAC515', 'Regular', 'Barra y leyenda', '#FFFFFF', 3],
-    ['#66C61C', 'Bien', 'Barra y leyenda', '#FFFFFF', 3],
-    ['#079455', 'Excelente', 'Barra y leyenda (el verde de éxito)', '#FFFFFF', 3],
+  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Va en la banderita que sostiene Helu, en las cajitas del gráfico (una por check-in) y en la leyenda; Helu sigue en su azul. El valor también lo dicen la postura de Helu, la cantidad de cajitas y el texto.', [
+    ['#D92D20', 'Muy mal', 'Banderita de Helu, cajita del gráfico y leyenda', '#FFFFFF', 3],
+    ['#F38744', 'Mal', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
+    ['#FAC515', 'Regular', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
+    ['#66C61C', 'Bien', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
+    ['#079455', 'Excelente', 'Banderita, cajita y leyenda (el verde de éxito)', '#FFFFFF', 3],
   ]],
   ['Color de módulo · solo en el Calendario', 'La Agenda es la única vista que mezcla tomas, citas, check-in, tareas y misiones: ahí el trazo del ícono lleva el color de su módulo. El tile sigue gris, sin bordes ni tintes. En el resto de la app, los íconos son monocromos.', [
     ['#B54708', 'Medicamentos', 'Trazo del ícono, sobre el tile #F2F4F7', '#F2F4F7', 3],

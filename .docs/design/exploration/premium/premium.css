@@ -449,4 +449,9 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 /* escala de ánimo (2026-11-29): muestra de color en la leyenda del Bienestar; Helu no se reduce dentro de su celda */
 .mood-sw{display:inline-block;width:11px;height:12px;flex:none;clip-path:polygon(0 0,100% 50%,0 100%)} /* banderín, como el que sostiene Helu */
 .helu-mood{flex:none;display:block}
+/* selector del check-in: cinco Helu con banderita entran en 350 px (antes 74 px por opción desbordaban «Excelente») */
+.dir-ac .row.between:has(> .col > .helu-mood){gap:4px}
+.dir-ac .row.between > .col:has(> .helu-mood){padding:4px 2px!important}
+/* cajitas del gráfico del Bienestar: una por check-in, del color de su ánimo; filo oscuro suave para que el amarillo se vea sobre blanco */
+.mood-box{display:block;width:100%;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);flex:none}
 

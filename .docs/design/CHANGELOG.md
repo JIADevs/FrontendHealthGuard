@@ -680,4 +680,13 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - **Movimiento** en cuatro subsecciones: Tocar y esperar (presionar, botón con Latido, «Tomar»), Navegar (detalle, hoja, pestañas, listas), Logros (racha y misión completada) y Helu.
   - **Mascota:** Helu y El Latido son subsecciones del índice.
   - Medido: 40 enlaces, ninguno roto; cada enlace deja su destino a 16 px del borde en escritorio y a 128 px (debajo de la barra) en móvil, y queda marcado, también los últimos de la página, que no llegan arriba del todo. Sin desborde horizontal a 375 px.
+- **Acceso, Inicio y Documentos completos en A + C (2026-11-29).** Pedido del usuario: completar los tres módulos que solo tenían sus pantallas de referencia. Ahora tienen todas sus pantallas móviles, agrupadas por flujo y con sus grupos en el índice: **Acceso** 7 (iniciar sesión y registrarse; recuperar la contraseña), **Inicio** 9 (el panel del día; check-in y racha; «Tirar para actualizar») y **Documentos** 11 (lista, detalle y filtros; agregar un documento; escáner). En total, 136 pantallas. Restos de la v2 que aparecieron y se corrigieron:
+  - **«Guardar check-in»** venía en el botón de racha (`#B93815`, rojo anaranjado): pasa al azul de acción, sin naranja en la A + C, y lleva el Latido mientras guarda.
+  - **«Tirar para actualizar»:** el spinner del kit se reemplaza por la línea del Latido en azul, como pide el concepto de la mascota. La píldora pierde el canto de 2 px y pasa de 12,5 a 13 px.
+  - **Ánimo elegido en el check-in:** del azul v2 (`#3B82F6` sobre `#EFF6FF`) al azul de la A + C.
+  - **Avisos y el banner «Check-in hecho»:** de 14 a 15 px, la escala de cuerpo. Ninguno de los ocho avisos de la página se desborda.
+  - **Escáner:** la regla de fondo de la A + C pintaba gris la cámara, que es oscura, y dejaba el título, el contador y el obturador blancos sobre gris (1,09:1). Vuelve a `#0B1020` (18,93:1). La regla se engancha en el visor y no en el atributo `style` del teléfono, porque al escalarlo el navegador lo reescribe (`#0B1020` pasa a `rgb()`).
+  - **Etiquetas de grupo:** tocaban el marco negro de los teléfonos (la sombra de 8 px); ahora quedan a 4 px. Afecta también a Agenda y Misiones.
+
+  Medido en las 136 pantallas: 3701 textos, todos en Inter, en 400, 500 y 600; sin spinners ni la mascota v2; 48 enlaces en el índice, ninguno roto; sin errores en la consola. La hoja «Check-in de hoy» usa la misma escala de ánimo que el Bienestar, así que queda con esa decisión pendiente.
 

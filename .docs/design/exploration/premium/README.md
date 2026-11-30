@@ -20,7 +20,7 @@ Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, l
 Un índice lateral fijo lleva a cada sección, subsección y grupo; marca dónde estás mientras bajás y, dentro de Agenda y Misiones, despliega sus grupos. En pantallas angostas pasa a una barra arriba que se desliza de lado. `index.html` tiene cuatro secciones:
 
 1. **Sistema:** Principios · Color (con el contraste medido en la página a partir del mismo hex) · Tipografía · Espacio, forma y elevación · Íconos y tiles · Componentes · Movimiento · Accesibilidad · Qué no se hace.
-2. **Pantallas, por módulo:** Acceso (1) · Inicio (3) · Agenda (41, en seis grupos) · Misiones (68, en diez grupos) · Documentos (2). Cada pantalla aparece una sola vez: las de referencia y los momentos de Helu y el Latido quedaron dentro de su módulo.
+2. **Pantallas, por módulo**, cada uno con todas sus pantallas móviles agrupadas por flujo: Acceso (7, en dos grupos) · Inicio (9, en tres) · Agenda (41, en seis) · Misiones (68, en diez) · Documentos (11, en tres). Son 136 y cada una aparece una sola vez.
 3. **Mascota:** Helu (estados, tamaños y tres contextos) · El Latido (estados y los botones donde vive, incluido el error).
 4. **Movimiento:** Tocar y esperar · Navegar · Logros · Helu. Donde una demo tiene más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
 
@@ -39,11 +39,12 @@ python3 -m http.server 5180 --directory .docs/design
 - El índice lo arma `buildToc()` del DOM: cada `.psec` es una sección, cada `[data-sub]` una subsección y cada `[data-sub3]` un grupo. Para sumar una subsección alcanza con ponerle `id` y `data-sub`.
 - La sección Sistema la arma `dsSection()` en `premium.js` (`DS_COLORS`, `DS_TYPE`, `DS_RADII`, `DS_ELEV`, `DS_MOTION`, `DS_A11Y`, `DS_DONT`). Los contrastes se calculan con la fórmula WCAG 2.x (`contrast()`), no se escriben a mano.
 - El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
-- Helu, el Latido y el corazón de la racha viven en `mascota.js` y `mascota.css`. `LiveMark` y `KINDS` (`prem`, `line`, `heart`) son el motor que anima cuadro a cuadro con resortes. `heluInMockups()` reemplaza cada `svg.mascot` de las pantallas por Helu; el estado sale de la pose (`data-pose`, que agrega un envoltorio de `mas()` en `index.html`). `latidoButtons()` pone el Latido en «Tomar», «Hacer check-in de hoy» e «Iniciar sesión». Las marcas fuera de pantalla se pausan.
+- Helu, el Latido y el corazón de la racha viven en `mascota.js` y `mascota.css`. `LiveMark` y `KINDS` (`prem`, `line`, `heart`) son el motor que anima cuadro a cuadro con resortes. `heluInMockups()` reemplaza cada `svg.mascot` de las pantallas por Helu; el estado sale de la pose (`data-pose`, que agrega un envoltorio de `mas()` en `index.html`). `latidoButtons()` pone el Latido en «Tomar», «Hacer check-in de hoy», «Guardar check-in» e «Iniciar sesión», y `latidoInPull()` lo pone en lugar del spinner de «Tirar para actualizar». Las marcas fuera de pantalla se pausan.
 - Tipografía: Inter variable desde Google Fonts con el eje de tamaño óptico (`opsz` 14–32). El cuerpo queda en 14 con `font-optical-sizing:none`; Inter Display es `opsz` 32.
 
 ## Pendientes conocidos
 
+- La hoja «Check-in de hoy» (Inicio) usa la misma escala de ánimo que el Bienestar: queda con la decisión de abajo.
 - Dos contrastes medidos en la página no llegan al mínimo: el texto blanco sobre el verde de éxito `#079455` («Tomar», 3,91:1; pide 4,5:1) y el verde gráfico `#17B26A` sobre blanco (anillo, barra, interruptor; 2,76:1, pide 3:1).
 - La escala de ánimo del Bienestar (caras y barras en rojo, naranja y tres verdes) choca con «rojo = error» y con «color solo para estado».
 - Modo oscuro.

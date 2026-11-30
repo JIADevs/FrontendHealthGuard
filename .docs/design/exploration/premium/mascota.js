@@ -289,6 +289,7 @@ function renderVivas() {
   setTimeout(() => playLatido(lat), 900);
   heluInMockups();
   heartInMockups();
+  latidoInPull();
   latidoButtons();
   streakWire();
   mountLive(document.getElementById('labgrid')); /* el laboratorio se dibujó antes de que cargara este archivo */
@@ -321,7 +322,7 @@ function heluInMockups(root = document.getElementById('dir-ac')) {
    «Tomar» (Inicio y barra de la Agenda) e «Iniciar sesión» pasan a botones con Latido y se «tocan» solos cada 7–11 s. */
 /* en un botón chico dentro de una fila, la línea ocupa el lugar del texto mientras carga y al confirmar queda el ✓ solo
    (después la fila pasa al chip «✓ Tomado»): el botón mide lo mismo que hoy y la fila no se ensancha */
-const LB_TARGETS = { 'Tomar': ['', ''], 'Hacer check-in de hoy': ['Guardando…', 'Check-in hecho'], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'] };
+const LB_TARGETS = { 'Tomar': ['', ''], 'Hacer check-in de hoy': ['Guardando…', 'Check-in hecho'], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'], 'Guardar check-in': ['Guardando…', 'Check-in guardado'] };
 function latidoButtons(root = document.getElementById('dir-ac')) {
   if (!root || typeof lbtn !== 'function') return;
   root.querySelectorAll('.phone .btn').forEach(b => {
@@ -342,6 +343,18 @@ function latidoButtons(root = document.getElementById('dir-ac')) {
 /* ═════ Racha con corazón en los mockups A + C ═════
    La llama (flame() del kit) se reemplaza por el corazón en el mismo lugar y tamaño. En Inicio, al guardar el check-in
    («Hacer check-in de hoy» con Latido), la racha suma: el corazón late, el número sube y el día de hoy se marca. */
+/* «Tirar para actualizar» (2026-11-29): el concepto pone el Latido en lugar del spinner también aquí. El spinner del kit
+   (sysSpin: ocho rayas que rotan) se reemplaza por la línea del latido en el azul de acción, latiendo mientras carga. */
+function latidoInPull(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  root.querySelectorAll('svg').forEach(svg => {
+    if (svg.querySelectorAll('line[transform^="rotate"]').length !== 8) return;
+    const w = document.createElement('span');
+    w.className = 'mkw lvw'; w.dataset.kind = 'line'; w.dataset.s = 'think'; w.dataset.z = 14;
+    w.style.cssText = 'display:inline-grid;width:22px;height:14px;color:var(--b);flex:none';
+    svg.replaceWith(w); mountLive(w.parentElement);
+  });
+}
 function heartInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('svg').forEach(svg => {

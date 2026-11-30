@@ -39,7 +39,8 @@ html{scroll-behavior:smooth}
  .page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 96px}
  .toc{height:auto;top:0;z-index:50;margin:0 -16px;padding:10px 16px 8px;gap:6px;background:rgba(238,240,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid #DDE1E8}
  .toc-brand{display:none}
- #toc-list{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding-bottom:4px}
+ #toc-list{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding-bottom:2px;scrollbar-width:none}
+ #toc-list::-webkit-scrollbar{display:none}
  #toc-list .l1{display:contents}
  #toc-list .l1>ul,#toc-list .l2{display:contents}
  #toc-list .l3,#toc-list .l2>ul{display:none!important}
@@ -240,7 +241,7 @@ html{scroll-behavior:smooth}
 .dir-ac .t{font-size:16px!important}
 .dir-ac .h3{font-size:16px}
 .dir-ac [style*="font:700 17px/1.3 Inter"],.dir-ac [style*="font:900 17px Nunito"]{font-size:16px!important}
-.dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:22px 0 -6px}
+.dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:26px 0 6px} /* el marco negro del teléfono (sombra de 8 px) no toca la etiqueta */
 /* módulo Misiones en la A + C: grilla que envuelve (5 por fila en «Auto»), con espacio para el pie de cada teléfono */
 .acmod{border-top:1px solid #DDE1E8;padding-top:22px;margin-top:6px}
 .acmod:first-child{border-top:0;padding-top:0;margin-top:0}
@@ -414,3 +415,17 @@ html{scroll-behavior:smooth}
 .labgrps{display:flex;flex-direction:column;gap:28px}
 .labgrp>h3{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#101828}
 .labgrp>p{font:400 14px/1.55 Inter;color:#475467;margin:4px 0 14px;max-width:860px}
+/* ───── A + C · módulos Acceso, Inicio y Documentos completos (2026-11-29): restos del estilo v2 ───── */
+/* «Guardar check-in» venía en el botón de racha (rojo anaranjado #B93815): es la acción primaria de la hoja, en azul (sin naranja en la A + C) */
+.dir-ac .btn.fire{background:var(--b)}
+/* ánimo elegido en la hoja de check-in: el azul de la A + C, no el azul v2 #3B82F6 sobre #EFF6FF */
+.dir-ac [style*="background:#EFF6FF;border:2px solid #3B82F6"]{background:var(--b50)!important;border-color:var(--b)!important}
+/* píldora de «Tirar para actualizar»: sin canto de 2 px y en la escala de 13 */
+.dir-ac [style*="border-bottom-width:2px;font:700 12.5px Nunito"]{border-bottom-width:1px!important;font-size:13px!important}
+/* avisos y el banner «Check-in hecho»: 14 → 15, la escala de cuerpo */
+.dir-ac .toast{font-size:15px}
+.dir-ac .banner[style*="14px Nunito"]{font-size:15px!important}
+
+/* la cámara del escáner es oscura: la regla de fondo de la A + C (.dir-a .phone) la pintaba gris y dejaba el título, el contador y el obturador blancos sobre gris */
+/* (se engancha en el visor de la cámara: al escalar el teléfono, el navegador reescribe su atributo style y #0B1020 pasa a rgb()) */
+.dir-a .phone:has(> div[style*="linear-gradient(160deg"]){background:#0B1020!important}

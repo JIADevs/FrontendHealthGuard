@@ -11,10 +11,21 @@ const pick = (modId, name) => {
   if (!s) throw new Error('No existe la pantalla ' + modId + ' › ' + name);
   return s.h;
 };
-/* módulos con pocas pantallas en la A + C: las de referencia y los momentos de Helu y el Latido de cada uno */
-const AC_ACCESO = [['Acceso', 'acceso', ['Inicio de sesión']]];
-const AC_INICIO = [['Inicio', 'inicio', ['Inicio', 'Racha sumada', 'Inicio · todo al día']]];
-const AC_DOCS = [['Documentos', 'docs', ['Documentos', 'Escáner · sin permiso de cámara']]];
+/* módulos Acceso, Inicio y Documentos completos en la A + C (2026-11-29): todas sus pantallas móviles, agrupadas por flujo */
+const AC_ACCESO = [
+  ['Iniciar sesión y registrarse', 'acceso', ['Inicio de sesión', 'Registro', 'Error de inicio de sesión', 'Bienvenida (después del registro)']],
+  ['Recuperar la contraseña', 'acceso', ['Recuperar contraseña', 'Revisa tu correo', 'Nueva contraseña']],
+];
+const AC_INICIO = [
+  ['El panel del día', 'inicio', ['Inicio', 'Inicio · primer uso', 'Inicio · todo al día']],
+  ['Check-in y racha', 'inicio', ['Check-in de hoy', 'Racha sumada']],
+  ['Tirar para actualizar', 'inicio', ['Inicio · actualizar · tirando', 'Inicio · actualizar · actualizando', 'Inicio · actualizar · listo', 'Inicio · actualizar · error']],
+];
+const AC_DOCS = [
+  ['Lista, detalle y filtros', 'docs', ['Documentos', 'Detalle de documento', 'Editar documento', 'Filtros']],
+  ['Agregar un documento', 'docs', ['Agregar documento', 'Subir documento', 'Subir documento · subiendo', 'Resultado de examen virtual']],
+  ['Escáner', 'docs', ['Escáner', 'Escáner · revisar páginas', 'Escáner · sin permiso de cámara']],
+];
 
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
@@ -52,11 +63,11 @@ function acModule(id, title, lead, groups) {
 }
 /* pantallas por módulo, en el orden de la barra de pestañas y del flujo: Acceso → Inicio → Agenda → Misiones → Documentos */
 const acModules = () =>
-  acModule('scr-acceso', 'Acceso', 'Inicio de sesión: el logo «Helu» en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
-  acModule('scr-inicio', 'Inicio', 'El panel del día. La racha con el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
+  acModule('scr-acceso', 'Acceso', 'Todas las pantallas móviles de Acceso: iniciar sesión, registrarse, el error, la bienvenida y la recuperación de la contraseña. El logo «Helu» va en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
+  acModule('scr-inicio', 'Inicio', 'Todas las pantallas móviles de Inicio: el panel del día, el primer uso, el check-in y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
   acModule('ac-agenda', 'Agenda', 'Todas las pantallas móviles de la Agenda. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
   acModule('ac-misiones', 'Misiones', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c). Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
-  acModule('scr-docs', 'Documentos', 'La lista de documentos y el escáner sin permiso de cámara, donde Helu piensa y explica qué hacer.', AC_DOCS);
+  acModule('scr-docs', 'Documentos', 'Todas las pantallas móviles de Documentos: la lista, el detalle, editar, los filtros, agregar y subir un documento y el escáner. Sin permiso de cámara, Helu piensa y explica qué hacer.', AC_DOCS);
 
 /* ───────── render · pantallas A + C ───────── */
 function acBlock() {

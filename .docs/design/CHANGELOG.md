@@ -689,4 +689,9 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - **Etiquetas de grupo:** tocaban el marco negro de los teléfonos (la sombra de 8 px); ahora quedan a 4 px. Afecta también a Agenda y Misiones.
 
   Medido en las 136 pantallas: 3701 textos, todos en Inter, en 400, 500 y 600; sin spinners ni la mascota v2; 48 enlaces en el índice, ninguno roto; sin errores en la consola. La hoja «Check-in de hoy» usa la misma escala de ánimo que el Bienestar, así que queda con esa decisión pendiente.
+- **Índice con interruptores y barra de scroll visible (2026-11-29).** Pedido del usuario: no veía la barra de scroll del índice, no quería que las subsecciones se abrieran solas al cambiar de sección y quería un interruptor donde una sección tiene subsecciones.
+  - **Interruptores:** cada entrada con hijos (las cuatro secciones y los cinco módulos de Pantallas) lleva un chevron de 32 × 32 px que gira al abrir, con `aria-expanded` y una etiqueta «Mostrar/Ocultar subsecciones de …». Las secciones arrancan abiertas y los grupos de los módulos, cerrados. El estado se guarda en el navegador (`localStorage`, con respaldo si no hay almacenamiento).
+  - **Nada se abre solo:** el scroll ya no despliega grupos. El índice resalta el enlace más profundo que se ve; si el grupo activo está cerrado, resalta su módulo.
+  - **Barra de scroll siempre visible** en el índice (8 px, riel `#E4E7EC` y control `#98A2B3`), también en la barra horizontal de pantallas angostas, donde antes estaba oculta. Esa barra no lleva interruptores: muestra secciones y subsecciones en una sola fila.
+  - Medido: 9 interruptores; bajar hasta «Misión de terapia» deja los grupos cerrados y resalta «Misiones»; abrir Misiones muestra sus 10 grupos y pasa el resaltado a «Misión de terapia»; cerrar Sistema oculta sus 9 subsecciones; el estado sobrevive a la recarga.
 

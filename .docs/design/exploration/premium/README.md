@@ -17,7 +17,7 @@ Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, l
 
 ## La página
 
-Un índice lateral fijo lleva a cada sección, subsección y grupo; marca dónde estás mientras bajás y, dentro de Agenda y Misiones, despliega sus grupos. En pantallas angostas pasa a una barra arriba que se desliza de lado. `index.html` tiene cuatro secciones:
+Un índice lateral fijo lleva a cada sección, subsección y grupo, y marca dónde estás mientras bajás. Lo que tiene subsecciones lleva un interruptor (chevron) y solo se abre o se cierra con él: bajar por la página no despliega nada. Las secciones arrancan abiertas y los grupos de cada módulo cerrados; lo que abrís o cerrás se recuerda en tu navegador. La barra de scroll del índice está siempre visible. En pantallas angostas pasa a una barra arriba, con su barra de scroll visible, que se desliza de lado y muestra secciones y subsecciones en una fila, sin interruptores. `index.html` tiene cuatro secciones:
 
 1. **Sistema:** Principios · Color (con el contraste medido en la página a partir del mismo hex) · Tipografía · Espacio, forma y elevación · Íconos y tiles · Componentes · Movimiento · Accesibilidad · Qué no se hace.
 2. **Pantallas, por módulo**, cada uno con todas sus pantallas móviles agrupadas por flujo: Acceso (7, en dos grupos) · Inicio (9, en tres) · Agenda (41, en seis) · Misiones (68, en diez) · Documentos (11, en tres). Son 136 y cada una aparece una sola vez.

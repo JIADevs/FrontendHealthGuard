@@ -439,18 +439,35 @@ function renderPremium() {
 
 /* ───────── navegación: índice lateral con secciones, subsecciones y grupos (2026-11-29) ─────────
    Se arma del DOM: cada .psec es una sección (su h2), cada [data-sub] una subsección y cada [data-sub3] un grupo dentro
-   de ella. Los grupos solo se despliegan en la subsección activa. El enlace activo sigue al scroll. */
+   de ella. Todo lo que tiene hijos lleva un interruptor (chevron) y solo se abre o se cierra con él: el scroll nunca
+   despliega nada. Las secciones arrancan abiertas y los grupos cerrados; lo que la persona abre o cierra se recuerda en
+   este navegador. El enlace activo sigue al scroll: se resalta el más profundo que se ve (si su grupo está cerrado,
+   se resalta la subsección que lo contiene). */
+const TOC_KEY = 'helu-ds-toc';
+const tocState = (() => { try { return JSON.parse(localStorage.getItem(TOC_KEY)) || {}; } catch (e) { return {}; } })();
+const tocSave = () => { try { localStorage.setItem(TOC_KEY, JSON.stringify(tocState)); } catch (e) { /* sin almacenamiento: el estado vive hasta recargar */ } };
+const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function buildToc() {
   const nav = document.getElementById('toc-list');
   if (!nav) return;
-  const li = (el, label, lvl) => `<li class="l${lvl}"><a href="#${el.id}" data-t="${el.id}">${label}</a>`;
+  const item = (el, label, lvl, kids) => {
+    const open = kids ? (el.id in tocState ? tocState[el.id] : lvl === 1) : false;
+    const tg = kids ? `<button type="button" class="tg" aria-expanded="${open}" aria-controls="toc-${el.id}" aria-label="${open ? 'Ocultar' : 'Mostrar'} subsecciones de ${label}" data-id="${el.id}">${CHEV}</button>` : '';
+    return `<li class="l${lvl}${kids ? ' has' : ''}${kids && !open ? ' closed' : ''}"><div class="ti"><a href="#${el.id}" data-t="${el.id}">${label}</a>${tg}</div>${kids ? `<ul id="toc-${el.id}">${kids}</ul>` : ''}</li>`;
+  };
   nav.innerHTML = [...document.querySelectorAll('.psec')].map(sec => {
-    const subs = [...sec.querySelectorAll('[data-sub]')];
-    return `${li(sec, sec.querySelector('h2').textContent.replace(/^\d+ · /, ''), 1)}<ul>${subs.map(sub => {
-      const g = [...sub.querySelectorAll('[data-sub3]')];
-      return `${li(sub, sub.dataset.sub, 2)}${g.length ? `<ul>${g.map(x => `${li(x, x.dataset.sub3, 3)}</li>`).join('')}</ul>` : ''}</li>`;
-    }).join('')}</ul></li>`;
+    const subs = [...sec.querySelectorAll('[data-sub]')].map(sub => {
+      const g = [...sub.querySelectorAll('[data-sub3]')].map(x => item(x, x.dataset.sub3, 3, '')).join('');
+      return item(sub, sub.dataset.sub, 2, g);
+    }).join('');
+    return item(sec, sec.querySelector('h2').textContent.replace(/^\d+ · /, ''), 1, subs);
   }).join('');
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('.tg'); if (!b) return;
+    const li = b.closest('li'), open = li.classList.toggle('closed') === false, label = li.querySelector('a').textContent;
+    b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', `${open ? 'Ocultar' : 'Mostrar'} subsecciones de ${label}`);
+    tocState[b.dataset.id] = open; tocSave(); spy();
+  });
   const targets = [...document.querySelectorAll('.psec, [data-sub], [data-sub3]')];
   const links = new Map([...nav.querySelectorAll('a')].map(a => [a.dataset.t, a]));
   let ticking = false;
@@ -464,18 +481,17 @@ function buildToc() {
       const h = location.hash && document.getElementById(location.hash.slice(1)), r = h && h.getBoundingClientRect();
       if (r && targets.includes(h) && r.top >= 0 && r.top < innerHeight) cur = h;
     }
-    nav.querySelectorAll('.on, .open').forEach(x => x.classList.remove('on', 'open'));
+    nav.querySelectorAll('a.on, a.cur').forEach(x => x.classList.remove('on', 'cur'));
     let el = cur;
-    while (el) { const a = links.get(el.id); if (a) { a.classList.add('on'); a.parentElement.classList.add('open'); } el = el.parentElement && el.parentElement.closest('.psec, [data-sub]'); }
-    const act = [...nav.querySelectorAll('a.on')].reverse().find(a => a.offsetParent);   /* el más profundo que se ve (en la barra angosta, los grupos no se muestran) */
+    while (el) { const a = links.get(el.id); if (a) a.classList.add('on'); el = el.parentElement && el.parentElement.closest('.psec, [data-sub]'); }
+    const act = [...nav.querySelectorAll('a.on')].reverse().find(a => a.offsetParent);   /* el más profundo que se ve (grupo cerrado o barra angosta: su padre) */
+    if (!act) return;
+    act.classList.add('cur');
     /* el índice largo sigue al enlace activo moviendo solo su propio scroll (nunca el de la página) */
-    if (act && act.offsetParent) {
-      const r = act.getBoundingClientRect(), n = nav.getBoundingClientRect();
-      if (nav.scrollHeight > nav.clientHeight + 4) { if (r.top < n.top) nav.scrollTop += r.top - n.top - 8; else if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom + 8; }
-      if (nav.scrollWidth > nav.clientWidth + 4) { if (r.left < n.left) nav.scrollLeft += r.left - n.left - 16; else if (r.right > n.right) nav.scrollLeft += r.right - n.right + 16; }   /* barra horizontal en pantallas angostas */
-    }
+    const r = act.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (nav.scrollHeight > nav.clientHeight + 4) { if (r.top < n.top) nav.scrollTop += r.top - n.top - 8; else if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom + 8; }
+    if (nav.scrollWidth > nav.clientWidth + 4) { if (r.left < n.left) nav.scrollLeft += r.left - n.left - 16; else if (r.right > n.right) nav.scrollLeft += r.right - n.right + 16; }   /* barra horizontal en pantallas angostas */
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   spy();
 }
-

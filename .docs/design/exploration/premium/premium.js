@@ -111,14 +111,29 @@ const AC_MISSIONS = [
   ['Misiones desde documentos y citas (4c)', 'sugerencias', ['D1 · Subir documento · orden', 'D2 · Orden guardada · elegir el tipo', 'D2b · Orden sin subtipo · elegir', 'D3 · Crear misión desde el documento', 'D4 · Autorización guardada', 'D5 · Ya hay una misión parecida', 'D5b · Varias misiones parecidas', 'D6 · Misión creada', 'D7 · Ahora no → Sugeridas', 'C1 · Cita guardada · misión creada', 'C2 · Detalle de cita · con su misión', 'C3 · Cita que ya pasó', 'C4 · Cita antigua sin misión', 'C5 · Cancelar una cita con misión', 'C6 · Modo gestión']],
   ['Modo gestión', 'misiones', ['Modo gestión · misión de Juan', 'Celebración · gestor', 'Inicio · misión completada por el gestor']],
 ];
-function acMissions() {
-  const n = AC_MISSIONS.reduce((a, g) => a + g[2].length, 0);
-  return `<section class="acmod" id="ac-misiones">
-    <h4>Módulo Misiones en A + C <span>${n} pantallas</span></h4>
-    <p>Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c) con el estilo A + C, sin mover nada de lugar. Mismas reglas que arriba: Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.</p>
-    ${AC_MISSIONS.map(([t, m, names]) => `<div class="rowlbl">${t} · ${names.length}</div><div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
+/* ───────── módulo Agenda completo en la A + C (2026-11-29) ─────────
+   La pestaña Calendario es la propuesta 15 (agendaux, «lo importante primero»), que reemplaza al Calendario del módulo 3;
+   del módulo 3 quedan Citas, Medicamentos, Bienestar y sus formularios y detalles. El color de módulo en los íconos solo
+   vuelve en el Calendario (agendaux), la única vista que mezcla módulos. */
+const AC_AGENDA = [
+  ['Calendario · hoy', 'agendaux', ['L1 · Hoy · al abrir', 'L2 · Hoy · después de tomar', 'L3 · Hoy · temprano, nada pendiente aún', 'L4 · Hoy · cita en un rato', 'L5 · Hoy · después de la cita', 'L6 · Hoy · cita de una misión en un rato', 'L7 · Hoy · lo importante es una misión', 'L8 · Hoy · tarea atrasada', 'L9 · Hoy · toma atrasada', 'L10 · Hoy · toma atrasada, hoja del «⋯»', 'L11 · Hoy · dos tomas a la vez', 'L12 · Hoy · «Hecho hoy» abierto', 'L13 · Hoy · todo al día']],
+  ['Calendario · otros días', 'agendaux', ['L14 · Otros días · mes completo (desde el ícono)', 'L15 · Otros días · día futuro', 'L16 · Otros días · cita de una misión en la lista', 'L17 · Otros días · día pasado', 'L18 · Otros días · día sin nada']],
+  ['Calendario · primer uso, estados y agregar', 'agendaux', ['L19 · Primer uso · agenda vacía', 'L20 · Cargando', 'L21 · Sin conexión', 'L22 · Gestionando a otra persona', 'L23 · Agregar («+»)', 'L24 · Teléfono chico']],
+  ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
+  ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
+  ['Bienestar y tareas', 'agenda', ['Bienestar', 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
+];
+function acModule(id, title, lead, groups) {
+  const n = groups.reduce((a, g) => a + g[2].length, 0);
+  return `<section class="acmod" id="${id}">
+    <h4>${title} <span>${n} pantallas</span></h4>
+    <p>${lead}</p>
+    ${groups.map(([t, m, names]) => `<div class="rowlbl">${t} · ${names.length}</div><div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
   </section>`;
 }
+const acModules = () =>
+  acModule('ac-agenda', 'Módulo Agenda en A + C', 'Todas las pantallas móviles de la Agenda con el estilo A + C, sin mover nada de lugar. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
+  acModule('ac-misiones', 'Módulo Misiones en A + C', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c) con el estilo A + C, sin mover nada de lugar. Mismas reglas que arriba: Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS);
 
 /* ───────── render · direcciones ───────── */
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -131,7 +146,7 @@ function dirBlock(d) {
     ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Cara de los mensajes</span><button type="button" data-mk="prem" class="on">Helu</button><button type="button" data-mk="beat">Latido</button></div>' : ''}
     <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
     ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
-    ${d.id === 'ac' ? acMissions() : ''}
+    ${d.id === 'ac' ? acModules() : ''}
     ${trade}
   </article>`;
 }

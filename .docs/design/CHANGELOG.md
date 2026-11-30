@@ -662,3 +662,10 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - **Chip «Terminar una terapia»:** gris como los otros tipos; el violeta queda solo para la IA.
 
   Medido en las 68 pantallas: 1892 textos, todos en Inter, en pesos 400, 500 y 600, sin cantos ni confeti visibles. Siguen fuera de la escala de cinco tamaños los avisos (14 px) y dos etiquetas de sección (14 px).
+- **Módulo Agenda completo en A + C (2026-11-29, exploración).** Pedido del usuario: sumar las pantallas de la Agenda con el sistema actualizado. Antes de «Módulo Misiones en A + C» hay una sección nueva, «Módulo Agenda en A + C», con 41 pantallas móviles en seis grupos: Calendario hoy, otros días, primer uso y estados, Citas, Medicamentos, y Bienestar y tareas. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15, `agendaux`, las 24 pantallas). Del módulo 3 entran Citas, Medicamentos y Bienestar con sus formularios y detalles (17). Sus dos pantallas de Calendario quedan fuera, porque la propuesta 15 las reemplaza. El color de módulo en los íconos vuelve solo en el Calendario, la única vista que mezcla módulos (regla del 2026-11-27); Citas, Medicamentos y Bienestar quedan monocromos. La barra superior suma el enlace «Agenda · A + C». `acMissions()` pasa a ser `acModule()` y sirve a las dos secciones (`AC_AGENDA` en `premium.js`). Restos del estilo v2 corregidos en toda la A + C:
+  - **Cantos de 3 px en línea:** el selector de días de «Agregar a agenda» y el día elegido del mes.
+  - **Sombra-canto** de los botones de ícono de 48 px.
+  - **«Más detalles (opcional)»:** de Nunito 800 a Inter 600 15.
+  - **Título «Sin conexión»:** de 14 a 15 px.
+
+  Medido: 1150 textos, todos en Inter, en 400, 500 y 600, sin cantos. **Pendiente de decidir:** la escala de ánimo del Bienestar (caras y barras en rojo, naranja y tres verdes) choca con «rojo = error» y con «color solo para estado».

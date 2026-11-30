@@ -424,8 +424,8 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac .conf{display:none}
 /* A + C sin la cruz del logo: queda solo «helu»; la mascota (Latido) es la que lleva la forma */
 .dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]{display:none!important}
-/* 2026-11-29: la palabra «helu» toma el azul de la mascota (cuerpo de KINDS.prem, #2A55C4; 6,5:1 sobre blanco) */
-.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span[style*="color:#1D4ED8"]{color:#2A55C4!important}
+/* 2026-11-29: la palabra del logo toma el azul de la mascota (cuerpo de KINDS.prem, #2A55C4; 6,6:1 sobre blanco) y va con mayúscula: «Helu» */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span[style*="color:#1D4ED8"]{color:#2A55C4!important;text-transform:capitalize}
 /* el saludo de Inicio alineaba la mascota al pie (estaba «parada»); el Latido va centrado con el mensaje */
 .dir-ac .row:has(> .lvw){align-items:center!important}
 /* demo «Mascota · Latido»: el mensaje entra solo cuando habla */

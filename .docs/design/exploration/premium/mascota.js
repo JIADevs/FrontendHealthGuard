@@ -237,7 +237,7 @@ const LINE_NOTES = {
 };
 function heluCard() {
   const W = (s, z) => `<div class="mkw lvw" data-kind="prem" data-s="${s}" data-z="${z}"></div>`;
-  return `<article class="mopt" id="lv-prem">
+  return `<article class="mopt" id="lv-prem" data-sub="Helu">
   <div class="mh"><div style="flex:1;min-width:0"><div class="k">La cara de los mensajes</div><h3>Helu</h3><p>La mascota de la app (<code>Mascot.tsx</code>) con la misma forma y un acabado premium y sobrio: volumen con los azules de la marca (<code>#6C93E6 → #2A55C4 → #18378C</code>), ojos chicos con un reflejo, sin rubor, sonrisa leve y brazos finos. Calmada, precisa y cercana, en ese orden. Habla en plural («te avisamos») y no tiene nombre propio: es Helu hablando.</p></div></div>
   <div class="mstage"><div class="big">${W('idle', 104)}</div><div class="mside"><span class="lb">Estados</span><div class="mstates">${STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'idle' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${HELU_NOTES.idle}</div></div></div>
   <div class="msizes">${[[104, 'Celebra'], [64, 'Reposo'], [36, 'Mensaje'], [30, 'Mínimo']].map(([z, t]) => `<div>${W('static', z)}<span>${z} px · ${t}</span></div>`).join('')}</div>
@@ -251,7 +251,7 @@ function heluCard() {
 </article>`;
 }
 function latidoCard() {
-  return `<article class="mopt" id="lv-line">
+  return `<article class="mopt" id="lv-line" data-sub="El Latido">
   <div class="mh"><div style="flex:1;min-width:0"><div class="k">La respuesta del sistema</div><h3>El Latido</h3><p>Solo la línea del latido, sin cuerpo. Reemplaza al spinner dentro de los botones que esperan al servidor (guardar, tomar, subir, iniciar sesión) y en «Tirar para actualizar»: late mientras carga y se dobla en ✓ al confirmar. No reemplaza a los esqueletos: una pantalla que carga sigue mostrando la forma de su contenido.</p></div></div>
   <div class="mstage"><div class="big" style="color:var(--b)"><div class="mkw lvw" data-kind="line" data-s="think" data-z="40"></div></div><div class="mside"><span class="lb">Estados</span><div class="mstates">${LINE_STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'think' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${LINE_NOTES.think}</div></div></div>
   <div class="row between" style="align-items:center"><span style="font:600 12px Inter;color:#64748B">En los botones</span><button type="button" class="mplay">${ic('rotate', 13, 'currentColor', 2.4)}Reproducir</button></div>
@@ -391,7 +391,7 @@ function streakWire(root = document.getElementById('dir-ac')) {
   });
   /* «Racha sumada»: la racha ya se sumó; el corazón repite su latido cada tanto para mostrarlo */
   root.querySelectorAll('.pv').forEach(pv => {
-    if (pv.querySelector('.cap').textContent !== 'Inicio · racha sumada') return;
+    if (pv.querySelector('.cap').textContent !== 'Racha sumada') return;
     const h = pv.querySelector('.lvw[data-kind="heart"]'); if (!h) return;
     const loop = () => { setMk(h, 'say'); setTimeout(loop, 5500 + Math.random() * 2500); };
     setTimeout(loop, 900);

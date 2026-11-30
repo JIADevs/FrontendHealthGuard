@@ -17,12 +17,12 @@ Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, l
 
 ## La página
 
-`index.html` tiene cuatro secciones:
+Un índice lateral fijo lleva a cada sección, subsección y grupo; marca dónde estás mientras bajás y, dentro de Agenda y Misiones, despliega sus grupos. En pantallas angostas pasa a una barra arriba que se desliza de lado. `index.html` tiene cuatro secciones:
 
-1. **Sistema.** Principios, color (con el contraste medido en la página a partir del mismo hex), tipografía, espacio, radios y elevación, íconos y tiles, componentes dibujados con el kit, movimiento, accesibilidad y qué no se hace.
-2. **Pantallas.** Seis pantallas de referencia, una segunda fila con los momentos de Helu y el Latido, y los módulos completos **Agenda** (41 pantallas) y **Misiones** (68).
-3. **Mascota.** Helu (estados, tamaños y tres contextos) y el Latido (estados y los botones donde vive, incluido el error).
-4. **Movimiento.** Cada interacción en vivo con lo elegido. Donde hay más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
+1. **Sistema:** Principios · Color (con el contraste medido en la página a partir del mismo hex) · Tipografía · Espacio, forma y elevación · Íconos y tiles · Componentes · Movimiento · Accesibilidad · Qué no se hace.
+2. **Pantallas, por módulo:** Acceso (1) · Inicio (3) · Agenda (41, en seis grupos) · Misiones (68, en diez grupos) · Documentos (2). Cada pantalla aparece una sola vez: las de referencia y los momentos de Helu y el Latido quedaron dentro de su módulo.
+3. **Mascota:** Helu (estados, tamaños y tres contextos) · El Latido (estados y los botones donde vive, incluido el error).
+4. **Movimiento:** Tocar y esperar · Navegar · Logros · Helu. Donde una demo tiene más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
 
 ## Ver
 
@@ -36,6 +36,7 @@ python3 -m http.server 5180 --directory .docs/design
 
 - `index.html` carga `../../system/tokens.css`, el kit y los módulos de los mockups (`m1`, `m2`, `m3`, `m4`, `m12`) **sin renderizar el lienzo**, y `premium.js` toma las pantallas por nombre del registro `MODS` (igual que `wvariant()` en `kit.js`).
 - `premium.css` define el estilo con el wrapper `.dir-a.dir-ac`: `.dir-a` es la base (redefine las variables de `tokens.css` y los alias del kit `--b`, `--line`, `--card-bg`… y sobrescribe `.card`, `.btn`, `.chip`, `.tabbar`…) y `.dir-ac` suma las reglas de C y los ajustes. Los selectores `[style*="…"]` pisan estilos en línea de los mockups: son un atajo de exploración, **no** un patrón para el código.
+- El índice lo arma `buildToc()` del DOM: cada `.psec` es una sección, cada `[data-sub]` una subsección y cada `[data-sub3]` un grupo. Para sumar una subsección alcanza con ponerle `id` y `data-sub`.
 - La sección Sistema la arma `dsSection()` en `premium.js` (`DS_COLORS`, `DS_TYPE`, `DS_RADII`, `DS_ELEV`, `DS_MOTION`, `DS_A11Y`, `DS_DONT`). Los contrastes se calculan con la fórmula WCAG 2.x (`contrast()`), no se escriben a mano.
 - El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
 - Helu, el Latido y el corazón de la racha viven en `mascota.js` y `mascota.css`. `LiveMark` y `KINDS` (`prem`, `line`, `heart`) son el motor que anima cuadro a cuadro con resortes. `heluInMockups()` reemplaza cada `svg.mascot` de las pantallas por Helu; el estado sale de la pose (`data-pose`, que agrega un envoltorio de `mas()` en `index.html`). `latidoButtons()` pone el Latido en «Tomar», «Hacer check-in de hoy» e «Iniciar sesión». Las marcas fuera de pantalla se pausan.

@@ -11,10 +11,10 @@ const pick = (modId, name) => {
   if (!s) throw new Error('No existe la pantalla ' + modId + ' › ' + name);
   return s.h;
 };
-const AC = {
-  screens: [['acceso', 'Inicio de sesión', 'Acceso'], ['inicio', 'Inicio', 'Inicio'], ['agendaux', 'L1 · Hoy · al abrir', 'Agenda · hoy'], ['misiones', 'Detalle de misión', 'Misión · detalle'], ['docs', 'Documentos', 'Documentos'], ['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
-  row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Racha sumada', 'Inicio · racha sumada'], ['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
-};
+/* módulos con pocas pantallas en la A + C: las de referencia y los momentos de Helu y el Latido de cada uno */
+const AC_ACCESO = [['Acceso', 'acceso', ['Inicio de sesión']]];
+const AC_INICIO = [['Inicio', 'inicio', ['Inicio', 'Racha sumada', 'Inicio · todo al día']]];
+const AC_DOCS = [['Documentos', 'docs', ['Documentos', 'Escáner · sin permiso de cámara']]];
 
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
@@ -43,23 +43,24 @@ const AC_AGENDA = [
   ['Bienestar y tareas', 'agenda', ['Bienestar', 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
 ];
 function acModule(id, title, lead, groups) {
-  const n = groups.reduce((a, g) => a + g[2].length, 0);
-  return `<section class="acmod" id="${id}">
-    <h4>${title} <span>${n} pantallas</span></h4>
+  const n = groups.reduce((a, g) => a + g[2].length, 0), many = groups.length > 1;
+  return `<section class="acmod" id="${id}" data-sub="${title}">
+    <h4>${title} <span>${n} ${n === 1 ? 'pantalla' : 'pantallas'}</span></h4>
     <p>${lead}</p>
-    ${groups.map(([t, m, names]) => `<div class="rowlbl">${t} · ${names.length}</div><div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
+    ${groups.map(([t, m, names], i) => `${many ? `<div class="rowlbl" id="${id}-${i + 1}" data-sub3="${t}">${t} · ${names.length}</div>` : ''}<div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
   </section>`;
 }
+/* pantallas por módulo, en el orden de la barra de pestañas y del flujo: Acceso → Inicio → Agenda → Misiones → Documentos */
 const acModules = () =>
-  acModule('ac-agenda', 'Módulo Agenda en A + C', 'Todas las pantallas móviles de la Agenda con el estilo A + C, sin mover nada de lugar. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
-  acModule('ac-misiones', 'Módulo Misiones en A + C', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c) con el estilo A + C, sin mover nada de lugar. Mismas reglas que arriba: Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS);
+  acModule('scr-acceso', 'Acceso', 'Inicio de sesión: el logo «Helu» en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
+  acModule('scr-inicio', 'Inicio', 'El panel del día. La racha con el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
+  acModule('ac-agenda', 'Agenda', 'Todas las pantallas móviles de la Agenda. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
+  acModule('ac-misiones', 'Misiones', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c). Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
+  acModule('scr-docs', 'Documentos', 'La lista de documentos y el escáner sin permiso de cámara, donde Helu piensa y explica qué hacer.', AC_DOCS);
 
 /* ───────── render · pantallas A + C ───────── */
-const pv = ([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`;
 function acBlock() {
   return `<article class="dirblock dir-a dir-ac" id="dir-ac" data-dir="ac">
-    <div class="phones">${AC.screens.map(pv).join('')}</div>
-    <div class="rowlbl">${AC.row2.title}</div><div class="phones">${AC.row2.screens.map(pv).join('')}</div>
     ${acModules()}
   </article>`;
 }
@@ -169,7 +170,7 @@ const DS_DONT = [
   'Un estado que se entiende solo por el color.',
 ];
 function dsSection() {
-  const sec = (id, t, lead, inner) => `<section class="dss" id="${id}"><h3>${t}</h3>${lead ? `<p class="dsl">${lead}</p>` : ''}${inner}</section>`;
+  const sec = (id, t, lead, inner) => `<section class="dss" id="${id}" data-sub="${t}"><h3>${t}</h3>${lead ? `<p class="dsl">${lead}</p>` : ''}${inner}</section>`;
   const colors = DS_COLORS.map(([t, l, items]) => `<div class="dsgrp"><h4>${t}</h4><p class="dsl">${l}</p><div class="dssws">${items.map(swatch).join('')}</div></div>`).join('');
   const type = `<div class="dstype">${DS_TYPE.map(([k, smp, spec, use, st]) => `<div class="dstr ${k}"><div class="smp" style="${st}">${smp}</div><div class="spec"><b>${spec}</b><span>${use}</span></div></div>`).join('')}</div>`;
   const space = `<div class="dsspace">${[4, 8, 12, 16, 20, 24, 32, 48].map(v => `<div><i style="width:${v}px;height:${v}px"></i><span>${v}</span></div>`).join('')}</div>`;
@@ -206,7 +207,7 @@ function dsSection() {
 let userZoom = 0; // 0 = automático
 function fitPhones() {
   document.querySelectorAll('.phones').forEach(row => {
-    const gap = 20, n = row.classList.contains('grid') ? Math.min(5, row.children.length) : row.children.length; /* la grilla de Misiones se mide como una fila de 5 */
+    const gap = 20, n = row.classList.contains('grid') ? 5 : row.children.length; /* las grillas se miden como una fila de 5: todos los módulos con la misma escala */
     const auto = Math.min(0.78, (row.clientWidth - gap * (n - 1) - 8) / (390 * n));
     const z = userZoom || Math.max(0.42, auto);
     row.querySelectorAll('.pv').forEach(pv => {
@@ -355,6 +356,13 @@ const DEMOS = [
   },
 ];
 
+/* subsecciones del laboratorio: qué responde cada grupo de animaciones */
+const LAB_GROUPS = [
+  ['lab-tocar', 'Tocar y esperar', 'Lo que pasa al tocar: el botón se hunde, el Latido late mientras el servidor trabaja y se dobla en ✓.', ['press', 'button', 'take']],
+  ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
+  ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
+  ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],
+];
 /* cada demo arranca en su primer estado (las que tienen más de uno muestran estados, no alternativas) */
 const labState = { v: Object.fromEntries(DEMOS.map(d => [d.id, Object.keys(d.vars)[0]])) };
 function demoCard(d) {
@@ -368,8 +376,8 @@ function demoCard(d) {
 }
 function renderLab() {
   const lab = document.getElementById('labgrid');
-  lab.className = 'lab dir-a dir-ac';
-  lab.innerHTML = DEMOS.map(demoCard).join('');
+  lab.className = 'labgrps dir-a dir-ac';
+  lab.innerHTML = LAB_GROUPS.map(([id, t, lead, ids]) => `<section class="labgrp" id="${id}" data-sub="${t}"><h3>${t}</h3><p>${lead}</p><div class="lab">${ids.map(k => demoCard(DEMOS.find(d => d.id === k))).join('')}</div></section>`).join('');
   if (window.mountLive) mountLive(lab);
   lab.querySelectorAll('.lb').forEach(lbFit);
   // al entrar, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
@@ -417,3 +425,46 @@ function renderPremium() {
   }));
   renderLab();
 }
+
+/* ───────── navegación: índice lateral con secciones, subsecciones y grupos (2026-11-29) ─────────
+   Se arma del DOM: cada .psec es una sección (su h2), cada [data-sub] una subsección y cada [data-sub3] un grupo dentro
+   de ella. Los grupos solo se despliegan en la subsección activa. El enlace activo sigue al scroll. */
+function buildToc() {
+  const nav = document.getElementById('toc-list');
+  if (!nav) return;
+  const li = (el, label, lvl) => `<li class="l${lvl}"><a href="#${el.id}" data-t="${el.id}">${label}</a>`;
+  nav.innerHTML = [...document.querySelectorAll('.psec')].map(sec => {
+    const subs = [...sec.querySelectorAll('[data-sub]')];
+    return `${li(sec, sec.querySelector('h2').textContent.replace(/^\d+ · /, ''), 1)}<ul>${subs.map(sub => {
+      const g = [...sub.querySelectorAll('[data-sub3]')];
+      return `${li(sub, sub.dataset.sub, 2)}${g.length ? `<ul>${g.map(x => `${li(x, x.dataset.sub3, 3)}</li>`).join('')}</ul>` : ''}</li>`;
+    }).join('')}</ul></li>`;
+  }).join('');
+  const targets = [...document.querySelectorAll('.psec, [data-sub], [data-sub3]')];
+  const links = new Map([...nav.querySelectorAll('a')].map(a => [a.dataset.t, a]));
+  let ticking = false;
+  const spy = () => {
+    ticking = false;
+    const y = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toc-off')) || 0) + 24;
+    let cur = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top - y <= 0) cur = t; else break; }
+    /* al final de la página las últimas subsecciones no llegan arriba: si el enlace tocado está a la vista, gana él */
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
+      const h = location.hash && document.getElementById(location.hash.slice(1)), r = h && h.getBoundingClientRect();
+      if (r && targets.includes(h) && r.top >= 0 && r.top < innerHeight) cur = h;
+    }
+    nav.querySelectorAll('.on, .open').forEach(x => x.classList.remove('on', 'open'));
+    let el = cur;
+    while (el) { const a = links.get(el.id); if (a) { a.classList.add('on'); a.parentElement.classList.add('open'); } el = el.parentElement && el.parentElement.closest('.psec, [data-sub]'); }
+    const act = [...nav.querySelectorAll('a.on')].reverse().find(a => a.offsetParent);   /* el más profundo que se ve (en la barra angosta, los grupos no se muestran) */
+    /* el índice largo sigue al enlace activo moviendo solo su propio scroll (nunca el de la página) */
+    if (act && act.offsetParent) {
+      const r = act.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      if (nav.scrollHeight > nav.clientHeight + 4) { if (r.top < n.top) nav.scrollTop += r.top - n.top - 8; else if (r.bottom > n.bottom) nav.scrollTop += r.bottom - n.bottom + 8; }
+      if (nav.scrollWidth > nav.clientWidth + 4) { if (r.left < n.left) nav.scrollLeft += r.left - n.left - 16; else if (r.right > n.right) nav.scrollLeft += r.right - n.right + 16; }   /* barra horizontal en pantallas angostas */
+    }
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+  spy();
+}
+

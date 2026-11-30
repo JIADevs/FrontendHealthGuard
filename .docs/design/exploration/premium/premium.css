@@ -5,17 +5,50 @@
 
 /* ───────── página ───────── */
 body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
-.page{max-width:1480px;margin:0 auto;padding:28px 24px 120px}
-.hero{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
-.hero h1{font:600 30px/1.15 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32}
-.hero p{font:400 15px/1.55 Inter;color:#475569;max-width:860px}
-.topnav{position:sticky;top:0;z-index:50;display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:rgba(238,240,244,.92);backdrop-filter:blur(10px);padding:12px 0;margin-bottom:12px;border-bottom:1px solid #DDE1E8}
-.topnav a{font:600 13px Inter;color:#334155;text-decoration:none;padding:8px 12px;border-radius:10px;border:1px solid transparent}
-.topnav a:hover{background:#fff;border-color:#DDE1E8}
-.topnav .sp{flex:1}
-.topnav .ctl{display:flex;gap:4px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px}
-.topnav .ctl button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 10px;border-radius:7px;cursor:pointer;min-height:30px}
-.topnav .ctl button.on{background:#0F172A;color:#fff}
+/* índice lateral fijo + contenido (2026-11-29): secciones, subsecciones y grupos; en pantallas angostas pasa a una barra arriba */
+:root{--toc-off:0px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.page{max-width:1720px;margin:0 auto;padding:0 24px 120px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:36px}
+.main{min-width:0;padding-top:28px}
+.toc{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:24px 0 20px;min-width:0}
+.toc-brand{font:600 17px Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#2A55C4;text-decoration:none;padding:0 10px}
+#toc-list{flex:1;min-height:0;overflow:auto;list-style:none;padding:0 4px 0 0;margin:0;overscroll-behavior:contain}
+#toc-list ul{list-style:none;margin:0;padding:0}
+#toc-list a{display:flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:9px;text-decoration:none;color:#475467;font:500 13px/1.3 Inter;border-left:2px solid transparent}
+#toc-list a:hover{background:#fff;color:#101828}
+#toc-list a:focus-visible{outline:2px solid #1D4ED8;outline-offset:1px}
+#toc-list .l1{margin-top:10px}
+#toc-list .l1:first-child{margin-top:0}
+#toc-list .l1>a{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#667085;min-height:30px}
+#toc-list .l2>a{padding-left:12px}
+#toc-list .l3>a{padding-left:26px;font-size:12.5px;min-height:30px;color:#667085}
+#toc-list .l2>ul{display:none}
+#toc-list .l2.open>ul{display:block}
+#toc-list .l1>a.on{color:#101828}
+#toc-list .l2>a.on,#toc-list .l3>a.on{background:#fff;color:#1D4ED8;font-weight:600;border-left-color:#1D4ED8}
+#toc-list .l2>a.on:has(~ ul a.on){background:transparent;border-left-color:transparent;color:#101828}
+.toc-zoom{display:flex;flex-direction:column;gap:6px;padding:0 10px}
+.toc-zoom>span{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#667085}
+.toc .ctl{display:flex;gap:2px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px;align-self:flex-start}
+.toc .ctl button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 8px;border-radius:7px;cursor:pointer;min-height:30px}
+.toc .ctl button.on{background:#0F172A;color:#fff}
+.psec,[data-sub],[data-sub3]{scroll-margin-top:calc(var(--toc-off) + 16px)}
+@media (max-width:999px){
+ :root{--toc-off:112px}
+ .page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 96px}
+ .toc{height:auto;top:0;z-index:50;margin:0 -16px;padding:10px 16px 8px;gap:6px;background:rgba(238,240,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid #DDE1E8}
+ .toc-brand{display:none}
+ #toc-list{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding-bottom:4px}
+ #toc-list .l1{display:contents}
+ #toc-list .l1>ul,#toc-list .l2{display:contents}
+ #toc-list .l3,#toc-list .l2>ul{display:none!important}
+ #toc-list a{flex:none;white-space:nowrap;min-height:44px}
+ #toc-list .l1>a{margin-left:8px}
+ #toc-list .l2>a.on,#toc-list .l3>a.on{border-left-color:transparent;box-shadow:inset 0 -2px 0 #1D4ED8}
+ .toc-zoom{flex-direction:row;align-items:center;gap:8px;padding:0}
+ .main{padding-top:16px}
+}
 .psec{margin-top:40px} /* no «.sec»: choca con el botón secundario del kit (.btn.sec) */
 .psec>h2{font:600 24px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;margin-bottom:6px}
 .psec>.lead{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin-bottom:18px}
@@ -209,7 +242,8 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dir-ac [style*="font:700 17px/1.3 Inter"],.dir-ac [style*="font:900 17px Nunito"]{font-size:16px!important}
 .dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:22px 0 -6px}
 /* módulo Misiones en la A + C: grilla que envuelve (5 por fila en «Auto»), con espacio para el pie de cada teléfono */
-.acmod{border-top:1px solid #DDE1E8;padding-top:22px;margin-top:6px;scroll-margin-top:64px}
+.acmod{border-top:1px solid #DDE1E8;padding-top:22px;margin-top:6px}
+.acmod:first-child{border-top:0;padding-top:0;margin-top:0}
 .acmod h4{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#0F172A}
 .acmod h4 span{font:500 13px Inter;color:#64748B;margin-left:8px;letter-spacing:0}
 .acmod>p{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin:6px 0 0}
@@ -311,7 +345,7 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 
 /* ═══════════════════════════ sistema de diseño (2026-11-29) ═══════════════════════════ */
 .dsys{display:flex;flex-direction:column;gap:18px}
-.dss{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:22px;scroll-margin-top:64px}
+.dss{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:22px}
 .dss>h3{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#101828;margin-bottom:4px}
 .dss h4{font:600 13px Inter;color:#101828;margin:18px 0 8px}
 .dss>h4:first-of-type{margin-top:14px}
@@ -376,3 +410,7 @@ body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
 .dsdont li{position:relative;padding-left:22px;font:400 13px/1.5 Inter;color:#475467}
 .dsdont li::before{content:'';position:absolute;left:4px;top:7px;width:10px;height:2px;background:#B91C1C;transform:rotate(45deg)}
 .dsdont li::after{content:'';position:absolute;left:4px;top:7px;width:10px;height:2px;background:#B91C1C;transform:rotate(-45deg)}
+/* laboratorio por subsecciones */
+.labgrps{display:flex;flex-direction:column;gap:28px}
+.labgrp>h3{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#101828}
+.labgrp>p{font:400 14px/1.55 Inter;color:#475467;margin:4px 0 14px;max-width:860px}

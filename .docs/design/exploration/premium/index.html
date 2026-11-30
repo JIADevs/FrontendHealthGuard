@@ -8,17 +8,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../system/tokens.css">
 <link rel="stylesheet" href="../../mockups/kit.css?v=36">
-<link rel="stylesheet" href="premium.css?v=37">
+<link rel="stylesheet" href="premium.css?v=39">
 <link rel="stylesheet" href="mascota.css?v=7">
 </head>
 <body>
 <div class="page">
-  <nav class="topnav" aria-label="Secciones">
-    <a href="#sistema" style="background:#101828;color:#fff">Sistema</a><a href="#pantallas">Pantallas</a><a href="#ac-agenda">Agenda</a><a href="#ac-misiones">Misiones</a><a href="#mascota">Mascota</a><a href="#lab">Movimiento</a>
-    <span class="sp"></span>
-    <div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div>
-  </nav>
-
+  <aside class="toc" aria-label="Índice">
+    <a class="toc-brand" href="#top">Helu · A + C</a>
+    <nav aria-label="Secciones"><ul id="toc-list"></ul></nav>
+    <div class="toc-zoom"><span>Teléfonos</span><div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div></div>
+  </aside>
+  <main class="main" id="top">
   <header class="hero">
     <h1>Sistema de diseño «Sereno preciso» (A + C)</h1>
     <p>La dirección elegida el 2026-11-27 para que Helu se sienta calmada, profesional y premium sin mover nada de lugar: la base A (Inter, superficies blancas sobre gris frío, sombra suave en lugar del canto) con dos reglas de C (íconos y tiles monocromos, color solo para estado y acción) y cifras tabulares. Helu, la mascota, es la cara de los mensajes; el Latido, la respuesta del sistema en los botones.</p>
@@ -50,6 +50,7 @@
   </section>
 
   <p class="foot">Siguiente paso: pasar este sistema a <code>system/MASTER.md</code> (§3–§7, §9 y §10) y <code>pages/movimiento-interacciones.md</code>, regenerar <code>tokens.json</code> / <code>tokens.css</code>, ajustar <code>mockups/kit.css</code> y después <code>@helu/ui</code>. Los selectores <code>[style*="…"]</code> de <code>premium.css</code> pisan estilos en línea de los mockups: son un atajo de exploración, no un patrón para el código.</p>
+  </main>
 </div>
 
 <script src="../../mockups/kit.js?v=35"></script>
@@ -60,8 +61,8 @@
 <script src="../../mockups/m3-misiones.js?v=71"></script>
 <script src="../../mockups/m4-documentos.js?v=36"></script>
 <script src="../../mockups/m12-agenda-foco.js?v=31"></script>
-<script src="premium.js?v=34"></script>
-<script src="mascota.js?v=39"></script>
-<script>renderPremium();renderVivas()</script>
+<script src="premium.js?v=37"></script>
+<script src="mascota.js?v=40"></script>
+<script>renderPremium();renderVivas();buildToc()</script>
 </body>
 </html>

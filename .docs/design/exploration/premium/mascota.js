@@ -371,21 +371,29 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
 /* gráfico del Bienestar (2026-11-29, pedido del usuario): barras verticales hechas de cuadrados, uno por check-in, del
    color de su ánimo, con el aire del cubo de Rubik (cuadrados de 12 px con juntas de 2 px). Cada día es una sola columna
    que se llena desde abajo, del peor ánimo al mejor, así que el mejor queda arriba: si el lunes hubo 2 «Bien» y 3 «Mal»,
-   su barra tiene 3 cuadrados naranjas abajo y 2 verdes arriba. La altura de la barra es la cantidad de check-ins. Escala:
-   el alto del gráfico sigue a la barra más alta (mínimo 3 cuadrados, 40 px) y crece 14 px por check-in. Cada día dice su
-   contenido al lector de pantalla. */
+   su barra tiene 3 cuadrados naranjas abajo y 2 verdes arriba. La altura de la barra es la cantidad de check-ins.
+   La tarjeta no cambia de tamaño (pedido del usuario): el gráfico mide siempre 118 px, el alto del diseño original, y los
+   piezas se ajustan para que la barra más alta entre justa. La barra mantiene siempre su ancho de 16 px y lo que se ajusta
+   es el alto de cada pieza, igual en todo el gráfico (una sola escala para comparar días): cuadrados de 16 × 16 mientras
+   entran (hasta 6 check-ins en un día), y franjas más bajas cuando hay más. Juntas de 2 px; con piezas de menos de 8 px,
+   de 1 px, y el radio se achica con ellas. Con 20 check-ins, cada franja mide 16 × 4,9 px. Cada día dice su contenido al
+   lector de pantalla. */
 const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
 /* el mismo semana con 20 check-ins el sábado (4 excelente, 7 bien, 5 regular, 3 mal y 1 muy mal), para la pantalla de prueba */
 const MOOD_WEEK_20 = MOOD_WEEK.map(([d, c]) => d === 'sábado' ? [d, [...Array(4).fill(4), ...Array(7).fill(3), ...Array(5).fill(2), ...Array(3).fill(1), 0]] : [d, c]);
 function moodBoxes(row, week = MOOD_WEEK) {
-  const SEAM = 2, W = 1, box = 12;   /* W = 1: barra vertical (con W = 3 era la cara de un cubo) */
-  const rows = Math.max(3, ...week.map(([, c]) => Math.ceil(c.length / W)));   /* al menos 3 cuadrados de alto */
-  row.style.height = (rows * box + (rows - 1) * SEAM) + 'px';                 /* el gráfico crece con la barra más alta */
+  const H = 118, W = 1;   /* alto fijo: la tarjeta no crece. W = 1: barra vertical (con W = 3 era la cara de un cubo) */
+  const rows = Math.max(1, ...week.map(([, c]) => Math.ceil(c.length / W)));
+  let SEAM = 2, box = (H - SEAM * (rows - 1)) / rows;
+  if (box < 8) { SEAM = 1; box = (H - SEAM * (rows - 1)) / rows; }   /* cuadrados chicos: juntas de 1 px */
+  box = Math.floor(Math.min(16, box) * 10) / 10;
+  const rad = Math.min(3, box / 4);
+  row.style.height = H + 'px';
   row.innerHTML = week.map(([day, checks]) => {
     const up = [...checks].sort((a, b) => a - b);   /* del peor al mejor: el cubo se llena desde abajo, así el mejor queda arriba */
     const count = up.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});
     const label = `${day[0].toUpperCase() + day.slice(1)}: ${Object.keys(count).sort((a, b) => b - a).map(m => `${count[m]} ${MOOD_LABELS[m].toLowerCase()}`).join(', ')}`;
-    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;justify-content:flex-end;align-items:center;height:100%"><div class="mood-cube" style="width:${W * box + (W - 1) * SEAM}px;gap:${SEAM}px">${up.map(m => `<i class="mood-box" data-mood="${m}" style="width:${box}px;height:${box}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div></div>`;
+    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;justify-content:flex-end;align-items:center;height:100%"><div class="mood-cube" style="width:${16 * W + (W - 1) * SEAM}px;gap:${SEAM}px">${up.map(m => `<i class="mood-box" data-mood="${m}" style="width:16px;height:${box}px;border-radius:${f2(rad)}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div></div>`;
   }).join('');
   row.dataset.boxes = box;
 }

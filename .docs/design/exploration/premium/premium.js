@@ -1,101 +1,20 @@
-/* Helu · Exploración «premium» — misma estructura, otro estilo.
-   Toma pantallas ya registradas por los módulos de ../../mockups (MODS) y las muestra en tres direcciones de estilo;
-   debajo, un laboratorio de movimiento con variantes para cada interacción. */
+/* Helu · Sistema de diseño «Sereno preciso» (A + C), elegido el 2026-11-27.
+   La página muestra el sistema (tokens, tipografía, forma, íconos, componentes, movimiento y accesibilidad), las pantallas
+   reales de los mockups v2 con ese estilo (toma las pantallas por nombre del registro MODS, como wvariant() en kit.js),
+   los módulos Agenda y Misiones completos, la mascota (Helu y el Latido) y el laboratorio de movimiento con lo elegido.
+   Las direcciones A, B y C por separado, la referencia v2 y las variantes descartadas se borraron el 2026-11-29. */
 
-/* ───────── pantallas de referencia (las mismas en todas las direcciones) ───────── */
-const SCREENS = [
-  ['acceso', 'Inicio de sesión', 'Acceso'],
-  ['inicio', 'Inicio', 'Inicio'],
-  ['agendaux', 'L1 · Hoy · al abrir', 'Agenda · hoy'],
-  ['misiones', 'Detalle de misión', 'Misión · detalle'],
-  ['docs', 'Documentos', 'Documentos'],
-];
+/* ───────── pantallas A + C ───────── */
 const pick = (modId, name) => {
   const m = MODS.find(x => x.id === modId);
   const s = m && m.mob.find(x => x.n === name);
   if (!s) throw new Error('No existe la pantalla ' + modId + ' › ' + name);
   return s.h;
 };
-
-/* ───────── direcciones ───────── */
-const DIRS = [
-  {
-    id: 'actual', cls: '', k: 'Referencia', title: 'Actual · B «Equilibrada» v2',
-    thesis: 'Lo que hay hoy en los mockups: Nunito 900, canto inferior de 3 px en tarjetas y botones, mascota en saludos y vacíos, un tinte de color por módulo y chips píldora. Es el punto de comparación, no una opción.',
-    swatches: ['#F6F8FC', '#FFFFFF', '#E2E8F0', '#2563EB', '#F97316', '#22C55E'],
-    spec: null, trade: null,
-    motion: { press: 'edge', detail: 'slide', sheet: 'bounce', list: 'stagger', take: 'ft', cele: 'confetti', tab: 'rise4', mascot: 'say', button: 'spinner', streak: 'flame' },
-  },
-  {
-    id: 'a', cls: 'dir-a', k: 'Dirección A', title: 'Sereno',
-    thesis: 'Una sola familia (Inter) con títulos en 600, superficies blancas sobre gris frío con una sombra muy suave en lugar del canto, radios de 20 px y color de módulo solo en el ícono. La mascota sale de los saludos y queda para vacíos y celebración. Es el camino con menos riesgo: cambia la sensación sin tocar la jerarquía.',
-    swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#667085', '#079455'],
-    spec: [
-      ['Tipografía', 'Inter en todo. H1 24/600 con tracking −0,02 em; H2 18/600; H3 15,5/600; cuerpo 15/400. Eyebrows 11/600 en gris, no en azul.'],
-      ['Superficie', 'Fondo #F4F5F7, tarjeta blanca con borde de 1 px al 6 % y sombra 0 12 32 −22 px. Sin canto de 3 px. Radio 20 (tarjeta), 14 (botón), 12 (campo).'],
-      ['Color', 'Azul 700 (#1D4ED8) como único acento de acción. Tiles grises; el color de módulo vive solo en el trazo del ícono. Racha sin degradado naranja: blanco, número en tinta.'],
-      ['Componentes', 'Botón plano sin canto; secundario con borde #D0D5DD. Chips 12/600 sobre gris; estados (hecho, IA) conservan su tinte. Barra de pestañas blanca con línea de 1 px, sin esquinas ni sombra.'],
-    ],
-    trade: [
-      ['pro', 'Qué gana', 'Se siente adulto y tranquilo sin perder calidez; conserva los contrastes AA (azul 700 sobre blanco 8,6:1). Es el cambio más barato de llevar a @helu/ui: tokens y variantes de Button y Card.'],
-      ['con', 'Cuidado con', 'Sin el canto, el estado presionado necesita otra señal (escala u opacidad). Los tiles grises pierden el reconocimiento rápido por color: hay que confiar en el ícono y el texto.'],
-      ['mot', 'Movimiento sugerido', 'Presionar: escala 0,97. Detalle: fundido + subir 10 px (280 ms). Hoja: resorte amortiguado sin rebote. Listas por grupos. Toma: el ✓ se dibuja. Celebración: anillo + ✓ + toast, sin confeti.'],
-    ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'draw', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner', streak: 'flame' },
-  },
-  {
-    id: 'b', cls: 'dir-b', k: 'Dirección B', title: 'Editorial',
-    thesis: 'Neutros cálidos (#FAF9F6), tinta casi negra y una serif con carácter (Fraunces) en los títulos grandes; el resto en Inter. Botones en tinta negra con forma de píldora, chips con contorno y pestañas subrayadas en vez de segmentado. Es la que más se aleja de «app de salud genérica».',
-    swatches: ['#FAF9F6', '#FFFFFF', '#E8E4DD', '#1C1917', '#1E3A8A', '#6F6A63', '#2F6B3A'],
-    spec: [
-      ['Tipografía', 'Fraunces 500 en H1 (30) y H2 (22) y en los números grandes (racha, fecha). H3, botones y cuerpo en Inter. Eyebrows con tracking de 0,1 em.'],
-      ['Superficie', 'Fondo cálido #FAF9F6; tarjetas blancas con borde de 1 px #E8E4DD y sin sombra; radio 16. Tiles circulares en beige #F3F1EC.'],
-      ['Color', 'Tinta #1C1917 como primario (botones, pestaña activa, botón central). El azul queda como texto de enlace (#1E3A8A). Colores de módulo apagados y solo en el ícono.'],
-      ['Componentes', 'Botón píldora en tinta; secundario con contorno de tinta; fantasma subrayado. Segmentado → pestañas con subrayado de 2 px. Chips con contorno, sin relleno.'],
-    ],
-    trade: [
-      ['pro', 'Qué gana', 'Personalidad propia y sensación de producto cuidado. Los neutros cálidos cansan menos la vista en lecturas largas (documentos, detalle de misión).'],
-      ['con', 'Cuidado con', 'La serif pide tamaños grandes: no sirve en filas ni metadatos (por eso H3 sigue en Inter). El primario negro quita al azul su papel de «acción» y obliga a redefinir el botón «Tomar» (verde) y el de racha. Es la dirección con más cambios en tokens y en la marca.'],
-      ['mot', 'Movimiento sugerido', 'Presionar: opacidad 0,78, sin escala. Detalle: fundido + escala 0,97→1 (260 ms). Hoja: ease-out 320 ms, sin resorte. Listas: un solo fundido, sin escalonar. Toma: fundido cruzado del texto. Celebración: tipográfica, sin partículas.'],
-    ],
-    motion: { press: 'fade', detail: 'zoom', sheet: 'ease', list: 'none', take: 'color', cele: 'type', tab: 'xfade', mascot: 'say', button: 'spinner', streak: 'flame' },
-  },
-  {
-    id: 'c', cls: 'dir-c', k: 'Dirección C', title: 'Preciso',
-    thesis: 'Blanco puro, bordes de 1 px #E5E7EB y radios de 12 px: la tarjeta se define por su línea, no por sombra ni canto. Inter Tight 600 en títulos con tracking cerrado, números tabulares, íconos monocromos (el color queda solo para estado: hecho, atrasado) y un único acento azul en la acción primaria. Botón central y FAB en tinta.',
-    swatches: ['#FFFFFF', '#F3F4F6', '#E5E7EB', '#2563EB', '#0B0F19', '#6B7280', '#059669'],
-    spec: [
-      ['Tipografía', 'Inter Tight 600 en H1 (26), H2 (19) y H3 (16) con tracking −0,025 em; cuerpo Inter 15. Datos en números tabulares. Eyebrows 11/600 gris.'],
-      ['Superficie', 'Fondo y tarjeta blancos; la tarjeta se separa con borde de 1 px #E5E7EB, radio 12, padding 14. Sin sombras salvo en FAB y toast.'],
-      ['Color', 'Íconos y tiles en gris #374151 / #F3F4F6: el módulo ya no se distingue por color. El color queda para estado (verde «hecho», ámbar «atrasado») y para el único acento azul del botón primario.'],
-      ['Componentes', 'Botón 46 px, radio 10; secundario con borde #D1D5DB. Chips rectangulares (radio 6) 12/500. Segmentado compacto. Barra de pestañas con línea de 1 px; botón central de 48 px en tinta #0B0F19.'],
-    ],
-    trade: [
-      ['pro', 'Qué gana', 'Máxima limpieza y densidad legible; cada pantalla parece una herramienta, no un juego. Muy fácil de mantener: casi todo es gris + un acento.'],
-      ['con', 'Cuidado con', 'Para el público de 30–65 el gris uniforme puede sentirse frío y las filas se parecen entre sí: hay que compensar con jerarquía tipográfica fuerte y buenos íconos. El borde de 1 px sobre blanco se pierde en pantallas con brillo bajo: validar en un teléfono real.'],
-      ['mot', 'Movimiento sugerido', 'Todo más corto: presionar escala 0,97 en 100 ms; detalle deslizando desde la derecha (nativo) en 260 ms; hoja con resorte amortiguado rápido; listas sin escalonar; toma: solo cambia el color en 150 ms; celebración: anillo + ✓ en 600 ms; pestaña: fundido de 120 ms.'],
-    ],
-    motion: { press: 'scale', detail: 'slide', sheet: 'damped', list: 'none', take: 'color', cele: 'ring', tab: 'fade', mascot: 'say', button: 'spinner', streak: 'flame' },
-  },
-  {
-    id: 'ac', cls: 'dir-a dir-ac', k: 'Elegida · mezcla A + C', title: 'Sereno preciso', extra: [['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
-    row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Racha sumada', 'Inicio · racha sumada'], ['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
-    thesis: 'Decisión del 2026-11-27. La base es A completa (Inter 600, superficies blancas sobre gris frío con sombra suave, radios 20/14, azul 700 como único color de acción, sin canto ni mascota en saludos) y toma de C dos reglas: los íconos y tiles son monocromos (gris #475467 sobre #F2F4F7) y el color se reserva para el estado (verde hecho, rojo error, ámbar atrasado) y para la acción; los números van en cifras tabulares. La racha usa un corazón con los azules de Helu (la mascota) en lugar de la llama naranja. Excepción: en la Agenda (lista del día y hoja del mes), donde conviven varios módulos, el trazo del ícono recupera su color. Tipografía: una sola familia, Inter, con Inter Display en los títulos de pantalla y los números grandes (Fraunces se comparó y se descartó).',
-    swatches: ['#F4F5F7', '#FFFFFF', '#E4E7EC', '#1D4ED8', '#101828', '#475467', '#079455', '#EF6820'],
-    spec: [
-      ['Tipografía', 'Una sola familia: Inter. Inter Display 600 (tamaño óptico 32) solo en el título de pantalla (28; en un detalle, el nombre del objeto a 24, no la etiqueta de la cabecera) y en los números grandes (racha 32, fecha 21). Todo lo demás en Inter de texto, en cinco tamaños por rol: 11 eyebrows y pestañas; 13 metadatos, chips y contadores; 15 cuerpo, subtítulos, campos, botones y enlaces; 16 títulos de tarjeta y nombres de ítem; 18 títulos de sección y cabecera. Pesos 600/500/400, sin 700. Cifras tabulares (de C).'],
-      ['Superficie', 'Igual que A: fondo #F4F5F7, tarjeta blanca con borde al 6 % y sombra 0 12 32 −22 px, radio 20; botón 14; campo 12. Sin canto.'],
-      ['Color', 'Azul 700 para la acción (botón primario, enlaces, pestaña activa, nodo actual). Íconos y tiles en gris (de C), salvo en la Agenda: ahí el trazo del ícono lleva el color de su módulo porque es la única vista que los mezcla. Verde, rojo y ámbar solo como estado. Violeta solo en el chip «IA». La racha, un corazón con los azules de la mascota (sin naranja ni rojo): la semana de la racha va en tinta (días hechos), azul (hoy) y gris (futuros). Pestañas inactivas en #667085 (4,97:1).'],
-      ['Componentes', 'Botones, chips, campos, segmentado y barra de pestañas de A. Los chips de atributo (tipo de cita, documento, mochila) pasan a gris; conservan tinte los de estado («Tomado», «Hecho») y el de IA.'],
-    ],
-    trade: [
-      ['pro', 'Qué gana', 'La calma de A con una regla de color más simple de mantener: «gris salvo acción o estado». Menos tokens de módulo en @helu/ui y ninguna decisión de color por pantalla.'],
-      ['con', 'Cuidado con', 'La regla es «color de módulo solo donde conviven módulos»: hoy eso es solo la Agenda. Si otra vista empieza a mezclar tipos (una búsqueda global, un historial), hereda la excepción. Fuera de ahí, los íconos Lucide tienen que ser inequívocos (pastilla, calendario, documento). Inter Display tiene que salir de un único componente de título de pantalla en `@helu/ui`; un uso fuera de lugar no rompe la familia, pero sí la jerarquía.'],
-      ['mot', 'Movimiento elegido', 'El paquete de A: presionar con escala 0,97; detalle con fundido + subir 10 px (280 ms); hoja con resorte amortiguado; listas por grupos; «Tomar» → «Tomado» con el ✓ dibujado; celebración con anillo + ✓ + toast; cambio de pestaña con fundido de 150 ms.'],
-    ],
-    motion: { press: 'scale', detail: 'rise', sheet: 'damped', list: 'groups', take: 'beat', cele: 'helu', tab: 'fade', mascot: 'say', button: 'latido', streak: 'daily' },
-  },
-];
+const AC = {
+  screens: [['acceso', 'Inicio de sesión', 'Acceso'], ['inicio', 'Inicio', 'Inicio'], ['agendaux', 'L1 · Hoy · al abrir', 'Agenda · hoy'], ['misiones', 'Detalle de misión', 'Misión · detalle'], ['docs', 'Documentos', 'Documentos'], ['agendaux', 'L14 · Otros días · mes completo (desde el ícono)', 'Agenda · mes']],
+  row2: { title: 'Helu en los mensajes; el Latido en los botones (tocan solos cada pocos segundos)', screens: [['inicio', 'Racha sumada', 'Inicio · racha sumada'], ['inicio', 'Inicio · todo al día', 'Inicio · todo al día'], ['misiones', 'Paso 3 · Realizar el examen', 'Misión · consejo'], ['misiones', 'Celebración', 'Misión · celebración'], ['agendaux', 'L19 · Primer uso · agenda vacía', 'Agenda · vacía'], ['docs', 'Escáner · sin permiso de cámara', 'Escáner · sin permiso']] },
+};
 
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
@@ -135,20 +54,152 @@ const acModules = () =>
   acModule('ac-agenda', 'Módulo Agenda en A + C', 'Todas las pantallas móviles de la Agenda con el estilo A + C, sin mover nada de lugar. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
   acModule('ac-misiones', 'Módulo Misiones en A + C', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c) con el estilo A + C, sin mover nada de lugar. Mismas reglas que arriba: Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS);
 
-/* ───────── render · direcciones ───────── */
-const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-function dirBlock(d) {
-  const spec = d.spec ? `<div class="spec">${d.spec.map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('')}</div>` : '';
-  const trade = d.trade ? `<div class="trade">${d.trade.map(([c, t, v]) => `<div class="${c}"><b>${t}.</b> ${v}</div>`).join('')}</div>` : '';
-  const phones = SCREENS.concat(d.extra || []).map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('');
-  return `<article class="dirblock ${d.cls}" id="dir-${d.id}" data-dir="${d.id}">
-    <header><div class="ttl"><div class="k">${d.k}</div><h3>${d.title}</h3><p>${d.thesis}</p><div class="swatches" style="margin-top:10px">${d.swatches.map(c => `<span style="background:${c}" title="${c}"></span>`).join('')}</div></div>${spec}</header>
-    ${d.id === 'ac' ? '<div class="mocktog" role="group" aria-label="Mascota en los mockups"><span>Cara de los mensajes</span><button type="button" data-mk="prem" class="on">Helu</button><button type="button" data-mk="beat">Latido</button></div>' : ''}
-    <div class="phones ${d.id === 'actual' ? 'actual' : ''}">${phones}</div>
-    ${d.row2 ? `<div class="rowlbl">${d.row2.title}</div><div class="phones">${d.row2.screens.map(([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`).join('')}</div>` : ''}
-    ${d.id === 'ac' ? acModules() : ''}
-    ${trade}
+/* ───────── render · pantallas A + C ───────── */
+const pv = ([m, n, cap]) => `<div class="pv" data-mod="${m}">${pick(m, n)}<div class="cap">${cap}</div></div>`;
+function acBlock() {
+  return `<article class="dirblock dir-a dir-ac" id="dir-ac" data-dir="ac">
+    <div class="phones">${AC.screens.map(pv).join('')}</div>
+    <div class="rowlbl">${AC.row2.title}</div><div class="phones">${AC.row2.screens.map(pv).join('')}</div>
+    ${acModules()}
   </article>`;
+}
+
+/* ───────── sistema de diseño A + C ─────────
+   En el Calendario (agendaux) el trazo del ícono va en línea con var(--color-feature-*-fg), no por la clase del tile: la excepción se dibuja igual.
+   Los contrastes se calculan en la página (WCAG 2.x) a partir del mismo hex que se muestra: no se escriben a mano. */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const n2 = v => v.toFixed(2).replace('.', ',');
+/* [hex, token, uso, fondo para medir, mínimo (4,5 texto · 3 gráfico · 0 sin medir)] */
+const DS_COLORS = [
+  ['Neutros', 'Casi todo es gris: la superficie no compite con el contenido. Fondo gris frío y tarjetas blancas.', [
+    ['#F4F5F7', 'color-bg', 'Fondo de pantalla'],
+    ['#FFFFFF', 'color-surface', 'Tarjeta, hoja, campo y barra de pestañas'],
+    ['#F2F4F7', 'color-surface-muted', 'Tiles, chips y segmentado'],
+    ['#E4E7EC', 'color-border', 'Bordes, divisores y días futuros de la racha'],
+    ['#D0D5DD', 'nuevo · border-input', 'Borde del campo y del botón secundario'],
+    ['#101828', 'color-text-primary', 'Títulos y texto', '#FFFFFF', 4.5],
+    ['#344054', 'nuevo · text-label', 'Etiquetas de campo y texto del botón secundario', '#FFFFFF', 4.5],
+    ['#475467', 'color-text-on-muted', 'Íconos y tiles monocromos, texto de chips (sobre #F2F4F7)', '#F2F4F7', 4.5],
+    ['#667085', 'color-text-secondary', 'Subtítulos, metadatos y pestañas inactivas', '#FFFFFF', 4.5],
+  ]],
+  ['Acción y marca', 'Un solo color de acción. El azul de Helu es de la marca, no de la acción.', [
+    ['#1D4ED8', 'color-brand-solid', 'Único color de acción: botón primario, enlaces, pestaña activa, nodo actual y foco', '#FFFFFF', 4.5],
+    ['#EEF3FF', 'color-brand-tint', 'Fondo de selección y de pista'],
+    ['#2A55C4', 'nuevo · brand-helu', 'Logo «Helu» y cuerpo de Helu', '#FFFFFF', 4.5],
+    ['linear-gradient(#6C93E6,#2A55C4,#18378C)', 'nuevo · helu-volume', 'Volumen de Helu y del corazón de la racha (#6C93E6 → #2A55C4 → #18378C)'],
+  ]],
+  ['Estado', 'El color dice qué pasó, nunca de qué módulo es, y siempre va con un ícono o un texto. Rojo solo para error y eliminar.', [
+    ['#079455', 'color-success-solid', 'Botón de éxito («Tomar») y días hechos de la racha, con texto o ✓ blanco', '#FFFFFF', 4.5],
+    ['#067647', 'color-success-fg', 'Texto de estado («✓ Tomado», «Hecho») sobre #ECFDF3', '#ECFDF3', 4.5],
+    ['#ECFDF3', 'color-success-bg', 'Fondo de chip y tile de éxito'],
+    ['#17B26A', 'color-success-graphic', 'Anillo de la misión, barra de progreso e interruptor encendido', '#FFFFFF', 3],
+    ['#B54708', 'color-warning-fg', 'Atrasado: texto y punto, sobre #FFFAEB', '#FFFAEB', 4.5],
+    ['#B91C1C', 'color-danger-fg', 'Texto de error y enlace «Eliminar»', '#FFFFFF', 4.5],
+    ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
+    ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
+  ]],
+  ['Color de módulo · solo en el Calendario', 'La Agenda es la única vista que mezcla tomas, citas, check-in, tareas y misiones: ahí el trazo del ícono lleva el color de su módulo. El tile sigue gris, sin bordes ni tintes. En el resto de la app, los íconos son monocromos.', [
+    ['#B54708', 'Medicamentos', 'Trazo del ícono, sobre el tile #F2F4F7', '#F2F4F7', 3],
+    ['#C11574', 'Citas', 'Trazo del ícono', '#F2F4F7', 3],
+    ['#067647', 'Bienestar', 'Trazo del ícono', '#F2F4F7', 3],
+    ['#1D4ED8', 'Misiones', 'Trazo del ícono', '#F2F4F7', 3],
+    ['#026AA2', 'Documentos', 'Trazo del ícono', '#F2F4F7', 3],
+  ]],
+];
+function swatch([hex, tok, use, on, need]) {
+  const solid = hex[0] === '#', r = solid && on ? contrast(hex, on) : 0, ok = r >= need;
+  const m = need ? `<span class="dsm ${ok ? 'ok' : 'no'}" data-ratio="${r.toFixed(2)}" data-need="${need}">${n2(r)}:1 ${ok ? '✓' : '✗'} <small>mín. ${String(need).replace('.', ',')}${on !== '#FFFFFF' ? ' · sobre ' + on : ''}</small></span>` : '';
+  return `<div class="dssw"><span class="chipc" style="background:${hex}"></span><div><b>${tok}</b><code>${solid ? hex : 'degradado'}</code><p>${use}</p>${m}</div></div>`;
+}
+/* [muestra, especificación, uso, estilo] */
+const DS_TYPE = [
+  ['display', '13 días', 'Display 600 · 32', 'Racha y números grandes', "font:600 32px/1.05 Inter;font-variation-settings:'opsz' 32;letter-spacing:-.025em"],
+  ['display', 'Agenda', 'Display 600 · 28', 'Título de pantalla (pestaña)', "font:600 28px/1.1 Inter;font-variation-settings:'opsz' 32;letter-spacing:-.02em"],
+  ['display', 'Resonancia de rodilla', 'Display 600 · 24', 'Título de un detalle (el nombre del objeto) y de una hoja', "font:600 24px/1.15 Inter;font-variation-settings:'opsz' 32;letter-spacing:-.02em"],
+  ['display', 'Jueves 5 de noviembre', 'Display 600 · 21', 'Fecha del día en la Agenda', "font:600 21px/1.2 Inter;font-variation-settings:'opsz' 32;letter-spacing:-.015em"],
+  ['text', 'Medicamentos de hoy', 'Inter 600 · 18', 'Título de sección y etiqueta de la cabecera', 'font:600 18px/1.3 Inter;letter-spacing:-.02em'],
+  ['text', 'Próxima cita', 'Inter 600 · 16', 'Título de tarjeta', 'font:600 16px/1.3 Inter;letter-spacing:-.01em'],
+  ['text', 'Metformina 850 mg', 'Inter 500 · 16', 'Nombre de ítem: filas, pasos, la barra «Ahora»', 'font:500 16px/1.35 Inter'],
+  ['text', 'Sube la orden de la resonancia antes del jueves.', 'Inter 400 · 15', 'Cuerpo, subtítulos y campos (interlineado 1,5)', 'font:400 15px/1.5 Inter'],
+  ['text', 'Guardar cita', 'Inter 600 · 15', 'Botones y enlaces', 'font:600 15px/1.3 Inter;color:#1D4ED8'],
+  ['text', '1:00 p. m. · 1 tableta', 'Inter 500 · 13', 'Metadatos, chips, contadores y etiquetas cortas (cifras tabulares)', 'font:500 13px/1.4 Inter;color:#667085;font-variant-numeric:tabular-nums'],
+  ['text', 'ESTA TARDE', 'Inter 600 · 11 · +0,07 em', 'Eyebrow, en mayúsculas', 'font:600 11px/1.3 Inter;letter-spacing:.07em;color:#667085'],
+  ['text', 'Agenda', 'Inter 500 · 11', 'Etiqueta de pestaña', 'font:500 11px/1.3 Inter;color:#667085'],
+];
+const DS_RADII = [['Tarjeta', 20], ['Tarjeta compacta', 18], ['Hoja inferior', 24, '24px 24px 0 0'], ['Modal', 20], ['FAB', 18], ['Tile grande', 16], ['Botón', 14], ['Botón chico', 12], ['Campo', 12], ['Tile', 12], ['Segmentado', 12], ['Selector', 10], ['Chip', 999]];
+const DS_ELEV = [
+  ['Tarjeta', 'Borde 1 px al 6 % y sombra suave en lugar del canto de 3 px.', 'border:1px solid rgba(16,24,40,.06);box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -22px rgba(16,24,40,.22)', 'border: 1px rgba(16,24,40,.06) · 0 1 2 rgba(16,24,40,.04), 0 12 32 −22 rgba(16,24,40,.22)'],
+  ['Barra de acción fija', 'Línea arriba y una sombra hacia el contenido.', 'box-shadow:0 -1px 0 #E4E7EC,0 -16px 40px -24px rgba(16,24,40,.25)', '0 −1 0 border · 0 −16 40 −24 rgba(16,24,40,.25)'],
+  ['Aviso (toast)', 'Flota sobre todo; sin canto.', 'border:1px solid #E4E7EC;box-shadow:0 10px 30px -12px rgba(16,24,40,.3)', '0 10 30 −12 rgba(16,24,40,.3)'],
+  ['FAB', 'La única sombra con color: es la acción.', 'background:#1D4ED8;box-shadow:0 10px 24px -10px rgba(29,78,216,.6)', '0 10 24 −10 rgba(29,78,216,.6)'],
+];
+const DS_MOTION = [
+  ['Presionar', 'Escala 0,97 y −8 % de brillo', '100 ms al bajar · 150 ms al soltar', '¿Me escuchó?'],
+  ['Entrar a un detalle', 'Fundido y sube 10 px', '280 ms · sale en 180 ms', '¿Dónde estoy?'],
+  ['Hoja inferior', 'Resorte amortiguado, sin rebote', '380 ms · cubic-bezier(.18,.9,.25,1)', '¿Dónde estoy?'],
+  ['Lista al cargar', 'Por grupos: cada grupo entra entero', '280 ms · +90 ms por grupo', '¿Qué cambió?'],
+  ['Cambiar de pestaña', 'Fundido puro, nada se desplaza', '150 ms', '¿Dónde estoy?'],
+  ['Botón que espera al servidor', 'Se hunde; el Latido late y se dobla en ✓. El ancho no cambia', 'según el servidor', '¿Funcionó?'],
+  ['«Tomar» → «Tomado»', 'Latido en el botón chico (solo la línea) y después el chip «✓ Tomado»', '≈ 1,6 s con el servidor', '¿Funcionó?'],
+  ['Racha diaria', 'Optimista: ✓ del día, el número gira y el corazón late una vez', '< 400 ms (≈ 300 medidos)', '¿Funcionó?'],
+  ['Hito de racha (7, 30 días o récord)', 'Animación completa del corazón: anticipación, latido doble, anillo y partículas', '≈ 1 s', '¿Funcionó?'],
+  ['Misión completada', 'Helu celebra: un salto y el ✓ verde. Sin confeti', '≈ 0,8 s', '¿Funcionó?'],
+];
+const DS_A11Y = [
+  ['Contraste', 'Texto ≥ 4,5:1; texto grande (≥ 24 px, o ≥ 19 px en 600), íconos y gráficos ≥ 3:1. Las cifras de la paleta se miden en esta página.'],
+  ['Objetivo táctil', '≥ 44 × 44 px visibles en todo control (botón chico, chip de opción, segmentado, botón de ícono, enlace) y 8 px de separación, también en web.'],
+  ['Foco', 'Anillo visible de 4 px en el azul de acción en campos y controles. Ningún control lo pierde.'],
+  ['Solo ícono', 'Campana, más, cerrar y filtros llevan etiqueta accesible. Los íconos decorativos se ocultan del lector.'],
+  ['No solo color', 'Todo estado lleva ícono o texto: «✓ Tomado», «Atrasado», el ✓ del día de la racha, el nodo de la misión.'],
+  ['Texto del sistema', 'Soporta Dynamic Type y la escala de Android hasta 130 % sin cortar contenido; los botones crecen en alto, no se cortan.'],
+  ['Movimiento reducido', 'Con «Reducir movimiento» todo cambia al instante: Helu y el Latido quedan quietos y la racha cambia sin giro.'],
+  ['Errores', 'Junto al campo o al botón que se tocó, en rojo con texto que dice qué pasó y qué hacer, y anunciados al lector.'],
+];
+const DS_DONT = [
+  'Inter 700 o Nunito: los pesos son 400, 500 y 600.',
+  'Inter Display fuera del título de pantalla, el título de una hoja y los números grandes.',
+  'Tamaños fuera de la escala (11 · 13 · 15 · 16 · 18, y Display 21 · 24 · 28 · 32).',
+  'Canto inferior de 3 px en tarjetas y botones: la elevación es borde + sombra suave.',
+  'Color de módulo fuera del Calendario: en el resto, íconos y tiles en gris.',
+  'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado.',
+  'Confeti, rebotes de juguete o sonidos al celebrar.',
+  'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
+  'Helu sobre datos clínicos, en borrados o en el aviso de modo gestión; más de un Helu por pantalla.',
+  'Un estado que se entiende solo por el color.',
+];
+function dsSection() {
+  const sec = (id, t, lead, inner) => `<section class="dss" id="${id}"><h3>${t}</h3>${lead ? `<p class="dsl">${lead}</p>` : ''}${inner}</section>`;
+  const colors = DS_COLORS.map(([t, l, items]) => `<div class="dsgrp"><h4>${t}</h4><p class="dsl">${l}</p><div class="dssws">${items.map(swatch).join('')}</div></div>`).join('');
+  const type = `<div class="dstype">${DS_TYPE.map(([k, smp, spec, use, st]) => `<div class="dstr ${k}"><div class="smp" style="${st}">${smp}</div><div class="spec"><b>${spec}</b><span>${use}</span></div></div>`).join('')}</div>`;
+  const space = `<div class="dsspace">${[4, 8, 12, 16, 20, 24, 32, 48].map(v => `<div><i style="width:${v}px;height:${v}px"></i><span>${v}</span></div>`).join('')}</div>`;
+  const radii = `<div class="dsradii">${DS_RADII.map(([t, r, br]) => `<div><i style="border-radius:${br || Math.min(r, 28) + 'px'}"></i><b>${r === 999 ? 'píldora' : r}</b><span>${t}</span></div>`).join('')}</div>`;
+  const elev = `<div class="dselev">${DS_ELEV.map(([t, d, st, spec]) => `<div><i style="${st}"></i><b>${t}</b><span>${d}</span><code>${spec}</code></div>`).join('')}</div>`;
+  const icons = `<div class="dsicons"><div class="dsic"><div class="row g10">${tile('am', 'pill')}${tile('pk', 'calendar')}${tile('sky', 'fileText')}${tile('gray', 'route')}${tile('teal', 'backpack')}</div><b>Monocromos</b><span>Trazo #475467 sobre tile #F2F4F7, radio 12. Lucide, trazo 2.</span></div>
+    <div class="dsic"><div class="row g10">${tile('gr', 'check')}${tile('red', 'x')}${tile('b', 'plus')}</div><b>Estado y acción</b><span>Verde hecho, rojo error, azul acción: lo único que lleva color.</span></div>
+    <div class="dsic pv" data-mod="agendaux"><div class="row g10">${[['medication', 'pill'], ['appointment', 'calendar'], ['wellbeing', 'heart'], ['mission', 'route'], ['document', 'fileText']].map(([m, i]) => `<div class="tile">${ic(i, 19, `var(--color-feature-${m}-fg)`, 2.2)}</div>`).join('')}</div><b>Excepción · Calendario</b><span>Mismo tile gris; el trazo vuelve al color de su módulo.</span></div></div>`;
+  const comps = `<div class="dscomp">
+    <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #D0D5DD. Éxito verde solo para «Tomar». Eliminar: blanco con borde y texto rojo. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
+    <div class="dsc"><h4>Chips</h4><div class="row g8" style="flex-wrap:wrap">${chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3))}${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}${chip('Orden médica', 'sky')}${chip('Ortopedia', 'pk')}${chip('Más tarde', 'gray')}</div><p>Los de atributo (tipo de cita, documento, mochila) en gris. Conservan tinte solo los de estado y el de IA. 13 px, 600.</p></div>
+    <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error junto al campo.</p></div>
+    <div class="dsc"><h4>Selección</h4><div class="col g10">${seg(['Hoy', 'Semana', 'Mes'], 0)}<div class="row g8" style="flex-wrap:wrap"><span class="pick on">Mañana</span><span class="pick">Tarde</span><span class="pick">Noche</span></div><div class="row g16" style="align-items:center">${tog(true)}${tog(false)}${radio(true)}${radio(false)}</div></div><p>Segmentado gris con la opción en blanco. Selector con ✓ y borde azul. Interruptor encendido en verde de la A + C.</p></div>
+    <div class="dsc"><h4>Tarjeta y fila</h4>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))), 'tight')}${card(`<div class="ey">MISIÓN · RESONANCIA DE RODILLA</div><div class="h3">Preparar el examen</div><div class="s">Paso 2 de 4 · vence el jueves</div>${bar(.5)}`, '', 'gap:6px')}<p>Una idea por tarjeta. Tile, nombre de ítem (16, 500), metadato (13) y la acción a la derecha.</p></div>
+    <div class="dsc"><h4>Aviso y barra de pestañas</h4><div class="dstoast">${toast('¡13 días seguidos cuidándote!', 'gr', 'check', 'Ver')}</div><div class="dstab">${tabbar('agenda')}</div><p>El aviso en Inter 600, con sombra y sin canto. Pestañas inactivas en #667085, activa en azul; Inicio al centro.</p></div>
+  </div>`;
+  const motion = `<div class="dsmot"><div class="dsmr hd"><span>Interacción</span><span>Qué pasa</span><span>Tiempo</span><span>Responde a</span></div>${DS_MOTION.map(r => `<div class="dsmr">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div><p class="dsl" style="margin-top:12px">Curvas: <code>ease-out cubic-bezier(0.2, 0, 0, 1)</code> para entrar y <code>ease-in cubic-bezier(0.4, 0, 1, 1)</code> para salir; salir siempre más rápido que entrar. Se ven funcionando en <a href="#lab">Movimiento</a>.</p>`;
+  const a11y = `<div class="dsa11y">${DS_A11Y.map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
+  const dont = `<ul class="dsdont">${DS_DONT.map(d => `<li>${d}</li>`).join('')}</ul>`;
+  return `<div class="dsys dir-a dir-ac">
+    ${sec('ds-principios', 'Principios', '', `<div class="dsprin"><div><b>Calma</b>La salud ya genera ansiedad: superficies blancas sobre gris frío, movimiento corto y sin rebote, nada de urgencia visual.</div><div><b>Precisión</b>Una sola familia (Inter), cinco tamaños por rol, cifras tabulares y cada color con un solo significado.</div><div><b>Color con sentido</b>Gris salvo acción (azul) o estado (verde hecho, ámbar atrasado, rojo error). El módulo se distingue por el ícono y el texto.</div><div><b>Misma estructura</b>Cambia el estilo, no el lugar de nada: jerarquía, posiciones, barra de pestañas y textos quedan como en los mockups v2.</div></div>`)}
+    ${sec('ds-color', 'Color', 'Cada muestra dice su token, su uso y, si es texto o gráfico, su contraste medido. «nuevo» marca los valores que todavía no tienen token en <code>tokens.css</code>.', colors)}
+    ${sec('ds-tipo', 'Tipografía', 'Una sola familia: Inter. Inter Display es la misma Inter con el eje de tamaño óptico en 32, solo en el título de pantalla, el título de una hoja y los números grandes. El resto, Inter de texto en 600 / 500 / 400; nunca 700.', type)}
+    ${sec('ds-forma', 'Espacio, forma y elevación', 'Ritmo de 4 y 8; padding de pantalla 16 en móvil y 32 en web; 16 px entre tarjetas.', `<h4>Espaciado</h4>${space}<h4>Radios</h4>${radii}<h4>Elevación</h4>${elev}`)}
+    ${sec('ds-iconos', 'Íconos y tiles', '', icons)}
+    ${sec('ds-comp', 'Componentes', 'Dibujados con el kit de los mockups y el estilo A + C. El botón con Latido está en <a href="#mascota">Mascota</a>.', comps)}
+    ${sec('ds-mov', 'Movimiento', 'El paquete de A, con Helu y el Latido. Cada animación responde a una pregunta de la persona.', motion)}
+    ${sec('ds-a11y', 'Accesibilidad', 'Obligatorio en cada pantalla.', a11y)}
+    ${sec('ds-no', 'Qué no se hace', '', dont)}
+  </div>`;
 }
 
 /* escala de los teléfonos: entran los 5 en el ancho disponible, nunca por debajo de 0,42 */
@@ -170,9 +221,8 @@ function fitPhones() {
 /* ───────── botón con Latido (concepto 2026-11-28: Helu habla en los mensajes; el Latido responde en los controles) ─────────
    La línea del latido reemplaza al spinner dentro del botón: late mientras el servidor trabaja y se dobla en ✓ al confirmar.
    El ancho del botón no cambia. Si falla, la línea se desvanece (nunca queda plana: en un electrocardiograma eso es grave). */
-const SPIN = `<svg class="lb-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="12" cy="12" r="9" opacity=".25"/><path d="M21 12a9 9 0 0 0-9-9"/></svg>`;
-const lbtn = (label, cls = '', icon = '', loading = 'Guardando…', done = 'Guardado', mode = 'beat', st = '') =>
-  `<div class="btn ${cls} lb" data-loading="${loading}" data-done="${done}" data-mode="${mode}" style="${st}"><span class="lb-slot ${icon ? '' : 'empty'}">${icon ? `<span class="lb-ic">${icon}</span>` : ''}${mode === 'spin' ? `<span class="lb-line">${SPIN}</span><span class="lb-ok">${ic('check', 16, 'currentColor', 3)}</span>` : `<span class="mkw lvw lb-line" data-kind="line" data-s="idle" data-z="14"></span>`}</span><span class="lb-t">${label}</span></div>`;
+const lbtn = (label, cls = '', icon = '', loading = 'Guardando…', done = 'Guardado', st = '') =>
+  `<div class="btn ${cls} lb" data-loading="${loading}" data-done="${done}" style="${st}"><span class="lb-slot ${icon ? '' : 'empty'}">${icon ? `<span class="lb-ic">${icon}</span>` : ''}<span class="mkw lvw lb-line" data-kind="line" data-s="idle" data-z="14"></span></span><span class="lb-t">${label}</span></div>`;
 /* reserva desde el inicio el ancho del texto más largo (normal, cargando, listo): el botón nunca salta ni corta el texto */
 function lbFit(b) {
   if (!b || b.dataset.fit) return;
@@ -217,90 +267,83 @@ function playButton(b, fail = false) {
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
-    vars: { edge: ['Canto baja 3 px', 'actual · 100 / 150 ms'], scale: ['Escala 0,97 + −8 % brillo', '100 / 150 ms'], fade: ['Opacidad 0,78', '100 / 150 ms · sin mover'] },
-    note: { edge: 'Depende del canto de 3 px: solo tiene sentido si se conserva ese estilo.', scale: 'Funciona sin canto y se lee como «se hundió». Es lo que hace iOS en celdas y la mayoría de apps premium.', fade: 'La más discreta. Suficiente para enlaces y botones fantasma; en el primario puede sentirse como «deshabilitado».' },
+    vars: { scale: ['Escala 0,97 + −8 % brillo', '100 / 150 ms'] },
+    note: { scale: 'Funciona sin canto y se lee como «se hundió», como en iOS. Es la respuesta básica a cualquier toque.' },
     stage: () => `<div class="col g10" style="margin-top:auto">${card(`<div class="h3">Metformina 850 mg</div><div class="sub">1:00 p. m. · 1 tableta con el almuerzo</div>`, '', 'gap:4px')}${btn('Tomar', 'ok block pressable', ic('check', 17, '#fff', 3))}${btn('Más tarde', 'sec block pressable')}</div>`,
     play(st) { const b = st.querySelectorAll('.pressable'); b[0].classList.add('pressing'); setTimeout(() => b[0].classList.remove('pressing'), 180); },
   },
   {
     id: 'detail', title: 'Entrar a un detalle', q: '¿Dónde estoy?',
-    vars: { slide: ['Deslizar desde la derecha', 'actual · 350 / 220 ms'], rise: ['Fundido + subir 10 px', '280 / 180 ms'], zoom: ['Fundido + escala 0,97→1', '260 / 160 ms · la lista se aleja'] },
-    note: { slide: 'La convención nativa de iOS y Android: la más clara para «bajé un nivel» y la que mejor acompaña el gesto de volver.', rise: 'Más suave y silenciosa. Pierde la pista de dirección; hay que confiar en la cabecera con «Volver».', zoom: 'Sensación de «abrir» la tarjeta. Elegante, pero cuesta más en Reanimated y marea a algunas personas si se abusa.' },
+    vars: { rise: ['Fundido + subir 10 px', '280 / 180 ms'] },
+    note: { rise: 'Suave y silenciosa: el detalle aparece en su lugar y la cabecera con «Volver» dice dónde estás.' },
     stage: () => `<div class="layer list"><div class="h2" style="font-size:18px">Documentos</div>${card(row('sky', 'fileText', 'Orden médica · Resonancia', '28 oct · Orden', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}${card(row('sky', 'activity', 'Hemograma completo', '15 oct · Resultado', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}${card(row('sky', 'shield', 'Autorización N.º 48213', '30 oct', ic('chevR', 18, 'var(--color-text-muted)')), 'tight')}</div>
       <div class="layer detail"><div class="row g8"><div class="iconbtn" style="width:36px;height:36px">${ic('chevL', 18, 'currentColor', 2.4)}</div><div class="h3">Orden médica</div></div>${card(`${row('sky', 'fileText', 'Resonancia magnética de rodilla', 'Orden · 28 oct · Dr. Castillo')}<div class="divider"></div><div class="s">Rodilla derecha · Ortopedia · Vigente hasta el 28 ene</div>`)}${btn('Compartir', 'sec block', ic('share', 16, 'currentColor'))}</div>`,
     play(st) { st.classList.add('open'); setTimeout(() => { st.classList.remove('open'); st.classList.add('closing'); setTimeout(() => st.classList.remove('closing'), 400); }, 1500); },
   },
   {
     id: 'sheet', title: 'Hoja inferior', q: '¿Dónde estoy?',
-    vars: { bounce: ['Resorte con rebote', 'actual · damping 18'], damped: ['Resorte amortiguado', '380 ms · sin rebote'], ease: ['Ease-out', '320 ms · sin resorte'] },
-    note: { bounce: 'El rebote de 3 % es lo que hoy se siente «juguetón». Comunica energía, no calma.', damped: 'Sigue siendo física (frena al llegar) pero no pasa de largo. Es el estándar de iOS 17 y la opción recomendada.', ease: 'Una curva fija: predecible y barata. Un poco más «web»; va bien con la dirección Editorial.' },
+    vars: { damped: ['Resorte amortiguado', '380 ms · sin rebote'] },
+    note: { damped: 'Física que frena al llegar sin pasarse de largo: el estándar de iOS 17. Comunica calma, no energía.' },
     stage: () => `<div class="layer"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm')), 'tight')}${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight')}</div><div class="ov"></div>
       <div class="sh"><div class="grab"></div><div class="row g10">${tile('am', 'pill', 20)}<div class="grow"><div class="ey">TOMA · 1:00 P. M.</div><div class="h3">Metformina 850 mg</div></div></div>${btn('Ya la tomé', 'ok block', ic('check', 17, '#fff', 3))}${btn('No la tomé', 'sec block')}</div>`,
     play(st) { st.classList.add('open'); setTimeout(() => { st.classList.remove('open'); st.classList.add('closing'); setTimeout(() => st.classList.remove('closing'), 300); }, 1700); },
   },
   {
     id: 'list', title: 'Lista al cargar', q: '¿Qué cambió?',
-    vars: { stagger: ['Escalonado 40 ms por tarjeta', 'actual · máx. 6'], groups: ['Por grupos', 'cada grupo entra entero · 90 ms'], none: ['Sin escalonar', 'un fundido de 180 ms'] },
-    note: { stagger: 'Las tarjetas «caen» una a una. Vistoso la primera vez, cansa a la décima y suma hasta 200 ms de espera.', groups: 'Respeta cómo se lee (grupos con nombre) y dura la mitad. Es lo que ya pide movimiento-interacciones.md §2.', none: 'La pantalla aparece lista. Es lo más rápido y lo que hacen Linear o Things: la confianza viene de no esperar.' },
+    vars: { groups: ['Por grupos', 'cada grupo entra entero · 90 ms'] },
+    note: { groups: 'Respeta cómo se lee (grupos con nombre) y dura la mitad que escalonar tarjeta por tarjeta. Es lo que pide movimiento-interacciones.md §2.' },
     stage: () => `<div class="ey li">ESTA TARDE</div>${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight li')}<div class="ey li g2">CUANDO PUEDAS HOY</div>${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight li g2')}${card(row('mis', 'route', 'Preparar la resonancia', 'Misión · paso 2 de 4'), 'tight li g2')}`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); },
   },
   {
     id: 'take', title: '«Tomar» → «Tomado»', q: '¿Funcionó?',
-    vars: { ft: ['Fundido cruzado + rebote del chip', 'actual · 100 + 250 ms spring'], draw: ['El ✓ se dibuja', '100 + 320 ms · trazo'], color: ['Solo cambia el color', '150 ms · fila en verde'], beat: ['Latido: carga y se vuelve ✓', 'A + C · ≈ 1,6 s con el servidor'] },
-    note: { ft: 'El rebote (`ease-spring` 1,56) es la firma «gamificada» del sistema actual. Confirma con alegría; en un contexto clínico puede sobrar.', draw: 'El trazo que se dibuja es el gesto premium por excelencia (Apple Pay, Things). Mismo tiempo total, cero rebote.', color: 'Nada se mueve: la fila cambia de tinte y el texto pasa a «Tomado». Mínimo y suficiente; ideal con movimiento reducido.', beat: 'Concepto A + C: al tocar «Tomar», el botón se hunde, la línea del latido late adentro mientras el servidor guarda (en un botón chico ocupa el lugar del texto, para no ensanchar la fila) y, cuando confirma, la misma línea se dobla en ✓; después la fila pasa al chip «✓ Tomado». El ancho del botón no cambia. Es el Latido como respuesta del sistema, no como personaje.' },
-    stage: (v) => v === 'beat' ? `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}` : `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row takeRow" style="border-radius:12px;margin:-6px;padding:6px">${tile('am', 'pill')}<div class="grow"><div class="t takeTitle">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div><div class="takeWrap"><div class="takeA">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}</div><div class="takeB">${chip('Tomado', 'gr', `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`)}</div></div></div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
-    play(st) { const b = st.querySelector('.lb'); if (b) { playButton(b); return; } st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); setTimeout(() => st.classList.remove('open'), 1900); },
+    vars: { beat: ['Latido: carga y se vuelve ✓', '≈ 1,6 s con el servidor'] },
+    note: { beat: 'Al tocar «Tomar», el botón se hunde, la línea del latido late adentro mientras el servidor guarda (en un botón chico ocupa el lugar del texto, para no ensanchar la fila) y, cuando confirma, la misma línea se dobla en ✓; después la fila pasa al chip «✓ Tomado». El ancho del botón no cambia. Es el Latido como respuesta del sistema, no como personaje.' },
+    stage: () => `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
+    play(st) { playButton(st.querySelector('.lb')); },
   },
   {
     id: 'cele', title: 'Misión completada', q: '¿Funcionó?',
-    vars: { confetti: ['Confeti + mascota', 'actual · 1,2 s'], ring: ['Anillo se completa + ✓ + toast', '700 + 320 + 250 ms'], type: ['Tipográfica', '600 ms · fundido y línea'], helu: ['Helu celebra', 'A + C · un salto + ✓'] },
-    note: { confetti: 'Alegre y claramente infantil: partículas de seis colores y la mascota saltando. Es lo que más choca con «profesional».', ring: 'El anillo verde (que ya existe en la misión) se cierra, el ✓ se dibuja y el toast cuenta el logro. Celebra con el propio dato de progreso.', type: 'Solo texto grande con una línea que se extiende. Muy sobrio; puede sentirse frío si la persona esperaba un «¡bien!».', helu: 'Concepto A + C: Helu es la cara de los mensajes, así que el cierre de una misión lo celebra ella: un solo salto, los brazos arriba, una sonrisa y el ✓ verde a su lado. Sin confeti.' },
-    stage: (v) => {
-      if (v === 'confetti') return `<div class="cele"><div style="position:absolute;inset:0">${conf(28, 300, 40, 11, 10)}</div>${mas(90, 'joy', true)}<div class="h2" style="font-size:20px">¡Misión completada!</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
-      if (v === 'helu') return `<div class="cele"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="118" style="width:104px;height:120px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`;
-      if (v === 'ring') return `<div class="cele"><div style="position:relative;width:96px;height:96px"><svg width="96" height="96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--color-motivation-track,#E2E8F0)" stroke-width="7"/><circle class="ringfg" cx="48" cy="48" r="40" fill="none" stroke="var(--color-success-graphic)" stroke-width="7" stroke-linecap="round" stroke-dasharray="251.3 1000" transform="rotate(-90 48 48)"/></svg><svg class="celeCheck" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-success-fg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:28px;top:28px"><path d="M20 6 9 17l-5-5"/></svg></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div><div class="ctoast">${tile('gr', 'trophy', 16, '').replace('class="tile', 'style="width:30px;height:30px;border-radius:9px" class="tile')}<span>Sumaste 40 puntos · Nivel 4</span></div>`;
-      return `<div class="cele"><div class="ey celeSub" style="margin-bottom:-4px">MISIÓN · RESONANCIA DE RODILLA</div><div class="h1 celeTitle" style="font-size:28px;max-width:240px">Completada</div><div class="celeRule" style="height:2px;background:var(--tx)"></div><div class="sub celeSub">4 de 4 pasos · 12 días</div></div>`;
-    },
+    vars: { helu: ['Helu celebra', 'un salto + ✓'] },
+    note: { helu: 'Helu es la cara de los mensajes, así que el cierre de una misión lo celebra ella: un solo salto, los brazos arriba, una sonrisa y el ✓ verde a su lado. Sin confeti.' },
+    stage: () => `<div class="cele"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="118" style="width:104px;height:120px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); const w = st.querySelector('.lvw'); if (w && window.setMk) { setMk(w, 'idle'); setTimeout(() => setMk(w, 'cele'), 200); } },
   },
   {
     id: 'tab', title: 'Cambiar de pestaña', q: '¿Dónde estoy?',
-    vars: { rise4: ['Subir 4 px + fundido', 'actual · 250 ms'], fade: ['Fundido puro', '150 ms'], xfade: ['Fundido cruzado + escala 0,995', '220 / 120 ms'] },
-    note: { rise4: 'El pequeño salto hace visible el cambio. Correcto, pero cada toque en la barra «mueve» la pantalla.', fade: 'Lo que hace iOS en sus pestañas: casi instantáneo, nada se desplaza. La pestaña activa de la barra basta como señal.', xfade: 'Las dos vistas se cruzan con una escala imperceptible. Suave; cuidado con que no se encimen contenidos de alturas distintas.' },
+    vars: { fade: ['Fundido puro', '150 ms'] },
+    note: { fade: 'Lo que hace iOS en sus pestañas: casi instantáneo y nada se desplaza. La pestaña activa de la barra basta como señal.' },
     stage: () => `<div class="tabA"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · Toma'), 'tight')}${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight')}</div><div class="tabB"><div class="h2" style="font-size:18px">Mochilas</div>${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="fakebar"><span></span><span class="tA on"></span><span style="width:34px;height:34px;border-radius:50%"></span><span class="tB"></span><span></span></div>`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); st.querySelector('.tA').classList.remove('on'); st.querySelector('.tB').classList.add('on'); setTimeout(() => { st.classList.remove('open'); st.querySelector('.tA').classList.add('on'); st.querySelector('.tB').classList.remove('on'); }, 1800); },
   },
   {
     id: 'streak', title: 'Racha · se suma el día', q: '¿Funcionó?',
-    vars: { daily: ['Diaria', 'A + C · < 400 ms'], milestone: ['Hito (7 días)', 'A + C · animación completa'], fail: ['Si falla', 'vuelve atrás y avisa'], flame: ['Llama', 'actual'] },
+    vars: { daily: ['Diaria', '< 400 ms'], milestone: ['Hito (7 días)', 'animación completa'], fail: ['Si falla', 'vuelve atrás y avisa'] },
     note: {
       daily: 'Umbral de Doherty y Von Restorff: al guardar el check-in la racha responde al instante (se guarda de fondo) con un solo gesto. El día de hoy se completa con ✓ en la semana (la señal principal: progreso visible, junto a lo que tocaste), el número sube con un giro vertical de 260 ms y el corazón da un solo latido. Todo termina antes de 400 ms.',
       milestone: 'Regla pico-final: la animación grande se reserva para los hitos (7 días, 30 días, un récord nuevo), así es un pico de verdad y no se vuelve rutina. Se comprime, late fuerte y suave, suelta un anillo con forma de corazón y partículas, y la línea se dibuja con un punto de luz; el número y la semana se actualizan al instante igual que en la diaria.',
       fail: 'Se ve el cambio al instante; si el servidor falla, el número vuelve con el giro al revés, el día se desmarca y se explica qué pasó y qué hacer. Nada queda en un estado falso.',
-      flame: 'Lo de hoy: la llama naranja crece con rebote. Ley de Jakob: los juegos usan este gesto; la A + C lo cambia por el corazón y un gesto diario más sobrio.',
     },
     stage: (v) => { const ms = v === 'milestone', start = ms ? 6 : 12, done = ms ? 6 : 1;
-      return `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none">${v === 'flame' ? `<span class="stk-fl" style="display:grid">${flame(34)}</span>` : '<div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div>'}</div><div class="grow"><div class="stk-n" data-start="${start}" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">${start} días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i < done ? 'var(--tx)' : i === done ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i < done ? 'background:var(--color-success-solid);border:2px solid var(--color-success-solid)' : i === done ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i < done ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar tu check-in. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:16px')}</div>`; },
+      return `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none"><div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div></div><div class="grow"><div class="stk-n" data-start="${start}" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">${start} días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i < done ? 'var(--tx)' : i === done ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i < done ? 'background:var(--color-success-solid);border:2px solid var(--color-success-solid)' : i === done ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i < done ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar tu check-in. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:16px')}</div>`; },
     play(st) {
       const v = st.dataset.v, n = st.querySelector('.stk-n'), start = +n.dataset.start, today = st.querySelectorAll('.stk-wk > .col > div')[v === 'milestone' ? 6 : 1];
-      const h = st.querySelector('.lvw'), fl = st.querySelector('.stk-fl'), err = st.querySelector('.lb-err');
+      const h = st.querySelector('.lvw'), err = st.querySelector('.lb-err');
       (st._t || []).forEach(clearTimeout); clearTimeout(n._rollT);
       n.textContent = start + ' días'; n.dataset.cur = n.textContent; today.classList.remove('wk-done'); if (err) err.classList.remove('on');
       const up = () => { today.classList.add('wk-done'); rollNum(n, (start + 1) + ' días'); };
       st._t = [setTimeout(() => {                                   /* «toque»: todo responde al mismo tiempo */
         up();
         if (h && window.setMk) setMk(h, v === 'milestone' ? 'cele' : 'say');
-        if (fl) { fl.classList.remove('flamepop'); void fl.offsetWidth; fl.classList.add('flamepop'); }
       }, 250)];
       if (v === 'fail') st._t.push(setTimeout(() => { rollNum(n, start + ' días', -1); today.classList.remove('wk-done'); if (h && window.setMk) setMk(h, 'idle'); if (err) err.classList.add('on'); }, 1500));
     },
   },
   {
     id: 'button', title: 'Botón · carga y confirmación', q: '¿Me escuchó? ¿Funcionó?',
-    vars: { latido: ['Latido', 'A + C · late y se vuelve ✓'], spinner: ['Spinner', 'actual · círculo que gira'], fail: ['Latido · si falla', 'la línea se desvanece'] },
-    note: { latido: 'El Latido es la respuesta del sistema: dentro del botón primario va en blanco y en el secundario en azul, solo la línea, sin el círculo. Late mientras el servidor trabaja y se dobla en ✓ al confirmar. Solo en acciones que esperan al servidor (guardar, tomar, subir); el hundimiento del botón sigue siendo la respuesta a cualquier toque.', spinner: 'Lo que hay hoy: el spinner del sistema gira y, al terminar, el texto cambia. Correcto, pero genérico: no dice nada de Helu.', fail: 'Si el servidor falla, la línea no queda plana (en un electrocardiograma una línea plana es grave): se desvanece, el botón vuelve a su texto y el error se explica debajo, en el lugar donde se tocó.' },
-    stage: (v) => `<div class="col g10" style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="s">Control de odontología · Jue 5 nov · 10:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada', v === 'spinner' ? 'spin' : 'beat')}${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido', v === 'spinner' ? 'spin' : 'beat')}${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:10px')}</div>`,
+    vars: { latido: ['Latido', 'late y se vuelve ✓'], fail: ['Latido · si falla', 'la línea se desvanece'] },
+    note: { latido: 'El Latido es la respuesta del sistema: dentro del botón primario va en blanco y en el secundario en azul, solo la línea, sin el círculo. Late mientras el servidor trabaja y se dobla en ✓ al confirmar. Solo en acciones que esperan al servidor (guardar, tomar, subir); el hundimiento del botón sigue siendo la respuesta a cualquier toque.', fail: 'Si el servidor falla, la línea no queda plana (en un electrocardiograma una línea plana es grave): se desvanece, el botón vuelve a su texto y el error se explica debajo, en el lugar donde se tocó.' },
+    stage: (v) => `<div class="col g10" style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="s">Control de odontología · Jue 5 nov · 10:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido')}${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:10px')}</div>`,
     play(st) { const bs = st.querySelectorAll('.lb'), fail = st.dataset.v === 'fail', err = st.querySelector('.lb-err'); if (err) { err.classList.remove('on'); setTimeout(() => err.classList.add('on'), 1800); setTimeout(() => err.classList.remove('on'), 4200); } bs.forEach((b, i) => setTimeout(() => playButton(b, fail), i * 450)); },
   },
   {
@@ -312,7 +355,8 @@ const DEMOS = [
   },
 ];
 
-const labState = { dir: 'a', v: {} };
+/* cada demo arranca en su primer estado (las que tienen más de uno muestran estados, no alternativas) */
+const labState = { v: Object.fromEntries(DEMOS.map(d => [d.id, Object.keys(d.vars)[0]])) };
 function demoCard(d) {
   const v = labState.v[d.id];
   return `<section class="demo" id="demo-${d.id}" data-demo="${d.id}">
@@ -323,13 +367,12 @@ function demoCard(d) {
   </section>`;
 }
 function renderLab() {
-  const d = DIRS.find(x => x.id === labState.dir);
   const lab = document.getElementById('labgrid');
-  lab.className = 'lab ' + d.cls;
+  lab.className = 'lab dir-a dir-ac';
   lab.innerHTML = DEMOS.map(demoCard).join('');
   if (window.mountLive) mountLive(lab);
   lab.querySelectorAll('.lb').forEach(lbFit);
-  // al entrar o cambiar de dirección, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
+  // al entrar, todas las demos se reproducen una vez (varias arrancan vacías hasta que se animan)
   setTimeout(() => lab.querySelectorAll('.demo').forEach(el => DEMOS.find(x => x.id === el.dataset.demo).play(el.querySelector('.stage'))), 250);
   lab.querySelectorAll('.demo').forEach(el => {
     const d = DEMOS.find(x => x.id === el.dataset.demo);
@@ -359,16 +402,10 @@ function renderLabBind(id) {
     setTimeout(() => d.play(s2), 60);
   }));
 }
-function setLabDir(id) {
-  labState.dir = id;
-  labState.v = { ...DIRS.find(x => x.id === id).motion };
-  document.querySelectorAll('#labdir button').forEach(b => b.classList.toggle('on', b.dataset.dir === id));
-  renderLab();
-}
-
 /* ───────── arranque ───────── */
 function renderPremium() {
-  document.getElementById('dirs').innerHTML = DIRS.map(dirBlock).join('');
+  document.getElementById('sistema-ds').innerHTML = dsSection();
+  document.getElementById('dirs').innerHTML = acBlock();
   fitPhones();
   // las fuentes cambian el alto: volver a medir cuando carguen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhones);
@@ -378,6 +415,5 @@ function renderPremium() {
     document.querySelectorAll('#zoom button').forEach(x => x.classList.toggle('on', x === b));
     fitPhones();
   }));
-  document.querySelectorAll('#labdir button').forEach(b => b.addEventListener('click', () => setLabDir(b.dataset.dir)));
-  setLabDir('ac');
+  renderLab();
 }

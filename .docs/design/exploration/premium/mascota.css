@@ -1,17 +1,14 @@
-/* Helu · Exploración «premium» — mascota viva (2026-11-27).
+/* Helu · Sistema A + C — Helu y el Latido (mascota viva, 2026-11-27; concepto validado el 2026-11-28).
    El movimiento lo calcula mascota.js cuadro a cuadro; aquí solo van el layout de la sección, la entrada de los
    mensajes en los contextos y el ✓ de «celebra». El estado vive en data-s del contenedor .mkw. */
 
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:18px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:18px}
 @media (max-width:620px){.mgrid{grid-template-columns:1fr}}
 .mopt{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.mopt.rec{border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(29,78,216,.12)}
-.mopt.ref{background:#FAFAFB;border-style:dashed}
 .mopt .mh{display:flex;align-items:flex-start;gap:10px}
 .mopt .mh .k{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#64748B}
 .mopt .mh h3{font:600 20px/1.2 Inter;letter-spacing:-.02em;margin:2px 0 4px;font-variation-settings:'opsz' 32}
 .mopt .mh p{font:400 14px/1.5 Inter;color:#475569}
-.mopt .badge{flex:none;font:600 12px Inter;color:#fff;background:#1D4ED8;border-radius:999px;padding:5px 10px}
 .mstage{display:flex;align-items:center;gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;flex-wrap:wrap}
 .mstage .big{width:112px;height:112px;display:grid;place-items:center;flex:none}
 .mstage .mside{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -32,9 +29,6 @@
 @media (max-width:620px){.mnotes{grid-template-columns:1fr}}
 .mnotes div{font:400 13px/1.5 Inter;color:#475569}
 .mnotes b{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin-bottom:2px}
-.mprinc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}
-.mprinc div{background:#fff;border:1px solid #DDE1E8;border-radius:14px;padding:12px 14px;font:400 13px/1.5 Inter;color:#475569}
-.mprinc b{display:block;font:600 13px Inter;color:#0F172A;margin-bottom:2px}
 .lvw{display:grid;place-items:center}
 
 /* entrada del mensaje en los contextos */

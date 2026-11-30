@@ -1,23 +1,28 @@
-# Exploración «premium» — misma estructura, otro estilo
+# Sistema de diseño «Sereno preciso» (A + C)
 
-> **Exploración, no vigente.** No cambia el sistema de diseño (`../../system/`) ni los mockups v2 (`../../mockups/`). Sirve para decidir una dirección de estilo y las variantes de movimiento antes de tocar tokens o código.
+> **Exploración validada, todavía no vigente.** No cambia el sistema de diseño (`../../system/`) ni los mockups v2 (`../../mockups/`): los dos siguen en la v2 hasta que este sistema se pase a `MASTER.md`, a los tokens y a `@helu/ui`.
 
-Pregunta que responde: ¿cómo se ve Helu menos infantil y más profesional, limpia y «premium», **sin mover nada de lugar**? Cinco pantallas reales de los mockups v2 (acceso, inicio, agenda de hoy, detalle de misión y documentos) se muestran tal cual están y en tres direcciones; debajo, un laboratorio con tres variantes para cada una de siete interacciones.
+Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, limpia y «premium», **sin mover nada de lugar**? Se exploraron tres direcciones (A · Sereno, B · Editorial y C · Preciso) y el 2026-11-27 se eligió la mezcla **A + C, «Sereno preciso»**. El 2026-11-29 la página dejó de comparar direcciones: las opciones A, B y C, la referencia v2, las variantes de movimiento descartadas y las formas de mascota descartadas (Cápsula que se abre, Gota y el Latido con cuerpo) se borraron, con su código. La historia de cada decisión queda en el [`CHANGELOG`](../../CHANGELOG.md).
 
-| Dirección | En una frase |
-|---|---|
-| **A · Sereno** | Inter en todo, títulos 600, superficies blancas sobre gris frío con sombra suave en lugar del canto de 3 px, color de módulo solo en el ícono, sin mascota en saludos. El cambio más barato. |
-| **B · Editorial** | Neutros cálidos, tinta negra como primario, Fraunces (serif) en títulos grandes y números, chips con contorno, pestañas subrayadas. La de más personalidad y más cambios. |
-| **C · Preciso** | Blanco, bordes de 1 px, radios de 12, Inter Tight con tracking cerrado, íconos monocromos y un solo acento azul. La más «herramienta». |
-| **Elegida · mezcla A + C («Sereno preciso»)** | Decisión del 2026-11-27. Base A completa más dos reglas de C: íconos y tiles monocromos (gris `#475467` sobre `#F2F4F7`), color solo para estado y acción, y cifras tabulares. La llama de la racha queda como único acento cálido. **Excepción:** en la Agenda (lista del día y hoja del mes), donde conviven módulos, el trazo del ícono recupera su color; el tile sigue gris. **Tipografía:** una sola familia, Inter. Inter Display (tamaño óptico 32) solo en el título de pantalla (en un detalle, el nombre del objeto; también el título de una hoja) y en los números grandes; todo lo demás en Inter 600/500/400, sin 700. Fraunces se comparó y se descartó. **Ajustes:** cinco tamaños de texto por rol (11 · 13 · 15 · 16 · 18), semana de la racha con los días hechos en verde de éxito (hoy con aro azul, futuros en gris) y el logo «Helu», con mayúscula, en el azul de la mascota (`#2A55C4`), y pestañas inactivas en `#667085`. Movimiento: el paquete de A. |
+## Qué decide el sistema
 
-Debajo del bloque A + C hay dos módulos completos con el mismo estilo y la misma mascota. **«Módulo Agenda en A + C»** tiene 41 pantallas: el Calendario de la propuesta 15 más Citas, Medicamentos y Bienestar del módulo 3. **«Módulo Misiones en A + C»** tiene las 68 pantallas móviles de misiones (módulos 4, 4b y 4c, sin Tratamientos), agrupadas por flujo.
+- **Estilo.** Base A completa (Inter, superficies blancas sobre gris frío `#F4F5F7` con borde al 6 % y sombra suave en lugar del canto de 3 px, radios 20 / 14 / 12, azul `#1D4ED8` como único color de acción) más dos reglas de C: íconos y tiles monocromos (`#475467` sobre `#F2F4F7`) y color solo para estado y acción. Cifras tabulares en datos y horas.
+- **Color de módulo.** Solo en el Calendario de la Agenda (propuesta 15, `agendaux`), la única vista que mezcla módulos: ahí el trazo del ícono recupera su color; el tile sigue gris.
+- **Rojo = error.** Rojo solo para error y eliminar; ámbar solo para «atrasado»; naranja en ningún lado.
+- **Tipografía.** Una sola familia, Inter. Inter Display (tamaño óptico 32) solo en el título de pantalla (28; en un detalle, el nombre del objeto a 24), el título de una hoja (24) y los números grandes (racha 32, fecha 21). Todo lo demás en Inter 600 / 500 / 400, sin 700, en cinco tamaños por rol: 11 · 13 · 15 · 16 · 18.
+- **Logo.** La palabra «Helu», con mayúscula, en el azul de la mascota (`#2A55C4`), sin la cruz.
+- **Mascota** ([`mascota-concepto.md`](./mascota-concepto.md)). Helu, la mascota sobria con acabado premium (`KINDS.prem`), es la cara de los mensajes. El Latido, solo la línea (`KINDS.line`), reemplaza al spinner dentro de los botones que esperan al servidor: late mientras carga y se dobla en ✓; el ancho del botón nunca cambia.
+- **Racha.** Corazón azul con la paleta de Helu; días hechos en verde de éxito (`#079455`), hoy con aro azul hasta que se marca. La racha diaria es optimista (menos de 400 ms); la animación completa del corazón queda para los hitos (7 y 30 días o un récord).
+- **Movimiento.** El paquete de A: presionar con escala 0,97; detalle con fundido y subir 10 px (280 ms); hoja con resorte amortiguado (380 ms); listas por grupos; pestañas con fundido de 150 ms; misión completada con Helu y el ✓, sin confeti.
 
-La sección «Mascota» deja la **Cápsula que se abre** y el **Latido** (un cuerpo que respira atravesado por la línea de un electrocardiograma; al celebrar, esa misma línea se transforma en el ✓), las dos elegidas, y la Gota como referencia de movimiento. El Latido ya está puesto en los mockups A + C: reemplaza a la mascota en cada lugar donde aparecía, y una segunda fila del bloque A + C lo muestra en sus momentos clave (todo al día, consejo de misión, celebración sin confeti, agenda vacía, escáner sin permiso). En la A + C el logo es solo la palabra «Helu» (sin la cruz), y el laboratorio de movimiento incluye la demo «Mascota · Latido». También está la **mascota de la app con acabado premium** (`prem` en `KINDS`): la misma forma de `Mascot.tsx` con sombreado de volumen y líneas más finas. Un interruptor en el bloque A + C cambia la mascota de los mockups entre el Latido y esa versión.
+## La página
 
-Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, lista al cargar, «Tomar» → «Tomado», misión completada y cambio de pestaña) se eligen una por una; cada dirección precarga las que le sugerimos.
+`index.html` tiene cuatro secciones:
 
-**Concepto de la mascota (validado):** [`mascota-concepto.md`](./mascota-concepto.md). Helu, la mascota sobria, es la cara de los mensajes; el Latido, solo la línea, es la respuesta del sistema en los botones (late al cargar y se dobla en ✓ al confirmar). En la A + C la racha usa un corazón con la línea del latido en lugar de la llama. Al guardar el check-in responde al instante (menos de 400 ms): el día se marca, el número sube con un giro vertical y el corazón da un solo latido; la animación completa queda para los hitos (7 y 30 días o un récord nuevo). Define qué es, qué rol cumple, su personalidad, qué nunca hace y con qué criterios se elige la forma, con cinco decisiones a validar antes de seguir dibujando.
+1. **Sistema.** Principios, color (con el contraste medido en la página a partir del mismo hex), tipografía, espacio, radios y elevación, íconos y tiles, componentes dibujados con el kit, movimiento, accesibilidad y qué no se hace.
+2. **Pantallas.** Seis pantallas de referencia, una segunda fila con los momentos de Helu y el Latido, y los módulos completos **Agenda** (41 pantallas) y **Misiones** (68).
+3. **Mascota.** Helu (estados, tamaños y tres contextos) y el Latido (estados y los botones donde vive, incluido el error).
+4. **Movimiento.** Cada interacción en vivo con lo elegido. Donde hay más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
 
 ## Ver
 
@@ -25,18 +30,25 @@ Las variantes de movimiento (presionar, entrar a un detalle, hoja inferior, list
 python3 -m http.server 5180 --directory .docs/design
 ```
 
-`http://localhost:5180/exploration/premium/index.html`. Zoom de los teléfonos arriba a la derecha (Auto entra los cinco en el ancho; 100 % es tamaño real).
+`http://localhost:5180/exploration/premium/index.html`. Zoom de los teléfonos arriba a la derecha (Auto los entra en el ancho; 100 % es tamaño real).
 
 ## Cómo está hecho
 
 - `index.html` carga `../../system/tokens.css`, el kit y los módulos de los mockups (`m1`, `m2`, `m3`, `m4`, `m12`) **sin renderizar el lienzo**, y `premium.js` toma las pantallas por nombre del registro `MODS` (igual que `wvariant()` en `kit.js`).
-- `premium.css` define cada dirección como un wrapper (`.dir-a`, `.dir-b`, `.dir-c`) que redefine las variables de `tokens.css` y los alias del kit (`--b`, `--line`, `--card-bg`…) y sobrescribe las piezas (`.card`, `.btn`, `.chip`, `.tabbar`…). Los selectores `[style*="…"]` pisan estilos en línea de los mockups: son un atajo de exploración, **no** un patrón para el código.
+- `premium.css` define el estilo con el wrapper `.dir-a.dir-ac`: `.dir-a` es la base (redefine las variables de `tokens.css` y los alias del kit `--b`, `--line`, `--card-bg`… y sobrescribe `.card`, `.btn`, `.chip`, `.tabbar`…) y `.dir-ac` suma las reglas de C y los ajustes. Los selectores `[style*="…"]` pisan estilos en línea de los mockups: son un atajo de exploración, **no** un patrón para el código.
+- La sección Sistema la arma `dsSection()` en `premium.js` (`DS_COLORS`, `DS_TYPE`, `DS_RADII`, `DS_ELEV`, `DS_MOTION`, `DS_A11Y`, `DS_DONT`). Los contrastes se calculan con la fórmula WCAG 2.x (`contrast()`), no se escriben a mano.
 - El laboratorio de movimiento vive en `premium.js` (`DEMOS`) y `premium.css` (`[data-v="…"]`). Respeta `prefers-reduced-motion`.
-- La mascota vive en `mascota.js` y `mascota.css`. `LiveMark` y `KINDS` son el motor que anima cuadro a cuadro: resortes (ζ ≈ 0,65), ruido suave por parte, contorno orgánico (`organic()`) y gestos espontáneos al azar en reposo. `LVARS` describe las opciones y `renderVivas()` las dibuja. `latidoInMockups()` reemplaza cada `svg.mascot` de la A + C por el Latido; el estado sale de la pose de la mascota (`data-pose`, que agrega un envoltorio de `mas()` en `index.html`). Las marcas fuera de pantalla se pausan.
-- Tipografías desde Google Fonts: Inter variable con eje de tamaño óptico (`opsz` 14–32; el cuerpo queda en 14 con `font-optical-sizing:none` y los títulos de A + C en 32, que es Inter Display), Inter Tight, Fraunces (y Nunito para la referencia actual).
+- Helu, el Latido y el corazón de la racha viven en `mascota.js` y `mascota.css`. `LiveMark` y `KINDS` (`prem`, `line`, `heart`) son el motor que anima cuadro a cuadro con resortes. `heluInMockups()` reemplaza cada `svg.mascot` de las pantallas por Helu; el estado sale de la pose (`data-pose`, que agrega un envoltorio de `mas()` en `index.html`). `latidoButtons()` pone el Latido en «Tomar», «Hacer check-in de hoy» e «Iniciar sesión». Las marcas fuera de pantalla se pausan.
+- Tipografía: Inter variable desde Google Fonts con el eje de tamaño óptico (`opsz` 14–32). El cuerpo queda en 14 con `font-optical-sizing:none`; Inter Display es `opsz` 32.
 
-## Siguiente paso (dirección elegida: A + C)
+## Pendientes conocidos
 
-1. Anotar la decisión en `../../CHANGELOG.md` y actualizar `../../system/MASTER.md` §3–§7 y §10 (estilo, color, tipografía, forma, componentes, movimiento) y `pages/movimiento-interacciones.md`.
-2. Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py` con los valores nuevos y ajustar `mockups/kit.css` (ya sin `[style*]`).
-3. En `@helu/ui`: tokens, `Button` (sin canto, estado presionado nuevo), `Card`, fuente de títulos y la barra de pestañas; probar primero Inicio y Agenda en el simulador.
+- Dos contrastes medidos en la página no llegan al mínimo: el texto blanco sobre el verde de éxito `#079455` («Tomar», 3,91:1; pide 4,5:1) y el verde gráfico `#17B26A` sobre blanco (anillo, barra, interruptor; 2,76:1, pide 3:1).
+- La escala de ánimo del Bienestar (caras y barras en rojo, naranja y tres verdes) choca con «rojo = error» y con «color solo para estado».
+- Modo oscuro.
+
+## Siguiente paso
+
+1. Pasar el sistema a `../../system/MASTER.md` §3–§7, §9 y §10 y a `pages/movimiento-interacciones.md`.
+2. Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py` con los valores nuevos (incluidos los marcados «nuevo» en la página) y ajustar `mockups/kit.css` (ya sin `[style*]`).
+3. En `@helu/ui`: tokens, `Button` (sin canto, estado presionado y el Latido en lugar del `Spinner`), `Card`, el componente de título de pantalla con Inter Display, la barra de pestañas y `Mascot` con sus cuatro estados; probar primero Inicio y Agenda en el simulador.

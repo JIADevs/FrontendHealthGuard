@@ -32,145 +32,12 @@ function playCtx(art) {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spr = (x = 0) => ({ x, v: 0, t: x });
 const stepS = (p, dt, k = 180, c = 17) => { if (RM) { p.x = p.t; p.v = 0; return; } const a = -k * (p.x - p.t) - c * p.v; p.v += a * dt; p.x += p.v * dt; };
-const hex = h => { h = h.trim().replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
-const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`; };
-const r90 = (d, base = 0, step = 90) => base + Math.round((d - base) / step) * step;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const f2 = v => v.toFixed(2);
 const LIVE = [];
 let PREM_ID = 0; /* ids únicos de los degradados de cada mascota premium */
 
-/* contorno orgánico: puntos base + ruido radial por punto + deformación opcional + aplastado (sx, sy); curva cerrada suave (Catmull-Rom) */
-function organic(m, base, amp, w, t, sx, sy, warp) {
-  const P = base.map(([x, y], k) => {
-    const n = .6 * Math.sin(1.1 * w * t + m.ph[k % 8] + k) + .4 * Math.sin(.7 * w * t + m.ph2[k % 8] - k * .7);
-    let px = x * (1 + amp * n), py = y * (1 + amp * n);
-    if (warp) [px, py] = warp(px, py);
-    return [px * sx, py * sy];
-  });
-  const N = P.length; let d = '';
-  for (let k = 0; k < N; k++) {
-    const p0 = P[(k - 1 + N) % N], p1 = P[k], p2 = P[(k + 1) % N], p3 = P[(k + 2) % N];
-    if (!k) d += `M${f2(p1[0])} ${f2(p1[1])}`;
-    d += `C${f2(p1[0] + (p2[0] - p0[0]) / 6)} ${f2(p1[1] + (p2[1] - p0[1]) / 6)} ${f2(p2[0] - (p3[0] - p1[0]) / 6)} ${f2(p2[1] - (p3[1] - p1[1]) / 6)} ${f2(p2[0])} ${f2(p2[1])}`;
-  }
-  return d + 'Z';
-}
-const circlePts = (R, N) => [...Array(N)].map((_, k) => { const th = k / N * Math.PI * 2 - Math.PI / 2; return [Math.cos(th) * R, Math.sin(th) * R]; });
-
 const KINDS = {
-  /* Cápsula que se abre: un medicamento que se abre para entregar algo (la recomendación, el resultado). */
-  pod: {
-    svg: () => `<g transform="translate(32 32)"><g class="pg"><circle class="dot" r="3.4"/><g class="top"><path d="M-9 0V-16a9 9 0 0 1 18 0V0Z"/></g><g class="bot"><path d="M-9 0V16a9 9 0 0 0 18 0V0Z"/></g></g></g><path class="ck g" d="M27 32.5l3.5 3.5 6.5-7.5"/>`,
-    init(m) { m.sp.rot = spr(40); m.sp.gap = spr(0); m.sp.hop = spr(0); m.sp.dot = spr(0); m.g = m.el.querySelector('.pg'); m.topG = m.el.querySelector('.top'); m.botG = m.el.querySelector('.bot'); m.top = m.topG.firstChild; m.bot = m.botG.firstChild; m.dotEl = m.el.querySelector('.dot'); m.spin = 40; },
-    enter(m, s) {
-      const S = m.sp;
-      if (s === 'say') { S.gap.t = 6; S.dot.t = 1; S.hop.v -= 34; S.rot.t = r90(S.rot.x, 40, 180); m.later(.75, () => { if (m.state === 'say') { S.gap.t = 0; S.dot.t = 0; } }); }
-      if (s === 'cele') { S.gap.t = 8; S.dot.t = 0; S.rot.t = r90(S.rot.x, 40, 180) + 180; S.hop.v -= 40; }
-      if (s === 'idle' || s === 'static') { S.gap.t = 0; S.dot.t = 0; S.rot.t = r90(S.rot.x, 40, 180); }
-    },
-    fidget(m) {
-      const S = m.sp, r = Math.random();
-      if (r < .35) S.hop.v -= 28 + Math.random() * 14;
-      else if (r < .7) S.rot.v += (Math.random() < .5 ? -1 : 1) * (70 + Math.random() * 60);
-      else { S.gap.t = 2.2; m.later(.28, () => { if (m.state === 'idle') S.gap.t = 0; }); }
-    },
-    update(m, dt, s, t) {
-      const S = m.sp;
-      if (s === 'think') { m.spin += (95 + 60 * Math.sin(.8 * t + m.ph[1])) * dt; S.rot.t = m.spin; S.gap.t = 1.6 + 1.2 * Math.sin(4.2 * t + m.ph[2]); }
-      else { m.spin = S.rot.x; if (s === 'idle') S.rot.t = r90(S.rot.t, 40, 180) + 3 * Math.sin(.8 * t + m.ph[0]); }
-      ['rot', 'gap', 'hop', 'dot'].forEach(k => stepS(S[k], dt));
-      m.g.setAttribute('transform', `translate(0 ${f2(S.hop.x)}) rotate(${f2(S.rot.x)})`);
-      m.topG.setAttribute('transform', `translate(0 ${f2(-S.gap.x)})`);
-      m.botG.setAttribute('transform', `translate(0 ${f2(S.gap.x)})`);
-      m.dotEl.setAttribute('transform', `scale(${Math.max(0, S.dot.x).toFixed(3)})`);
-      const col = mix(m.cB, m.cG, S.col.x);
-      m.top.setAttribute('fill', col); m.bot.setAttribute('fill', col); m.bot.setAttribute('fill-opacity', '.55'); m.dotEl.setAttribute('fill', col);
-    },
-  },
-
-  /* Gota · versión actual (referencia): círculo que ondula con la cruz del cuidado adentro. */
-  drop: {
-    svg: () => `<g transform="translate(32 32)"><path class="bl"/><g class="pl"><rect x="-7" y="-2.3" width="14" height="4.6" rx="2.3" fill="#fff"/><rect x="-2.3" y="-7" width="4.6" height="14" rx="2.3" fill="#fff"/></g></g><path class="ck" d="M27 32.5l3.5 3.5 6.5-7.5"/>`,
-    init(m) { m.sp.amp = spr(.025); m.sp.pr = spr(0); m.sp.ps = spr(1); m.sp.po = spr(1); m.bl = m.el.querySelector('.bl'); m.pl = m.el.querySelector('.pl'); m.base = circlePts(21, 7); m.spin = 0; },
-    enter(m, s) {
-      const S = m.sp;
-      if (s === 'say') { S.sc.v += 2.4; m.later(.2, () => { S.sc.v += 1.7; }); S.amp.v += .5; S.ps.v += 3; }
-      if (s === 'cele') { S.po.t = 0; S.sc.v += 1.6; S.amp.v += .4; } else S.po.t = 1;
-      if (s === 'idle' || s === 'static') S.pr.t = r90(S.pr.x);
-    },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .45) S.amp.v += .35 + Math.random() * .25; else if (r < .75) S.pr.v += (Math.random() < .5 ? -1 : 1) * 90; else S.sc.v += 1.1; },
-    update(m, dt, s, t) {
-      const S = m.sp;
-      S.amp.t = s === 'think' ? .07 : s === 'static' ? 0 : .025;
-      if (s === 'think') { m.spin += (70 + 50 * Math.sin(.9 * t + m.ph[3])) * dt; S.pr.t = m.spin; } else m.spin = S.pr.x;
-      ['amp', 'pr', 'ps', 'po'].forEach(k => stepS(S[k], dt));
-      m.bl.setAttribute('d', organic(m, m.base, S.amp.x, s === 'think' ? 2.4 : 1, t, 2 - S.sc.x, S.sc.x));
-      m.bl.setAttribute('fill', mix(m.cB, m.cG, S.col.x));
-      m.pl.setAttribute('transform', `rotate(${f2(S.pr.x)}) scale(${Math.max(0, S.ps.x).toFixed(3)})`);
-      m.pl.setAttribute('opacity', clamp01(S.po.x).toFixed(3));
-    },
-  },
-
-  /* Latido: un cuerpo que respira (el movimiento de la Gota) atravesado por la línea de un electrocardiograma.
-     Al pensar, el cuerpo ondula más rápido, respira y se expande cada vez que un latido pasa por el centro.
-     Al celebrar, el cuerpo rebota, se vuelve verde y suelta ondas, y la misma línea del latido se transforma en el ✓. */
-  beat: {
-    svg: () => `<g transform="translate(32 32)"><circle class="rp" fill="none" stroke-width="1.8"/><circle class="rp" fill="none" stroke-width="1.8"/><path class="bd"/><path class="ecg" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>`,
-    init(m) {
-      m.sp.amp = spr(.022); m.sp.b1 = spr(0); m.sp.b2 = spr(0); m.sp.mo = spr(0); m.sp.sw = spr(3.2);
-      m.bd = m.el.querySelector('.bd'); m.ecg = m.el.querySelector('.ecg'); m.rps = [...m.el.querySelectorAll('.rp')];
-      m.base = circlePts(22, 8); m.scan = -24; m.rip = [-1, -1];
-      /* el ✓ como recorrido A → B → C, muestreado por longitud con la misma cantidad de puntos que la línea del latido */
-      const A = [-9, .5], B = [-3, 6.5], C = [10, -7.5], l1 = Math.hypot(B[0] - A[0], B[1] - A[1]), l2 = Math.hypot(C[0] - B[0], C[1] - B[1]);
-      m.NP = 61; m.ck = [...Array(m.NP)].map((_, i) => { const d = i / (m.NP - 1) * (l1 + l2); if (d <= l1) { const u = d / l1; return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u]; } const u = (d - l1) / l2; return [B[0] + (C[0] - B[0]) * u, B[1] + (C[1] - B[1]) * u]; });
-    },
-    ripple(m, strong) { const i = m.rip[0] < 0 || (m.rip[1] >= 0 && m.rip[0] > m.rip[1]) ? 0 : 1; m.rip[i] = 0; m.ripS = strong ? 1 : .45; },
-    enter(m, s) {
-      const S = m.sp;
-      if (s === 'say') { S.b1.v += 9; S.sc.v += 2.2; m.later(.2, () => { S.b2.v += 7; S.sc.v += 1.6; }); }
-      if (s === 'cele') {
-        S.b1.v += 10; S.sc.v += 3.4; S.amp.v += .9; KINDS.beat.ripple(m, true);
-        m.later(.22, () => { S.mo.t = 1; S.sw.t = 3.8; S.sc.v -= 1.4; });
-        m.later(.42, () => { KINDS.beat.ripple(m, true); S.amp.v += .4; });
-      } else { S.mo.t = 0; S.sw.t = 3.2; }
-    },
-    fidget(m) { const S = m.sp, r = Math.random(); if (r < .5) S.b1.v += 4 + Math.random() * 3; else if (r < .8) S.amp.v += .3; else S.sc.v += 1; },
-    update(m, dt, s, t) {
-      const S = m.sp, think = s === 'think', cele = s === 'cele';
-      S.amp.t = think ? .09 : cele ? .045 : s === 'static' ? 0 : .022;
-      S.b1.t = 0; S.b2.t = 0;
-      S.sc.t = think ? 1 + .035 * Math.sin(3.1 * t + m.ph[4]) : 1;
-      stepS(S.amp, dt); stepS(S.b1, dt, 260, 14); stepS(S.b2, dt, 260, 14); stepS(S.mo, dt, 150, 15); stepS(S.sw, dt);
-      if (think) {
-        const prev = m.scan;
-        m.scan += (26 + 12 * Math.sin(1.3 * t + m.ph[2])) * dt;
-        if (prev < 0 && m.scan >= 0) { S.sc.v += 1.5; KINDS.beat.ripple(m, false); } /* el cuerpo se expande cuando el latido pasa por el centro */
-        if (m.scan > 24) m.scan = -24;
-      }
-      const sy = S.sc.x, sx = 2 - sy, col = mix(m.cB, m.cG, S.col.x);
-      m.bd.setAttribute('d', organic(m, m.base, S.amp.x, think ? 2.8 : cele ? 2 : 1, t, sx, sy));
-      m.bd.setAttribute('fill', col);
-      /* ondas que salen del cuerpo */
-      m.rip = m.rip.map(p => (p < 0 || RM) ? -1 : p + dt / .8 > 1 ? -1 : p + dt / .8);
-      m.rps.forEach((c, i) => { const p = m.rip[i]; c.setAttribute('r', f2(22 + 12 * Math.max(0, p))); c.setAttribute('stroke', col); c.setAttribute('opacity', p < 0 ? '0' : (.5 * (m.ripS || .45) * (1 - p)).toFixed(3)); });
-      /* línea del latido (complejo P-QRS-T simplificado; y positivo es hacia abajo) */
-      const qrs = u => u < -.45 || u > 1.2 ? 0 : u < -.2 ? 2 * (u + .45) / .25 : u < 0 ? 2 - 12 * (u + .2) / .2 : u < .25 ? -10 + 14 * u / .25 : u < .45 ? 4 - 4 * (u - .25) / .2 : u < .8 ? 0 : -2 * Math.sin((u - .8) / .4 * Math.PI);
-      const c = think ? m.scan : -2.5, a = think ? 1.05 : s === 'static' ? 1.1 : .95 + .6 * (S.b1.x + S.b2.x);
-      /* misma cantidad de puntos que el ✓: la línea se transforma punto por punto (mo = 0 latido, 1 ✓) */
-      const mo = S.mo.x; let d = '';
-      for (let i = 0; i < m.NP; i++) {
-        /* al pensar van dos latidos separados 24 px: siempre hay uno a la vista (una raya plana en un círculo se lee como «prohibido») */
-        const x = -15 + 30 * i / (m.NP - 1), c2 = c < 0 ? c + 24 : c - 24;
-        const y = Math.max(-15, Math.min(9, a * (qrs((x - c) / 6) + (think ? qrs((x - c2) / 6) : 0))));
-        const px = x + (m.ck[i][0] - x) * mo, py = y + (m.ck[i][1] - y) * mo;
-        d += (i ? 'L' : 'M') + f2(px * sx) + ' ' + f2(py * sy);
-      }
-      m.ecg.setAttribute('d', d);
-      m.ecg.setAttribute('stroke-width', S.sw.x.toFixed(2));
-    },
-  },
-
   /* Mascota de Helu con acabado premium: la misma forma de apps/mobile/src/components/brand/Mascot.tsx (cápsula, panza,
      ojos con brillo, boca, mejillas, brazos y las cinco poses), con sombreado de volumen en lugar de un relleno plano:
      degradado vertical, sombra lateral que redondea, brillo suave tipo luz de estudio, filo de luz de 1 px en el borde,
@@ -327,9 +194,9 @@ class LiveMark {
     const W = this.kind.ratio ? Math.round(z / this.kind.ratio) : z;
     w.innerHTML = `<svg class="mk lv" width="${W}" height="${z}" viewBox="${this.kind.vb || '0 0 64 64'}" aria-hidden="true">${this.kind.svg()}</svg>`;
     this.el = w.firstChild; this.t = Math.random() * 10;
-    this.ph = [...Array(8)].map(() => Math.random() * 6.283); this.ph2 = this.ph.map(p => p * 1.7);
-    this.sp = { rot: spr(0), sc: spr(1), col: spr(0) }; this.spin = 0; this.timers = []; this.next = 1.5 + Math.random() * 4; this.key = null; this.vis = true;
-    const cs = getComputedStyle(w); this.cB = hex(cs.getPropertyValue('--b') || '#1D4ED8'); this.cG = hex(cs.getPropertyValue('--color-success-solid') || '#079455');
+    this.ph = [...Array(8)].map(() => Math.random() * 6.283);
+    this.sp = { rot: spr(0), sc: spr(1), col: spr(0) }; this.timers = []; this.next = 1.5 + Math.random() * 4; this.key = null; this.vis = true;
+   
     this.kind.init(this); this.frame(0);
   }
   later(sec, fn) { this.timers.push([this.t + sec, fn]); }
@@ -354,61 +221,73 @@ function mountLive(root) { (root || document).querySelectorAll('.lvw:not([data-l
 /* las marcas fuera de pantalla se pausan */
 const lvIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const m = LIVE.find(x => x.w === e.target); if (m) m.vis = e.isIntersecting; })) : null;
 
-/* ───── opciones ───── */
-const LVARS = [
-  { id: 'pod', group: 'Elegida', title: 'Cápsula que se abre',
-    meaning: 'Un medicamento que se abre para entregarte algo: la recomendación, el resultado, el siguiente paso. Es la metáfora de lo que hace Helu: te da lo que necesitás, en la dosis justa.',
-    motion: 'En reposo se balancea apenas y a veces da un saltito o se entreabre. Al pensar gira y sus mitades respiran. Al hablar se abre y aparece un punto entre las mitades: el mensaje. Al celebrar se abre del todo y deja ver el ✓.',
-    pro: 'La animación cuenta una historia propia (abrir y entregar) que ninguna otra marca usa.',
-    con: 'Es la más literal: una pastilla puede reforzar «app de medicamentos» y achicar la idea de Helu (documentos, citas, misiones).' },
-  { id: 'beat', group: 'Elegida', title: 'Latido', rec: true,
-    meaning: 'El signo vital por excelencia: la línea del latido. Helu cuida que tu salud esté al día: tus tomas, tus citas, tus resultados.',
-    motion: 'El cuerpo respira y ondula como la Gota, y la línea late suave; cada tanto da un latido más fuerte, sin patrón. Al pensar, los latidos recorren la línea como en un monitor, el cuerpo ondula más rápido y se expande con una onda cada vez que un latido pasa por el centro. Al hablar late dos veces. Al celebrar da un latido fuerte, el cuerpo rebota y suelta dos ondas mientras se vuelve verde, y la misma línea del latido se transforma en el ✓.',
-    pro: 'Conserva el movimiento de la Gota y le da un sentido médico inequívoco: el latido doble deja de ser un adorno y pasa a ser el gesto propio del personaje. Se lee hasta 16 px.',
-    con: 'Un electrocardiograma también se asocia con cardiología, relojes inteligentes o urgencias: la línea tiene que quedarse calma (sin picos agresivos ni rojo) para no transmitir alarma.' },
-  { id: 'prem', group: 'Mascota actual · acabado premium y sobrio', title: 'Mascota de Helu', rec: true,
-    meaning: 'La misma mascota que hoy tiene la app (Mascot.tsx): cápsula, panza, ojos, boca, brazos y sus cinco poses, con acabado de volumen y sin los rasgos de «bebé» que la hacían tierna: ojos más chicos y algo más altos con un solo reflejo, sin rubor, sonrisa leve, panza de menos contraste, azul más sobrio y brazos finos.',
-    motion: 'Contenida. En reposo respira, parpadea y, cada 5–11 s, mira a un lado o se inclina; rara vez da un saltito o saluda. Al pensar mira hacia arriba y pone la boca recta. Al hablar da un salto bajo y abre apenas la boca. Al celebrar da un solo salto, levanta los brazos, sonríe y aparece un ✓ verde a su lado.',
-    pro: 'Conserva el personaje que la gente ya conoce, pero se lee adulto: los rasgos que disparan «tierno» (ojos grandes y bajos con varios brillos, mejillas, boca abierta, saltos repetidos) se reducen o se quitan, y el acabado de volumen le da calidad de ilustración.',
-    con: 'Al quitarle ternura pierde algo de calidez; si se siente distante, el primer ajuste es devolverle una sonrisa un poco más marcada, no el rubor. Sigue siendo el único elemento con volumen en una interfaz plana.' },
-  { id: 'drop', group: 'Referencia de movimiento', title: 'Gota (versión actual)',
-    meaning: 'Se queda solo como referencia del movimiento que te gustó: el contorno vivo y el latido doble.',
-    motion: 'Su contorno ondula suave todo el tiempo. Al pensar ondula más y la cruz gira. Al hablar late dos veces y la cruz salta. Al celebrar se vuelve verde y la cruz se cambia por un ✓.',
-    pro: 'El movimiento: el contorno vivo y el latido doble. Es lo que conserva el Latido.',
-    con: 'La forma no cuenta una idea de medicina: es un círculo con una cruz, que se lee como un botón o una insignia.' },
-];
-
-function lOpt(v) {
-  const W = (s, z) => `<div class="mkw lvw" data-kind="${v.id}" data-s="${s}" data-z="${z}"></div>`;
-  const ref = v.id === 'drop';
-  return `<article class="mopt ${v.rec ? 'rec' : ''} ${ref ? 'ref' : ''}" id="lv-${v.id}">
-  <div class="mh"><div style="flex:1;min-width:0"><div class="k">${v.group}</div><h3>${v.title}</h3><p>${v.meaning}</p></div>${v.rec ? '<span class="badge">Recomendada</span>' : ''}</div>
-  <div class="mstage"><div class="big">${W('idle', 104)}</div><div class="mside"><span class="lb">Estados</span><div class="mstates">${STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'idle' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${v.motion}</div></div></div>
-  <div class="msizes">${[64, 40, 24, 16].map(z => `<div>${W('static', z)}<span>${z} px</span></div>`).join('')}</div>
+/* ───── Helu y el Latido (concepto validado el 2026-11-28) ─────
+   Helu, la mascota sobria (KINDS.prem), es la cara de los mensajes. El Latido (KINDS.line), solo la línea, es la respuesta
+   del sistema dentro de los botones que esperan al servidor. Las otras formas exploradas se descartaron y se borraron. */
+const HELU_NOTES = {
+  idle: 'Respira, parpadea y, cada 5–11 s, mira a un lado o se inclina. Bienvenida, primer uso y estados vacíos (60–130 px).',
+  think: 'Mira hacia arriba y pone la boca recta: la IA está leyendo o Helu busca algo; también en errores recuperables (36–110 px). La espera de un botón la muestra el Latido, no Helu.',
+  say: 'Un salto bajo, la boca apenas abierta y el mensaje entra al lado: una recomendación o una respuesta de la IA (30–80 px).',
+  cele: 'Solo al completar una misión que el servidor confirmó: un salto, los brazos arriba y el ✓ verde a su lado. Sin confeti (100–130 px).',
+};
+const LINE_STATES = [['think', 'Cargando'], ['cele', 'Confirma']];
+const LINE_NOTES = {
+  think: 'Dos latidos recorren la línea mientras el servidor trabaja. Va en el color del texto del botón: blanca en el primario, azul en el secundario; 14 px de alto.',
+  cele: 'Cuando el servidor confirma, la misma línea se dobla punto por punto en el ✓. Después el botón vuelve a su texto o la fila pasa a su estado («✓ Tomado»).',
+};
+function heluCard() {
+  const W = (s, z) => `<div class="mkw lvw" data-kind="prem" data-s="${s}" data-z="${z}"></div>`;
+  return `<article class="mopt" id="lv-prem">
+  <div class="mh"><div style="flex:1;min-width:0"><div class="k">La cara de los mensajes</div><h3>Helu</h3><p>La mascota de la app (<code>Mascot.tsx</code>) con la misma forma y un acabado premium y sobrio: volumen con los azules de la marca (<code>#6C93E6 → #2A55C4 → #18378C</code>), ojos chicos con un reflejo, sin rubor, sonrisa leve y brazos finos. Calmada, precisa y cercana, en ese orden. Habla en plural («te avisamos») y no tiene nombre propio: es Helu hablando.</p></div></div>
+  <div class="mstage"><div class="big">${W('idle', 104)}</div><div class="mside"><span class="lb">Estados</span><div class="mstates">${STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'idle' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${HELU_NOTES.idle}</div></div></div>
+  <div class="msizes">${[[104, 'Celebra'], [64, 'Reposo'], [36, 'Mensaje'], [30, 'Mínimo']].map(([z, t]) => `<div>${W('static', z)}<span>${z} px · ${t}</span></div>`).join('')}</div>
   <div class="row between" style="align-items:center"><span style="font:600 12px Inter;color:#64748B">En contexto</span><button type="button" class="mplay">${ic('rotate', 13, 'currentColor', 2.4)}Reproducir mensajes</button></div>
   <div class="mctx">
-    <div class="col g6"><div class="cap2">Recomendación · Inicio</div>${card(`<div class="row mx ctxA" style="align-items:flex-start;gap:12px">${W('idle', 36)}<div class="grow col g6 msg"><div class="ey">Recomendación</div><div class="mmsg">Sube la orden de la resonancia antes del jueves: la clínica la pide el día del examen.</div><span class="link" style="min-height:32px">Subir ahora ${ic('chevR', 14, 'currentColor', 2.4)}</span></div></div>`, 'tight')}</div>
-    <div class="col g6"><div class="cap2">La IA lee un documento</div>${card(`<div class="row mx ctxB" style="align-items:flex-start;gap:12px">${W('think', 36)}<div class="grow col g6"><div class="p1 col g4"><div class="mmsg">Leyendo tu orden médica…</div><div class="s">Tarda unos segundos.</div></div><div class="p2 col g6 msg">${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}<div class="mmsg">Es una orden de Ortopedia para una resonancia de rodilla. ¿La guardo en «Rodilla derecha»?</div><div class="row g8">${btn('Guardar', 'sm')}${btn('Elegir otra', 'sec sm')}</div></div></div></div>`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">Recomendación · Inicio</div>${card(`<div class="row mx ctxA" style="align-items:flex-start;gap:12px">${W('idle', 42)}<div class="grow col g6 msg"><div class="ey">Recomendación</div><div class="mmsg">Sube la orden de la resonancia antes del jueves: la clínica la pide el día del examen.</div><span class="link" style="min-height:44px;display:inline-flex;align-items:center">Subir ahora ${ic('chevR', 16, 'currentColor', 2.4)}</span></div></div>`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">La IA lee un documento</div>${card(`<div class="row mx ctxB" style="align-items:flex-start;gap:12px">${W('think', 42)}<div class="grow col g6"><div class="p1 col g4"><div class="mmsg">Leyendo tu orden médica…</div><div class="s">Tarda unos segundos.</div></div><div class="p2 col g6 msg">${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}<div class="mmsg">Es una orden de Ortopedia. ¿La guardamos en «Rodilla derecha»?</div></div></div></div>`, 'tight')}</div>
     <div class="col g6"><div class="cap2">Estado vacío · Citas</div>${card(`<div class="col center mx ctxC" style="gap:8px;padding:6px 0">${W('idle', 64)}<div class="msg col center g6"><div class="h3">Todavía no tienes citas</div><div class="s">Agrega tu próxima cita y te avisamos antes.</div>${btn('Agregar cita', 'sm')}</div></div>`, 'tight')}</div>
   </div>
-  <div class="mnotes"><div><b>${ref ? 'Lo que funciona' : 'A favor'}</b>${v.pro}</div><div><b>${ref ? 'Lo que no' : 'En contra'}</b>${v.con}</div></div>
+  <div class="mnotes"><div><b>Dónde aparece</b>Bienvenida, saludo de Inicio, recomendaciones y consejos, respuestas de la IA, estados vacíos y la celebración de una misión. Una por pantalla, como máximo, y solo cuando tiene algo que decir.</div><div><b>Nunca</b>Sobre datos clínicos (dosis, resultados, autorizaciones), en confirmaciones de borrado ni en el aviso de modo gestión. No da consejos médicos, no celebra lo que el servidor no confirmó, no culpa ni presiona y no se mueve con movimiento reducido.</div></div>
 </article>`;
+}
+function latidoCard() {
+  return `<article class="mopt" id="lv-line">
+  <div class="mh"><div style="flex:1;min-width:0"><div class="k">La respuesta del sistema</div><h3>El Latido</h3><p>Solo la línea del latido, sin cuerpo. Reemplaza al spinner dentro de los botones que esperan al servidor (guardar, tomar, subir, iniciar sesión) y en «Tirar para actualizar»: late mientras carga y se dobla en ✓ al confirmar. No reemplaza a los esqueletos: una pantalla que carga sigue mostrando la forma de su contenido.</p></div></div>
+  <div class="mstage"><div class="big" style="color:var(--b)"><div class="mkw lvw" data-kind="line" data-s="think" data-z="40"></div></div><div class="mside"><span class="lb">Estados</span><div class="mstates">${LINE_STATES.map(([k, l]) => `<button type="button" data-st="${k}" class="${k === 'think' ? 'on' : ''}">${l}</button>`).join('')}</div><div class="mstate-note">${LINE_NOTES.think}</div></div></div>
+  <div class="row between" style="align-items:center"><span style="font:600 12px Inter;color:#64748B">En los botones</span><button type="button" class="mplay">${ic('rotate', 13, 'currentColor', 2.4)}Reproducir</button></div>
+  <div class="mctx">
+    <div class="col g6"><div class="cap2">Primario · el texto pasa a gerundio</div>${card(`${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">Secundario · línea azul</div>${card(`${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido')}`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">Chico en una fila · solo la línea</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m.</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, 'tight')}</div>
+    <div class="col g6"><div class="cap2">Si falla · se desvanece</div>${card(`${lbtn('Guardar check-in', 'block', '', 'Guardando…', 'Check-in guardado')}<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>`, 'tight lfail', 'gap:8px')}</div>
+  </div>
+  <div class="mnotes"><div><b>Reglas</b>Solo en acciones que esperan al servidor o confirman algo importante; la respuesta básica a cualquier toque sigue siendo que el botón se hunda. El ancho del botón nunca cambia: en un botón chico la línea ocupa el lugar del texto.</div><div><b>Nunca</b>Plana (en un electrocardiograma una línea plana es grave): si falla, se desvanece, el botón vuelve a su texto y el error se explica debajo. Nunca en rojo ni con picos agresivos.</div></div>
+</article>`;
+}
+function playLatido(art) {
+  const err = art.querySelector('.lb-err');
+  art.querySelectorAll('.btn.lb').forEach((b, i) => setTimeout(() => playButton(b, !!b.closest('.lfail')), i * 350));
+  if (err) { err.classList.remove('on'); setTimeout(() => err.classList.add('on'), 1050 + 1700); setTimeout(() => err.classList.remove('on'), 1050 + 4200); }
 }
 
 function renderVivas() {
   const root = document.getElementById('vivas');
-  root.innerHTML = LVARS.map(lOpt).join('');
+  root.innerHTML = heluCard() + latidoCard();
   mountLive(root);
   root.querySelectorAll('.mopt').forEach(art => {
-    const big = art.querySelector('.mstage .mkw');
+    const big = art.querySelector('.mstage .mkw'), note = art.querySelector('.mstate-note'), notes = art.id === 'lv-prem' ? HELU_NOTES : LINE_NOTES;
     art.querySelectorAll('.mstates button').forEach(b => b.addEventListener('click', () => {
       art.querySelectorAll('.mstates button').forEach(x => x.classList.toggle('on', x === b));
-      setMk(big, b.dataset.st);
+      setMk(big, b.dataset.st); note.textContent = notes[b.dataset.st];
     }));
-    art.querySelector('.mplay').addEventListener('click', () => playCtx(art));
-    setTimeout(() => playCtx(art), 600);
   });
-  latidoInMockups();
+  const helu = document.getElementById('lv-prem'), lat = document.getElementById('lv-line');
+  helu.querySelector('.mplay').addEventListener('click', () => playCtx(helu));
+  setTimeout(() => playCtx(helu), 600);
+  lat.querySelectorAll('.btn.lb').forEach(lbFit); /* .btn: la etiqueta «Estados» también usa la clase .lb */
+  lat.querySelector('.mplay').addEventListener('click', () => playLatido(lat));
+  setTimeout(() => playLatido(lat), 900);
+  heluInMockups();
   heartInMockups();
   latidoButtons();
   streakWire();
@@ -416,35 +295,18 @@ function renderVivas() {
   requestAnimationFrame(lvLoop);
 }
 
-/* ═════ Latido en los mockups A + C ═════
-   Cada mascota de las pantallas (svg.mascot, con data-pose que agrega index.html) se reemplaza por el Latido vivo,
+/* ═════ Helu en los mockups A + C ═════
+   Cada mascota de las pantallas (svg.mascot, con data-pose que agrega index.html) se reemplaza por Helu vivo (KINDS.prem),
    en el mismo lugar y con el mismo tamaño. El estado sale de la pose: saludo y consejo hablan, alegría y celebración
    celebran, la pensativa piensa y la feliz queda en reposo. Los que hablan o celebran repiten el gesto cada tanto. */
 const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', joy: 'cele', cele: 'cele' };
-let mockMascot = 'prem'; /* concepto 2026-11-28: Helu (la mascota) es la cara de los mensajes */
-/* tamaño de la caja según la forma: el Latido es redondo (caja cuadrada); la cápsula conserva la proporción original */
-function sizeMock(w) {
-  const z0 = +w.dataset.z0, tall = !!(KINDS[w.dataset.kind] || {}).ratio;
-  w.dataset.z = tall ? Math.round(z0 * 140 / 120) : Math.round(z0 * .9);
-  w.style.cssText = `width:${z0}px;height:${tall ? Math.round(z0 * 140 / 120) : z0}px;flex:none`;
-}
-/* interruptor del bloque A + C: Latido o la mascota del código con el aire A + C */
-function setMockMascot(kind) {
-  mockMascot = kind;
-  document.querySelectorAll('#dir-ac .lvw[data-z0]').forEach(w => {
-    for (let i = LIVE.length - 1; i >= 0; i--) if (LIVE[i].w === w) { if (lvIO) lvIO.unobserve(w); LIVE.splice(i, 1); }
-    w.dataset.kind = kind; delete w.dataset.live; sizeMock(w); mountLive(w.parentElement);
-  });
-  document.querySelectorAll('.mocktog button').forEach(b => b.classList.toggle('on', b.dataset.mk === kind));
-  if (typeof fitPhones === 'function') fitPhones();
-}
-function latidoInMockups(root = document.getElementById('dir-ac')) {
+function heluInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('svg.mascot').forEach(svg => {
-    const z = +svg.getAttribute('width'), h = +svg.getAttribute('height'), st = POSE2STATE[svg.dataset.pose] || 'idle';
+    const z = +svg.getAttribute('width'), st = POSE2STATE[svg.dataset.pose] || 'idle', h = Math.round(z * 140 / 120);
     const w = document.createElement('div');
-    w.className = 'mkw lvw'; w.dataset.kind = mockMascot; w.dataset.pose = svg.dataset.pose || 'happy'; w.dataset.z0 = z; w.dataset.s = st === 'say' ? 'idle' : st;
-    sizeMock(w);
+    w.className = 'mkw lvw'; w.dataset.kind = 'prem'; w.dataset.pose = svg.dataset.pose || 'happy'; w.dataset.z = h; w.dataset.s = st === 'say' ? 'idle' : st;
+    w.style.cssText = `width:${z}px;height:${h}px;flex:none`;
     svg.replaceWith(w);
     mountLive(w.parentElement);
     if (st === 'say' || st === 'cele') {
@@ -452,8 +314,7 @@ function latidoInMockups(root = document.getElementById('dir-ac')) {
       setTimeout(loop, 700 + Math.random() * 1500);
     }
   });
-  document.querySelectorAll('.mocktog button').forEach(b => b.addEventListener('click', () => setMockMascot(b.dataset.mk)));
-  if (typeof fitPhones === 'function') fitPhones(); /* el Latido ocupa el lugar que la mascota oculta liberaba: volver a medir los teléfonos */
+  if (typeof fitPhones === 'function') fitPhones(); /* Helu ocupa el lugar que la mascota oculta liberaba: volver a medir los teléfonos */
 }
 
 /* ═════ El Latido en los botones de los mockups A + C ═════
@@ -492,7 +353,6 @@ function heartInMockups(root = document.getElementById('dir-ac')) {
     svg.replaceWith(w); mountLive(w.parentElement);
   });
 }
-function rollTo(el, txt) { el.classList.remove('roll'); void el.offsetWidth; el.textContent = txt; el.classList.add('roll'); }
 /* racha optimista (umbral de Doherty): al tocar, el día se marca, el número gira y el corazón late, todo a la vez y
    en menos de 400 ms; el guardado sigue de fondo en el botón. En los hitos (7, 30 días o récord) el corazón hace la
    animación completa. Al revertir, el número gira al revés y el día se desmarca. */

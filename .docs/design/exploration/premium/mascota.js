@@ -368,19 +368,17 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
   root.querySelectorAll('.row').forEach(r => { if (r.querySelector(':scope > .col > [data-mood]')) moodBoxes(r); });
   if (typeof fitPhones === 'function') fitPhones();
 }
-/* gráfico del Bienestar como cubo de Rubik (2026-11-29, pedido del usuario): cada check-in del día es un cuadrado del
-   color de su ánimo y los cuadrados de cada día se acomodan como la cara de un cubo, máximo 3 de ancho, llenando desde
-   abajo a la izquierda hacia arriba; agrupados por ánimo, con el mejor arriba. Si el lunes hubo 2 «Bien» y 3 «Mal», el
-   cubo del lunes tiene 3 naranjas abajo y 2 verdes arriba. Cuadrados de 12 px con juntas de 2 px (3 × 12 + 2 × 2 = 40
-   px, lo que entra en cada día con 4 px entre días). Escala: el alto del gráfico sigue al cubo más alto, con un mínimo
-   de una cara completa de 3 × 3 (40 px), y crece una fila (14 px) cada 3 check-ins. Cada día dice su contenido al
-   lector de pantalla. */
+/* gráfico del Bienestar (2026-11-29, pedido del usuario): barras verticales hechas de cuadrados, uno por check-in, del
+   color de su ánimo, con el aire del cubo de Rubik (cuadrados de 12 px con juntas de 2 px). Cada día es una sola columna
+   que se llena desde abajo, del peor ánimo al mejor, así que el mejor queda arriba: si el lunes hubo 2 «Bien» y 3 «Mal»,
+   su barra tiene 3 cuadrados naranjas abajo y 2 verdes arriba. La altura de la barra es la cantidad de check-ins. Escala:
+   el alto del gráfico sigue a la barra más alta (mínimo 3 cuadrados, 40 px) y crece 14 px por check-in. Cada día dice su
+   contenido al lector de pantalla. */
 const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
 function moodBoxes(row, week = MOOD_WEEK) {
-  const SEAM = 2, W = 3, box = 12;
-  const rows = Math.max(3, ...week.map(([, c]) => Math.ceil(c.length / W)));   /* al menos una cara completa de 3 × 3 */
-  row.style.height = (rows * box + (rows - 1) * SEAM) + 'px';                 /* el gráfico crece con el cubo más alto */
-  row.style.gap = '4px'; if (row.nextElementSibling) row.nextElementSibling.style.gap = '4px';   /* días a 4 px: el cubo de 3 entra en cada columna; las letras siguen alineadas */
+  const SEAM = 2, W = 1, box = 12;   /* W = 1: barra vertical (con W = 3 era la cara de un cubo) */
+  const rows = Math.max(3, ...week.map(([, c]) => Math.ceil(c.length / W)));   /* al menos 3 cuadrados de alto */
+  row.style.height = (rows * box + (rows - 1) * SEAM) + 'px';                 /* el gráfico crece con la barra más alta */
   row.innerHTML = week.map(([day, checks]) => {
     const up = [...checks].sort((a, b) => a - b);   /* del peor al mejor: el cubo se llena desde abajo, así el mejor queda arriba */
     const count = up.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});

@@ -721,4 +721,25 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - Primero se probó que todo se achicara en cuadrados, pero con 20 check-ins las barras quedaban de 5 px de ancho y los demás días se veían como puntos. Por eso el ancho quedó fijo.
 
   Medido: las dos pantallas de Bienestar tienen la tarjeta de 303 px y el teléfono de 996 px. Antes, la de 20 check-ins crecía a 1156 px. Con 20 check-ins la barra mide 117 de 118 px, sin desborde. **Límite:** con 40 check-ins en un día las franjas bajarían a 1,9 px.
-
+- **Todas las pantallas de los mockups v2 en A + C, móviles y web (2026-11-30).** Pedido del usuario: sumar todas las pantallas de la versión anterior con el sistema nuevo, asegurar que cada una lo siga y después dar otra pasada para encontrar errores y desvíos.
+  - **Qué se sumó.** La página carga los módulos `m5` a `m11`, además de los que ya cargaba. Son 108 pantallas móviles nuevas: Mochilas (5), Compartir (7), Dependientes (3), Cuenta (7), Estados vacíos, confirmaciones y errores (24), Estados de carga (8), Estados vacíos en propuesta (20), Selectores de formulario (11) y Acciones al deslizar (18). También Tratamientos (3) en Misiones y el Calendario anterior del módulo 3 (2) al final de la Agenda, como referencia. Además entran las 64 pantallas web, al final de cada módulo, dos por fila en «Auto». En total son 245 móviles y 64 web, y el índice suma los nueve módulos nuevos.
+  - **Primera pasada, restos del v2 corregidos en toda la A + C:**
+    - La barra lateral web usaba Nunito 700/900; ahora Inter 500, con la activa en 600 azul y el grupo «Más» como eyebrow.
+    - Avatares, `<b>` y encabezados de tabla pasan de 700 a 600.
+    - Tamaños: títulos web de 30 a 28 y de 22 a 24 (Display); «1/4» web de 23 a 24; días de 11,5 a 11; «Deshacer» de 14 a 15; etiquetas de 14 a 15; textos de 17 a 16.
+    - La racha web pasa del naranja a tinta.
+    - El punto de avisos sin leer pasa del rojo al azul de acción, porque el rojo es solo para errores.
+    - Los avatares de otras personas pasan a gris; el tuyo usa el azul de acción y el violeta queda para el modo gestión.
+    - Grises slate y azules `#2563EB` del v2 pasan a los del sistema.
+    - Las barras de avance ámbar y los interruptores pasan al verde y al riel del sistema.
+    - La celebración web pierde el degradé ámbar.
+    - Sin cantos de 3 px: tarjeta de opción elegida, menú de cuenta y zona para soltar archivos.
+    - El brillo de carga usa los grises del sistema.
+    - El panel de acceso web usa los azules del sistema, con el logo «Helu» con mayúscula.
+  - **Errores de la página.** Las tarjetas de 900 px («Mapa de acciones») se escalaban desde el centro y se montaban sobre el teléfono de al lado: ahora se escalan desde la esquina y cada marco mide su ancho real. En los esqueletos de carga se veían Helu, el corazón y los días de la racha en verde, y el botón «Hacer check-in de hoy» se animaba solo: ahora el esqueleto es solo forma gris. La barra fija del Calendario ponía «AHORA», «PRÓXIMO» y «ESTA NOCHE» en el color del módulo, que en medicamentos es el mismo ámbar de «atrasado»: ahora van en gris y solo «ATRASADA» conserva el ámbar.
+  - **Segunda pasada (medida en las 309 pantallas).** Sin Nunito, sin pesos mayores a 600, sin tamaños fuera de la escala (salvo el logo y las iniciales de los avatares, que van con su círculo), sin cantos, sin texto recortado ni confeti. Contraste AA en 4984 textos medidos sobre fondo liso. Se corrigieron tres desvíos:
+    - El blanco sobre el botón de éxito daba 3,91:1: el botón pasa a `#067647` (5,69:1). Los días de la racha siguen en `#079455`, que como gráfico pide 3:1.
+    - El texto secundario sobre el tinte azul daba 4,48:1: pasa a `#475467`.
+    - Los encabezados de tabla iban en 700.
+  - **Error de consola.** El resorte del parpadeo de Helu (k 900, c 45) divergía cuando un cuadro duraba 0,05 s, algo que pasa en una página pesada, y el `transform` llegaba con notación científica: 205 errores. `stepS()` integra ahora en subpasos de 1/120 s y, después de recorrer la página entera, no hay errores nuevos.
+  - **Fuera de alcance:** el marco de detección del escáner (cámara) mantiene su borde azul de 3 px.

@@ -77,7 +77,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 /* fila de teléfonos escalados */
 .phones{display:flex;gap:var(--gap,20px);align-items:flex-start;overflow-x:auto;padding:6px 2px 10px}
 .pv{flex:none;position:relative}
-.pv>.phone{position:absolute;left:0;top:0;transform-origin:0 0}
+.pv>.phone,.pv>:first-child{position:absolute;left:0;top:0;transform-origin:0 0} /* también las tarjetas de 900 px (mapas de acciones) */
 .pv .cap{position:absolute;left:0;right:0;top:100%;margin-top:8px;font:600 12px Inter;color:#64748B;text-align:center;white-space:nowrap}
 
 /* ───────── tipografías ───────── */
@@ -267,6 +267,11 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .acmod>p{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin:6px 0 0}
 .phones.grid{flex-wrap:wrap;overflow:visible;row-gap:48px;padding-bottom:34px}
 .phones.grid .pv .cap{white-space:normal;line-height:1.3}
+/* pantallas web (2026-11-30): mismo pie que los teléfonos, dos por fila en «Auto» */
+.webs{display:flex;flex-wrap:wrap;gap:48px 24px;align-items:flex-start;padding:6px 2px 34px}
+.wv{flex:none;position:relative}
+.wv>:first-child{position:absolute;left:0;top:0;transform-origin:0 0}
+.wv .cap{position:absolute;left:0;right:0;top:100%;margin-top:8px;font:600 12px/1.3 Inter;color:#64748B;text-align:center}
 /* A + C celebra sin confeti: Helu hace el ✓ */
 .dir-ac .conf{display:none}
 /* A + C sin la cruz del logo: queda solo la palabra «Helu»; la forma la lleva la mascota */
@@ -456,3 +461,85 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .mood-cube{display:flex;flex-wrap:wrap-reverse;align-content:flex-start} /* barra de cuadrados: un cuadrado de ancho, se llena desde abajo */
 .mood-box{display:block;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);flex:none} /* cuadrado de 12 px (8 al escalar), radio 3 */
 
+
+/* ═══════════ A + C · el resto de los mockups v2 (2026-11-30): pantallas móviles y web de todos los módulos ═══════════
+   Restos del estilo v2 que aparecieron al sumar Mochilas, Compartir, Dependientes, Cuenta, Estados, Carga, Vacíos,
+   Selectores, Deslizar y las pantallas web. Se corrigen para toda la A + C. */
+/* web: el marco hereda la tinta del sistema (antes tomaba #0F172A del cuerpo de la página) */
+.dir-ac .web{color:var(--tx)}
+/* barra lateral web: Inter, sin 700/900; activa en 600 azul, grupo «Más» como eyebrow */
+.dir-ac .nav{font:500 15px/1.3 Inter,system-ui,sans-serif;color:#475467}
+.dir-ac .nav.on{font-weight:600;color:var(--b)}
+.dir-ac .navg{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.07em;color:var(--tx2)}
+.dir-ac .amenu .mi{font:500 15px Inter,system-ui,sans-serif}
+/* sin 700 en ningún lado: avatares y énfasis también en web */
+.dir-ac .avatar{font-weight:600}
+.dir-ac b,.dir-ac strong{font-weight:600}
+/* avatares: el tuyo en el azul de acción; los de otras personas en gris (el violeta queda para el modo gestión) */
+.dir-ac .avatar[style*="background:#2563EB"]{background:var(--b)!important}
+.dir-ac .avatar[style*="background:#059669"],.dir-ac .avatar[style*="background:#EA580C"],.dir-ac .avatar[style*="background:#DB2777"]{background:var(--color-surface-muted)!important;color:#344054!important}
+/* tamaños fuera de la escala */
+.dir-ac .web .h1[style*="font-size:30px"],.dir-ac .h1[style*="font-size:26px"]{font-size:28px!important}
+.dir-ac .web .h2[style*="font-size:22px"]{font-size:24px!important;font-variation-settings:'opsz' 32;letter-spacing:-.02em}
+.dir-ac [style*="font:900 23px Nunito"]{font-size:24px!important;font-variation-settings:'opsz' 32!important}
+.dir-ac [style*="font:800 11.5px Nunito"]{font-size:11px!important}
+.dir-ac .toast .act{font-size:15px}
+.dir-ac .lbl[style*="font-weight:700"]{font-weight:600!important;font-size:15px!important}
+.dir-ac [style*="font:500 17px Inter"]{font-size:16px!important}
+/* la racha en web: número en tinta, no en naranja */
+.dir-ac [style*="color:var(--color-motivation-streak-text)"]{color:var(--tx)!important}
+/* rojo solo para errores: el punto de avisos sin leer va en el azul de acción */
+.dir-ac .dot[style*="--primitive-color-red"]{background:var(--b)!important}
+/* grises slate del v2 → grises del sistema */
+.dir-ac [style*="color:var(--primitive-color-slate-700)"]{color:#344054!important}
+.dir-ac [style*="color:#6B7280"]{color:var(--tx2)!important}
+.dir-ac [style*="background:#CBD5E1"]{background:#D0D5DD!important}
+.dir-ac [style*="border:1.5px solid #CBD5E1"],.dir-ac [style*="border:2px solid #CBD5E1"]{border-color:#D0D5DD!important}
+.dir-ac [style*="background:#F1F5F9"],.dir-ac [style*="background:#F8FAFC"],.dir-ac [style*="background:#E9EEF5"]{background:var(--color-surface-muted)!important}
+.dir-ac [style*="background:#E2E8F0"]{background:var(--line)!important}
+.dir-ac [style*="border-color:#E2E8F0"]{border-color:var(--line)!important}
+.dir-ac [style*="background:var(--primitive-color-slate-500)"]{background:var(--tx2)!important}
+.dir-ac [style*="background:var(--primitive-color-slate-400)"]{background:var(--tx2)!important}
+.dir-ac .banner[style*="background:#0F172A"]{background:#101828!important}
+/* barras de avance: verde y riel del sistema (el ámbar es «atrasado») */
+.dir-ac .bar[style*="--primitive-color-amber-100"],.dir-ac .bar[style*="--primitive-color-blue-100"]{background:var(--line)!important}
+.dir-ac .bar>i[style*="background:var(--color-motivation-level)"]{background:var(--color-success-graphic)!important}
+/* celebración web: fondo del sistema, sin el degradé ámbar */
+.dir-ac .wct[style*="linear-gradient(#FFF4D6"],.dir-ac .wct[style*="linear-gradient(rgb(255, 244, 214)"]{background:var(--bg)!important}
+/* tarjeta de opción elegida: aro de 1 px en lugar del canto de 3 px */
+.dir-ac [style*="box-shadow:0 3px 0 var(--b5)"]{box-shadow:0 0 0 1px var(--b5)!important}
+/* brillo de carga en los grises del sistema */
+.dir-ac [style*="linear-gradient(90deg,#E9EEF5"]{background:linear-gradient(90deg,#E4E7EC,#F2F4F7,#E4E7EC)!important;background-size:200% 100%!important}
+/* segunda tanda (misma fecha): grises y azules del v2 escritos con variables o en hex */
+.dir-ac [style*="background:var(--primitive-color-slate-300)"]{background:#D0D5DD!important}
+.dir-ac [style*="solid var(--primitive-color-slate-300)"]{border-color:#D0D5DD!important}
+.dir-ac .tog{background:#D0D5DD}
+.dir-ac .tog.on{background:var(--color-success-graphic)}
+.dir-ac [style*="color:var(--primitive-color-slate-600)"]{color:#475467!important}
+.dir-ac [style*="color:#334155"]{color:#344054!important}
+.dir-ac [style*="color:#0F172A"]{color:var(--tx)!important}
+.dir-ac [style*="background:#2563EB"]{background:var(--b)!important}
+.dir-ac [style*="solid #E2E8F0"]{border-color:var(--line)!important}
+/* sin cantos de 3 px: el menú de cuenta web y la zona para soltar archivos */
+.dir-ac .amenu{border-bottom-width:1px}
+.dir-ac [style*="border:3px dashed"]{border-width:1.5px!important}
+/* esqueletos de carga: solo forma gris. Sin Helu ni corazón, y los días de la racha sin verde ni aro (las reglas de color
+   de la A + C le ganaban al «.skel .skt *» del kit) */
+.dir-ac .skel .mkw,.dir-ac .skel .lvw{visibility:hidden}
+.dir-ac .skel .skt *{background:none!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important}
+.dir-ac .skel .wk-done::after{display:none}
+/* barra fija del Calendario: el eyebrow («AHORA», «PRÓXIMO», «ESTA NOCHE», «HOY · EN 1 HORA») iba en el color del módulo;
+   el de medicamentos es el mismo ámbar de «atrasado». Va en gris; solo «ATRASADA» conserva el ámbar (estado) */
+.dir-ac .ey[style*="color:var(--color-feature-"]{color:var(--tx2)!important}
+/* logo blanco (panel de acceso web): también «Helu» con mayúscula */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span{text-transform:capitalize}
+/* panel de marca del acceso web: los azules del sistema (acción → hondo de la mascota), no los del v2 */
+.dir-ac [style*="linear-gradient(135deg,var(--primitive-color-blue-600)"],.dir-ac [style*="linear-gradient(135deg,#2563EB"]{background:linear-gradient(135deg,#1D4ED8,#18378C)!important}
+/* ───── segunda pasada (2026-11-30) ───── */
+/* texto blanco sobre el botón de éxito: #079455 da 3,91:1 (pide 4,5); el botón pasa a #067647. Los días de la racha
+   siguen en #079455 (son gráfico con ✓, piden 3:1) */
+.dir-ac{--button-success-bg:#067647;--button-success-edge:#067647}
+/* texto secundario sobre el tinte azul (#EEF3FF): #667085 daba 4,48:1; pasa a #475467 */
+.dir-ac [style*="background:var(--b50)"] :is(.s,.sub,.ey),.dir-ac [style*="background:var(--color-brand-tint)"] :is(.s,.sub,.ey){color:#475467}
+/* encabezados de tabla (mapas de acciones): 600, no 700 */
+.dir-ac th{font-weight:600}

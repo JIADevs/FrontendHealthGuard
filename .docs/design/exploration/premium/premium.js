@@ -11,20 +11,31 @@ const pick = (modId, name) => {
   if (!s) throw new Error('No existe la pantalla ' + modId + ' › ' + name);
   return s.h;
 };
-/* módulos Acceso, Inicio y Documentos completos en la A + C (2026-11-29): todas sus pantallas móviles, agrupadas por flujo */
+const pickW = (modId, name) => {
+  const m = MODS.find(x => x.id === modId);
+  const s = m && m.web.find(x => x.n === name);
+  if (!s) throw new Error('No existe la pantalla web ' + modId + ' › ' + name);
+  return s.h;
+};
+/* todas las pantallas web de un módulo, en el orden de los mockups v2 (2026-11-30) */
+const webOf = modId => { const m = MODS.find(x => x.id === modId); return m ? m.web.map(x => x.n) : []; };
+/* módulos Acceso, Inicio y Documentos completos en la A + C (2026-11-29): todas sus pantallas, agrupadas por flujo; las web desde el 2026-11-30 */
 const AC_ACCESO = [
   ['Iniciar sesión y registrarse', 'acceso', ['Inicio de sesión', 'Registro', 'Error de inicio de sesión', 'Bienvenida (después del registro)']],
   ['Recuperar la contraseña', 'acceso', ['Recuperar contraseña', 'Revisa tu correo', 'Nueva contraseña']],
+  ['Web', 'acceso', webOf('acceso'), 'web'],
 ];
 const AC_INICIO = [
   ['El panel del día', 'inicio', ['Inicio', 'Inicio · primer uso', 'Inicio · todo al día']],
   ['Check-in y racha', 'inicio', ['Check-in de hoy', 'Racha sumada']],
   ['Tirar para actualizar', 'inicio', ['Inicio · actualizar · tirando', 'Inicio · actualizar · actualizando', 'Inicio · actualizar · listo', 'Inicio · actualizar · error']],
+  ['Web', 'inicio', webOf('inicio'), 'web'],
 ];
 const AC_DOCS = [
   ['Lista, detalle y filtros', 'docs', ['Documentos', 'Detalle de documento', 'Editar documento', 'Filtros']],
   ['Agregar un documento', 'docs', ['Agregar documento', 'Subir documento', 'Subir documento · subiendo', 'Resultado de examen virtual']],
   ['Escáner', 'docs', ['Escáner', 'Escáner · revisar páginas', 'Escáner · sin permiso de cámara']],
+  ['Web', 'docs', webOf('docs'), 'web'],
 ];
 
 /* caso de prueba (2026-11-29, pedido del usuario): la misma pantalla Bienestar con 20 check-ins en un día, para ver cómo
@@ -33,7 +44,7 @@ const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
 { const m = MODS.find(x => x.id === 'agenda'), b = m && m.mob.find(x => x.n === 'Bienestar'); if (b && !m.mob.some(x => x.n === CAP_MOOD20)) m.mob.push({ n: CAP_MOOD20, h: b.h, nt: '' }); }
 
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
-   Todas las pantallas móviles de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos queda fuera. */
+   Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
   ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso', 'Misiones sugeridas']],
   ['Misión de examen: detalle, pasos y cierre', 'misiones', ['Detalle de misión', 'Paso 1 · Autorizar y programar', 'Paso 2 · Prepararte', 'Paso 3 · Realizar el examen', 'Paso 4 · Obtener resultados', 'Paso que no aplica', 'Paso ya completado', 'Paso desbloqueado', 'Celebración', 'Seguimiento posterior', 'Nueva misión · después', 'Misión completada · detalle']],
@@ -45,6 +56,54 @@ const AC_MISSIONS = [
   ['Crear una misión', 'misiones', ['Nueva misión · MVP', 'Crear misión desde una sugerencia', 'Sugerencia descartada · deshacer']],
   ['Misiones desde documentos y citas (4c)', 'sugerencias', ['D1 · Subir documento · orden', 'D2 · Orden guardada · elegir el tipo', 'D2b · Orden sin subtipo · elegir', 'D3 · Crear misión desde el documento', 'D4 · Autorización guardada', 'D5 · Ya hay una misión parecida', 'D5b · Varias misiones parecidas', 'D6 · Misión creada', 'D7 · Ahora no → Sugeridas', 'C1 · Cita guardada · misión creada', 'C2 · Detalle de cita · con su misión', 'C3 · Cita que ya pasó', 'C4 · Cita antigua sin misión', 'C5 · Cancelar una cita con misión', 'C6 · Modo gestión']],
   ['Modo gestión', 'misiones', ['Modo gestión · misión de Juan', 'Celebración · gestor', 'Inicio · misión completada por el gestor']],
+  ['Tratamientos', 'misiones', ['Tratamientos', 'Nuevo tratamiento', 'Detalle de tratamiento']],
+  ['Web', 'misiones', webOf('misiones'), 'web'],
+];
+/* ───────── el resto de los mockups v2 en la A + C (2026-11-30): todas sus pantallas, móviles y web ───────── */
+const AC_MOCHILAS = [
+  ['Mochilas', 'mochilas', ['Mochilas', 'Detalle de mochila', 'Nueva mochila', 'Agregar documentos', 'Editar mochila']],
+  ['Web', 'mochilas', webOf('mochilas'), 'web'],
+];
+const AC_COMPARTIR = [
+  ['Crear un enlace', 'compartir', ['Elegir documentos', 'Configurar enlace', 'Enlace listo · QR']],
+  ['Compartidos y vista pública', 'compartir', ['Compartidos', 'Detalle compartido', 'Vista pública (móvil)', 'Vista pública · enlace vencido']],
+  ['Web', 'compartir', webOf('compartir'), 'web'],
+];
+const AC_DEPENDIENTES = [
+  ['Dependientes', 'dependientes', ['Dependientes', 'Invitar', 'Modo gestión (Inicio de Juan)']],
+  ['Web', 'dependientes', webOf('dependientes'), 'web'],
+];
+const AC_CUENTA = [
+  ['Cuenta', 'cuenta', ['Más', 'Perfil', 'Mi plan', 'Configuración', 'Ayuda y contacto']],
+  ['Notificaciones', 'cuenta', ['Notificaciones', 'Notificaciones · vacío']],
+  ['Web', 'cuenta', webOf('cuenta'), 'web'],
+];
+const AC_ESTADOS = [
+  ['Vacíos', 'estados', ['Citas · vacío', 'Medicamentos · vacío', 'Bienestar · vacío', 'Documentos · vacío', 'Búsqueda sin resultados', 'Mochilas · vacío', 'Compartidos · vacío', 'Tratamientos · vacío', 'Dependientes · vacío']],
+  ['Confirmaciones y deshacer', 'estados', ['¿Cancelar la cita?', 'Documento eliminado · deshacer', '¿Revocar acceso?', '¿Revocar delegación?', '¿Finalizar ciclo?', '¿Cerrar sesión?', '¿Eliminar tu cuenta?']],
+  ['Formularios', 'estados', ['Formulario con errores', '¿Descartar los cambios?', 'Borrador recuperado', 'No se pudo guardar']],
+  ['Carga, conexión y errores', 'estados', ['Cargando', 'Sin conexión', 'Error al cargar', 'Cita no encontrada']],
+  ['Web', 'estados', webOf('estados'), 'web'],
+];
+const AC_CARGA = [
+  ['Esqueletos', 'carga', ['Inicio · cargando', 'Agenda · Calendario · cargando', 'Detalle de cita · cargando', 'Documentos · cargando', 'Detalle de documento · cargando', 'Mochilas · cargando', 'Detalle de mochila · cargando', 'Detalle de misión · cargando']],
+  ['Web', 'carga', webOf('carga'), 'web'],
+];
+const AC_VACIOS = [
+  ['Inicio, Agenda y Misiones', 'vacios', ['Inicio · primer uso', 'Inicio · todo al día', 'Calendario · día sin eventos', 'Citas · vacío', 'Medicamentos · vacío', 'Medicamentos · todo tomado hoy', 'Misiones · todas completadas', 'Tratamiento · recién creado']],
+  ['Documentos y búsqueda', 'vacios', ['Documentos · vacío', 'Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · buscando', 'Búsqueda · sin resultados por el filtro']],
+  ['Mochilas, compartidos, gestión y avisos', 'vacios', ['Mochilas · vacío', 'Mochila · sin documentos', 'Agregar documentos · sin documentos', 'Compartidos · vacío', 'Modo gestión · Juan sin documentos', 'Notificaciones · al día']],
+  ['Web', 'vacios', webOf('vacios'), 'web'],
+];
+const AC_SELECTORES = [
+  ['Tipo de documento', 'selectores', ['1A · Tipo · hoja con lista (hoy)', '1B · Tipo · hoja con íconos y ayuda · elegida', '1C · Tipo · chips en el formulario']],
+  ['Subtipo', 'selectores', ['2A · Subtipo · chips (hoy)', '2B · Subtipo · tarjetas de opción', '2C · Subtipo · chips con ícono · elegida']],
+  ['Especialidad y profesional', 'selectores', ['3A · Especialidad · hoja con lista (hoy)', '3B · Especialidad · recientes arriba', '3B2 · Especialidad · recientes con contexto', '3B3 · Especialidad · repetir con tu profesional · elegida', '3C · Profesional · selector con creación · elegida']],
+];
+const AC_DESLIZAR = [
+  ['Listas: cita, medicamento, documento y mochila', 'deslizar', ['Mapa de acciones', 'Propuesta · cita, deslizar a la izquierda', 'Propuesta · medicamento, deslizar a la derecha', 'Propuesta · documento y mochila', '«Más» · Cita', '«Más» · Medicamento', '«Más» · Documento', '«Más» · Mochila']],
+  ['Descubrir el gesto', 'deslizar', ['D1 · Asomo la primera vez', 'D2 · Mantener presionado']],
+  ['Calendario y compartidos', 'deslizar', ['Mapa · Calendario y Compartidos', 'Calendario · toma a la derecha', 'Calendario · tarea a la izquierda', 'Calendario · toma a la izquierda', '«Más» · Toma', '«Más» · Tarea', 'Compartidos · enlace activo', '«Más» · Enlace compartido']],
 ];
 /* ───────── módulo Agenda completo en la A + C (2026-11-29) ─────────
    La pestaña Calendario es la propuesta 15 (agendaux, «lo importante primero»), que reemplaza al Calendario del módulo 3;
@@ -57,22 +116,36 @@ const AC_AGENDA = [
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
   ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
   ['Bienestar y tareas', 'agenda', ['Bienestar', CAP_MOOD20, 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
+  ['Calendario anterior (módulo 3, reemplazado por la propuesta 15)', 'agenda', ['Calendario', 'Calendario · ir a una fecha']],
+  ['Web', 'agenda', webOf('agenda'), 'web'],
 ];
 function acModule(id, title, lead, groups) {
+  groups = groups.filter(g => g[2].length);
   const n = groups.reduce((a, g) => a + g[2].length, 0), many = groups.length > 1;
   return `<section class="acmod" id="${id}" data-sub="${title}">
     <h4>${title} <span>${n} ${n === 1 ? 'pantalla' : 'pantallas'}</span></h4>
     <p>${lead}</p>
-    ${groups.map(([t, m, names], i) => `${many ? `<div class="rowlbl" id="${id}-${i + 1}" data-sub3="${t}">${t} · ${names.length}</div>` : ''}<div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`).join('')}
+    ${groups.map(([t, m, names, kind], i) => `${many ? `<div class="rowlbl" id="${id}-${i + 1}" data-sub3="${t}">${t} · ${names.length}</div>` : ''}${kind === 'web'
+      ? `<div class="webs">${names.map(nm => `<div class="wv" data-mod="${m}">${pickW(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`
+      : `<div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}">${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`}`).join('')}
   </section>`;
 }
 /* pantallas por módulo, en el orden de la barra de pestañas y del flujo: Acceso → Inicio → Agenda → Misiones → Documentos */
 const acModules = () =>
-  acModule('scr-acceso', 'Acceso', 'Todas las pantallas móviles de Acceso: iniciar sesión, registrarse, el error, la bienvenida y la recuperación de la contraseña. El logo «Helu» va en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
-  acModule('scr-inicio', 'Inicio', 'Todas las pantallas móviles de Inicio: el panel del día, el primer uso, el check-in y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
-  acModule('ac-agenda', 'Agenda', 'Todas las pantallas móviles de la Agenda. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
-  acModule('ac-misiones', 'Misiones', 'Todas las pantallas móviles de misiones de los mockups v2 (módulos 4, 4b y 4c). Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
-  acModule('scr-docs', 'Documentos', 'Todas las pantallas móviles de Documentos: la lista, el detalle, editar, los filtros, agregar y subir un documento y el escáner. Sin permiso de cámara, Helu piensa y explica qué hacer.', AC_DOCS);
+  acModule('scr-acceso', 'Acceso', 'Todas las pantallas de Acceso, móviles y web: iniciar sesión, registrarse, el error, la bienvenida y la recuperación de la contraseña. El logo «Helu» va en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
+  acModule('scr-inicio', 'Inicio', 'Todas las pantallas de Inicio, móviles y web: el panel del día, el primer uso, el check-in y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
+  acModule('ac-agenda', 'Agenda', 'Todas las pantallas de la Agenda, móviles y web. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Al final, el Calendario anterior del módulo 3, como referencia. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
+  acModule('ac-misiones', 'Misiones', 'Todas las pantallas de misiones y tratamientos de los mockups v2 (módulos 4, 4b y 4c), móviles y web. Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
+  acModule('scr-docs', 'Documentos', 'Todas las pantallas de Documentos, móviles y web: la lista, el detalle, editar, los filtros, agregar y subir un documento y el escáner. Sin permiso de cámara, Helu piensa y explica qué hacer.', AC_DOCS) +
+  acModule('scr-mochilas', 'Mochilas', 'Grupos de documentos que la persona arma para llevar o compartir: la lista, el detalle, crear, agregar documentos y editar.', AC_MOCHILAS) +
+  acModule('scr-compartir', 'Compartir', 'Crear un enlace con documentos elegidos, configurarlo, el QR, los compartidos y la vista pública que abre quien recibe el enlace.', AC_COMPARTIR) +
+  acModule('scr-dependientes', 'Dependientes', 'Cuidado delegado: las personas que gestionas, invitar y el modo gestión.', AC_DEPENDIENTES) +
+  acModule('scr-cuenta', 'Cuenta', 'El menú «Más», el perfil, el plan, la configuración, la ayuda y las notificaciones.', AC_CUENTA) +
+  acModule('scr-estados', 'Estados vacíos, confirmaciones y errores', 'Los estados transversales del módulo 10: vacíos, confirmaciones de borrado y revocación, deshacer, formularios con errores y borradores, carga, sin conexión y errores.', AC_ESTADOS) +
+  acModule('scr-carga', 'Estados de carga', 'Esqueletos del módulo 11: cada uno se genera de la misma pantalla real, con la forma del contenido.', AC_CARGA) +
+  acModule('scr-vacios', 'Estados vacíos (propuesta)', 'La propuesta del módulo 12 para los vacíos: Helu explica qué falta y cuál es el siguiente paso.', AC_VACIOS) +
+  acModule('scr-selectores', 'Selectores de formulario (propuesta)', 'Alternativas del módulo 13 para elegir tipo, subtipo, especialidad y profesional. «A» es como está hoy; las marcadas «elegida» son las decididas.', AC_SELECTORES) +
+  acModule('scr-deslizar', 'Acciones al deslizar (propuesta)', 'Alternativas del módulo 14 para las acciones al deslizar en listas, el Calendario y los compartidos.', AC_DESLIZAR);
 
 /* ───────── render · pantallas A + C ───────── */
 function acBlock() {
@@ -107,7 +180,8 @@ const DS_COLORS = [
     ['linear-gradient(#6C93E6,#2A55C4,#18378C)', 'nuevo · helu-volume', 'Volumen de Helu y del corazón de la racha (#6C93E6 → #2A55C4 → #18378C)'],
   ]],
   ['Estado', 'El color dice qué pasó, nunca de qué módulo es, y siempre va con un ícono o un texto. Rojo solo para error y eliminar (y la escala de ánimo, abajo).', [
-    ['#079455', 'color-success-solid', 'Botón de éxito («Tomar») y días hechos de la racha, con texto o ✓ blanco', '#FFFFFF', 4.5],
+    ['#079455', 'color-success-solid', 'Días hechos de la racha y otros gráficos de éxito, con ✓ blanco (gráfico: pide 3:1)', '#FFFFFF', 3],
+    ['#067647', 'button-success-bg', 'Botón de éxito («Tomar», «Sí, me lo hice») con texto blanco: el #079455 daba 3,91:1 (2026-11-30)', '#FFFFFF', 4.5],
     ['#067647', 'color-success-fg', 'Texto de estado («✓ Tomado», «Hecho») sobre #ECFDF3', '#ECFDF3', 4.5],
     ['#ECFDF3', 'color-success-bg', 'Fondo de chip y tile de éxito'],
     ['#17B26A', 'color-success-graphic', 'Anillo de la misión, barra de progreso e interruptor encendido', '#FFFFFF', 3],
@@ -236,8 +310,20 @@ function fitPhones() {
     row.querySelectorAll('.pv').forEach(pv => {
       const ph = pv.firstElementChild;
       ph.style.transform = `scale(${z})`;
-      pv.style.width = Math.round(390 * z) + 'px';
+      pv.style.width = Math.round((ph.offsetWidth || 390) * z) + 'px'; /* el ancho real: «Teléfono chico» mide 375 y los mapas de acciones son tarjetas de 900 */
       pv.style.height = Math.round(ph.offsetHeight * z) + 'px';
+    });
+  });
+  /* pantallas web: dos por fila en «Auto» (medido sobre 1440 px); con un zoom elegido, nunca más anchas que la fila */
+  document.querySelectorAll('.webs').forEach(row => {
+    const gap = 24, W = row.clientWidth - 4;
+    const auto = Math.max(0.25, (W - gap) / (2 * 1440));
+    row.querySelectorAll('.wv').forEach(wv => {
+      const el = wv.firstElementChild, w = el.offsetWidth || 1440;
+      const z = userZoom ? Math.min(userZoom, W / w) : auto;
+      el.style.transform = `scale(${z})`;
+      wv.style.width = Math.round(w * z) + 'px';
+      wv.style.height = Math.round(el.offsetHeight * z) + 'px';
     });
   });
 }

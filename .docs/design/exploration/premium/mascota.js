@@ -31,7 +31,9 @@ function playCtx(art) {
 /* ───── motor ───── */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spr = (x = 0) => ({ x, v: 0, t: x });
-const stepS = (p, dt, k = 180, c = 17) => { if (RM) { p.x = p.t; p.v = 0; return; } const a = -k * (p.x - p.t) - c * p.v; p.v += a * dt; p.x += p.v * dt; };
+/* resorte con subpasos de 1/120 s: con un cuadro largo (dt de hasta 0,05 s en una página pesada) el resorte rígido del
+   parpadeo (k 900, c 45) divergía y el transform llegaba con números en notación científica (2026-11-30) */
+const stepS = (p, dt, k = 180, c = 17) => { if (RM) { p.x = p.t; p.v = 0; return; } const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { const a = -k * (p.x - p.t) - c * p.v; p.v += a * h; p.x += p.v * h; } };
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const f2 = v => v.toFixed(2);
 const LIVE = [];
@@ -407,7 +409,7 @@ function latidoButtons(root = document.getElementById('dir-ac')) {
   if (!root || typeof lbtn !== 'function') return;
   root.querySelectorAll('.phone .btn').forEach(b => {
     const label = b.textContent.trim(), tgt = LB_TARGETS[label];
-    if (!tgt || b.classList.contains('lb')) return;
+    if (!tgt || b.classList.contains('lb') || b.closest('.skel')) return; /* un esqueleto de carga no tiene botones vivos */
     const icon = b.querySelector('svg') ? b.querySelector('svg').outerHTML : '';
     const tmp = document.createElement('div');
     tmp.innerHTML = lbtn(label, '', icon, tgt[0], tgt[1]);

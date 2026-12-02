@@ -58,6 +58,18 @@ const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
   }
 }
 
+/* L16 con la idea de L6 (2026-12-01, pedido del usuario): una cita que es parte de una misión dice arriba «MISIÓN · PASO 3 DE 4»
+   (azul, como la barra de L6 y L7), el nombre en el medio y abajo el cuándo y el tipo, como las demás filas. Antes la misión iba
+   en la línea de abajo como texto azul en negrita («7:30 a. m. · Misión resonancia»). */
+{
+  const m = MODS.find(x => x.id === 'agendaux'), sc = m && m.mob.find(x => x.n === 'L16 · Otros días · cita de una misión en la lista');
+  if (sc) {
+    const h0 = sc.h;
+    sc.h = sc.h.replace('<div class="grow"><div class="ell" style="font:600 16px/1.3 Inter;">Resonancia de rodilla</div><div class="ell" style="font:400 14px/1.4 Inter;color:var(--color-text-secondary)">7:30 a. m. · <span style="color:var(--color-brand-text);font-weight:700">Misión resonancia</span></div></div>',
+      '<div class="grow"><div class="ey" style="color:var(--color-brand-solid)">Misión · paso 3 de 4</div><div class="ell" style="font:600 16px/1.3 Inter;margin-top:2px">Resonancia de rodilla</div><div class="ell" style="font:400 14px/1.4 Inter;color:var(--color-text-secondary)">7:30 a. m. · Cita · Clínica Central</div></div>');
+    if (sc.h === h0) console.warn('L16: la fila de la cita no cambió');
+  }
+}
 /* «Hecho hoy» cerrado (2026-12-01, pedido del usuario): con 1 cosa, el nombre y la hora («Losartán 50 mg · 7:00 a. m.»);
    con 2 o más, la cuenta por tipo en las palabras de la Agenda, en este orden: tomas · citas · tareas · pasos · Check-in
    («2 tomas», «1 toma · 1 cita», «2 tomas · Check-in»). Los nombres y las horas se ven al abrirlo (L12). Así el resumen

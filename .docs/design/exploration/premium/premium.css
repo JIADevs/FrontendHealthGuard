@@ -877,3 +877,26 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .tab.center .tw>*{transition:opacity 150ms linear}
 .stage .tab.center .tw.twout>*{opacity:0;transition-duration:100ms}
 @media (prefers-reduced-motion:reduce){.stage .tch{display:none}}
+
+/* ─── gestos (2026-12-02) ─── */
+.stage .gfg{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(16,24,40,.18);border:2px solid rgba(255,255,255,.85);opacity:0;z-index:12;pointer-events:none;transition:opacity 150ms linear}
+.stage .gfg.on{opacity:1}
+.stage .gsh{will-change:transform}
+.stage .gsh::after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:inherit}
+.stage .swr{position:relative}
+.stage .swc{position:relative;z-index:1;will-change:transform}
+.stage .swa{position:absolute;top:0;bottom:0;width:0;display:flex;overflow:hidden}
+.stage .swa.R{right:0;border-radius:0 18px 18px 0;padding-left:20px;background:var(--primitive-color-slate-500,#64748B)}
+.stage .swa.L{left:0;border-radius:18px 0 0 18px;padding-right:20px;background:var(--button-success-bg,var(--color-brand-solid))}
+.stage .swa.R.apply,.stage .swa.R.peek{background:var(--color-brand-solid);transition:background-color 150ms var(--motion-ease-out)}
+.stage .swp{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 12.5px Inter,sans-serif;color:#fff;transition:flex-grow 150ms var(--motion-ease-out)}
+.stage .swp.swmore{background:var(--primitive-color-slate-500,#64748B)}
+.stage .swp.swmain{background:var(--color-brand-solid)}
+.stage .swp.swok{background:var(--button-success-bg,var(--color-brand-solid))}
+.stage .swa.apply .swp.swmore,.stage .swa.peek .swp.swmore{flex-grow:0}
+.stage .swp>svg,.stage .swp>span:first-child{transition:transform 150ms var(--motion-ease-out)}
+.stage .swa.apply .swp.swmain>svg,.stage .swa.apply .swp.swmain>span:first-child{transform:scale(1.15)}
+.stage .swa.peek .swp.swmain>*{opacity:0}
+.stage .ghint{opacity:0;transform:translateY(4px);transition:opacity 250ms var(--motion-ease-out),transform 250ms var(--motion-ease-out)}
+.stage .ghint.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.stage .swp,.stage .swp>*{transition:none}}

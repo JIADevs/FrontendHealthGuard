@@ -343,6 +343,9 @@ const DS_MOTION = [
   ['Pestañas internas (segmentado)', 'El indicador se desliza; el contenido hace un fundido cruzado y sube 4 px. Nada se desliza de lado ni hay dos listas encimadas', '250 ms · sale en 100 ms', '¿Dónde estoy?'],
   ['Modal web', 'Fondo a 50 % con fundido; el modal crece de 0,96 a 1 con fundido. Esc, ×, «Cancelar» o clic afuera lo cierran y el foco vuelve al botón que lo abrió', '250 ms · cierra en 150 ms', '¿Dónde estoy?'],
   ['Entrar o salir del modo gestión', 'Fundido cruzado del contenido; el botón de Inicio pasa a las iniciales con el borde de color del dependiente, que queda fijo mientras dure. Sin banner', '100 + 250 ms', '¿De quién es esto?'],
+  ['Arrastrar una hoja', 'Sigue al dedo después de 8 px y el fondo se aclara. Al soltar, más del 30 % de su alto o más de 800 px/s la cierran; si no, vuelve con el resorte de la hoja. Hacia arriba se resiste: un cuarto del dedo, hasta 16 px', '380 ms al volver · 220 ms al cerrar', '¿Lo muevo yo?'],
+  ['Deslizar una tarjeta', 'Sigue al dedo 1:1 con los paneles debajo. Pasada la mitad de los paneles queda abierta; pasado el 60 % del ancho la acción del extremo se estira (sin rebote) y se aplica cuando la tarjeta volvió. La velocidad solo abre. El lado sin acción se resiste hasta 24 px', '250 ms abrir · 180 ms cerrar · 150 ms estirar', '¿Qué pasa si suelto?'],
+  ['Descubrir el deslizamiento', 'La primera vez, la primera tarjeta asoma 44 px con el color de la acción y vuelve; Helu explica el gesto. Una sola vez', '350 ms', '¿Qué puedo hacer aquí?'],
   ['Lista al cargar', 'Por grupos: cada grupo entra entero', '280 ms · +90 ms por grupo', '¿Qué cambió?'],
   ['Cambiar de pestaña', 'Fundido puro, nada se desplaza', '150 ms', '¿Dónde estoy?'],
   ['Botón que espera al servidor', 'Se hunde; el Latido late y se dobla en ✓. El ancho no cambia', 'según el servidor', '¿Funcionó?'],
@@ -620,6 +623,26 @@ const mgHome = (juan) => `${mtop()}<div class="row" style="align-items:flex-end;
   : card(`<div class="row"><div class="h3 grow">Medicamentos de hoy</div>${chip('1 de 3', 'gray')}</div>${row('gr', 'check', 'Losartán 50 mg', '7:00 a. m. · tomado', chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)))}${row('am', 'pill', 'Metformina 850 mg', '1:00 p. m.', btn('Tomar', 'ok sm'))}`) + card(row('pk', 'calendar', 'Control de odontología', 'Jue 5 nov · 10:00 a. m. · Dra. Ruiz', ''))}`;
 /* fundido cruzado de un bloque: sale en 100 ms, cambia y entra en 250 ms subiendo 4 px */
 const fadeBlock = (el, html, at, after) => { el.classList.add('fbo'); at(100, () => { el.innerHTML = html; if (after) after(); el.classList.remove('fbo'); el.classList.add('fbi'); void el.offsetWidth; el.classList.remove('fbi'); }); };
+/* ─── gestos: motor por cuadros. El dedo recorre una ruta y cada cuadro aplica las reglas de movimiento-interacciones.md §4 y §4b.
+   st._g cambia en cada reproducción y corta los cuadros de la anterior. ─── */
+const EZ = { out: u => 1 - Math.pow(1 - u, 3), in: u => u * u * u, io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, lin: u => u };
+function tween(st, a, b, ms, ez, fn, done) { const g = st._g, t0 = performance.now(), d = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms;
+  const tick = now => { if (st._g !== g) return; const u = Math.min(1, (now - t0) / d); fn(a + (b - a) * ez(u)); if (u < 1) requestAnimationFrame(tick); else if (done) done(); };
+  requestAnimationFrame(tick); }
+/* ruta [[ms, valor, curva?], …]: cada tramo con su curva (suave por defecto; «lin» deja velocidad al soltar). frame(valor, px/ms); done(valor, px/ms) al soltar */
+function finger(st, path, frame, done) { const g = st._g, t0 = performance.now(), end = path[path.length - 1][0]; let hist = [];
+  const val = t => { for (let i = 1; i < path.length; i++) { const [ta, xa] = path[i - 1], [tb, xb, e] = path[i]; if (t <= tb) return xa + (xb - xa) * EZ[e || 'io'](tb > ta ? (t - ta) / (tb - ta) : 1); } return path[path.length - 1][1]; };
+  const tick = now => { if (st._g !== g) return; const t = Math.min(end, now - t0), x = val(t); hist.push([t, x]); hist = hist.filter(h => t - h[0] <= 60);
+    const v = hist.length > 1 ? (x - hist[0][1]) / Math.max(1, t - hist[0][0]) : 0; frame(x, v); if (t < end) requestAnimationFrame(tick); else if (done) done(x, v); };
+  requestAnimationFrame(tick); }
+/* posición de un elemento dentro del teléfono reducido, en px del teléfono (390) */
+const inPhone = (st, el) => { const k = st.clientWidth / 390, r = el.getBoundingClientRect(), p = st.querySelector('.phone').getBoundingClientRect(); return { x: (r.left - p.left) / k, y: (r.top - p.top) / k, w: r.width / k, h: r.height / k }; };
+const gOpt = (n, t, s = '') => row('gray', n, t, s, ic('chevR', 18, 'var(--color-text-muted)'));
+const gDel = (n, t, s) => `<div class="row">${tile('red', n)}<div class="grow"><div class="t" style="color:var(--color-danger-fg)">${t}</div><div class="s">${s}</div></div></div>`;
+const swP = (cls, n, t) => `<div class="swp ${cls}">${n === 'more' ? `<span style="display:inline-grid;transform:rotate(90deg)">${ic('more', 22, '#fff', 2.4)}</span>` : ic(n, 22, '#fff', 2.4)}<span>${t}</span></div>`;
+const swRow = (cardHtml, side, panels) => `<div class="swr">${panels ? `<div class="swa ${side}">${panels}</div>` : ''}<div class="swc">${cardHtml}</div></div>`;
+const gCita = ([t, d]) => card(row('pk', 'calendar', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight');
+const G_CITAS = [['Control de odontología', 'Jue 5 nov · 10:00 a. m. · Dra. Ruiz'], ['Resonancia magnética de rodilla', 'Vie 6 nov · 7:30 a. m. · Clínica Central'], ['Medicina interna', 'Lun 9 nov · 3:30 p. m. · Virtual']];
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -997,6 +1020,65 @@ const DEMOS = [
         tw.style.borderColor = juan ? '#7C3AED' : 'transparent'; tw.style.boxShadow = juan ? '0 4px 8px color-mix(in srgb,#7C3AED 40%,transparent)' : ''; tw.classList.remove('twout'); });
     },
   },
+  /* ─── gestos (2026-12-02, pedido del usuario: manipulación directa y física de soltar, brochbuilds.com/ux).
+     Siguen movimiento-interacciones.md §4 (arrastrar la hoja) y §4b (acciones al deslizar) sobre «Agenda › Medicamentos»,
+     «Más · Medicamento», «Cita · deslizar a la izquierda», «Medicamento · deslizar a la derecha» y «D1 · Asomo la primera vez».
+     En A + C sin rebote: el ícono que en la v2 rebotaba crece con la curva de salida. ─── */
+  {
+    id: 'sdrag', title: 'Arrastrar la hoja', q: '¿Lo muevo yo?', tall: true,
+    vars: { close: ['Bajar y soltar', 'más del 30 % · cierra 220 ms'], back: ['Soltar antes', 'vuelve sin pasarse · 380 ms'], flick: ['Deslizar rápido', 'más de 800 px/s · cierra'], up: ['Tirar hacia arriba', 'se resiste · hasta 16 px'] },
+    note: {
+      close: 'La hoja «Más» sigue al dedo (después de 8 px, para no confundir un toque con un arrastre) y el fondo se aclara a medida que baja. Al soltar pasado el 30 % de su alto se cierra en 220 ms con la curva de entrada: la distancia ya dice qué quería la persona.',
+      back: 'Si se suelta antes del 30 % y sin velocidad, la hoja vuelve a su lugar en 380 ms con su resorte amortiguado: frena al llegar y no se pasa de largo. Nada cambió.',
+      flick: 'Un deslizamiento corto pero rápido (más de 800 px/s al soltar) también la cierra: la intención cuenta más que la distancia. Se cierra igual que siempre, en 220 ms.',
+      up: 'Hacia arriba la hoja ya está en su alto: se resiste, avanza un cuarto de lo que se mueve el dedo, hasta 16 px, y vuelve en 200 ms. Dice «hasta aquí» sin rebote ni sacudida.',
+    },
+    stage: () => miniPhone(`${agTop()}${agSeg(2)}${agMeds()}`, { tab: 'agenda', over: `<div class="overlay gsov"></div><div class="sheet gsh"><div class="grab"></div>${sheetHead('am', 'pill', 'MEDICAMENTO · CADA 12 HORAS', 'Metformina 850 mg')}${card(gOpt('check', 'Registrar toma', 'Próxima: hoy 1:00 p. m.') + gOpt('edit', 'Editar') + gOpt('plus', 'Nuevo ciclo') + gOpt('list', 'Historial de tomas'), 'tight')}${card(gDel('trash', 'Eliminar medicamento', 'Se borran sus ciclos, tomas y recordatorios'), 'tight')}</div><span class="gfg"></span>` }),
+    play(st) { const v = st.dataset.v; st._g = (st._g || 0) + 1; st.innerHTML = this.stage(); fitMini(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const sh = st.querySelector('.gsh'), ov = st.querySelector('.gsov'), f = st.querySelector('.gfg'), H = sh.offsetHeight, g = inPhone(st, sh.querySelector('.grab'));
+      const put = y => { sh.style.transform = `translateY(${y}px)`; ov.style.opacity = Math.max(0, 1 - Math.max(0, y) / H); };
+      const fput = y => { f.style.transform = `translate(${g.x + g.w / 2}px,${g.y + 16 + y}px)`; };
+      const sheetAt = y => y < 0 ? Math.max(-16, y / 4) : Math.max(0, y - 8);
+      fput(0);
+      const path = { close: [[0, 0], [140, 0], [760, .46 * H, 'lin'], [800, .46 * H + 4, 'lin']], back: [[0, 0], [140, 0], [640, .2 * H], [820, .2 * H]], flick: [[0, 0], [140, 0], [205, .16 * H, 'lin']], up: [[0, 0], [140, 0], [640, -80], [820, -80]] }[v];
+      at(450, () => { f.classList.add('on'); finger(st, path, y => { put(sheetAt(y)); fput(y); }, (y, vel) => { f.classList.remove('on'); const p = sheetAt(y);
+        if (y > .3 * H || vel * 1000 > 800) tween(st, p, H + 24, 220, EZ.in, put); else tween(st, p, 0, y < 0 ? 200 : 380, EZ.out, put); }); });
+    },
+  },
+  {
+    id: 'swipe', title: 'Deslizar una tarjeta', q: '¿Qué pasa si suelto?', tall: true,
+    vars: { open: ['Abrir acciones', 'pasa la mitad · queda abierta'], back: ['Soltar antes', 'se cierra · 180 ms'], apply: ['Deslizar completo', 'pasa el 60 % · aplica «Tomar»'], none: ['Lado sin acción', 'se resiste · hasta 24 px'], peek: ['Primera vez', 'asoma 44 px · 350 ms'] },
+    note: {
+      open: 'Es Agenda › Citas. La tarjeta sigue al dedo 1:1 y debajo crecen «Más» y «Reprogramar», cada uno con la mitad del espacio y la principal en el extremo. Al soltar pasada la mitad de los paneles (96 px) se queda abierta en 192 px, en 250 ms con la curva de salida. Tocar fuera, hacer scroll o abrir otra la cierra.',
+      back: 'Si se suelta antes de la mitad de los paneles y sin velocidad, la tarjeta vuelve en 180 ms. Un movimiento rápido hacia afuera solo la abre: la velocidad nunca aplica una acción.',
+      apply: 'En Medicamentos, deslizar a la derecha es «Tomar». Al pasar el 60 % del ancho el panel se estira y su ícono crece (150 ms, sin rebote): soltar ahí aplica. La tarjeta vuelve en 250 ms con el ícono todavía grande y recién entonces «Tomar» pasa a «Tomado» con un fundido cruzado y entra el aviso con «Deshacer» (5 s). Nunca es una acción destructiva.',
+      none: 'Una cita futura no tiene acción a la derecha: «Asistí» aparece recién a la hora de la cita. La tarjeta se resiste, avanza un cuarto de lo que se mueve el dedo, hasta 24 px, y vuelve en 180 ms. No aparece ningún panel.',
+      peek: 'La primera vez que se abre una lista, la primera tarjeta se corre 44 px mostrando el azul de la acción y vuelve (350 ms), y Helu explica el gesto. No se repite. Las mismas acciones siguen en «Más», al mantener presionada la tarjeta y en VoiceOver: nada depende solo del gesto.',
+    },
+    stage: (v) => v === 'apply'
+      ? miniPhone(`${agTop()}${agSeg(2)}${swRow(card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', `<span class="swact">${btn('Tomar', 'ok sm')}</span>`), 'tight'), 'L', swP('swmain swok', 'check', 'Tomar'))}${[['Losartán 50 mg', '7:00 a. m. · todos los días'], ['Atorvastatina 20 mg', '9:00 p. m. · todos los días']].map(([t, d]) => card(row('am', 'pill', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight')).join('')}`, { tab: 'agenda', over: '<div class="tst" style="top:58px"></div><span class="gfg"></span>' })
+      : miniPhone(`${agTop()}${agSeg(1)}${swRow(gCita(G_CITAS[0]), 'R', v === 'none' ? '' : swP('swmore', 'more', 'Más') + swP('swmain', 'calendar', 'Reprogramar'))}${G_CITAS.slice(1).map(gCita).join('')}${v === 'peek' ? `<div class="hint ghint"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="32" style="width:28px;height:32px;flex:none"></div><span class="grow">Desliza una tarjeta a la izquierda para ver sus acciones.</span></div>` : ''}`, { tab: 'agenda', over: '<span class="gfg"></span>' }),
+    play(st) { const v = st.dataset.v; st._g = (st._g || 0) + 1; st.innerHTML = this.stage(v); fitMini(st); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const r = st.querySelector('.swr'), c = r.querySelector('.swc'), a = r.querySelector('.swa'), f = st.querySelector('.gfg'), b = inPhone(st, c);
+      const W = c.offsetWidth, open = a ? a.children.length * 96 : 0, apply = Math.max(.6 * W, open + 24), dir = v === 'apply' || v === 'none' ? 1 : -1;
+      const put = p => { c.style.transform = `translateX(${p}px)`; if (a) a.style.width = Math.abs(p) > .5 ? Math.abs(p) + 20 + 'px' : '0'; };
+      const cardAt = x => { if (!a) return Math.min(24, Math.max(-24, x / 4)); const d = Math.abs(x), p = d <= .9 * W ? d : .9 * W + (d - .9 * W) * .4; return Math.sign(x) * p; };
+      const fx = b.x + (dir < 0 ? b.w - 70 : 70), fput = x => { f.style.transform = `translate(${fx + x}px,${b.y + b.h / 2}px)`; };
+      if (v === 'peek') {
+        at(500, () => { a.classList.add('peek'); tween(st, 0, -44, 175, EZ.out, put, () => tween(st, -44, 0, 175, EZ.in, put)); });
+        at(900, () => { const h = st.querySelector('.ghint'); h.classList.add('on'); const m = h.querySelector('.mkw'); if (window.setMk) setMk(m, 'say'); });
+        return;
+      }
+      fput(0);
+      const path = { open: [[0, 0], [640, -205], [800, -200]], back: [[0, 0], [460, -70], [620, -66]], apply: [[0, 0], [680, 246], [820, 246]], none: [[0, 0], [460, 92], [620, 92]] }[v];
+      at(450, () => { f.classList.add('on'); finger(st, path, x => { const p = cardAt(x); put(p); fput(x); if (a) a.classList.toggle('apply', Math.abs(p) >= apply); }, (x) => { f.classList.remove('on'); const p = cardAt(x), d = Math.abs(p);
+        if (a && d >= apply) { tween(st, p, 0, 250, EZ.out, put, () => { a.classList.remove('apply'); const s = st.querySelector('.swact');
+          fadeBlock(s, chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)), at);
+          const box = st.querySelector('.tst'); box.innerHTML = toast('Toma registrada', 'gr', 'check', 'Deshacer'); const t = box.firstElementChild; void t.offsetWidth; t.classList.add('tin'); at(5000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); }); }
+        else if (a && d >= open / 2) tween(st, p, Math.sign(p) * open, 250, EZ.out, put);
+        else tween(st, p, 0, 180, EZ.out, put); }); });
+    },
+  },
   /* ─── progreso (2026-12-02, pedido del usuario: gradiente de meta, efecto Zeigarnik y progreso regalado de brochbuilds.com/ux).
      Siguen movimiento-interacciones.md §5–§7 («Paso de misión completado», «Acción bloqueada», «Anillos y barras de progreso»)
      y las pantallas «Detalle de misión», «Paso desbloqueado», «Paso que no aplica» e «Inicio · primer uso». En A + C sin rebote. ─── */
@@ -1138,6 +1220,7 @@ const LAB_GROUPS = [
   ['lab-progreso', 'Progreso', 'Cómo se ve que algo avanza (gradiente de meta, efecto Zeigarnik y progreso regalado): el avance se ve donde se hizo, lo que falta queda a la vista y las barras y anillos solo se animan cuando la persona avanzó. Sin rebote.', ['mstep', 'setup']],
   ['lab-errores', 'Errores que terminan bien', 'Qué pasa cuando algo falla (regla pico-final y checklist 102–106): nada se sacude, el error dice qué pasó y qué hacer, lo escrito se conserva y, cuando se resuelve, el mismo aviso termina en positivo.', ['neterr', 'optfail', 'offline', 'loadfail', 'draft']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa (modelo mental y consistencia): la dirección dice qué pasó. Entrar a un detalle sube y volver baja o sigue al dedo; una tarea temporal sube desde abajo y se cierra hacia abajo; lo hermano (pestañas, segmentado) cambia en el lugar con un fundido; un cambio de contexto deja una marca fija.', ['detail', 'back', 'sheet', 'create', 'tab', 'seg', 'list', 'manage', 'webmodal']],
+  ['lab-gestos', 'Gestos', 'Lo que se mueve con el dedo (manipulación directa): la pantalla sigue al dedo 1:1, sin retraso, y al soltar decide por distancia o por velocidad; después frena sin rebote. Siguen movimiento-interacciones.md §4 y §4b. Volver con el borde está en «Navegar» y tirar para actualizar, en «Carga y esperas».', ['sdrag', 'swipe']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],
 ];

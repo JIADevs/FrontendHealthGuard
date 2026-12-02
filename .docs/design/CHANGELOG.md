@@ -777,3 +777,22 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
     - **Botones:** «Nueva cita» → «Agregar cita», «Nuevo medicamento» → «Agregar medicamento», «Subir archivo» → «Subir documento», «Escanear» → «Escanear con la cámara». «Limpiar filtros» pasa a primario y «Hacer mi primer check-in» deja la clase vieja de la racha y pasa al primario azul.
     - **Días y secciones vacías** («Nada para el sábado 21», «Nada agendado este día», «Esta mochila está vacía»): título 16/600 y texto de 15 (antes 13).
   - **Queda afuera** «Misiones · primer uso», que es una bienvenida para elegir por dónde empezar y no un vacío.
+- **Un solo juego de vacíos, revisado con las leyes de UX, y fuera la Agenda vieja (2026-12-01).** Pedido del usuario: quedarse con una de las dos secciones de vacíos, revisarla con brochbuilds.com/ux y no usar mockups antiguos de la Agenda.
+  - **Vacíos.** Queda la propuesta del módulo 12, que ya cumplía el checklist de vacíos de la página (97–101): nunca en blanco, una sola acción, un ejemplo de lo que va a aparecer, un «sin resultados» que ayuda («¿Quisiste decir…?», ampliar el filtro, relacionados) y el «todo listo» como buena noticia. Se va el grupo «Vacíos» del módulo 10 (seis duplicados). Bienestar, Tratamientos y Dependientes, que no tenían otra versión, pasan a «Estados vacíos» y suman la tarjeta «Así se verá» con un ejemplo (checklist 99). Lo mismo con la web: los vacíos web del módulo 10 pasan a «Estados vacíos», sin los dos que ya estaban en el 12 (Mochilas y Búsqueda). La sección del módulo 10 se llama ahora «Confirmaciones y errores». «Medicamentos · todo tomado hoy» se clasifica como «al día».
+  - **Definición.** La tabla de Sistema › Estados vacíos suma la columna «Leyes de UX»:
+    - Módulo sin nada: checklist 97–99, Hick y von Restorff (un solo primario).
+    - Sin resultados: checklist 100 y Postel (aceptar «electrocardigrama» y sugerir la palabra).
+    - Al día: checklist 101, pico y final, y gradiente de meta (decir lo que sigue).
+    - Sin permiso: errores 102–103 y Tesler.
+    - Día o sección: proximidad y región común.
+
+    La anatomía suma la tarjeta «Así se verá». Revisado: los vacíos de pantalla completa tienen un primario o ninguno (los «al día»), y todos los «módulo sin nada» del juego propuesto tienen su ejemplo, salvo «Agregar documentos · sin documentos» y «Juan sin documentos», que son un paso dentro de un flujo.
+  - **Agenda vieja.** Se buscaron todas las pantallas con la tira de días o la lista sin grupos del Calendario del módulo 3, y se quitaron:
+    - «Agregar a agenda», que la reemplaza L23;
+    - «Calendario · día sin eventos», que la reemplaza L18;
+    - «Agenda · Calendario · cargando», que la reemplaza L20;
+    - las cinco pantallas de «Calendario» de Acciones al deslizar;
+    - el Calendario web.
+
+    El mapa «Calendario y Compartidos» queda como referencia del gesto.
+  - **Total:** 232 pantallas móviles y 61 web, y ninguna con el Calendario anterior.

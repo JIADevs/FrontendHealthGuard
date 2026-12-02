@@ -159,21 +159,22 @@ const AC_CUENTA = [
   ['Web', 'cuenta', webOf('cuenta'), 'web'],
 ];
 const AC_ESTADOS = [
-  ['Vacíos', 'estados', ['Citas · vacío', 'Medicamentos · vacío', 'Bienestar · vacío', 'Documentos · vacío', 'Búsqueda sin resultados', 'Mochilas · vacío', 'Compartidos · vacío', 'Tratamientos · vacío', 'Dependientes · vacío']],
   ['Confirmaciones y deshacer', 'estados', ['¿Cancelar la cita?', 'Documento eliminado · deshacer', '¿Revocar acceso?', '¿Revocar delegación?', '¿Finalizar ciclo?', '¿Cerrar sesión?', '¿Eliminar tu cuenta?']],
   ['Formularios', 'estados', ['Formulario con errores', '¿Descartar los cambios?', 'Borrador recuperado', 'No se pudo guardar']],
   ['Carga, conexión y errores', 'estados', ['Cargando', 'Sin conexión', 'Error al cargar', 'Cita no encontrada']],
-  ['Web', 'estados', webOf('estados'), 'web'],
+  ['Web', 'estados', webOf('estados').filter(n => !/vacío|sin resultados/.test(n)), 'web'], /* los vacíos web van en «Estados vacíos» */
 ];
 const AC_CARGA = [
-  ['Esqueletos', 'carga', ['Inicio · cargando', 'Agenda · Calendario · cargando', 'Detalle de cita · cargando', 'Documentos · cargando', 'Detalle de documento · cargando', 'Mochilas · cargando', 'Detalle de mochila · cargando', 'Detalle de misión · cargando']],
+  ['Esqueletos', 'carga', ['Inicio · cargando', 'Detalle de cita · cargando', 'Documentos · cargando', 'Detalle de documento · cargando', 'Mochilas · cargando', 'Detalle de mochila · cargando', 'Detalle de misión · cargando']],
   ['Web', 'carga', webOf('carga'), 'web'],
 ];
 const AC_VACIOS = [
-  ['Inicio, Agenda y Misiones', 'vacios', ['Inicio · primer uso', 'Inicio · todo al día', 'Calendario · día sin eventos', 'Citas · vacío', 'Medicamentos · vacío', 'Medicamentos · todo tomado hoy', 'Misiones · todas completadas', 'Tratamiento · recién creado']],
+  ['Inicio, Agenda y Misiones', 'vacios', ['Inicio · primer uso', 'Inicio · todo al día', 'Citas · vacío', 'Medicamentos · vacío', 'Medicamentos · todo tomado hoy', 'Misiones · todas completadas', 'Tratamiento · recién creado']],
   ['Documentos y búsqueda', 'vacios', ['Documentos · vacío', 'Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · buscando', 'Búsqueda · sin resultados por el filtro']],
+  ['Bienestar, tratamientos y dependientes', 'estados', ['Bienestar · vacío', 'Tratamientos · vacío', 'Dependientes · vacío']],
   ['Mochilas, compartidos, gestión y avisos', 'vacios', ['Mochilas · vacío', 'Mochila · sin documentos', 'Agregar documentos · sin documentos', 'Compartidos · vacío', 'Modo gestión · Juan sin documentos', 'Notificaciones · al día']],
   ['Web', 'vacios', webOf('vacios'), 'web'],
+  ['Web · módulo 10', 'estados', webOf('estados').filter(n => /vacío|sin resultados/.test(n) && !['Mochilas · vacío', 'Búsqueda sin resultados'].includes(n)), 'web'], /* Mochilas y Búsqueda ya están en la web del módulo 12 */
 ];
 const AC_SELECTORES = [
   ['Tipo de documento', 'selectores', ['1A · Tipo · hoja con lista (hoy)', '1B · Tipo · hoja con íconos y ayuda · elegida', '1C · Tipo · chips en el formulario']],
@@ -183,7 +184,7 @@ const AC_SELECTORES = [
 const AC_DESLIZAR = [
   ['Listas: cita, medicamento, documento y mochila', 'deslizar', ['Mapa de acciones', 'Propuesta · cita, deslizar a la izquierda', 'Propuesta · medicamento, deslizar a la derecha', 'Propuesta · documento y mochila', '«Más» · Cita', '«Más» · Medicamento', '«Más» · Documento', '«Más» · Mochila']],
   ['Descubrir el gesto', 'deslizar', ['D1 · Asomo la primera vez', 'D2 · Mantener presionado']],
-  ['Calendario y compartidos', 'deslizar', ['Mapa · Calendario y Compartidos', 'Calendario · toma a la derecha', 'Calendario · tarea a la izquierda', 'Calendario · toma a la izquierda', '«Más» · Toma', '«Más» · Tarea', 'Compartidos · enlace activo', '«Más» · Enlace compartido']],
+  ['Compartidos', 'deslizar', ['Mapa · Calendario y Compartidos', 'Compartidos · enlace activo', '«Más» · Enlace compartido']],
 ];
 /* ───────── módulo Agenda completo en la A + C (2026-11-29) ─────────
    La pestaña Calendario es la propuesta 15 (agendaux, «lo importante primero»), que reemplaza al Calendario del módulo 3;
@@ -196,8 +197,8 @@ const AC_AGENDA = [
   ['Calendario · primer uso, estados y agregar', 'agendaux', ['L19 · Primer uso · agenda vacía', 'L20 · Cargando', 'L21 · Sin conexión', 'L22 · Gestionando a otra persona', 'L23 · Agregar («+»)', 'L24 · Teléfono chico']],
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
   ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
-  ['Bienestar y tareas', 'agenda', ['Bienestar', CAP_MOOD20, 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
-  ['Web', 'agenda', webOf('agenda'), 'web'],
+  ['Bienestar y tareas', 'agenda', ['Bienestar', CAP_MOOD20, 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
+  ['Web', 'agenda', webOf('agenda').filter(n => n !== 'Calendario'), 'web'], /* el Calendario web es el del módulo 3: lo reemplaza la propuesta 15, que no tiene web */
 ];
 function acModule(id, title, lead, groups) {
   groups = groups.filter(g => g[2].length);
@@ -221,9 +222,9 @@ const acModules = () =>
   acModule('scr-compartir', 'Compartir', 'Crear un enlace con documentos elegidos, configurarlo, el QR, los compartidos y la vista pública que abre quien recibe el enlace.', AC_COMPARTIR) +
   acModule('scr-dependientes', 'Dependientes', 'Cuidado delegado: las personas que gestionas, invitar y el modo gestión.', AC_DEPENDIENTES) +
   acModule('scr-cuenta', 'Cuenta', 'El menú «Más», el perfil, el plan, la configuración, la ayuda y las notificaciones.', AC_CUENTA) +
-  acModule('scr-estados', 'Estados vacíos, confirmaciones y errores', 'Los estados transversales del módulo 10: vacíos, confirmaciones de borrado y revocación, deshacer, formularios con errores y borradores, carga, sin conexión y errores.', AC_ESTADOS) +
+  acModule('scr-estados', 'Confirmaciones y errores', 'Los estados transversales del módulo 10 que no son vacíos: confirmaciones de borrado y revocación, deshacer, formularios con errores y borradores, carga, sin conexión y errores. Los vacíos están todos en «Estados vacíos».', AC_ESTADOS) +
   acModule('scr-carga', 'Estados de carga', 'Esqueletos del módulo 11: cada uno se genera de la misma pantalla real, con la forma del contenido.', AC_CARGA) +
-  acModule('scr-vacios', 'Estados vacíos (propuesta)', 'La propuesta del módulo 12 para los vacíos: Helu explica qué falta y cuál es el siguiente paso.', AC_VACIOS) +
+  acModule('scr-vacios', 'Estados vacíos', 'Todos los vacíos de la app en un solo lugar (2026-12-01): la propuesta del módulo 12 más Bienestar, Tratamientos y Dependientes, del módulo 10, que no tenían otra versión. Siguen la definición de Sistema › Estados vacíos y el checklist de vacíos de las leyes de UX: nunca en blanco, una sola acción, un ejemplo de lo que va a aparecer, un «sin resultados» que ayuda y el «todo listo» como buena noticia.', AC_VACIOS) +
   acModule('scr-selectores', 'Selectores de formulario (propuesta)', 'Alternativas del módulo 13 para elegir tipo, subtipo, especialidad y profesional. «A» es como está hoy; las marcadas «elegida» son las decididas.', AC_SELECTORES) +
   acModule('scr-deslizar', 'Acciones al deslizar (propuesta)', 'Alternativas del módulo 14 para las acciones al deslizar en listas, el Calendario y los compartidos.', AC_DESLIZAR);
 
@@ -342,33 +343,37 @@ const DS_A11Y = [
    título 18/600, texto 15/400 gris centrado, un solo botón primario y la voz de Helu (tuteo, plural: «te avisamos»). */
 const EMPTY_HELU = 104; // alto de Helu en un estado vacío de pantalla completa (dentro de 60–130 en reposo y 36–110 al pensar)
 const DS_EMPTY = [
-  ['modulo', 'Módulo sin nada', 'Primer uso de una sección: todavía no hay citas, medicamentos, documentos, mochilas…', 'Reposo', '«Aún no tienes citas»', 'Qué gana la persona, en la voz de Helu: «Agrega tu próxima cita y te recordamos antes de que llegue.»', 'Primario con la acción de crear, con las mismas palabras que en el resto de la app («Agregar cita»). Opcional: un secundario («Escanear con la cámara») y una tarjeta «Así se verá» con el chip «Ejemplo». Donde la persona no crea nada (los avisos), un secundario para ajustarlo.'],
-  ['sinresultados', 'Sin resultados', 'Una búsqueda o un filtro no encuentra nada.', 'Pensando', '«No encontramos «radio» en Fórmulas»', 'Dónde se buscó y qué hay fuera del filtro: «Hay 1 documento con «radio» en otros tipos.»', 'Primario que amplía la búsqueda («Quitar el filtro «2025»», «Buscar en todos los documentos»). Si hay coincidencias cercanas, se muestran debajo.'],
-  ['aldia', 'Al día', 'No queda nada pendiente: todo se hizo o se completó.', 'Mensaje', '«Estás al día», «¡Completaste todas tus misiones!»', 'Lo que pasó y lo que sigue: «Mañana a las 7:00 a. m. sigue Losartán.»', 'Ninguno o un secundario. Sin confeti: Helu celebra solo una misión confirmada.'],
-  ['permiso', 'Sin permiso', 'Falta un permiso del teléfono (cámara, notificaciones).', 'Pensando', '«Necesitamos tu cámara»', 'Para qué y por cuánto tiempo: «Solo la usamos mientras escaneas.»', 'Primario que lleva a la solución («Abrir ajustes») y secundario con otro camino («Subir un archivo en su lugar»).'],
-  ['seccion', 'Día o sección vacía', 'Una parte de una pantalla que sí tiene contenido: un día sin nada, una mochila sin documentos, una sección de un tratamiento.', 'Sin Helu', '«Nada para el sábado 21»', 'Qué va a aparecer ahí: «Aquí verás tus tomas, citas y tareas del jueves.»', 'Secundario, o primario si es la única acción de la pantalla. Ícono del módulo en su tile (con el color de su módulo) o tarjeta con borde punteado.'],
+  ['modulo', 'Módulo sin nada', 'Primer uso de una sección: todavía no hay citas, medicamentos, documentos, mochilas…', 'Reposo', '«Aún no tienes citas»', 'Qué gana la persona, en la voz de Helu: «Agrega tu próxima cita y te recordamos antes de que llegue.»', 'Primario con la acción de crear, con las mismas palabras que en el resto de la app («Agregar cita»). Debajo, la tarjeta «Así se verá» con el chip «Ejemplo» (punteada, sobre gris). Opcional: un secundario («Escanear con la cámara»). Donde la persona no crea nada (los avisos), un secundario para ajustarlo.', 'Checklist 97–99 (nunca en blanco, una acción, un ejemplo) · Hick y von Restorff: un solo primario'],
+  ['sinresultados', 'Sin resultados', 'Una búsqueda o un filtro no encuentra nada.', 'Pensando', '«No encontramos «radio» en Fórmulas»', 'Dónde se buscó y qué hay fuera del filtro: «Hay 1 documento con «radio» en otros tipos.»', 'Primario que amplía la búsqueda («Quitar el filtro «2025»», «Buscar en todos los documentos»). Si hay coincidencias cercanas, se muestran debajo; si la palabra parece mal escrita, «¿Quisiste decir…?».', 'Checklist 100 (corregir la palabra, ampliar el filtro, mostrar relacionados) · Postel: aceptar «electrocardigrama»'],
+  ['aldia', 'Al día', 'No queda nada pendiente: todo se hizo o se completó.', 'Mensaje', '«Estás al día», «¡Completaste todas tus misiones!»', 'Lo que pasó y lo que sigue: «Mañana a las 7:00 a. m. sigue Losartán.»', 'Ninguno o un secundario. Sin confeti: Helu celebra solo una misión confirmada.', 'Checklist 101 («todo listo» como buena noticia) · pico y final · gradiente de meta: decir lo que sigue'],
+  ['permiso', 'Sin permiso', 'Falta un permiso del teléfono (cámara, notificaciones).', 'Pensando', '«Necesitamos tu cámara»', 'Para qué y por cuánto tiempo: «Solo la usamos mientras escaneas.»', 'Primario que lleva a la solución («Abrir ajustes») y secundario con otro camino («Subir un archivo en su lugar»).', 'Errores 102–103 (en palabras simples, decir cómo se arregla) · Tesler: la app ofrece el otro camino'],
+  ['seccion', 'Día o sección vacía', 'Una parte de una pantalla que sí tiene contenido: un día sin nada, una mochila sin documentos, una sección de un tratamiento.', 'Sin Helu', '«Nada para el sábado 21»', 'Qué va a aparecer ahí: «Aquí verás tus tomas, citas y tareas del jueves.»', 'Secundario, o primario si es la única acción de la pantalla. Ícono del módulo en su tile (con el color de su módulo) o tarjeta con borde punteado.', 'Proximidad y región común: el vacío queda dentro de su día o de su tarjeta · un Helu por pantalla'],
 ];
 const EMPTY_SCREENS = Object.fromEntries([
-  ...['Citas · vacío', 'Medicamentos · vacío', 'Bienestar · vacío', 'Documentos · vacío', 'Mochilas · vacío', 'Compartidos · vacío', 'Tratamientos · vacío', 'Dependientes · vacío'].map(n => ['estados|' + n, 'modulo']),
+  ...['Bienestar · vacío', 'Tratamientos · vacío', 'Dependientes · vacío'].map(n => ['estados|' + n, 'modulo']),
   ...['Citas · vacío', 'Medicamentos · vacío', 'Documentos · vacío', 'Mochilas · vacío', 'Agregar documentos · sin documentos', 'Compartidos · vacío', 'Modo gestión · Juan sin documentos'].map(n => ['vacios|' + n, 'modulo']),
   ['agendaux|L19 · Primer uso · agenda vacía', 'modulo'], ['misiones|Misiones · sin misiones en curso', 'modulo'], ['cuenta|Notificaciones · vacío', 'modulo'],
-  ['estados|Búsqueda sin resultados', 'sinresultados'], ...['Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · sin resultados por el filtro'].map(n => ['vacios|' + n, 'sinresultados']),
-  ['vacios|Misiones · todas completadas', 'aldia'], ['vacios|Notificaciones · al día', 'aldia'],
+  ...['Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · sin resultados por el filtro'].map(n => ['vacios|' + n, 'sinresultados']),
+  ['vacios|Misiones · todas completadas', 'aldia'], ['vacios|Medicamentos · todo tomado hoy', 'aldia'], ['vacios|Notificaciones · al día', 'aldia'],
   ['docs|Escáner · sin permiso de cámara', 'permiso'],
-  ['agendaux|L18 · Otros días · día sin nada', 'seccion'], ['vacios|Calendario · día sin eventos', 'seccion'], ['vacios|Mochila · sin documentos', 'seccion'], ['vacios|Tratamiento · recién creado', 'seccion'],
+  ['agendaux|L18 · Otros días · día sin nada', 'seccion'], ['vacios|Mochila · sin documentos', 'seccion'], ['vacios|Tratamiento · recién creado', 'seccion'],
 ]);
 const EMPTY_POSE = { modulo: 'idle', sinresultados: 'think', aldia: 'say', permiso: 'think' };
 const emptyTypeOf = pv => pv && EMPTY_SCREENS[pv.dataset.mod + '|' + (pv.querySelector('.cap') || {}).textContent];
+/* «Así se verá» (checklist de vacíos de las leyes de UX, 99: mostrar un ejemplo de lo que va a aparecer) en los tres vacíos que
+   vienen del módulo 10, con la misma pieza que usa la propuesta del módulo 12: eyebrow, chip «Ejemplo» y tarjeta punteada */
+{
+  const ex = row => `<div class="col g8"><div class="row g8"><div class="ey grow" style="color:var(--color-text-secondary)">ASÍ SE VERÁ</div><span class="chip c-gray">Ejemplo</span></div><div class="card tight" style="border:1.5px dashed var(--color-border);box-shadow:none;background:var(--color-surface-muted)">${row}</div></div>`;
+  const r = (tileHtml, t, sub, end = '') => `<div class="row">${tileHtml}<div class="grow"><div class="t clamp2">${t}</div><div class="s clamp2">${sub}</div></div>${end}</div>`;
+  const add = (name, html) => { const m = MODS.find(x => x.id === 'estados'), sc = m && m.mob.find(x => x.n === name); if (!sc) return; const i = sc.h.lastIndexOf('<nav class="tabbar">'); if (i < 0 || sc.h.includes('ASÍ SE VERÁ')) return; sc.h = sc.h.slice(0, i) + html + sc.h.slice(i); };
+  add('Bienestar · vacío', ex(r(`<div class="tile t-em">${ic('heart', 19, 'currentColor', 2.2)}</div>`, 'Bien', 'Hoy · 8:12 a. m. · Dormí bien')));
+  add('Tratamientos · vacío', ex(r(`<div class="tile t-vi">${ic('activity', 19, 'currentColor', 2.2)}</div>`, 'Rodilla derecha', 'Desde 10 oct · 1 misión · 2 medicamentos')));
+  add('Dependientes · vacío', ex(r(`<div class="avatar" style="width:40px;height:40px;background:var(--color-surface-muted);color:#344054;font-size:13px">JP</div>`, 'Juan Pérez', 'Dependiente · gestionas sus citas y medicamentos')));
+}
 /* textos y botones de los vacíos llevados a la regla (sobre el HTML registrado en MODS, sin tocar los módulos de los mockups) */
 {
   const fix = (mod, name, pairs) => { const m = MODS.find(x => x.id === mod), sc = m && m.mob.find(x => x.n === name); if (!sc) return console.warn('Vacío no encontrado: ' + mod + ' › ' + name); pairs.forEach(([a, b]) => { if (!sc.h.includes(a)) console.warn('No está «' + a + '» en ' + name); sc.h = sc.h.split(a).join(b); }); };
-  fix('estados', 'Citas · vacío', [['>No tienes citas registradas<', '>Aún no tienes citas<'], ['</svg>Nueva cita</div>', '</svg>Agregar cita</div>']]);
-  fix('estados', 'Medicamentos · vacío', [['>No tienes medicamentos registrados<', '>Aún no tienes medicamentos<'], ['</svg>Nuevo medicamento</div>', '</svg>Agregar medicamento</div>']]);
   fix('estados', 'Bienestar · vacío', [['class="btn fire block"', 'class="btn block"']]);
-  fix('estados', 'Documentos · vacío', [['>No tienes documentos aún<', '>Aún no tienes documentos<'], ['</svg>Subir archivo</div>', '</svg>Subir documento</div>'], ['</svg>Escanear</div>', '</svg>Escanear con la cámara</div>']]);
-  fix('estados', 'Búsqueda sin resultados', [['>Sin resultados para esta búsqueda<', '>No encontramos «electrocardiograma»<'], ['<div class="btn sec block" style="">Limpiar filtros</div>', '<div class="btn block" style="">Limpiar filtros</div>']]);
-  fix('estados', 'Mochilas · vacío', [['>Todavía no tienes mochilas<', '>Aún no tienes mochilas<']]);
-  fix('estados', 'Compartidos · vacío', [['>No tienes enlaces compartidos<', '>Aún no has compartido nada<']]);
   fix('estados', 'Tratamientos · vacío', [['>Todavía no tienes tratamientos<', '>Aún no tienes tratamientos<']]);
   fix('estados', 'Dependientes · vacío', [['>Nadie gestiona tu cuenta todavía<', '>Aún nadie gestiona tu cuenta<']]);
   fix('vacios', 'Compartidos · vacío', [['>No has compartido nada<', '>Aún no has compartido nada<']]);
@@ -376,7 +381,6 @@ const emptyTypeOf = pv => pv && EMPTY_SCREENS[pv.dataset.mod + '|' + (pv.querySe
   fix('cuenta', 'Notificaciones · vacío', [['>Sin notificaciones<', '>Aún no tienes avisos<']]);
   fix('agendaux', 'L19 · Primer uso · agenda vacía', [['<div style="font:900 20px Nunito">Tu agenda está vacía</div>', '<div style="font:900 18px Nunito">Aún no tienes nada en tu agenda</div>']]);
   fix('agendaux', 'L18 · Otros días · día sin nada', [['<div style="font:900 18px Nunito">Nada para el sábado 21</div>', '<div style="font:600 16px/1.3 Inter">Nada para el sábado 21</div>']]);
-  fix('vacios', 'Calendario · día sin eventos', [['<div class="t">Nada agendado este día</div><div class="s" style="text-align:center;max-width:250px">', '<div class="t" style="font-weight:600;font-size:16px">Nada agendado este día</div><div class="s" style="text-align:center;max-width:250px;font-size:15px">']]);
   fix('vacios', 'Mochila · sin documentos', [['<div class="t">Esta mochila está vacía</div><div class="s" style="text-align:center;max-width:260px">', '<div class="t" style="font-weight:600;font-size:16px">Esta mochila está vacía</div><div class="s" style="text-align:center;max-width:260px;font-size:15px">']]);
 }
 
@@ -414,8 +418,8 @@ function dsSection() {
   const motion = `<div class="dsmot"><div class="dsmr hd"><span>Interacción</span><span>Qué pasa</span><span>Tiempo</span><span>Responde a</span></div>${DS_MOTION.map(r => `<div class="dsmr">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div><p class="dsl" style="margin-top:12px">Curvas: <code>ease-out cubic-bezier(0.2, 0, 0, 1)</code> para entrar y <code>ease-in cubic-bezier(0.4, 0, 1, 1)</code> para salir; salir siempre más rápido que entrar. Se ven funcionando en <a href="#lab">Movimiento</a>.</p>`;
   const empty = `<div class="dsempty"><div class="dsea">
       <div class="dseph"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="${EMPTY_HELU}" style="width:${Math.round(EMPTY_HELU * 120 / 140)}px;height:${EMPTY_HELU}px;flex:none"></div><div class="dset">Aún no tienes citas</div><div class="dseb">Agrega tu próxima cita y te recordamos antes de que llegue.</div><div class="btn block" style="width:260px">${ic('plus', 18, '#fff', 2.4)}Agregar cita</div></div>
-      <ol class="dsespec"><li><b>Helu · ${EMPTY_HELU} px de alto</b>En reposo, pensando o con un mensaje, según el tipo. Una por pantalla.</li><li><b>10 px</b></li><li><b>Título · 18 / 600, tinta</b>Dice qué falta, en positivo: «Aún no tienes…», «No encontramos…», «Estás al día».</li><li><b>10 px</b></li><li><b>Texto · 15 / 400, #667085, centrado, de 260 a 300 px de ancho</b>Qué gana la persona o qué hacer, en dos líneas como máximo, en la voz de Helu («te avisamos»).</li><li><b>16 px</b></li><li><b>Un botón primario · 48 px, 260 px de ancho</b>La acción con las mismas palabras que en el resto de la app. Debajo, como mucho un secundario con borde.</li></ol></div>
-    <div class="dsetab"><div class="dser hd"><span>Tipo</span><span>Cuándo</span><span>Helu</span><span>Título</span><span>Texto</span><span>Acción</span></div>${DS_EMPTY.map(([k, t, when, h, title, body, act]) => `<div class="dser"><span><b>${t}</b></span><span>${when}</span><span>${h}</span><span>${title}</span><span>${body}</span><span>${act}</span></div>`).join('')}</div></div>`;
+      <ol class="dsespec"><li><b>Helu · ${EMPTY_HELU} px de alto</b>En reposo, pensando o con un mensaje, según el tipo. Una por pantalla.</li><li><b>10 px</b></li><li><b>Título · 18 / 600, tinta</b>Dice qué falta, en positivo: «Aún no tienes…», «No encontramos…», «Estás al día».</li><li><b>10 px</b></li><li><b>Texto · 15 / 400, #667085, centrado, de 260 a 300 px de ancho</b>Qué gana la persona o qué hacer, en dos líneas como máximo, en la voz de Helu («te avisamos»).</li><li><b>16 px</b></li><li><b>Un botón primario · 48 px, 260 px de ancho</b>La acción, con un verbo y las mismas palabras que en el resto de la app. Debajo, como mucho un secundario con borde.</li><li><b>«Así se verá» · Ejemplo</b>En un módulo sin nada, una tarjeta punteada con un ejemplo de lo que va a aparecer.</li></ol></div>
+    <div class="dsetab"><div class="dser hd"><span>Tipo</span><span>Cuándo</span><span>Helu</span><span>Título</span><span>Texto</span><span>Acción</span><span>Leyes de UX</span></div>${DS_EMPTY.map(([k, t, when, h, title, body, act, law]) => `<div class="dser"><span><b>${t}</b></span><span>${when}</span><span>${h}</span><span>${title}</span><span>${body}</span><span>${act}</span><span>${law}</span></div>`).join('')}</div></div>`;
   const a11y = `<div class="dsa11y">${DS_A11Y.map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
   const dont = `<ul class="dsdont">${DS_DONT.map(d => `<li>${d}</li>`).join('')}</ul>`;
   return `<div class="dsys dir-a dir-ac">
@@ -425,7 +429,7 @@ function dsSection() {
     ${sec('ds-forma', 'Espacio, forma y elevación', 'Ritmo de 4 y 8; padding de pantalla 16 en móvil y 32 en web; 16 px entre tarjetas.', `<h4>Espaciado</h4>${space}<h4>Radios</h4>${radii}<h4>Elevación</h4>${elev}`)}
     ${sec('ds-iconos', 'Íconos y tiles', '', icons)}
     ${sec('ds-comp', 'Componentes', 'Dibujados con el kit de los mockups y el estilo A + C. El botón con Latido está en <a href="#mascota">Mascota</a>.', comps)}
-    ${sec('ds-vacios', 'Estados vacíos', 'Un vacío dice qué falta, qué gana la persona y cuál es el siguiente paso. Cinco tipos; las pantallas de la sección Pantallas los siguen.', empty)}
+    ${sec('ds-vacios', 'Estados vacíos', 'Un vacío dice qué falta, qué gana la persona y cuál es el siguiente paso. Cinco tipos, revisados con las leyes de UX de brochbuilds.com/ux; las pantallas de Pantallas › Estados vacíos los siguen.', empty)}
     ${sec('ds-mov', 'Movimiento', 'El paquete de A, con Helu y el Latido. Cada animación responde a una pregunta de la persona.', motion)}
     ${sec('ds-a11y', 'Accesibilidad', 'Obligatorio en cada pantalla.', a11y)}
     ${sec('ds-no', 'Qué no se hace', '', dont)}

@@ -804,3 +804,29 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
     - En «C6 · Modo gestión», el ícono de Inicio salía como «undefined»: ahora es «JP» con el borde.
 
     «Qué no se hace» suma «una tarjeta "Gestionando a…" para el modo gestión», y la regla de Helu ya no menciona «el aviso de modo gestión». La pantalla web «Modo gestión» conserva su franja porque la web no tiene barra de pestañas: queda pendiente decidir cómo se marca ahí.
+- **«Check-in» pasa a palabras más humanas (2026-12-01).** Pedido del usuario: reemplazar «check-in» por algo en español que se sienta más humano. Elegido:
+
+  | Antes | Ahora |
+  |---|---|
+  | Check-in diario | ¿Cómo te sientes hoy? |
+  | Hacer check-in de hoy | Cuéntanos cómo estás |
+  | Hacer mi primer check-in | Cuéntanos cómo te sientes |
+  | Guardar check-in | Así me siento |
+  | Check-in hecho. Mañana sumas el día 14. | Gracias por contarnos. Mañana sumas el día 14. |
+  | Aún no tienes check-ins (vacío de Bienestar) | Cuéntanos cómo te sientes |
+  | 12 check-ins · Check-ins | 12 estados de ánimo · Estados de ánimo |
+  | Racha de check-in | Tu racha |
+  | 2 tomas · Check-in («Hecho hoy») | 2 tomas · estado de ánimo |
+
+  Con el mismo criterio se ajustan las frases que lo usaban:
+  - «Tomaste tus 3 medicamentos y nos contaste cómo estás».
+  - «Cada día que nos cuentas cómo estás suma a tu racha».
+  - «Gracias por contarnos. Quedan 2 cosas para hoy».
+  - «Contarnos cómo estás ayuda a ver cómo evolucionas».
+  - «Cuéntanos cómo estás y suma el día 13».
+  - El eyebrow de la hoja pasa a «ESTADO DE ÁNIMO».
+  - La leyenda del mes pasa a «Estado de ánimo».
+  - En Configuración, el interruptor pasa a «Estado de ánimo diario».
+  - El texto del vacío de Bienestar pasa a «Lo anotamos cada día y así empieza tu racha», para no repetir el título.
+
+  La pantalla «Check-in de hoy» se llama «¿Cómo te sientes hoy?» y la prueba, «Bienestar · 20 estados de ánimo en un día». El cambio se hace en `premium.js` (`WORDING`) sobre todas las pantallas registradas, móviles y web, y en el código de la página: los botones con Latido, la racha optimista, las demos y los textos del sistema. Medido: no queda ningún «check-in» en la página, y los botones con Latido son «Cuéntanos cómo estás» (9), «Así me siento» (1), «Iniciar sesión» (2) y «Tomar» (24). **Para revisar:** en el vacío de Bienestar, el título y el botón dicen lo mismo («Cuéntanos cómo te sientes»).

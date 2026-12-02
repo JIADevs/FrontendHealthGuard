@@ -17,6 +17,8 @@ const pickW = (modId, name) => {
   if (!s) throw new Error('No existe la pantalla web ' + modId + ' › ' + name);
   return s.h;
 };
+/* «Check-in de hoy» se llama «¿Cómo te sientes hoy?» (2026-12-01): se renombra antes de armar las listas de pantallas */
+MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => { if (sc.n === 'Check-in de hoy') sc.n = '¿Cómo te sientes hoy?'; }));
 /* todas las pantallas web de un módulo, en el orden de los mockups v2 (2026-11-30) */
 const webOf = modId => { const m = MODS.find(x => x.id === modId); return m ? m.web.map(x => x.n) : []; };
 /* módulos Acceso, Inicio y Documentos completos en la A + C (2026-11-29): todas sus pantallas, agrupadas por flujo; las web desde el 2026-11-30 */
@@ -27,7 +29,7 @@ const AC_ACCESO = [
 ];
 const AC_INICIO = [
   ['El panel del día', 'inicio', ['Inicio', 'Inicio · primer uso', 'Inicio · todo al día']],
-  ['Check-in y racha', 'inicio', ['Check-in de hoy', 'Racha sumada']],
+  ['Estado de ánimo y racha', 'inicio', ['¿Cómo te sientes hoy?', 'Racha sumada']],
   ['Tirar para actualizar', 'inicio', ['Inicio · actualizar · tirando', 'Inicio · actualizar · actualizando', 'Inicio · actualizar · listo', 'Inicio · actualizar · error']],
   ['Web', 'inicio', webOf('inicio'), 'web'],
 ];
@@ -38,9 +40,9 @@ const AC_DOCS = [
   ['Web', 'docs', webOf('docs'), 'web'],
 ];
 
-/* caso de prueba (2026-11-29, pedido del usuario): la misma pantalla Bienestar con 20 check-ins en un día, para ver cómo
+/* caso de prueba (2026-11-29, pedido del usuario): la misma pantalla Bienestar con 20 estados de ánimo en un día, para ver cómo
    crece la barra. Se registra como una pantalla más del módulo Agenda; los datos los pone moodInMockups() (MOOD_WEEK_20). */
-const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
+const CAP_MOOD20 = 'Bienestar · 20 estados de ánimo en un día';
 { const m = MODS.find(x => x.id === 'agenda'), b = m && m.mob.find(x => x.n === 'Bienestar'); if (b && !m.mob.some(x => x.n === CAP_MOOD20)) m.mob.push({ n: CAP_MOOD20, h: b.h, nt: '' }); }
 
 /* L6 con la estructura de L7 (2026-12-01, pedido del usuario): cuando la barra fija del Calendario habla de un paso de misión,
@@ -71,14 +73,14 @@ const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
   }
 }
 /* «Hecho hoy» cerrado (2026-12-01, pedido del usuario): con 1 cosa, el nombre y la hora («Losartán 50 mg · 7:00 a. m.»);
-   con 2 o más, la cuenta por tipo en las palabras de la Agenda, en este orden: tomas · citas · tareas · pasos · Check-in
-   («2 tomas», «1 toma · 1 cita», «2 tomas · Check-in»). Los nombres y las horas se ven al abrirlo (L12). Así el resumen
+   con 2 o más, la cuenta por tipo en las palabras de la Agenda, en este orden: tomas · citas · tareas · pasos · estado de ánimo
+   («2 tomas», «1 toma · 1 cita», «2 tomas · estado de ánimo»). Los nombres y las horas se ven al abrirlo (L12). Así el resumen
    nunca se corta con «…» y siempre dice qué tipo de cosa hiciste. Más tres pantallas de prueba sobre L7. */
 const CAP_DONE_MIX = 'Prueba · Hecho hoy: una toma y una cita', CAP_DONE_APPTS = 'Prueba · Hecho hoy: dos citas', CAP_DONE_SIX = 'Prueba · Hecho hoy: seis cosas';
 {
   const m = MODS.find(x => x.id === 'agendaux');
   if (m) {
-    m.mob.forEach(sc => { sc.h = sc.h.replace('>Losartán · Metformina · Check-in</div>', '>2 tomas · Check-in</div>').replace('>Losartán · Metformina</div>', '>2 tomas</div>'); });
+    m.mob.forEach(sc => { sc.h = sc.h.replace('>Losartán · Metformina · Check-in</div>', '>2 tomas · estado de ánimo</div>').replace('>Losartán · Metformina</div>', '>2 tomas</div>'); });
     const base = m.mob.find(x => x.n === 'L7 · Hoy · lo importante es una misión');
     if (base && !m.mob.some(x => x.n === CAP_DONE_SIX)) {
       const h = base.h;
@@ -214,7 +216,7 @@ function acModule(id, title, lead, groups) {
 /* pantallas por módulo, en el orden de la barra de pestañas y del flujo: Acceso → Inicio → Agenda → Misiones → Documentos */
 const acModules = () =>
   acModule('scr-acceso', 'Acceso', 'Todas las pantallas de Acceso, móviles y web: iniciar sesión, registrarse, el error, la bienvenida y la recuperación de la contraseña. El logo «Helu» va en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
-  acModule('scr-inicio', 'Inicio', 'Todas las pantallas de Inicio, móviles y web: el panel del día, el primer uso, el check-in y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
+  acModule('scr-inicio', 'Inicio', 'Todas las pantallas de Inicio, móviles y web: el panel del día, el primer uso, «¿Cómo te sientes hoy?» y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Cuéntanos cómo estás» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
   acModule('ac-agenda', 'Agenda', 'Todas las pantallas de la Agenda, móviles y web. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Como en toda la app, el ícono principal lleva el color de su módulo.', AC_AGENDA) +
   acModule('ac-misiones', 'Misiones', 'Todas las pantallas de misiones y tratamientos de los mockups v2 (módulos 4, 4b y 4c), móviles y web. Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
   acModule('scr-docs', 'Documentos', 'Todas las pantallas de Documentos, móviles y web: la lista, el detalle, editar, los filtros, agregar y subir un documento y el escáner. Sin permiso de cámara, Helu piensa y explica qué hacer.', AC_DOCS) +
@@ -272,7 +274,7 @@ const DS_COLORS = [
     ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
     ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
   ]],
-  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en el check-in y el Bienestar, el ánimo va de rojo a verde. Va en la banderita que sostiene Helu, en las cajitas del gráfico (una por check-in) y en la leyenda; Helu sigue en su azul. El valor también lo dicen la postura de Helu, la cantidad de cajitas y el texto.', [
+  ['Escala de ánimo · Bienestar', 'Excepción decidida el 2026-11-29: en «¿Cómo te sientes hoy?» y el Bienestar, el ánimo va de rojo a verde. Va en la banderita que sostiene Helu, en las cajitas del gráfico (una por estado de ánimo) y en la leyenda; Helu sigue en su azul. El valor también lo dicen la postura de Helu, la cantidad de cajitas y el texto.', [
     ['#D92D20', 'Muy mal', 'Banderita de Helu, cajita del gráfico y leyenda', '#FFFFFF', 3],
     ['#F38744', 'Mal', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
     ['#FAC515', 'Regular', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
@@ -548,7 +550,7 @@ const DEMOS = [
     id: 'sheet', title: 'Hoja inferior', q: '¿Dónde estoy?',
     vars: { damped: ['Resorte amortiguado', '380 ms · sin rebote'] },
     note: { damped: 'Física que frena al llegar sin pasarse de largo: el estándar de iOS 17. Comunica calma, no energía.' },
-    stage: () => `<div class="layer"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm')), 'tight')}${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight')}</div><div class="ov"></div>
+    stage: () => `<div class="layer"><div class="h2" style="font-size:18px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm')), 'tight')}${card(row('well', 'heart', '¿Cómo te sientes hoy?', 'Bienestar · 1 minuto'), 'tight')}</div><div class="ov"></div>
       <div class="sh"><div class="grab"></div><div class="row g10">${tile('am', 'pill', 20)}<div class="grow"><div class="ey">TOMA · 1:00 P. M.</div><div class="h3">Metformina 850 mg</div></div></div>${btn('Ya la tomé', 'ok block', ic('check', 17, '#fff', 3))}${btn('No la tomé', 'sec block')}</div>`,
     play(st) { st.classList.add('open'); setTimeout(() => { st.classList.remove('open'); st.classList.add('closing'); setTimeout(() => st.classList.remove('closing'), 300); }, 1700); },
   },
@@ -556,7 +558,7 @@ const DEMOS = [
     id: 'list', title: 'Lista al cargar', q: '¿Qué cambió?',
     vars: { groups: ['Por grupos', 'cada grupo entra entero · 90 ms'] },
     note: { groups: 'Respeta cómo se lee (grupos con nombre) y dura la mitad que escalonar tarjeta por tarjeta. Es lo que pide movimiento-interacciones.md §2.' },
-    stage: () => `<div class="ey li">ESTA TARDE</div>${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight li')}<div class="ey li g2">CUANDO PUEDAS HOY</div>${card(row('well', 'heart', 'Check-in diario', 'Bienestar · 1 minuto'), 'tight li g2')}${card(row('mis', 'route', 'Preparar la resonancia', 'Misión · paso 2 de 4'), 'tight li g2')}`,
+    stage: () => `<div class="ey li">ESTA TARDE</div>${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea'), 'tight li')}<div class="ey li g2">CUANDO PUEDAS HOY</div>${card(row('well', 'heart', '¿Cómo te sientes hoy?', 'Bienestar · 1 minuto'), 'tight li g2')}${card(row('mis', 'route', 'Preparar la resonancia', 'Misión · paso 2 de 4'), 'tight li g2')}`,
     play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); },
   },
   {
@@ -584,7 +586,7 @@ const DEMOS = [
     id: 'streak', title: 'Racha · se suma el día', q: '¿Funcionó?',
     vars: { daily: ['Diaria', '< 400 ms'], milestone: ['Hito (7 días)', 'animación completa'], fail: ['Si falla', 'vuelve atrás y avisa'] },
     note: {
-      daily: 'Umbral de Doherty y Von Restorff: al guardar el check-in la racha responde al instante (se guarda de fondo) con un solo gesto. El día de hoy se completa con ✓ en la semana (la señal principal: progreso visible, junto a lo que tocaste), el número sube con un giro vertical de 260 ms y el corazón da un solo latido. Todo termina antes de 400 ms.',
+      daily: 'Umbral de Doherty y Von Restorff: al contarnos cómo estás la racha responde al instante (se guarda de fondo) con un solo gesto. El día de hoy se completa con ✓ en la semana (la señal principal: progreso visible, junto a lo que tocaste), el número sube con un giro vertical de 260 ms y el corazón da un solo latido. Todo termina antes de 400 ms.',
       milestone: 'Regla pico-final: la animación grande se reserva para los hitos (7 días, 30 días, un récord nuevo), así es un pico de verdad y no se vuelve rutina. Se comprime, late fuerte y suave, suelta un anillo con forma de corazón y partículas, y la línea se dibuja con un punto de luz; el número y la semana se actualizan al instante igual que en la diaria.',
       fail: 'Se ve el cambio al instante; si el servidor falla, el número vuelve con el giro al revés, el día se desmarca y se explica qué pasó y qué hacer. Nada queda en un estado falso.',
     },
@@ -674,6 +676,45 @@ function renderLabBind(id) {
   }));
 }
 /* ───────── arranque ───────── */
+/* «check-in» pasa a palabras más humanas (2026-12-01, elegido por el usuario): «¿Cómo te sientes hoy?» para la acción del día,
+   «Cuéntanos cómo estás» / «Cuéntanos cómo te sientes» para los botones, «Así me siento» para guardar, «Gracias por contarnos»
+   al confirmar, «Tu racha» y «estado de ánimo» para contar. Se aplica a todas las pantallas registradas (móviles y web), en este
+   orden: primero las frases enteras, después las palabras sueltas. */
+const WORDING = [
+  ['¿Cómo te sientes hoy? · 1 minuto', 'Estado de ánimo · 1 minuto'],
+  ['Tomaste tus 3 medicamentos e hiciste tu check-in.', 'Tomaste tus 3 medicamentos y nos contaste cómo estás.'],
+  ['Tomaste tus 3 medicamentos y ya hiciste tu check-in.', 'Tomaste tus 3 medicamentos y ya nos contaste cómo estás.'],
+  ['Check-in hecho. Mañana sumas el día 14.', 'Gracias por contarnos. Mañana sumas el día 14.'],
+  ['Check-in listo. Quedan 2 cosas para hoy.', 'Gracias por contarnos. Quedan 2 cosas para hoy.'],
+  ['Cada día con check-in suma a tu racha.', 'Cada día que nos cuentas cómo estás suma a tu racha.'],
+  ['Tu check-in ayuda a ver cómo evolucionas entre citas.', 'Contarnos cómo estás ayuda a ver cómo evolucionas entre citas.'],
+  ['Suman tus check-in, tomas, pasos y misiones', 'Suman tus estados de ánimo, tomas, pasos y misiones'],
+  ['Haz tu check-in y suma el día 13', 'Cuéntanos cómo estás y suma el día 13'],
+  ['Citas, medicamentos y check-ins en tu agenda', 'Citas, medicamentos y estado de ánimo en tu agenda'],
+  ['Cuéntanos cómo te sientes hoy y empieza tu racha.', 'Lo anotamos cada día y así empieza tu racha.'],
+  ['Aún no tienes check-ins', 'Cuéntanos cómo te sientes'],
+  ['Hacer mi primer check-in', 'Cuéntanos cómo te sientes'],
+  ['Hacer check-in de hoy', 'Cuéntanos cómo estás'],
+  ['Guardar check-in', 'Así me siento'],
+  ['Registrar check-in', 'Cuéntanos cómo estás'],
+  ['Racha de check-in', 'Tu racha'],
+  ['CHECK-IN DE HOY', 'ESTADO DE ÁNIMO'],
+  ['2 tomas · Check-in', '2 tomas · estado de ánimo'],
+  ['12 check-ins', '12 estados de ánimo'],
+  ['Check-in y paso de misión', 'Estado de ánimo y paso de misión'],
+  ['Check-ins', 'Estados de ánimo'],
+  ['>Check-in<', '>Estado de ánimo<'],
+];
+{
+  MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => {
+    let h = sc.h;
+    if (m.id === 'cuenta') h = h.split('Check-in' + ' diario').join('Estado de ánimo diario'); /* en Configuración es un interruptor de avisos */
+    WORDING.forEach(([a, b]) => { h = h.split(a).join(b); });
+    h = h.split('Check-in' + ' diario').join('¿Cómo te sientes hoy?');
+    sc.h = h;
+  }));
+}
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */

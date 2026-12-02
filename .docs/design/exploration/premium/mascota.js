@@ -261,7 +261,7 @@ function latidoCard() {
     <div class="col g6"><div class="cap2">Primario · el texto pasa a gerundio</div>${card(`${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}`, 'tight')}</div>
     <div class="col g6"><div class="cap2">Secundario · línea azul</div>${card(`${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido')}`, 'tight')}</div>
     <div class="col g6"><div class="cap2">Chico en una fila · solo la línea</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m.</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, 'tight')}</div>
-    <div class="col g6"><div class="cap2">Si falla · se desvanece</div>${card(`${lbtn('Guardar check-in', 'block', '', 'Guardando…', 'Check-in guardado')}<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>`, 'tight lfail', 'gap:8px')}</div>
+    <div class="col g6"><div class="cap2">Si falla · se desvanece</div>${card(`${lbtn('Así me siento', 'block', '', 'Guardando…', 'Gracias por contarnos')}<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>`, 'tight lfail', 'gap:8px')}</div>
   </div>
   <div class="mnotes"><div><b>Reglas</b>Solo en acciones que esperan al servidor o confirman algo importante; la respuesta básica a cualquier toque sigue siendo que el botón se hunda. El ancho del botón nunca cambia: en un botón chico la línea ocupa el lugar del texto.</div><div><b>Nunca</b>Plana (en un electrocardiograma una línea plana es grave): si falla, se desvanece, el botón vuelve a su texto y el error se explica debajo. Nunca en rojo ni con picos agresivos.</div></div>
 </article>`;
@@ -406,7 +406,7 @@ function moodBoxes(row, week = MOOD_WEEK) {
    «Tomar» (Inicio y barra de la Agenda) e «Iniciar sesión» pasan a botones con Latido y se «tocan» solos cada 7–11 s. */
 /* en un botón chico dentro de una fila, la línea ocupa el lugar del texto mientras carga y al confirmar queda el ✓ solo
    (después la fila pasa al chip «✓ Tomado»): el botón mide lo mismo que hoy y la fila no se ensancha */
-const LB_TARGETS = { 'Tomar': ['', ''], 'Hacer check-in de hoy': ['Guardando…', 'Check-in hecho'], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'], 'Guardar check-in': ['Guardando…', 'Check-in guardado'] };
+const LB_TARGETS = { 'Tomar': ['', ''], 'Cuéntanos cómo estás': ['Guardando…', 'Gracias por contarnos'], 'Iniciar sesión': ['Iniciando sesión…', 'Listo'], 'Así me siento': ['Guardando…', 'Gracias por contarnos'] };
 function latidoButtons(root = document.getElementById('dir-ac')) {
   if (!root || typeof lbtn !== 'function') return;
   root.querySelectorAll('.phone .btn').forEach(b => {
@@ -426,7 +426,7 @@ function latidoButtons(root = document.getElementById('dir-ac')) {
 
 /* ═════ Racha con corazón en los mockups A + C ═════
    La llama (flame() del kit) se reemplaza por el corazón en el mismo lugar y tamaño. En Inicio, al guardar el check-in
-   («Hacer check-in de hoy» con Latido), la racha suma: el corazón late, el número sube y el día de hoy se marca. */
+   («Cuéntanos cómo estás» con Latido), la racha suma: el corazón late, el número sube y el día de hoy se marca. */
 /* «Tirar para actualizar» (2026-11-29): el concepto pone el Latido en lugar del spinner también aquí. El spinner del kit
    (sysSpin: ocho rayas que rotan) se reemplaza por la línea del latido en el azul de acción, latiendo mientras carga. */
 function latidoInPull(root = document.getElementById('dir-ac')) {
@@ -475,14 +475,14 @@ function streakUp(card, up = true) {
 function streakWire(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('.lb').forEach(b => {
-    if ((b.dataset.label || b.querySelector('.lb-t').textContent).trim() !== 'Hacer check-in de hoy') return;
+    if ((b.dataset.label || b.querySelector('.lb-t').textContent).trim() !== 'Cuéntanos cómo estás') return;
     const card = b.closest('.card'); if (!card) return;
     b._onPress = () => streakUp(card, true);                    /* responde al tocar; el botón guarda de fondo */
     b._onReset = () => setTimeout(() => streakUp(card, false), 900);
   });
-  /* tarjetas con el check-in ya hecho (aviso «Check-in hecho. Mañana sumas…»): el día de hoy queda marcado, sin animar */
+  /* tarjetas con el check-in ya hecho (aviso «Gracias por contarnos. Mañana sumas…»): el día de hoy queda marcado, sin animar */
   root.querySelectorAll('.card .banner').forEach(bn => {
-    if (!/^Check-in hecho\./.test(bn.textContent.trim())) return;
+    if (!/^Gracias por contarnos\./.test(bn.textContent.trim())) return;
     const today = bn.closest('.card').querySelector('.row.between > .col:nth-child(2) > div');
     if (today) today.classList.add('wk-done', 'wk-static');
   });

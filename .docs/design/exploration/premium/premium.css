@@ -900,3 +900,35 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .ghint{opacity:0;transform:translateY(4px);transition:opacity 250ms var(--motion-ease-out),transform 250ms var(--motion-ease-out)}
 .stage .ghint.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.stage .swp,.stage .swp>*{transition:none}}
+
+/* ─── háptica (2026-12-02) ─── */
+.demo .hapi{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:500 12px Inter,sans-serif;color:#667085;background:#F2F4F7;border-radius:999px;padding:5px 11px 5px 9px;min-height:32px;white-space:nowrap;transition:color 150ms linear,background-color 150ms linear}
+.hw{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:14px;min-width:14px;color:#98A2B3}
+.hw i{display:block;width:3px;border-radius:2px;background:currentColor}
+.hw.go i{animation:hapPulse 260ms var(--motion-ease-out) both}
+@keyframes hapPulse{0%{opacity:.25;transform:scaleY(.5)}40%{opacity:1;transform:none}100%{opacity:.8;transform:none}}
+.demo .hapi.on{color:#101828;background:#fff;box-shadow:inset 0 0 0 1px #E4E7EC}
+.k-selection .hw,.k-light .hw,.k-medium .hw{color:var(--color-brand-solid,#1D4ED8)}
+.k-success .hw{color:var(--color-success-solid,#079455)}
+.k-warning .hw{color:#DC6803}
+.k-error .hw{color:var(--color-danger-solid,#D92D20)}
+.dshap{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#101828}
+#demo-hapkit{grid-column:1/-1}
+#demo-hapkit .stage{height:auto;min-height:0}
+.stage .hkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:stretch}
+.stage .hkr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #E4E7EC;cursor:pointer;opacity:0;transform:translateY(4px);transition:opacity 200ms var(--motion-ease-out),transform 200ms var(--motion-ease-out),box-shadow 150ms linear,background-color 150ms linear}
+.stage .hkr.on{opacity:1;transform:none}
+.stage .hkr.nv{cursor:default}
+.stage .hkr .hw{height:22px;margin-top:1px;gap:4px}
+.stage .hkr .hw i{width:4px}
+.stage .hkr.go{box-shadow:inset 0 0 0 1.5px currentColor}
+.stage .hkr.k-selection.go,.stage .hkr.k-light.go,.stage .hkr.k-medium.go{color:var(--color-brand-solid,#1D4ED8);background:#F5F8FF}
+.stage .hkr.k-success.go{color:var(--color-success-solid,#079455);background:#F6FEF9}
+.stage .hkr.k-warning.go{color:#DC6803;background:#FFFCF5}
+.stage .hkr.k-error.go{color:var(--color-danger-solid,#D92D20);background:#FFFBFA}
+.stage .hkr:focus-visible{outline:2px solid var(--color-brand-solid,#1D4ED8);outline-offset:2px}
+.stage .hkr .hz{width:16px!important;height:2px;border-radius:1px}
+.stage .hkn{display:block;font:600 14px/1.3 Inter,sans-serif;color:#101828}
+.stage .hka{display:block;font:500 11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085;margin-top:1px}
+.stage .hkw{display:block;font:400 12.5px/1.4 Inter,sans-serif;color:#475467;margin-top:3px}
+@media (prefers-reduced-motion:reduce){.hw.go i{animation:none}.stage .hkr{transition:none}}

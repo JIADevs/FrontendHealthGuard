@@ -479,7 +479,7 @@ function dsSection() {
     <div class="dsc"><h4>Tarjeta y fila</h4>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))), 'tight')}${card(`<div class="ey">MISIÓN · RESONANCIA DE RODILLA</div><div class="h3">Preparar el examen</div><div class="s">Paso 2 de 4 · vence el jueves</div>${bar(.5)}`, '', 'gap:6px')}<p>Una idea por tarjeta. Tile, nombre de ítem (16, 500), metadato (13) y la acción a la derecha. Una fila que abre un detalle termina en «›».</p></div>
     <div class="dsc"><h4>Aviso y barra de pestañas</h4><div class="dstoast">${toast('¡13 días seguidos cuidándote!', 'gr', 'check', 'Ver')}</div><div class="dstab">${tabbar('agenda')}</div><p>El aviso en Inter 600, con sombra y sin canto. Pestañas inactivas en #667085, activa en azul; Inicio al centro.</p></div>
   </div>`;
-  const motion = `<div class="dsmot"><div class="dsmr hd"><span>Interacción</span><span>Qué pasa</span><span>Tiempo</span><span>Responde a</span></div>${DS_MOTION.map(r => `<div class="dsmr">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div><p class="dsl" style="margin-top:12px">Curvas: <code>ease-out cubic-bezier(0.2, 0, 0, 1)</code> para entrar y <code>ease-in cubic-bezier(0.4, 0, 1, 1)</code> para salir; salir siempre más rápido que entrar. Se ven funcionando en <a href="#lab">Movimiento</a>.</p>`;
+  const motion = `<div class="dsmot"><div class="dsmr hd"><span>Interacción</span><span>Qué pasa</span><span>Tiempo</span><span>Responde a</span></div>${DS_MOTION.map(r => `<div class="dsmr">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div><p class="dsl" style="margin-top:12px">Curvas: <code>ease-out cubic-bezier(0.2, 0, 0, 1)</code> para entrar y <code>ease-in cubic-bezier(0.4, 0, 1, 1)</code> para salir; salir siempre más rápido que entrar. Se ven funcionando en <a href="#lab">Movimiento</a>.</p>${dsHaptic()}`;
   const empty = `<div class="dsempty"><div class="dsea">
       <div class="dseph"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="${EMPTY_HELU}" style="width:${Math.round(EMPTY_HELU * 120 / 140)}px;height:${EMPTY_HELU}px;flex:none"></div><div class="dset">Aún no tienes citas</div><div class="dseb">Agrega tu próxima cita y te recordamos antes de que llegue.</div><div class="btn block" style="width:260px">${ic('plus', 18, '#fff', 2.4)}Agregar cita</div></div>
       <ol class="dsespec"><li><b>Helu · ${EMPTY_HELU} px de alto</b>En reposo, pensando o con un mensaje, según el tipo. Una por pantalla.</li><li><b>10 px</b></li><li><b>Título · 18 / 600, tinta</b>Dice qué falta, en positivo: «Aún no tienes…», «No encontramos…», «Estás al día».</li><li><b>10 px</b></li><li><b>Texto · 15 / 400, #667085, centrado, de 260 a 300 px de ancho</b>Qué gana la persona o qué hacer, en dos líneas como máximo, en la voz de Helu («te avisamos»).</li><li><b>16 px</b></li><li><b>Un botón primario · 48 px, 260 px de ancho</b>La acción, con un verbo y las mismas palabras que en el resto de la app. Debajo, como mucho un secundario con borde.</li><li><b>«Así se verá» · Ejemplo</b>En un módulo sin nada, una tarjeta punteada con un ejemplo de lo que va a aparecer.</li></ol></div>
@@ -643,6 +643,49 @@ const swP = (cls, n, t) => `<div class="swp ${cls}">${n === 'more' ? `<span styl
 const swRow = (cardHtml, side, panels) => `<div class="swr">${panels ? `<div class="swa ${side}">${panels}</div>` : ''}<div class="swc">${cardHtml}</div></div>`;
 const gCita = ([t, d]) => card(row('pk', 'calendar', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight');
 const G_CITAS = [['Control de odontología', 'Jue 5 nov · 10:00 a. m. · Dra. Ruiz'], ['Resonancia magnética de rodilla', 'Vie 6 nov · 7:30 a. m. · Clínica Central'], ['Medicina interna', 'Lun 9 nov · 3:30 p. m. · Virtual']];
+/* ─── háptica (2026-12-02): en el navegador no se siente, así que cada demo que vibraría lo muestra con el indicador
+   «Háptica · …» en el mismo instante (y vibra de verdad en Android con Chrome si la persona acaba de tocar la demo).
+   Vocabulario de apps/mobile/src/lib/haptics.ts y movimiento-interacciones.md §6. ─── */
+const HAP = {
+  selection: { n: 'Selección', api: 'selectionAsync()', bars: [[4, 0]], vib: [6] },
+  light: { n: 'Ligera', api: 'impactAsync(Light)', bars: [[7, 0]], vib: [10] },
+  medium: { n: 'Impacto medio', api: 'impactAsync(Medium)', bars: [[11, 0]], vib: [20] },
+  success: { n: 'Éxito', api: 'notificationAsync(Success)', bars: [[7, 0], [12, 90]], vib: [10, 70, 18] },
+  warning: { n: 'Advertencia', api: 'notificationAsync(Warning)', bars: [[12, 0], [7, 110]], vib: [18, 90, 10] },
+  error: { n: 'Error', api: 'notificationAsync(Error)', bars: [[11, 0], [11, 80], [11, 160]], vib: [14, 50, 14, 50, 14] },
+};
+const HAP_WHEN = {
+  selection: 'Al deslizar una tarjeta: ya se ven sus acciones, o la acción del extremo se desarma porque el dedo volvió.',
+  light: 'Algo quedó guardado (una cita, un documento) y al entrar o salir del modo gestión.',
+  medium: 'Al deslizar una tarjeta: si se suelta ahora, se aplica la acción del extremo. También al mantener presionada una tarjeta (500 ms).',
+  success: 'Algo importante salió bien: toma registrada, estado de ánimo y racha, paso o misión completada, primera lectura de la IA.',
+  warning: 'Enviar un formulario con errores, junto al mensaje bajo el primer campo.',
+  error: 'Algo que hizo la persona no se guardó: error de red o una acción optimista que vuelve atrás.',
+};
+/* demos que vibran en alguna variante; HAP_NONE: las variantes de esas demos que no vibran */
+const HAP_DEMOS = ['take', 'streak', 'cele', 'field', 'toast', 'saved', 'ai', 'mstep', 'setup', 'neterr', 'optfail', 'manage', 'swipe'];
+const HAP_NONE = { field: ['focus', 'fixed'], toast: ['undo'], mstep: ['locked'], setup: ['open'], swipe: ['back', 'none', 'peek'] };
+const hapBars = (k, z = 1) => HAP[k].bars.map(([h, d]) => `<i style="height:${Math.round(h * z)}px;animation-delay:${d}ms"></i>`).join('');
+let hapClickAt = 0;
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.demo')) hapClickAt = Date.now(); }, true);
+function hapVibrate(k) { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive && Date.now() - hapClickAt < 6000) navigator.vibrate(HAP[k].vib); } catch (e) { /* sin vibración */ } }
+function hapFire(st, k) { if (!st.isConnected) return; hapVibrate(k); const dm = st.closest('.demo'), p = dm && dm.querySelector('.hapi'); if (!p) return;
+  const w = p.querySelector('.hw'); p.className = 'hapi on k-' + k; w.innerHTML = hapBars(k); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); p.querySelector('.hl').textContent = 'Háptica · ' + HAP[k].n; }
+function hapReset(st) { const dm = st.closest && st.closest('.demo'), p = dm && dm.querySelector('.hapi'); if (!p) return; const none = (HAP_NONE[dm.dataset.demo] || []).includes(st.dataset.v);
+  p.className = 'hapi'; p.querySelector('.hw').innerHTML = '<i style="height:3px"></i>'; p.querySelector('.hl').textContent = none ? 'Sin háptica' : 'Háptica · —'; }
+const hkGo = r => { const w = r.querySelector('.hw'); r.classList.remove('go'); w.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); w.classList.add('go'); clearTimeout(r._t); r._t = setTimeout(() => r.classList.remove('go'), 700); };
+const HAP_NEVER = [
+  ['Tocar un botón, una fila o un ícono', 'Ya se hunde y cambia: vibrar en cada toque cansa y deja de significar.'],
+  ['Navegar, cambiar de pestaña o de segmento', 'Moverse no es un logro ni un problema.'],
+  ['Abrir, arrastrar o cerrar una hoja', 'La hoja sigue al dedo: esa ya es la respuesta.'],
+  ['Cargar, actualizar o esperar', 'El Latido y el esqueleto avisan; la espera no se siente en la mano.'],
+  ['El paso bloqueado', 'El nodo dice «todavía no» y el aviso explica. Vibrar como error alarmaría por algo que no lo es.'],
+  ['Lo que no hizo la persona', 'Se cortó la conexión o una carga falló sola: el aviso basta.'],
+  ['Helu', 'La mascota celebra o habla sin vibrar: la háptica es de la acción, no del personaje.'],
+];
+function dsHaptic() {
+  return `<p class="dsl" style="margin-top:22px"><b>Háptica.</b> Seis toques, cada uno con un solo significado (como el color) y con fuerza según la importancia. Siempre acompaña un cambio que se ve, en el mismo instante, y solo responde a algo que hizo la persona: nunca es la única señal. Una por acción; la única excepción son los dos umbrales del deslizamiento. Respeta la vibración del sistema, se mantiene con «Reducir movimiento» y en web no hay. Si un control nativo ya trae la suya, no se suma otra.</p><div class="dsmot"><div class="dsmr hd"><span>Toque</span><span>Cuándo</span><span>En la app</span><span>Fuerza</span></div>${Object.keys(HAP).map((k, i) => `<div class="dsmr"><span><span class="dshap k-${k}"><span class="hw">${hapBars(k)}</span>${HAP[k].n}</span></span><span>${HAP_WHEN[k]}</span><span><code>Haptics.${HAP[k].api}</code></span><span>${['La más suave', 'Suave', 'Media', 'Doble, sube', 'Doble, baja', 'Triple'][i]}</span></div>`).join('')}</div><p class="dsl" style="margin-top:10px">No vibra: ${HAP_NEVER.map(([t]) => t.charAt(0).toLowerCase() + t.slice(1)).join(' · ')}. Se ve en <a href="#lab-haptica">Movimiento › Háptica</a>.</p>`;
+}
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -679,14 +722,14 @@ const DEMOS = [
     vars: { beat: ['Latido: carga y se vuelve ✓', '≈ 1,6 s con el servidor'] },
     note: { beat: 'Al tocar «Tomar», el botón se hunde, la línea del latido late adentro mientras el servidor guarda (en un botón chico ocupa el lugar del texto, para no ensanchar la fila) y, cuando confirma, la misma línea se dobla en ✓; después la fila pasa al chip «✓ Tomado». El ancho del botón no cambia. Es el Latido como respuesta del sistema, no como personaje.' },
     stage: () => `<div class="h2" style="font-size:18px">Medicamentos de hoy</div>${card(`<div class="row">${tile('am', 'pill')}<div class="grow"><div class="t">Metformina 850 mg</div><div class="s">1:00 p. m. · 1 tableta</div></div>${lbtn('Tomar', 'ok sm', ic('check', 15, '#fff', 3), '', '')}</div>`, '', 'padding:16px 20px')}${card(row('am', 'pill', 'Atorvastatina 20 mg', '9:00 p. m. · 1 tableta', chip('Más tarde', 'gray')), 'tight')}`,
-    play(st) { playButton(st.querySelector('.lb')); },
+    play(st) { const b = st.querySelector('.lb'); b._onDone = () => hapFire(st, 'success'); playButton(b); },
   },
   {
     id: 'cele', title: 'Misión completada', q: '¿Funcionó?',
     vars: { helu: ['Helu celebra', 'un salto + ✓'] },
     note: { helu: 'Helu es la cara de los mensajes, así que el cierre de una misión lo celebra ella: un solo salto, los brazos arriba, una sonrisa y el ✓ verde a su lado. Sin confeti.' },
     stage: () => `<div class="cele"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="118" style="width:104px;height:120px"></div><div class="h2" style="font-size:20px">Misión completada</div><div class="sub">Resonancia de rodilla · 4 de 4 pasos</div></div>`,
-    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); const w = st.querySelector('.lvw'); if (w && window.setMk) { setMk(w, 'idle'); setTimeout(() => setMk(w, 'cele'), 200); } },
+    play(st) { st.classList.remove('open'); void st.offsetWidth; st.classList.add('open'); const w = st.querySelector('.lvw'); if (w && window.setMk) { setMk(w, 'idle'); setTimeout(() => { setMk(w, 'cele'); hapFire(st, 'success'); }, 200); } },
   },
   {
     id: 'tab', title: 'Cambiar de pestaña', q: '¿Dónde estoy?',
@@ -712,10 +755,10 @@ const DEMOS = [
       n.textContent = start + ' días'; n.dataset.cur = n.textContent; today.classList.remove('wk-done'); if (err) err.classList.remove('on');
       const up = () => { today.classList.add('wk-done'); rollNum(n, (start + 1) + ' días'); };
       st._t = [setTimeout(() => {                                   /* «toque»: todo responde al mismo tiempo */
-        up();
+        up(); hapFire(st, 'success');
         if (h && window.setMk) setMk(h, v === 'milestone' ? 'cele' : 'say');
       }, 250)];
-      if (v === 'fail') st._t.push(setTimeout(() => { rollNum(n, start + ' días', -1); today.classList.remove('wk-done'); if (h && window.setMk) setMk(h, 'idle'); if (err) err.classList.add('on'); }, 1500));
+      if (v === 'fail') st._t.push(setTimeout(() => { rollNum(n, start + ' días', -1); today.classList.remove('wk-done'); if (h && window.setMk) setMk(h, 'idle'); if (err) err.classList.add('on'); hapFire(st, 'error'); }, 1500));
     },
   },
   {
@@ -774,7 +817,7 @@ const DEMOS = [
     stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="field fx"><div class="lbl">Especialidad <span style="color:var(--color-danger-fg)">*</span></div><div class="inp ${v === 'fixed' ? 'err focus' : ''}"><span class="grow fxv">${v === 'fixed' ? '' : 'Elige una especialidad'}</span><i class="fxc"></i></div><div class="fxm ${v === 'fixed' ? 'on' : ''}"><div><div class="row g6 s" role="alert" style="color:var(--color-danger-fg);align-items:flex-start;padding-top:6px"><span style="display:flex;margin-top:2px">${ic('info', 14, 'currentColor')}</span><span>Elige la especialidad de la cita.</span></div></div></div></div>${field('Fecha', { val: 'Jue 5 nov · 10:00 a. m.', icon: 'calendarDays' })}${btn('Guardar cita', 'block pressable fxb')}`, '', 'gap:12px')}</div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); const inp = st.querySelector('.fx .inp'), m = st.querySelector('.fxm'), val = st.querySelector('.fxv'), b = st.querySelector('.fxb'); (st._t || []).forEach(clearTimeout); const at = (ms, fn) => st._t.push(setTimeout(fn, ms)); st._t = [];
       if (v === 'focus') at(350, () => inp.classList.add('focus'));
-      if (v === 'error') { at(300, () => b.classList.add('pressing')); at(420, () => { b.classList.remove('pressing'); inp.classList.add('err', 'focus'); m.classList.add('on'); }); }
+      if (v === 'error') { at(300, () => b.classList.add('pressing')); at(420, () => { b.classList.remove('pressing'); inp.classList.add('err', 'focus'); m.classList.add('on'); hapFire(st, 'warning'); }); }
       if (v === 'fixed') { val.classList.add('typed'); const w = 'Odontología'; [...w].forEach((_, i) => at(400 + i * 45, () => { val.textContent = w.slice(0, i + 1); })); at(400 + w.length * 45 + 80, () => { inp.classList.remove('err'); m.classList.remove('on'); }); }
     },
   },
@@ -790,9 +833,9 @@ const DEMOS = [
     play(st) { const v = st.dataset.v, box = st.querySelector('.tst'); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const show = (html, ms) => { box.innerHTML = html; const t = box.firstElementChild; t.classList.add('tin'); at(ms, () => { t.classList.remove('tin'); t.classList.add('tout'); }); return t; };
       box.innerHTML = '';
-      if (v === 'save') at(250, () => show(toast('Cita guardada'), 4000));
+      if (v === 'save') at(250, () => { show(toast('Cita guardada'), 4000); hapFire(st, 'light'); });
       if (v === 'undo') at(250, () => show(toast('Documento quitado', 'gray', 'trash', 'Deshacer'), 5000));
-      if (v === 'swap') { at(250, () => { const t = show(toast('Toma registrada a la 1:05 p. m.'), 99999); at(1700, () => { t.classList.remove('tin'); t.classList.add('tout', 'quick'); }); }); at(1830, () => show(toast('Cita guardada'), 4000)); }
+      if (v === 'swap') { at(250, () => { const t = show(toast('Toma registrada a la 1:05 p. m.'), 99999); hapFire(st, 'success'); at(1700, () => { t.classList.remove('tin'); t.classList.add('tout', 'quick'); }); }); at(1830, () => { show(toast('Cita guardada'), 4000); hapFire(st, 'light'); }); }
     },
   },
   {
@@ -808,7 +851,7 @@ const DEMOS = [
       const nw = st.querySelector('.svnew'), hc = st.querySelector('.hlc'), box = st.querySelector('.tst');
       box.innerHTML = ''; nw.classList.add('gone'); hc.classList.remove('hl'); st.classList.remove('closing'); st.classList.add('open', 'svopen');
       b._onDone = () => at(450, () => { st.classList.remove('open'); st.classList.add('closing');
-        at(220, () => { nw.classList.remove('gone'); box.innerHTML = toast('Cita guardada'); const t = box.firstElementChild; t.classList.add('tin'); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); });
+        at(220, () => { nw.classList.remove('gone'); hapFire(st, 'light'); box.innerHTML = toast('Cita guardada'); const t = box.firstElementChild; t.classList.add('tin'); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); });
         at(470, () => hc.classList.add('hl')); });
       at(500, () => playButton(b)); },
   },
@@ -878,7 +921,7 @@ const DEMOS = [
       const f = st.querySelector('.aifile'), b = st.querySelector('.dkbtn');
       at(2200, () => { f.classList.add('read');
         st.querySelectorAll('.dk .inp.skl').forEach((x, i) => at(250 + i * 80, () => x.classList.remove('skl')));
-        at(250 + 4 * 80 + 100, () => { b.style.opacity = ''; b.textContent = 'Guardar documento'; st.querySelector('.dk').classList.add('done'); }); });
+        at(250 + 4 * 80 + 100, () => { b.style.opacity = ''; b.textContent = 'Guardar documento'; st.querySelector('.dk').classList.add('done'); hapFire(st, 'success'); }); });
     },
   },
   {
@@ -1015,7 +1058,7 @@ const DEMOS = [
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); fitMini(st); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const c = st.querySelector('.mgc'), tw = st.querySelector('.tab.center .tw'), juan = v === 'enter';
       if (juan) tw.style.border = '3px solid transparent';
-      at(700, () => { fadeBlock(c, mgHome(juan), at, () => { if (window.mountLive) mountLive(c); }); tw.classList.add('twout'); });
+      at(700, () => { hapFire(st, 'light'); fadeBlock(c, mgHome(juan), at, () => { if (window.mountLive) mountLive(c); }); tw.classList.add('twout'); });
       at(800, () => { tw.innerHTML = juan ? '<span style="font:700 13px Inter;color:#fff">JP</span>' : ic('layoutDashboard', 24, '#fff', 2);
         tw.style.borderColor = juan ? '#7C3AED' : 'transparent'; tw.style.boxShadow = juan ? '0 4px 8px color-mix(in srgb,#7C3AED 40%,transparent)' : ''; tw.classList.remove('twout'); });
     },
@@ -1059,7 +1102,7 @@ const DEMOS = [
       ? miniPhone(`${agTop()}${agSeg(2)}${swRow(card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', `<span class="swact">${btn('Tomar', 'ok sm')}</span>`), 'tight'), 'L', swP('swmain swok', 'check', 'Tomar'))}${[['Losartán 50 mg', '7:00 a. m. · todos los días'], ['Atorvastatina 20 mg', '9:00 p. m. · todos los días']].map(([t, d]) => card(row('am', 'pill', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight')).join('')}`, { tab: 'agenda', over: '<div class="tst" style="top:58px"></div><span class="gfg"></span>' })
       : miniPhone(`${agTop()}${agSeg(1)}${swRow(gCita(G_CITAS[0]), 'R', v === 'none' ? '' : swP('swmore', 'more', 'Más') + swP('swmain', 'calendar', 'Reprogramar'))}${G_CITAS.slice(1).map(gCita).join('')}${v === 'peek' ? `<div class="hint ghint"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="32" style="width:28px;height:32px;flex:none"></div><span class="grow">Desliza una tarjeta a la izquierda para ver sus acciones.</span></div>` : ''}`, { tab: 'agenda', over: '<span class="gfg"></span>' }),
     play(st) { const v = st.dataset.v; st._g = (st._g || 0) + 1; st.innerHTML = this.stage(v); fitMini(st); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
-      const r = st.querySelector('.swr'), c = r.querySelector('.swc'), a = r.querySelector('.swa'), f = st.querySelector('.gfg'), b = inPhone(st, c);
+      st._rev = st._arm = 0; const r = st.querySelector('.swr'), c = r.querySelector('.swc'), a = r.querySelector('.swa'), f = st.querySelector('.gfg'), b = inPhone(st, c);
       const W = c.offsetWidth, open = a ? a.children.length * 96 : 0, apply = Math.max(.6 * W, open + 24), dir = v === 'apply' || v === 'none' ? 1 : -1;
       const put = p => { c.style.transform = `translateX(${p}px)`; if (a) a.style.width = Math.abs(p) > .5 ? Math.abs(p) + 20 + 'px' : '0'; };
       const cardAt = x => { if (!a) return Math.min(24, Math.max(-24, x / 4)); const d = Math.abs(x), p = d <= .9 * W ? d : .9 * W + (d - .9 * W) * .4; return Math.sign(x) * p; };
@@ -1071,12 +1114,31 @@ const DEMOS = [
       }
       fput(0);
       const path = { open: [[0, 0], [640, -205], [800, -200]], back: [[0, 0], [460, -70], [620, -66]], apply: [[0, 0], [680, 246], [820, 246]], none: [[0, 0], [460, 92], [620, 92]] }[v];
-      at(450, () => { f.classList.add('on'); finger(st, path, x => { const p = cardAt(x); put(p); fput(x); if (a) a.classList.toggle('apply', Math.abs(p) >= apply); }, (x) => { f.classList.remove('on'); const p = cardAt(x), d = Math.abs(p);
+      at(450, () => { f.classList.add('on'); finger(st, path, x => { const p = cardAt(x); put(p); fput(x); if (a) { const d = Math.abs(p), on = d >= apply; if (!st._rev && d >= open) { st._rev = 1; hapFire(st, 'selection'); } if (on !== !!st._arm) { st._arm = on; hapFire(st, on ? 'medium' : 'selection'); } a.classList.toggle('apply', on); } }, (x) => { f.classList.remove('on'); const p = cardAt(x), d = Math.abs(p);
         if (a && d >= apply) { tween(st, p, 0, 250, EZ.out, put, () => { a.classList.remove('apply'); const s = st.querySelector('.swact');
           fadeBlock(s, chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)), at);
           const box = st.querySelector('.tst'); box.innerHTML = toast('Toma registrada', 'gr', 'check', 'Deshacer'); const t = box.firstElementChild; void t.offsetWidth; t.classList.add('tin'); at(5000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); }); }
         else if (a && d >= open / 2) tween(st, p, Math.sign(p) * open, 250, EZ.out, put);
         else tween(st, p, 0, 180, EZ.out, put); }); });
+    },
+  },
+  /* ─── háptica (2026-12-02): el vocabulario de seis toques y lo que no vibra ─── */
+  {
+    id: 'hapkit', title: 'Los seis toques', q: '¿Lo sentí?', tall: true,
+    vars: { all: ['Los seis', 'de más suave a más fuerte'], never: ['Cuándo no', 'sin vibración'] },
+    note: {
+      all: 'Seis toques, cada uno con un solo significado, como el color. La fuerza va con la importancia: un tic al deslizar, una doble vibración solo cuando algo importante salió bien. Acompaña un cambio que se ve, en el mismo instante, y nunca es la única señal. Toca una fila para sentirla: vibra en Android con Chrome; en iPhone y en el computador se ve. En las demos de arriba el indicador «Háptica» marca el momento exacto.',
+      never: 'Casi nada vibra: así, cuando algo vibra, significa algo. Si un control nativo ya trae su propia háptica (el interruptor, el selector de fecha), no se suma otra. Con «Reducir movimiento» la háptica se mantiene; si la persona apagó la vibración del sistema, no suena.',
+    },
+    stage: (v) => `<div class="col hkl">${v === 'never'
+      ? HAP_NEVER.map(([t, w]) => `<div class="hkr nv"><span class="hw"><i class="hz"></i></span><span><span class="hkn">${t}</span><span class="hkw">${w}</span></span></div>`).join('')
+      : Object.keys(HAP).map(k => `<div class="hkr k-${k}" data-k="${k}" role="button" tabindex="0" aria-label="${HAP[k].n}: ${HAP_WHEN[k]}"><span class="hw">${hapBars(k, 1.6)}</span><span><span class="hkn">${HAP[k].n}</span><span class="hka">${HAP[k].api}</span><span class="hkw">${HAP_WHEN[k]}</span></span></div>`).join('')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const rows = [...st.querySelectorAll('.hkr')];
+      if (v === 'never') { rows.forEach((r, i) => at(150 + i * 60, () => r.classList.add('on'))); return; }
+      rows.forEach((r, i) => { r.classList.add('on'); const go = () => { hkGo(r); hapVibrate(r.dataset.k); };
+        r.addEventListener('click', go); r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+        at(400 + i * 900, () => { hkGo(r); hapVibrate(r.dataset.k); }); });
     },
   },
   /* ─── progreso (2026-12-02, pedido del usuario: gradiente de meta, efecto Zeigarnik y progreso regalado de brochbuilds.com/ux).
@@ -1098,7 +1160,7 @@ const DEMOS = [
       if (v === 'locked') { const sn = r3.querySelector('.msn'); at(500, () => { r3.classList.add('pressing'); sn.classList.remove('no'); void sn.offsetWidth; sn.classList.add('no'); }); at(620, () => { r3.classList.remove('pressing'); show(toast('Primero completa: Prepararte para el examen', 'gray', 'info'), 4000); }); at(900, () => sn.classList.remove('no')); return; }
       const cb = r1.querySelector('.mcbox');
       at(500, () => cb.classList.add('pressing'));
-      at(620, () => { cb.classList.remove('pressing');
+      at(620, () => { cb.classList.remove('pressing'); hapFire(st, v === 'skip' ? 'light' : 'success');
         nodeTo(r1, v === 'skip' ? 'k' : 'd'); r1.classList.remove('cur', 'lit'); r1.querySelector('.mps').textContent = v === 'skip' ? 'No aplica' : 'Completado · hoy';
         r1.querySelector('.mcu').classList.add('gone'); r1.querySelector('.mpl').classList.remove('gone');
         r2.classList.add('cur'); r2.querySelector('.mpl').classList.add('gone'); r2.querySelector('.mcu').classList.remove('gone');
@@ -1128,7 +1190,7 @@ const DEMOS = [
       if (v === 'open') { at(300, () => to(.25)); return; }
       const k = v === 'last' ? 3 : 1;
       at(700, () => xs[k].classList.add('done'));
-      at(800, () => { to((k + 1) / 4); rollNum(num, `${k + 1}/4`); rollNum(tt, `${k + 1}`); });
+      at(800, () => { hapFire(st, v === 'last' ? 'success' : 'light'); to((k + 1) / 4); rollNum(num, `${k + 1}/4`); rollNum(tt, `${k + 1}`); });
       if (v === 'last') { at(800 + 600 + 1200, () => st.querySelector('.spc').classList.add('fadeout')); at(800 + 600 + 1200 + 150, () => st.querySelector('.spw').classList.add('gone')); }
     },
   },
@@ -1146,8 +1208,8 @@ const DEMOS = [
     stage: (v) => `${mback('Nueva cita')}<div class="col" style="gap:0">${errBanner(v === 'fail' ? 'gone' : '', 'background:var(--color-danger-bg);color:var(--color-danger-fg);border:1.5px solid var(--color-danger-solid)', ic('globe', 20, 'currentColor'), 'No pudimos guardar la cita', 'Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.')}${card(`<div class="h3">Fecha y hora</div>${field('Fecha', { icon: 'calendar', val: 'Jue 5 nov' })}${field('Hora', { icon: 'clock', val: '10:00 a. m.' })}`)}</div><div class="bbar dkbar">${v === 'fail' ? lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada') : lbtn('Reintentar', 'block', ic('refresh', 17, '#fff', 2.4), 'Guardando…', 'Cita guardada')}</div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const b = st.querySelector('.lb'), w = st.querySelector('.ebw'); lbFit(b);
-      if (v === 'fail') errRun(b, false, at, 400, () => { w.classList.remove('gone'); const s = b.querySelector('.lb-slot'); s.classList.remove('empty'); s.insertAdjacentHTML('afterbegin', `<span class="lb-ic">${ic('refresh', 17, '#fff', 2.4)}</span>`); lbSwap(b.querySelector('.lb-t'), 'Reintentar'); });
-      else errRun(b, true, at, 700, () => { errOk(w.querySelector('.banner'), 'Listo, ya quedó guardado', '', at); at(3000, () => w.classList.add('gone')); });
+      if (v === 'fail') errRun(b, false, at, 400, () => { hapFire(st, 'error'); w.classList.remove('gone'); const s = b.querySelector('.lb-slot'); s.classList.remove('empty'); s.insertAdjacentHTML('afterbegin', `<span class="lb-ic">${ic('refresh', 17, '#fff', 2.4)}</span>`); lbSwap(b.querySelector('.lb-t'), 'Reintentar'); });
+      else errRun(b, true, at, 700, () => { hapFire(st, 'success'); errOk(w.querySelector('.banner'), 'Listo, ya quedó guardado', '', at); at(3000, () => w.classList.add('gone')); });
     },
   },
   {
@@ -1163,10 +1225,10 @@ const DEMOS = [
       const show = (html) => { box.innerHTML = html; box.firstElementChild.classList.add('tin'); return box.firstElementChild; };
       const hide = () => { const t = box.firstElementChild; if (t) { t.classList.remove('tin'); t.classList.add('tout', 'quick'); } };
       const bad = () => toast('No pudimos completar la tarea. Revisa tu conexión.', 'red', 'info', 'Reintentar');
-      if (v === 'fail') { at(350, () => b.classList.add('pressing')); at(460, () => { b.classList.remove('pressing'); x.classList.add('done'); show(toast('Tarea completada')); });
-        at(1900, () => { x.classList.remove('done'); hide(); }); at(2030, () => show(bad())); }
+      if (v === 'fail') { at(350, () => b.classList.add('pressing')); at(460, () => { b.classList.remove('pressing'); x.classList.add('done'); show(toast('Tarea completada')); hapFire(st, 'success'); });
+        at(1900, () => { x.classList.remove('done'); hide(); }); at(2030, () => { show(bad()); hapFire(st, 'error'); }); }
       else { at(150, () => show(bad())); at(1100, () => box.querySelector('.act').classList.add('pressing'));
-        at(1220, () => { x.classList.add('done'); hide(); }); at(1350, () => { const t = show(toast('Tarea completada')); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); }); }
+        at(1220, () => { x.classList.add('done'); hide(); }); at(1350, () => { const t = show(toast('Tarea completada')); hapFire(st, 'success'); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); }); }
     },
   },
   {
@@ -1212,6 +1274,7 @@ const DEMOS = [
 ];
 
 /* subsecciones del laboratorio: qué responde cada grupo de animaciones */
+DEMOS.forEach(d => { const p = d.play; d.play = function (st) { hapReset(st); return p.call(this, st); }; });
 const LAB_GROUPS = [
   ['lab-tocar', 'Tocar y esperar', 'Lo que pasa al tocar: el botón se hunde, el Latido late mientras el servidor trabaja y se dobla en ✓.', ['press', 'button', 'take']],
   ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
@@ -1221,6 +1284,7 @@ const LAB_GROUPS = [
   ['lab-errores', 'Errores que terminan bien', 'Qué pasa cuando algo falla (regla pico-final y checklist 102–106): nada se sacude, el error dice qué pasó y qué hacer, lo escrito se conserva y, cuando se resuelve, el mismo aviso termina en positivo.', ['neterr', 'optfail', 'offline', 'loadfail', 'draft']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa (modelo mental y consistencia): la dirección dice qué pasó. Entrar a un detalle sube y volver baja o sigue al dedo; una tarea temporal sube desde abajo y se cierra hacia abajo; lo hermano (pestañas, segmentado) cambia en el lugar con un fundido; un cambio de contexto deja una marca fija.', ['detail', 'back', 'sheet', 'create', 'tab', 'seg', 'list', 'manage', 'webmodal']],
   ['lab-gestos', 'Gestos', 'Lo que se mueve con el dedo (manipulación directa): la pantalla sigue al dedo 1:1, sin retraso, y al soltar decide por distancia o por velocidad; después frena sin rebote. Siguen movimiento-interacciones.md §4 y §4b. Volver con el borde está en «Navegar» y tirar para actualizar, en «Carga y esperas».', ['sdrag', 'swipe']],
+  ['lab-haptica', 'Háptica', 'Lo que se siente en la mano (checklist de UX, ítem de retroalimentación háptica): seis toques con un significado cada uno, solo cuando la persona hizo algo y siempre junto a un cambio que se ve. En el navegador no se siente, así que en las demos de arriba el indicador «Háptica» marca el instante exacto en que vibraría el teléfono.', ['hapkit']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],
 ];
@@ -1230,7 +1294,7 @@ function demoCard(d) {
   const v = labState.v[d.id];
   return `<section class="demo" id="demo-${d.id}" data-demo="${d.id}">
     <div class="hd"><h3>${d.title}<span style="display:block;font:500 12px Inter;color:#64748B;margin-top:3px;letter-spacing:0">${d.q}</span></h3><button class="play" type="button">${ic('rotate', 14, 'currentColor', 2.4)}Reproducir</button></div>
-    <div class="vars">${Object.entries(d.vars).map(([k, [l, t]]) => `<button type="button" data-v="${k}" class="${k === v ? 'on' : ''}">${l}<span class="tag">${t}</span></button>`).join('')}</div>
+    <div class="vars">${Object.entries(d.vars).map(([k, [l, t]]) => `<button type="button" data-v="${k}" class="${k === v ? 'on' : ''}">${l}<span class="tag">${t}</span></button>`).join('')}${HAP_DEMOS.includes(d.id) ? '<span class="hapi" aria-live="polite"><span class="hw"><i style="height:3px"></i></span><span class="hl">Háptica · —</span></span>' : ''}</div>
     <div class="stage${d.tall ? ' tall' : ''}" data-v="${v}">${d.stage(v)}</div>
     <div class="meta"><b>${d.vars[v][0]}.</b> ${d.note[v]}</div>
   </section>`;

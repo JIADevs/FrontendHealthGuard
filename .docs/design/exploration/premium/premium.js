@@ -330,6 +330,13 @@ const DS_MOTION = [
   ['Campo · foco', 'Borde azul y halo de 4 px que crece desde el borde', '150 ms', '¿Dónde estoy?'],
   ['Campo · error', 'Borde rojo; el mensaje abre su lugar y entra con fundido, sin sacudida. Se va apenas se corrige', '150 ms · sale en 100 ms', '¿Qué pasó?'],
   ['Entrar a un detalle', 'Fundido y sube 10 px', '280 ms · sale en 180 ms', '¿Dónde estoy?'],
+  ['Esqueleto', 'Forma gris del contenido con un pulso suave, uno solo para toda la pantalla. Solo si la espera pasa de 200 ms; si aparece, dura al menos 400 ms', 'pulso de 1,6 s', '¿Ya viene?'],
+  ['Contenido que llega', 'Fundido cruzado desde el esqueleto, sin desplazarse. Con datos guardados no hay esqueleto: lo nuevo abre su lugar arriba y entra resaltado', '150 ms', '¿Qué cambió?'],
+  ['Espera larga', 'A los 10 s, debajo del esqueleto: «Esto está tardando más de lo normal» y «Reintentar»', 'entra en 150 ms', '¿Qué pasa?'],
+  ['Subir archivos', 'Barra determinada y «Subiendo 2 de 3»; en cada archivo el Latido late y se dobla en ✓ verde. Si uno falla, los demás siguen', 'según el archivo', '¿Cuánto falta?'],
+  ['La IA lee un documento', 'Helu piensa y el texto dice en qué paso va; después los campos se llenan uno por uno con su marca IA', '80 ms por campo · máx. 6', '¿Qué está haciendo?'],
+  ['Buscar y filtrar', 'Los resultados de antes se atenúan al 50 % y el Latido late en el buscador; los que salen se desvanecen y su lugar se cierra', '150 ms · salen en 100 ms', '¿Me escuchó?'],
+  ['Tirar para actualizar', 'La píldora dice cuándo se actualizó; al soltar, el Latido late y se dobla en ✓', '1 s visible · vuelve en 250 ms', '¿Funcionó?'],
   ['Hoja inferior', 'Resorte amortiguado, sin rebote', '380 ms · cubic-bezier(.18,.9,.25,1)', '¿Dónde estoy?'],
   ['Lista al cargar', 'Por grupos: cada grupo entra entero', '280 ms · +90 ms por grupo', '¿Qué cambió?'],
   ['Cambiar de pestaña', 'Fundido puro, nada se desplaza', '150 ms', '¿Dónde estoy?'],
@@ -734,6 +741,94 @@ const DEMOS = [
         at(2220, () => { c.classList.remove('fadeout'); c.classList.add('hl'); }); }
     },
   },
+  /* ─── carga y esperas (2026-12-02, pedido del usuario: umbral de Doherty y checklist 33–35 y 94–95 de brochbuilds.com/ux) ─── */
+  {
+    id: 'skel', title: 'Esqueleto y contenido', q: '¿Ya viene?',
+    vars: { first: ['Primera vez', 'esqueleto → 150 ms'], cached: ['Con datos guardados', 'sin esqueleto'], slow: ['Si tarda', 'a los 10 s avisa'] },
+    note: {
+      first: 'Lo fijo (título, buscador, barra) se ve real desde el primer momento; solo lo que viene del servidor es esqueleto, con la forma exacta del contenido. Late con un pulso suave, uno solo para toda la pantalla (más tranquilo que un brillo que recorre). Aparece solo si la espera pasa de 200 ms y, si aparece, dura al menos 400 ms para no parpadear. El contenido llega con un fundido cruzado de 150 ms sin desplazarse: nada salta.',
+      cached: 'Si ya hay datos guardados no hay esqueleto: se muestra lo de antes al instante y se actualiza de fondo. Lo que llega nuevo abre su lugar arriba y entra con el resalte azul de lo guardado; lo que ya estaba no se mueve de golpe.',
+      slow: 'Si a los 10 s no llegó nada, el esqueleto se queda y debajo entra «Esto está tardando más de lo normal» con «Reintentar» (en la demo el tiempo va acortado). Lo que la persona hizo se conserva.',
+    },
+    stage: (v) => { const sk = () => `<div class="card tight"><div class="row"><span class="skb2" style="width:40px;height:40px;border-radius:12px"></span><div class="grow col" style="gap:7px"><span class="skb2" style="width:72%;height:12px"></span><span class="skb2" style="width:46%;height:10px"></span></div></div></div>`;
+      const docs = [['fileText', 'Orden de resonancia', '28 oct · Orden'], ['activity', 'Hemograma completo', '15 oct · Resultado']];
+      return `<div class="h2" style="font-size:18px">Documentos</div>${v === 'slow' ? '' : search('Buscar documentos')}<div class="sklist" style="position:relative"><div class="col skreal" style="gap:0">${v === 'cached' ? `<div class="clp gone sknew"><div>${card(row('sky', 'fileText', 'Fórmula · Metformina', 'Hoy · Fórmula'), 'tight hlc')}</div></div>` : ''}${docs.map(([n, t, s]) => `<div class="clp"><div>${card(row('sky', n, t, s), 'tight')}</div></div>`).join('')}</div>${v === 'cached' ? '' : `<div class="col sklayer" style="gap:10px">${sk()}${sk()}</div>`}</div>${v === 'slow' ? `<div class="sklate"><div class="s grow">Esto está tardando más de lo normal.</div>${btn('Reintentar', 'sec sm pressable', ic('rotate', 15, 'currentColor', 2.4))}</div>` : ''}`; },
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      if (v === 'first') at(1400, () => st.querySelector('.sklist').classList.add('loaded'));
+      if (v === 'cached') { at(900, () => st.querySelector('.sknew').classList.remove('gone')); at(1150, () => st.querySelector('.hlc').classList.add('hl')); }
+      if (v === 'slow') at(2200, () => st.querySelector('.sklate').classList.add('on'));
+    },
+  },
+  {
+    id: 'upload', title: 'Subir documentos', q: '¿Cuánto falta?',
+    vars: { progress: ['Avance', 'barra + «2 de 3»'], fail: ['Si falla uno', 'los demás siguen'] },
+    note: {
+      progress: 'Lo lento empieza antes: la subida arranca al elegir los archivos, mientras la persona completa el formulario. La barra es determinada (avanza con lo que de verdad se subió, sin saltos hacia atrás) y el texto dice qué pasa: «Subiendo 2 de 3». Cada archivo muestra su estado: el Latido late en el que se está subiendo y se dobla en ✓ verde al terminar; los que esperan dicen «En espera». Al final la barra pasa a verde (estado, no acción).',
+      fail: 'Si un archivo falla, los demás siguen. Su fila dice qué pasó y ofrece «Reintentar» ahí mismo, junto al archivo; el título cuenta lo que sí se subió. La línea del Latido nunca queda plana: se desvanece.',
+    },
+    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="row between"><div class="t upt">Subiendo 1 de 3</div><div class="s upp" style="font-variant-numeric:tabular-nums">0 %</div></div><div class="upbar"><i></i></div><div class="col" style="gap:0">${[['orden-resonancia.pdf', '1,2 MB'], ['hemograma.jpg', '0,8 MB'], ['autorizacion.pdf', '0,4 MB']].map(([f, z], i) => `<div class="row g10 upr" style="min-height:44px;padding:6px 0;${i ? 'border-top:1px solid var(--color-border)' : ''}">${ic('fileText', 18, 'var(--color-text-muted)')}<div class="grow"><div class="s" style="color:var(--tx)">${f}</div><div class="s upz">${z}</div></div><span class="ups"><span class="s upw">En espera</span><span class="mkw lvw upl" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span></span></div>`).join('')}</div><div class="s uperr" style="color:var(--color-danger-fg)"></div>`, '', 'gap:12px')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const bar = st.querySelector('.upbar i'), t = st.querySelector('.upt'), p = st.querySelector('.upp'), rows = [...st.querySelectorAll('.upr')], fail = v === 'fail';
+      const set = (pct) => { bar.style.transform = `scaleX(${pct / 100})`; p.textContent = Math.round(pct) + ' %'; };
+      const start = i => { const r = rows[i]; r.classList.add('busy'); const l = r.querySelector('.upl'); if (window.setMk) setMk(l, 'think'); t.textContent = `Subiendo ${i + 1} de 3`; };
+      const done = i => { const r = rows[i], l = r.querySelector('.upl'); r.classList.add('ok'); l.style.color = 'var(--color-success-solid)'; if (window.setMk) setMk(l, 'cele'); };
+      const bad = i => { const r = rows[i]; r.classList.remove('busy'); r.classList.add('bad'); r.querySelector('.ups').innerHTML = `<span class="link" style="font-size:13px">Reintentar</span>`; const z = r.querySelector('.upz'); z.textContent = 'No se pudo subir'; z.style.color = 'var(--color-danger-fg)'; };
+      const ticks = [[300, () => start(0)], [600, () => set(18)], [1000, () => set(36)], [1300, () => { set(50); done(0); }], [1500, () => start(1)], [1900, () => set(62)],
+        [2300, () => fail ? (bad(1), set(50)) : (set(76), done(1))], [2500, () => start(2)], [2900, () => set(fail ? 75 : 90)], [3200, () => { set(100 * (fail ? 2 / 3 : 1)); done(2);
+          t.textContent = fail ? '2 de 3 subidos' : '3 documentos subidos'; if (!fail) st.querySelector('.upbar').classList.add('full'); }]];
+      ticks.forEach(([ms, fn]) => at(ms, fn)); set(0);
+    },
+  },
+  {
+    id: 'ai', title: 'La IA lee un documento', q: '¿Qué está haciendo?',
+    vars: { read: ['Leer y llenar', '≈ 4 s · 80 ms por campo'] },
+    note: { read: 'Helu piensa mientras la IA lee y el texto dice en qué paso va («Leyendo tu documento…», «Buscando fechas y profesionales…»): no un spinner mudo. Al terminar, Helu da el mensaje y los campos que encontró se llenan uno por uno (80 ms entre cada uno, máximo 6) con su marca IA en violeta, para que se vea qué completó la IA y se revise. Los datos son de la persona: Helu habla arriba, nunca encima de los campos.' },
+    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="row g12"><div class="mkw lvw aih" data-kind="prem" data-s="idle" data-z="52" style="width:44px;height:52px"></div><div class="grow aitx"><div class="t ait">Leyendo tu documento…</div><div class="s ais">orden-resonancia.pdf</div></div></div>${[['Tipo', 'Orden médica'], ['Profesional', 'Dr. Castillo · Ortopedia']].map(([l, val]) => `<div class="field aif"><div class="lbl">${l}</div><div class="inp"><span class="grow aiv">${val}</span><span class="aic">${chip('IA', 'vi', ic('sparkles', 11))}</span></div></div>`).join('')}`, '', 'gap:10px')}</div>`,
+    play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const h = st.querySelector('.aih'), tx = st.querySelector('.aitx'), t = st.querySelector('.ait'), s = st.querySelector('.ais');
+      const say = (a, b) => { tx.classList.add('swap'); at(100, () => { t.textContent = a; s.textContent = b; tx.classList.remove('swap'); }); };
+      at(200, () => window.setMk && setMk(h, 'think'));
+      at(1700, () => say('Buscando fechas y profesionales…', 'Página 1 de 1'));
+      at(3200, () => { say('Listo, leímos tu documento', 'Revisa que todo esté bien.'); if (window.setMk) setMk(h, 'say'); st.querySelectorAll('.aif .inp').forEach((x, i) => at(300 + i * 80, () => x.classList.add('ai', 'val', 'filled'))); });
+      at(4800, () => window.setMk && setMk(h, 'idle'));
+    },
+  },
+  {
+    id: 'search', title: 'Buscar y filtrar', q: '¿Me escuchó?',
+    vars: { results: ['Con resultados', 'atenúa · 150 ms'], none: ['Sin resultados', 'vacío en 150 ms'] },
+    note: {
+      results: 'Se busca 250 ms después de la última letra. Mientras llegan los resultados, los de antes se quedan en su lugar atenuados al 50 % y el Latido late en el buscador en lugar de la ✕: nunca se vacía la lista ni aparece un esqueleto por letra. Al llegar, los que siguen no cambian, los que salen se desvanecen en 100 ms y su lugar se cierra, y la lista vuelve a opacidad completa.',
+      none: 'Si no hay nada, la lista se va y entra el estado vacío «Sin resultados» con un fundido de 150 ms: Helu pensando, dónde se buscó y qué probar. Si un filtro deja la lista vacía, el estado vacío ofrece quitarlo.',
+    },
+    stage: () => `<div class="search srb">${ic('search', 18, 'var(--color-text-muted)')}<span class="grow srq" style="color:var(--tx)"></span><span class="srt"><span class="srx">${ic('x', 16, 'var(--color-text-muted)', 2.4)}</span><span class="mkw lvw srl" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span></span></div>
+      <div class="col srlist" style="gap:0">${[['fileText', 'Resonancia de rodilla', '28 oct · Orden', 1], ['fileText', 'Orden médica · Resonancia', '28 oct · Orden', 1], ['activity', 'Hemograma completo', '15 oct · Resultado', 0], ['shield', 'Autorización N.º 48213', '30 oct · Autorización', 0]].map(([n, t, s, m]) => `<div class="clp ${m ? 'srm' : 'srn'}"><div>${card(row('sky', n, t, s), 'tight')}</div></div>`).join('')}</div>
+      <div class="srempty col center" style="gap:8px;text-align:center"><div class="mkw lvw sreh" data-kind="prem" data-s="think" data-z="64" style="width:54px;height:64px"></div><div class="h3">No encontramos «radio»</div><div class="s" style="max-width:240px">Buscamos en todos tus documentos. Revisa cómo se escribe.</div></div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const q = st.querySelector('.srq'), sb = st.querySelector('.srb'), list = st.querySelector('.srlist'), l = st.querySelector('.srl'), word = v === 'none' ? 'radio' : 'reso';
+      [...word].forEach((_, i) => at(300 + i * 110, () => { q.textContent = word.slice(0, i + 1); sb.classList.add('typed'); }));
+      const t0 = 300 + word.length * 110 + 250;
+      at(t0, () => { list.classList.add('dim'); sb.classList.add('busy'); if (window.setMk) setMk(l, 'think'); });
+      at(t0 + 1100, () => { sb.classList.remove('busy'); if (window.setMk) setMk(l, 'idle');
+        (v === 'none' ? st.querySelectorAll('.clp') : st.querySelectorAll('.srn')).forEach(c => { c.querySelector('.card').classList.add('fadeout'); at(100, () => c.classList.add('gone')); });
+        at(100, () => list.classList.remove('dim')); if (v === 'none') at(300, () => st.querySelector('.srempty').classList.add('on')); });
+    },
+  },
+  {
+    id: 'pull', title: 'Tirar para actualizar', q: '¿Funcionó?',
+    vars: { pull: ['Tirar y soltar', 'Latido → ✓ · 1 s'] },
+    note: { pull: 'Mientras se tira, la píldora dice cuándo se actualizó por última vez (no carga nada todavía, así que no late nada). Al soltar pasado el punto de recarga, el Latido late con «Actualizando…» y se dobla en ✓ con «Actualizado ahora» aunque no haya nada nuevo; se queda 1 s, se desvanece en 150 ms y el contenido vuelve arriba en 250 ms. Solo el gesto muestra la píldora; las recargas de fondo no.' },
+    stage: () => `<div class="plpill"><span class="plic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><span class="mkw lvw pll" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span><span class="plt">Actualizado hace 3 min</span></div><div class="plbody col" style="gap:10px"><div class="h2" style="font-size:18px">Hoy</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', chip('✓ Tomado', 'gr')), 'tight')}${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}${card(row('well', 'heart', '¿Cómo te sientes hoy?', 'Estado de ánimo · 1 minuto'), 'tight')}</div>`,
+    play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const b = st.querySelector('.plbody'), p = st.querySelector('.plpill'), l = st.querySelector('.pll'), t = st.querySelector('.plt');
+      const swap = (txt) => { t.style.opacity = 0; at(100, () => { t.textContent = txt; t.style.opacity = 1; }); };
+      at(250, () => { st.classList.add('pulling'); });
+      at(650, () => p.classList.add('on'));
+      at(1150, () => { st.classList.remove('pulling'); st.classList.add('held'); p.classList.add('live'); if (window.setMk) setMk(l, 'think'); swap('Actualizando…'); });
+      at(2550, () => { l.style.color = 'var(--color-success-solid)'; if (window.setMk) setMk(l, 'cele'); swap('Actualizado ahora'); });
+      at(3550, () => p.classList.remove('on'));
+      at(3700, () => st.classList.remove('held'));
+    },
+  },
 ];
 
 /* subsecciones del laboratorio: qué responde cada grupo de animaciones */
@@ -741,6 +836,7 @@ const LAB_GROUPS = [
   ['lab-tocar', 'Tocar y esperar', 'Lo que pasa al tocar: el botón se hunde, el Latido late mientras el servidor trabaja y se dobla en ✓.', ['press', 'button', 'take']],
   ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
   ['lab-confirmar', 'Confirmar y deshacer', 'Cómo se confirma una acción (checklist 92 y 93): la señal principal es el cambio en el elemento tocado y el aviso la completa; lo que se puede lamentar se deshace.', ['toast', 'saved', 'remove']],
+  ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['skel', 'upload', 'ai', 'search', 'pull']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],

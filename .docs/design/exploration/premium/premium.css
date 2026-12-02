@@ -685,3 +685,57 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 @media (prefers-reduced-motion:reduce){.stage .card.hl{animation:none}.stage .fx .inp.focus .fxc{animation:none}}
 .stage .clp>div{transition:padding-bottom 200ms var(--motion-ease-out)}
 .stage .clp.gone>div{padding-bottom:0}
+
+/* ─── laboratorio · carga y esperas (2026-12-02) ─── */
+/* esqueleto: bloques grises con un solo pulso para toda la pantalla; el contenido llega con fundido cruzado, sin moverse */
+.stage .skb2{display:block;background:var(--color-border);border-radius:6px;flex:none}
+.stage .sklayer{position:absolute;inset:0;animation:skPulse 1.6s ease-in-out infinite;transition:opacity 150ms linear}
+.stage .sklist:not(.loaded) .skreal{opacity:0}
+.stage .skreal{transition:opacity 150ms linear}
+.stage .sklist.loaded .sklayer{opacity:0;animation:none}
+@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stage .sklate{display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(4px);transition:opacity 150ms,transform 150ms var(--motion-ease-out)}
+.stage .sklate.on{opacity:1;transform:none}
+/* subir: barra determinada (solo transform), estado por archivo */
+.stage .upbar{height:6px;border-radius:99px;background:var(--color-surface-muted);overflow:hidden}
+.stage .upbar i{display:block;height:100%;background:var(--b);transform-origin:left center;transform:scaleX(0);transition:transform 300ms var(--motion-ease-out),background-color 250ms}
+.stage .upbar.full i{background:var(--color-success-graphic)}
+.stage .upt{transition:opacity 100ms}
+.stage .ups{display:grid;justify-items:end;align-items:center;min-width:72px}
+.stage .ups>*{grid-area:1/1}
+.stage .upl{opacity:0;transition:opacity 150ms}
+.stage .upr.busy .upw,.stage .upr.ok .upw{opacity:0}
+.stage .upw{color:var(--tx2);transition:opacity 150ms}
+.stage .upr.busy .upl,.stage .upr.ok .upl{opacity:1}
+/* la IA lee: el texto cambia con fundido; los campos se llenan uno por uno */
+.stage .aitx{transition:opacity 100ms}
+.stage .aitx.swap{opacity:0}
+.stage .aif .inp .aiv,.stage .aif .inp .aic{opacity:0;transition:opacity 150ms}
+.stage .aif .inp{transition:background-color 150ms,border-color 150ms}
+.stage .aif .inp.filled .aiv,.stage .aif .inp.filled .aic{opacity:1}
+.stage .aif .inp:not(.filled)::before{content:'';display:block;width:40%;height:10px;border-radius:5px;background:var(--color-border);position:absolute}
+.stage .aif .inp{position:relative}
+/* buscar: lo de antes se atenúa; el Latido en lugar de la ✕ */
+.stage .srt{display:grid;place-items:center;width:22px;height:22px;flex:none}
+.stage .srt>*{grid-area:1/1;transition:opacity 150ms}
+.stage .srx{opacity:0;display:flex}
+.stage .srb.typed .srx{opacity:1}
+.stage .srl{opacity:0}
+.stage .srb.busy .srx{opacity:0}
+.stage .srb.busy .srl{opacity:1}
+.stage .srlist{transition:opacity 150ms}
+.stage .srlist.dim{opacity:.5}
+.stage .srempty{position:absolute;left:16px;right:16px;top:96px;opacity:0;transition:opacity 150ms;pointer-events:none}
+.stage .srempty.on{opacity:1}
+/* tirar para actualizar: el contenido baja con el dedo; la píldora aparece cuando ya hay lugar */
+.stage .plbody{transition:transform 250ms var(--motion-ease-out);background:var(--bg,#F6F8FC);position:relative;z-index:1}
+.stage.pulling .plbody{transform:translateY(72px);transition:transform 900ms cubic-bezier(.2,.6,.35,1)}
+.stage.held .plbody{transform:translateY(56px);transition:transform 250ms var(--motion-ease-out)}
+.stage .plpill{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;background:var(--card-bg,#fff);border:1px solid var(--color-border);font:600 13px Inter;color:var(--color-text-secondary);opacity:0;transition:opacity 150ms;white-space:nowrap}
+.stage .plpill.on{opacity:1}
+.stage .plpill>.plic,.stage .plpill>.pll{display:grid}
+.stage .plpill .pll{display:none}
+.stage .plpill.live .plic{display:none}
+.stage .plpill.live .pll{display:grid}
+.stage .plt{transition:opacity 100ms}
+@media (prefers-reduced-motion:reduce){.stage .sklayer{animation:none}}

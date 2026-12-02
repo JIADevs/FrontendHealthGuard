@@ -696,25 +696,29 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 @keyframes skPulse{0%,100%{opacity:1}50%{opacity:.55}}
 .stage .sklate{display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(4px);transition:opacity 150ms,transform 150ms var(--motion-ease-out)}
 .stage .sklate.on{opacity:1;transform:none}
-/* subir: barra determinada (solo transform), estado por archivo */
-.stage .upbar{height:6px;border-radius:99px;background:var(--color-surface-muted);overflow:hidden}
-.stage .upbar i{display:block;height:100%;background:var(--b);transform-origin:left center;transform:scaleX(0);transition:transform 300ms var(--motion-ease-out),background-color 250ms}
-.stage .upbar.full i{background:var(--color-success-graphic)}
-.stage .upt{transition:opacity 100ms}
-.stage .ups{display:grid;justify-items:end;align-items:center;min-width:72px}
-.stage .ups>*{grid-area:1/1}
-.stage .upl{opacity:0;transition:opacity 150ms}
-.stage .upr.busy .upw,.stage .upr.ok .upw{opacity:0}
-.stage .upw{color:var(--tx2);transition:opacity 150ms}
-.stage .upr.busy .upl,.stage .upr.ok .upl{opacity:1}
-/* la IA lee: el texto cambia con fundido; los campos se llenan uno por uno */
-.stage .aitx{transition:opacity 100ms}
-.stage .aitx.swap{opacity:0}
-.stage .aif .inp .aiv,.stage .aif .inp .aic{opacity:0;transition:opacity 150ms}
-.stage .aif .inp{transition:background-color 150ms,border-color 150ms}
-.stage .aif .inp.filled .aiv,.stage .aif .inp.filled .aic{opacity:1}
-.stage .aif .inp:not(.filled)::before{content:'';display:block;width:40%;height:10px;border-radius:5px;background:var(--color-border);position:absolute}
-.stage .aif .inp{position:relative}
+/* subir un documento y la IA lee (pantallas «Subir documento · subiendo» y «Subir documento»): escenario alto con la barra fija del botón */
+.stage.tall{height:560px}
+.stage .dkbar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 16px;z-index:4}
+.stage .dkbtn{transition:opacity 150ms}
+.stage .upbar2 i{transform-origin:left center;transform:scaleX(0);transition:transform 200ms var(--motion-ease-out),background-color 200ms}
+.stage .upbar2.bad i{background:var(--color-danger-solid)!important}
+.stage .upn{transition:opacity 100ms}
+.stage .upn.swap{opacity:0}
+.stage .aisp{display:flex;animation:aiBreath 1.4s ease-in-out infinite}
+@keyframes aiBreath{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+.stage .dk .inp{transition:background-color 150ms,border-color 150ms}
+.stage .dk .inp>*{transition:opacity 150ms}
+.stage .dk .inp.skl{background:var(--color-surface-muted)!important;border-color:transparent!important;box-shadow:none!important;animation:skPulse 1.6s ease-in-out infinite}
+.stage .dk .inp.skl>*{opacity:0}
+.stage .aimax,.stage .aich{opacity:0;transition:opacity 150ms}
+.stage .aifile.read .aimax,.stage .aifile.read .aich{opacity:1}
+.stage .aino,.stage .aibn{display:grid;transition:grid-template-rows 250ms var(--motion-ease-out),opacity 150ms}
+.stage .aino{grid-template-rows:1fr}
+.stage .aibn{grid-template-rows:0fr;opacity:0}
+.stage .aino>div,.stage .aibn>div{overflow:hidden;min-height:0}
+.stage .aifile.read .aino{grid-template-rows:0fr;opacity:0}
+.stage .aifile.read .aibn{grid-template-rows:1fr;opacity:1;transition-delay:0ms,100ms}
+@media (prefers-reduced-motion:reduce){.stage .aisp,.stage .dk .inp.skl{animation:none}}
 /* buscar: lo de antes se atenúa; el Latido en lugar de la ✕ */
 .stage .srt{display:grid;place-items:center;width:22px;height:22px;flex:none}
 .stage .srt>*{grid-area:1/1;transition:opacity 150ms}

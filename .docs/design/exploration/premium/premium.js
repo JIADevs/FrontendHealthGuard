@@ -333,8 +333,8 @@ const DS_MOTION = [
   ['Esqueleto', 'Forma gris del contenido con un pulso suave, uno solo para toda la pantalla. Solo si la espera pasa de 200 ms; si aparece, dura al menos 400 ms', 'pulso de 1,6 s', '¿Ya viene?'],
   ['Contenido que llega', 'Fundido cruzado desde el esqueleto, sin desplazarse. Con datos guardados no hay esqueleto: lo nuevo abre su lugar arriba y entra resaltado', '150 ms', '¿Qué cambió?'],
   ['Espera larga', 'A los 10 s, debajo del esqueleto: «Esto está tardando más de lo normal» y «Reintentar»', 'entra en 150 ms', '¿Qué pasa?'],
-  ['Subir archivos', 'Barra determinada y «Subiendo 2 de 3»; en cada archivo el Latido late y se dobla en ✓ verde. Si uno falla, los demás siguen', 'según el archivo', '¿Cuánto falta?'],
-  ['La IA lee un documento', 'Helu piensa y el texto dice en qué paso va; después los campos se llenan uno por uno con su marca IA', '80 ms por campo · máx. 6', '¿Qué está haciendo?'],
+  ['Subir un documento', 'Barra determinada con el porcentaje en la tarjeta del archivo y en el botón fijo («Subiendo 70 %…»); debajo, en violeta, lo que viene. Si falla, la barra pasa a rojo y ofrece «Reintentar»', '200 ms por tramo', '¿Cuánto falta?'],
+  ['La IA lee el documento', 'El destello del aviso violeta respira; después el banner abre su lugar, los campos se llenan uno por uno con su marca «IA» y el botón se habilita', '80 ms por campo · máx. 6', '¿Qué está haciendo?'],
   ['Buscar y filtrar', 'Los resultados de antes se atenúan al 50 % y el Latido late en el buscador; los que salen se desvanecen y su lugar se cierra', '150 ms · salen en 100 ms', '¿Me escuchó?'],
   ['Tirar para actualizar', 'La píldora dice cuándo se actualizó; al soltar, el Latido late y se dobla en ✓', '1 s visible · vuelve en 250 ms', '¿Funcionó?'],
   ['Hoja inferior', 'Resorte amortiguado, sin rebote', '380 ms · cubic-bezier(.18,.9,.25,1)', '¿Dónde estoy?'],
@@ -554,6 +554,8 @@ function playButton(b, fail = false) {
 }
 
 /* ───────── laboratorio de movimiento ───────── */
+/* datos del documento de «Subir documento»: la etiqueta se ve desde el principio y solo el campo es esqueleto hasta que la IA lo llena */
+const dkFields = (ai) => [field('Título <span style="color:var(--color-danger-fg)">*</span>', { val: 'Orden médica · Resonancia de rodilla', ai }), select('Tipo <span style="color:var(--color-danger-fg)">*</span>', 'Orden médica', '', ai), field('Fecha', { icon: 'calendar', val: '28 oct 2026', ai }), select('Especialidad', 'Ortopedia', '', ai)].map(h => h.replace('class="inp ', 'class="inp skl ')).join('');
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -759,38 +761,37 @@ const DEMOS = [
       if (v === 'slow') at(2200, () => st.querySelector('.sklate').classList.add('on'));
     },
   },
+  /* 2026-12-02 (pedido del usuario): subir y leer siguen las pantallas «Subir documento · subiendo» y «Subir documento» del módulo
+     Documentos, con las mismas piezas del kit (mback, card, tile, bar, field, select, banner, barra fija con el botón). */
   {
-    id: 'upload', title: 'Subir documentos', q: '¿Cuánto falta?',
-    vars: { progress: ['Avance', 'barra + «2 de 3»'], fail: ['Si falla uno', 'los demás siguen'] },
+    id: 'upload', title: 'Subir un documento', q: '¿Cuánto falta?', tall: true,
+    vars: { progress: ['Avance', 'porcentaje en la tarjeta y el botón'], fail: ['Si falla', 'la barra pasa a rojo'] },
     note: {
-      progress: 'Lo lento empieza antes: la subida arranca al elegir los archivos, mientras la persona completa el formulario. La barra es determinada (avanza con lo que de verdad se subió, sin saltos hacia atrás) y el texto dice qué pasa: «Subiendo 2 de 3». Cada archivo muestra su estado: el Latido late en el que se está subiendo y se dobla en ✓ verde al terminar; los que esperan dicen «En espera». Al final la barra pasa a verde (estado, no acción).',
-      fail: 'Si un archivo falla, los demás siguen. Su fila dice qué pasó y ofrece «Reintentar» ahí mismo, junto al archivo; el título cuenta lo que sí se subió. La línea del Latido nunca queda plana: se desvanece.',
+      progress: 'Es la pantalla «Subir documento · subiendo». La barra avanza con lo que de verdad se subió (solo hacia adelante, 200 ms por tramo) y el porcentaje se repite en la tarjeta del archivo y en el botón fijo, que queda deshabilitado: «Subiendo 70 %…». Debajo de la barra, en violeta, lo que viene: «después la IA lee el documento». Los datos del documento esperan en esqueleto con un solo pulso; sus etiquetas ya se ven, así nada salta cuando llegan. Lo lento empieza antes: la subida arranca al elegir el archivo.',
+      fail: 'Si la subida se corta, la barra se queda donde llegó y pasa a rojo, el porcentaje deja lugar a «Reintentar» y el aviso de abajo dice qué pasó y qué hacer. El archivo elegido se conserva; no hay que volver a buscarlo.',
     },
-    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="row between"><div class="t upt">Subiendo 1 de 3</div><div class="s upp" style="font-variant-numeric:tabular-nums">0 %</div></div><div class="upbar"><i></i></div><div class="col" style="gap:0">${[['orden-resonancia.pdf', '1,2 MB'], ['hemograma.jpg', '0,8 MB'], ['autorizacion.pdf', '0,4 MB']].map(([f, z], i) => `<div class="row g10 upr" style="min-height:44px;padding:6px 0;${i ? 'border-top:1px solid var(--color-border)' : ''}">${ic('fileText', 18, 'var(--color-text-muted)')}<div class="grow"><div class="s" style="color:var(--tx)">${f}</div><div class="s upz">${z}</div></div><span class="ups"><span class="s upw">En espera</span><span class="mkw lvw upl" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span></span></div>`).join('')}</div><div class="s uperr" style="color:var(--color-danger-fg)"></div>`, '', 'gap:12px')}</div>`,
-    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
-      const bar = st.querySelector('.upbar i'), t = st.querySelector('.upt'), p = st.querySelector('.upp'), rows = [...st.querySelectorAll('.upr')], fail = v === 'fail';
-      const set = (pct) => { bar.style.transform = `scaleX(${pct / 100})`; p.textContent = Math.round(pct) + ' %'; };
-      const start = i => { const r = rows[i]; r.classList.add('busy'); const l = r.querySelector('.upl'); if (window.setMk) setMk(l, 'think'); t.textContent = `Subiendo ${i + 1} de 3`; };
-      const done = i => { const r = rows[i], l = r.querySelector('.upl'); r.classList.add('ok'); l.style.color = 'var(--color-success-solid)'; if (window.setMk) setMk(l, 'cele'); };
-      const bad = i => { const r = rows[i]; r.classList.remove('busy'); r.classList.add('bad'); r.querySelector('.ups').innerHTML = `<span class="link" style="font-size:13px">Reintentar</span>`; const z = r.querySelector('.upz'); z.textContent = 'No se pudo subir'; z.style.color = 'var(--color-danger-fg)'; };
-      const ticks = [[300, () => start(0)], [600, () => set(18)], [1000, () => set(36)], [1300, () => { set(50); done(0); }], [1500, () => start(1)], [1900, () => set(62)],
-        [2300, () => fail ? (bad(1), set(50)) : (set(76), done(1))], [2500, () => start(2)], [2900, () => set(fail ? 75 : 90)], [3200, () => { set(100 * (fail ? 2 / 3 : 1)); done(2);
-          t.textContent = fail ? '2 de 3 subidos' : '3 documentos subidos'; if (!fail) st.querySelector('.upbar').classList.add('full'); }]];
-      ticks.forEach(([ms, fn]) => at(ms, fn)); set(0);
+    stage: () => `${mback('Subir archivo')}${card(`<div class="row">${tile('sky', 'fileText')}<div class="grow"><div class="t ell">orden_resonancia.pdf</div><div class="s">1,2 MB · 2 páginas</div></div><span class="t upp" style="font-variant-numeric:tabular-nums">0 %</span></div><div class="bar upbar2" style="height:8px;background:var(--primitive-color-blue-100)"><i style="width:100%;background:var(--color-brand-solid)"></i></div><div class="row g8 upn">${ic('sparkles', 16, 'var(--color-feature-ai-fg)')}<span class="s" style="color:var(--color-feature-ai-fg)">Subiendo… después la IA lee el documento (unos 10 s).</span></div>`)}${card(`<div class="h3">Datos del documento</div>${dkFields(false)}`, 'dk')}<div class="bbar dkbar">${btn('Subiendo 0 %…', 'block dkbtn', '', 'opacity:.5;box-shadow:none')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const bar = st.querySelector('.upbar2'), fill = bar.firstElementChild, p = st.querySelector('.upp'), b = st.querySelector('.dkbtn'), n = st.querySelector('.upn');
+      const set = pct => { fill.style.transform = `scaleX(${pct / 100})`; p.textContent = pct + ' %'; b.textContent = `Subiendo ${pct} %…`; };
+      const steps = v === 'fail' ? [8, 19, 31, 44] : [8, 19, 31, 44, 58, 70, 83, 94, 100];
+      steps.forEach((pct, i) => at(300 + i * 260, () => set(pct)));
+      const end = 300 + steps.length * 260;
+      if (v === 'fail') at(end + 300, () => { bar.classList.add('bad'); p.outerHTML = '<span class="link upp" style="font-size:13px">Reintentar</span>'; b.textContent = 'Guardar documento';
+        n.classList.add('swap'); at(100, () => { n.innerHTML = `${ic('info', 16, 'var(--color-danger-fg)')}<span class="s" style="color:var(--color-danger-fg)">No se pudo subir. Revisa tu conexión e intenta de nuevo.</span>`; n.classList.remove('swap'); }); });
+      else at(end + 150, () => { p.textContent = '100 %'; n.classList.add('swap'); b.textContent = 'Leyendo el documento…'; at(100, () => { n.innerHTML = `<span class="aisp">${ic('sparkles', 16, 'var(--color-feature-ai-fg)')}</span><span class="s" style="color:var(--color-feature-ai-fg)">La IA está leyendo el documento…</span>`; n.classList.remove('swap'); }); });
     },
   },
   {
-    id: 'ai', title: 'La IA lee un documento', q: '¿Qué está haciendo?',
-    vars: { read: ['Leer y llenar', '≈ 4 s · 80 ms por campo'] },
-    note: { read: 'Helu piensa mientras la IA lee y el texto dice en qué paso va («Leyendo tu documento…», «Buscando fechas y profesionales…»): no un spinner mudo. Al terminar, Helu da el mensaje y los campos que encontró se llenan uno por uno (80 ms entre cada uno, máximo 6) con su marca IA en violeta, para que se vea qué completó la IA y se revise. Los datos son de la persona: Helu habla arriba, nunca encima de los campos.' },
-    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="row g12"><div class="mkw lvw aih" data-kind="prem" data-s="idle" data-z="52" style="width:44px;height:52px"></div><div class="grow aitx"><div class="t ait">Leyendo tu documento…</div><div class="s ais">orden-resonancia.pdf</div></div></div>${[['Tipo', 'Orden médica'], ['Profesional', 'Dr. Castillo · Ortopedia']].map(([l, val]) => `<div class="field aif"><div class="lbl">${l}</div><div class="inp"><span class="grow aiv">${val}</span><span class="aic">${chip('IA', 'vi', ic('sparkles', 11))}</span></div></div>`).join('')}`, '', 'gap:10px')}</div>`,
-    play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
-      const h = st.querySelector('.aih'), tx = st.querySelector('.aitx'), t = st.querySelector('.ait'), s = st.querySelector('.ais');
-      const say = (a, b) => { tx.classList.add('swap'); at(100, () => { t.textContent = a; s.textContent = b; tx.classList.remove('swap'); }); };
-      at(200, () => window.setMk && setMk(h, 'think'));
-      at(1700, () => say('Buscando fechas y profesionales…', 'Página 1 de 1'));
-      at(3200, () => { say('Listo, leímos tu documento', 'Revisa que todo esté bien.'); if (window.setMk) setMk(h, 'say'); st.querySelectorAll('.aif .inp').forEach((x, i) => at(300 + i * 80, () => x.classList.add('ai', 'val', 'filled'))); });
-      at(4800, () => window.setMk && setMk(h, 'idle'));
+    id: 'ai', title: 'La IA lee el documento', q: '¿Qué está haciendo?', tall: true,
+    vars: { read: ['Leer y llenar', 'campos uno por uno · 80 ms'] },
+    note: { read: 'Sigue a la subida y termina en la pantalla «Subir documento». Mientras la IA lee, el destello del aviso violeta respira y los campos siguen en esqueleto. Al terminar, el aviso abre su lugar como el banner «La IA lo clasificó como Orden médica», el archivo suma «Cambiar», los campos se llenan uno por uno (80 ms entre cada uno, máximo 6) con su marca «IA» y el botón fijo se habilita: «Guardar documento». Sin Helu: son datos clínicos y el mensaje lo da el banner.' },
+    stage: () => `${mback('Subir archivo')}${card(`<div class="row">${tile('sky', 'fileText')}<div class="grow"><div class="t ell">orden_resonancia.pdf</div><div class="s">1,2 MB · 2 páginas<span class="aimax"> · máximo 10 MB</span></div></div><span class="link aich" style="font-size:13px">Cambiar</span></div><div class="aisw"><div class="aino"><div><div class="row g8">${'<span class="aisp">'}${ic('sparkles', 16, 'var(--color-feature-ai-fg)')}</span><span class="s" style="color:var(--color-feature-ai-fg)">La IA está leyendo el documento…</span></div></div></div><div class="aibn"><div><div class="banner" style="background:var(--color-feature-ai-bg);color:var(--color-feature-ai-fg)">${ic('sparkles', 18, 'var(--color-feature-ai-fg)')}<div class="grow"><div class="t">La IA lo clasificó como Orden médica</div><div class="s" style="color:var(--color-feature-ai-fg)">Revisa los datos marcados con «IA» antes de guardar.</div></div></div></div></div></div>`, 'aifile')}${card(`<div class="h3">Datos del documento</div>${dkFields(true)}`, 'dk')}<div class="bbar dkbar">${btn('Leyendo el documento…', 'block dkbtn', '', 'opacity:.5;box-shadow:none')}</div>`,
+    play(st) { st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const f = st.querySelector('.aifile'), b = st.querySelector('.dkbtn');
+      at(2200, () => { f.classList.add('read');
+        st.querySelectorAll('.dk .inp.skl').forEach((x, i) => at(250 + i * 80, () => x.classList.remove('skl')));
+        at(250 + 4 * 80 + 100, () => { b.style.opacity = ''; b.textContent = 'Guardar documento'; st.querySelector('.dk').classList.add('done'); }); });
     },
   },
   {
@@ -836,7 +837,7 @@ const LAB_GROUPS = [
   ['lab-tocar', 'Tocar y esperar', 'Lo que pasa al tocar: el botón se hunde, el Latido late mientras el servidor trabaja y se dobla en ✓.', ['press', 'button', 'take']],
   ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
   ['lab-confirmar', 'Confirmar y deshacer', 'Cómo se confirma una acción (checklist 92 y 93): la señal principal es el cambio en el elemento tocado y el aviso la completa; lo que se puede lamentar se deshace.', ['toast', 'saved', 'remove']],
-  ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['skel', 'upload', 'ai', 'search', 'pull']],
+  ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['upload', 'ai', 'skel', 'search', 'pull']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],
@@ -848,7 +849,7 @@ function demoCard(d) {
   return `<section class="demo" id="demo-${d.id}" data-demo="${d.id}">
     <div class="hd"><h3>${d.title}<span style="display:block;font:500 12px Inter;color:#64748B;margin-top:3px;letter-spacing:0">${d.q}</span></h3><button class="play" type="button">${ic('rotate', 14, 'currentColor', 2.4)}Reproducir</button></div>
     <div class="vars">${Object.entries(d.vars).map(([k, [l, t]]) => `<button type="button" data-v="${k}" class="${k === v ? 'on' : ''}">${l}<span class="tag">${t}</span></button>`).join('')}</div>
-    <div class="stage" data-v="${v}">${d.stage(v)}</div>
+    <div class="stage${d.tall ? ' tall' : ''}" data-v="${v}">${d.stage(v)}</div>
     <div class="meta"><b>${d.vars[v][0]}.</b> ${d.note[v]}</div>
   </section>`;
 }

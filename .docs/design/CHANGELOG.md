@@ -880,3 +880,7 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
     - Las de pantallas donde Helu ya habla (Bienvenida, Misiones · primer uso, Revisa tu correo, la racha de Inicio), porque va un Helu por capa.
     - Las que son enlaces.
   - **Sistema:** «Qué no se hace» suma «una nota gris que explica qué hace la app: la dice Helu», y la regla de Helu pasa a «uno por capa». Una hoja es su propia capa, así que Helu puede hablar en una hoja aunque detrás esté el saludo. Medido: ninguna capa tiene más de un Helu.
+- **El ícono de un mensaje se alinea con la primera línea (2026-12-02).** Pedido del usuario: en «Formulario con errores», el ícono de «Elige la fecha de la cita.» quedaba entre las dos líneas del texto; tiene que estar a la altura de la primera palabra. Era un problema del sistema: las filas de mensaje centraban el ícono en el bloque.
+  - **Qué cambia:** en todo mensaje con ícono, el ícono baja hasta el centro de la primera línea (`alignMessageIcons()` en `premium.js`). Aplica a los errores de campo, los avisos (Sin conexión, Borrador recuperado, No se pudo guardar, el error de inicio de sesión), la ayuda de un campo («Usa al menos 8 caracteres») y los avisos de la IA al subir un documento.
+  - **Medido:** 47 mensajes en 29 pantallas, móviles y web; 18 ocupan dos líneas o más, y en todos el ícono queda a menos de 1 px del centro de la primera línea.
+  - **Sin cambios:** las filas de lista con ícono, título, subtítulo y «›» (como «Hecho hoy») siguen centradas. «Qué no se hace» suma la regla.

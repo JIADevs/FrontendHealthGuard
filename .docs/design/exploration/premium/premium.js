@@ -409,6 +409,7 @@ const DS_DONT = [
   'Color de módulo en texto, fondos, tiles o chips de atributo: va solo en el trazo del ícono principal.',
   'Rojo fuera de error, eliminar o el * de un campo obligatorio; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
+  'El ícono de un mensaje (error, aviso, ayuda) centrado en un texto de varias líneas: va a la altura de la primera línea.',
   'Una nota gris centrada que explica qué hace la app («te la dejamos…», «queda en tu Agenda…»): la dice Helu, en un consejo con Helu a un lado.',
   'Botón o interruptor verde: la acción es azul y el verde es estado.',
   '«(opcional)» en una etiqueta: se marca lo obligatorio, con *.',
@@ -860,6 +861,23 @@ function chevronsInMockups(root = document.getElementById('dir-ac')) {
     rows('.card').filter(c => [...c.querySelectorAll('.h3')].some(h => h.textContent.trim() === 'Próximas citas')).forEach(c => [...c.querySelectorAll('.row')].filter(r => tileRow(r) && r.children.length === 2).forEach(add));
   });
 }
+/* mensajes con ícono (2026-12-02, pedido del usuario): el ícono va a la altura de la primera línea del mensaje, no al centro
+   del bloque. Vale para errores («Elige la fecha de la cita.»), avisos (.banner: sin conexión, borrador, no se pudo guardar),
+   la ayuda de un campo y los avisos de la IA. Las filas de lista (ícono, título, subtítulo y «›») siguen centradas. */
+function alignMessageIcons(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  root.querySelectorAll('.pv > :first-child, .wv > :first-child').forEach(f => f.querySelectorAll('svg').forEach(svg => {
+    const p = svg.parentElement, w = +svg.getAttribute('width');
+    if (!w || w > 20 || p.firstElementChild !== svg || p.closest('.btn, .chip, .inp, .link, .tab, .pick, .seg, .search, .nav, .mi, .iconbtn, .tile, .tabbar, .legend, .sbar')) return;
+    const cs = getComputedStyle(p); if (!cs.display.includes('flex') || cs.flexDirection.startsWith('column')) return;
+    const last = p.lastElementChild; if (last !== svg && (last.tagName === 'svg' || last.classList.contains('btn') || last.classList.contains('nav-chev'))) return;   /* fila de lista o con acción */
+    const msg = p.classList.contains('banner') || p.getAttribute('role') === 'alert' || p.classList.contains('fhelp') || [...p.children].some(c => c !== svg && (c.classList.contains('s') || c.classList.contains('grow'))) || [...p.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!msg) return;
+    const w2 = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, t = null; while ((n = w2.nextNode())) if (n.textContent.trim()) { t = n.parentElement; break; } if (!t) return;
+    const ts = getComputedStyle(t), lh = ts.lineHeight === 'normal' ? parseFloat(ts.fontSize) * 1.2 : parseFloat(ts.lineHeight);
+    p.style.alignItems = 'flex-start'; p.classList.add('msg-first'); svg.style.marginTop = Math.max(0, (lh - (+svg.getAttribute('height') || w)) / 2).toFixed(1) + 'px'; svg.style.flex = 'none';
+  }));
+}
 /* 13 · la racha («♥ 12») no va en la cabecera de las pantallas de misión */
 function noStreakInMissionHeads(root = document.getElementById('dir-ac')) { if (root) root.querySelectorAll('.pv .mhead .chip.c-or').forEach(c => c.remove()); }
 
@@ -872,6 +890,7 @@ function renderPremium() {
   requiredInMockups();
   chevronsInMockups();
   noStreakInMissionHeads();
+  alignMessageIcons();
   moduleIconsInMockups();
   stepWire();
   fitPhones();

@@ -775,6 +775,9 @@ const WORDING = [
       const row = n.parentElement, [minus, , plus] = row.children; minus.dataset.step = '-1'; plus.dataset.step = '1'; minus.setAttribute('role', 'button'); plus.setAttribute('role', 'button'); minus.setAttribute('aria-label', 'Una sesión menos'); plus.setAttribute('aria-label', 'Una sesión más');
       n.outerHTML = `<input class="stepnum" type="text" inputmode="numeric" maxlength="2" value="${n.textContent.trim()}" aria-label="Cantidad de sesiones">`; }); }
 
+  /* 12 (sigue) · la línea de la misión decía «Sube o confirma tus resultados»: confirmar sin subir ya no existe */
+  all(sc => { sc.h = sc.h.split('Sube o confirma tus resultados').join('Sube tus resultados'); });
+
   /* 16 · compartir documentos de la misión: sin el aviso ámbar del documento que solo está en el dispositivo */
   { const sc = get('misiones', 'Compartir documentos de la misión');
     if (sc) sc.h = dom(sc.h, d => { const w = [...d.querySelectorAll('span')].find(x => /^1 documento está guardado/.test(x.textContent.trim())); if (!w) return console.warn('Compartir: sin aviso'); w.closest('.row').remove(); }); }
@@ -834,6 +837,10 @@ function chevronsInMockups(root = document.getElementById('dir-ac')) {
     if (['Compartidos', 'Compartidos · enlace activo', '«Más» · Enlace compartido'].includes(cap)) rows('.card > .row:first-child').filter(r => tileRow(r) && r.querySelector(':scope > .chip')).forEach(add);
     if (cap === 'Más') add(rows('.card > .row').find(r => r.querySelector(':scope > .avatar')));
     if (['Misión de cita · detalle', 'Misión completada · detalle'].includes(cap)) rows('.card .row').filter(r => tileRow(r) && r.children.length === 2).forEach(add);
+    /* pasos completados de la línea de una misión: se pueden tocar (abren «Paso ya completado»), así que también llevan «›»,
+       alineado con el título y el estado del paso (la fila es más alta por el conector) */
+    rows('.card > .row[style*="align-items:stretch"]').filter(r => { const st = r.querySelector(':scope > .grow .s'); return st && /--color-success-fg/.test(st.getAttribute('style') || '') && !r.querySelector(':scope > .grow [style*="--b50"]'); })
+      .forEach(r => { add(r); const c = r.querySelector(':scope > .nav-chev'); if (c) c.classList.add('step-chev'); });
     rows('.card').filter(c => [...c.querySelectorAll('.h3')].some(h => h.textContent.trim() === 'Próximas citas')).forEach(c => [...c.querySelectorAll('.row')].filter(r => tileRow(r) && r.children.length === 2).forEach(add));
   });
 }

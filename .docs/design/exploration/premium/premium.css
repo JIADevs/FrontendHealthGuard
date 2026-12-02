@@ -603,3 +603,4 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stepnum{width:96px;height:56px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;text-align:center;font:600 32px/1 Inter,system-ui,sans-serif;font-variation-settings:'opsz' 32;letter-spacing:-.025em;color:#101828;font-variant-numeric:tabular-nums;padding:0;outline:0}
 .stepnum:focus{border-color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.12)}
 [data-step]{cursor:pointer}
+.nav-chev.step-chev{align-self:flex-start;margin-top:15px}

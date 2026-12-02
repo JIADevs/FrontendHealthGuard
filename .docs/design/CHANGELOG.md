@@ -860,3 +860,4 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - Se quita el token `button-success-bg`.
 
   **Medido:** 230 pantallas móviles y 61 web, sin errores en la consola, y ninguna pantalla sin capa encima tiene más de un primario grande.
+- **«›» en los pasos completados de una misión (2026-12-02).** Pedido del usuario, a continuación del punto 10 del día anterior: un paso completado se puede tocar (abre «Paso ya completado»), así que lleva «›» como el resto de las filas que abren un detalle. Son 46 pasos en 27 pantallas de misión, con el «›» alineado al título y al estado del paso. Los pasos futuros y los que no aplican siguen sin «›», y el paso actual conserva el suyo en azul. Además, la línea de la misión decía «Sube o confirma tus resultados» en el paso 4: pasa a «Sube tus resultados» (16 pantallas), porque confirmar sin subir ya no existe desde la corrección 12.

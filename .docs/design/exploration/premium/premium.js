@@ -348,6 +348,11 @@ const DS_MOTION = [
   ['Aviso', 'Entra desde arriba y frena sin rebote; sale hacia arriba. Uno a la vez', '300 ms · 4 s (5 s con acción) · sale en 180 ms', '¿Funcionó?'],
   ['Guardado en su lista', 'Se abre su lugar y la fila entra con fondo azul claro que se desvanece', '250 ms · resalte 0,3 + 1,2 s', '¿Qué cambió?'],
   ['Quitar con «Deshacer»', 'Se desvanece, su lugar se cierra y entra el aviso; «Deshacer» la devuelve resaltada', '150 + 200 ms · 5 s para deshacer', '¿Qué cambió?'],
+  ['Paso de misión completado', 'Al tocar: el nodo se achica, pasa a verde y el ✓ se dibuja; el riel se llena hasta el siguiente y ese nodo se enciende (crece y aparece su halo). El contador gira y la barra avanza. Sin rebote', '✓ 180 ms · riel 700 ms · nodo 250 ms', '¿Funcionó? ¿Qué sigue?'],
+  ['Paso que no aplica', 'Como completar, pero el nodo queda gris con guion y dice «No aplica»; nada es rojo', 'igual que completar', '¿Qué cambió?'],
+  ['Paso bloqueado', 'La fila solo cambia de fondo; el nodo no se sacude. El aviso dice qué completar antes', '150 ms · aviso 4 s', '¿Qué pasó?'],
+  ['Anillos y barras de progreso', 'Crecen desde 0 solo la primera vez que se abre la pantalla. Cuando la persona avanza, llegan al valor nuevo y el número gira; al refrescar cambian sin animar', '600 ms', '¿Cuánto falta?'],
+  ['Primeros pasos completos', 'El anillo se cierra; la tarjeta se queda 1,2 s, se desvanece y su lugar se cierra. Sin confeti', '600 ms · 1,2 s · 150 + 200 ms', '¿Qué sigue?'],
   ['Error de red', 'El Latido del botón se desvanece, el aviso rojo abre su lugar arriba y entra con fundido, sin sacudida; el botón pasa a «Reintentar» y lo escrito se conserva', '200 ms · fundido 150 ms', '¿Qué pasó?'],
   ['Reintento que funciona', 'El mismo aviso pasa a éxito con un fundido cruzado de color, ícono y texto; el Latido se dobla en ✓. A los 3 s el aviso se va y su lugar se cierra', '100 + 150 ms · se va a los 3 s', '¿Funcionó?'],
   ['Acción optimista que falla', 'Lo tocado vuelve a su estado anterior con fundido cruzado y el aviso cambia a la causa con «Reintentar», que se queda hasta que se toque', '100 + 150 ms', '¿Qué pasó?'],
@@ -580,6 +585,23 @@ function errRun(b, ok, at, t0, onEnd) {
   at(t0 + 110, () => { b.classList.remove('lb-press'); b.classList.add('lb-loading'); lbSwap(t, b.dataset.loading); if (line && window.setMk) setMk(line, 'think'); });
   at(t0 + 1600, () => { if (ok) { b.classList.add('lb-done'); lbSwap(t, b.dataset.done); if (line && window.setMk) setMk(line, 'cele'); } else { b.classList.remove('lb-loading'); if (line && window.setMk) setMk(line, 'idle'); } if (onEnd) onEnd(); });
 }
+/* progreso: línea de tiempo de «Detalle de misión» (m3-misiones.js) con la misma forma que en A + C, pero cada fila tiene
+   las dos caras (texto y tarjeta «AHORA») en colapsables, así el paso actual cambia de fila sin saltos.
+   El nodo mide siempre 40 px y se achica a 0,75 (30 px) cuando no es el actual: crece con transform, no con width. */
+const MS_STEPS = [['Autorizar y programar', 'calendar', 'Completado · 30 oct'], ['Prepararte para el examen', 'fileText', 'Adjunta lo que necesites llevar'], ['Realizar el examen', 'activity', 'Vie 6 nov · 7:30 a. m.'], ['Obtener los resultados', 'filePlus', 'Sube o confirma tus resultados']];
+const msSeg = (cls, on) => `<div class="mseg ${cls}${on ? ' on' : ''}"><i></i></div>`;
+const msTimeline = (done = 1) => card(MS_STEPS.map(([t, n, d], i) => { const st = i < done ? 'd' : i === done ? 'c' : 'o', last = i === MS_STEPS.length - 1;
+  return `<div class="row msr ${st}${st === 'c' ? ' cur lit' : ''}"><div class="col msrail">${msSeg('top', i > 0 && i - 1 < done)}<div class="msn"><div class="nd nd-${st}"><span class="ndl ndc">${ic('check', 20, 'currentColor', 3)}</span><span class="ndl ndi">${ic(n, 19, 'currentColor', 2.2)}</span><span class="ndl ndk">–</span></div></div>${last ? '' : msSeg('bot', i < done)}</div>
+    <div class="grow"><div class="clp mpl${st === 'c' ? ' gone' : ''}"><div><div class="mplin" style="padding-bottom:${last ? 4 : 22}px"><div class="t mpt">${t}</div><div class="s mps">${st === 'd' ? (i === 0 ? 'Completado · 30 oct' : 'Completado · hoy') : d}</div></div></div></div>
+    <div class="clp mcu${st === 'c' ? '' : ' gone'}"><div><div class="mcuin"><div class="mcbox"><div class="grow col" style="gap:3px"><div class="ey">PASO ${i + 1} DE ${MS_STEPS.length} · AHORA</div><div class="t" style="font-size:16px">${t}</div><div class="s" style="color:var(--color-brand-text)">Toca para continuar</div></div>${ic('chevR', 20, 'var(--color-brand-solid)', 2.6)}</div></div></div></div></div>
+    <span class="msch">${ic('chevR', 18, 'var(--color-text-muted)')}</span></div>`; }).join(''), '', 'gap:0;padding:20px 16px');
+const msHead = (done = 1) => card(`<div class="row g8">${chip('Realizar un examen', 'sky', ic('route', 12))}<span class="grow"></span><span class="mshc">${chip(`${done} de 4 pasos`, 'gray')}</span></div><div class="h2" style="font-size:19px">Vamos a realizar tu examen</div>${bar(1).replace('class="bar"', 'class="bar msbar"').replace('width:100%', `width:100%;transform:scaleX(${done / 4})`)}<div class="s mssig">Sigue: ${MS_STEPS[done][0].toLowerCase()}</div>`, '', 'gap:8px;padding:14px');
+/* fundido cruzado de un texto: sale en 100 ms, cambia y entra en 150 ms */
+const fadeText = (el, txt, at) => { el.classList.add('fto'); at(100, () => { el.textContent = txt; el.classList.remove('fto'); }); };
+/* anillo de «Configura Helu» (ring() del kit) con el avance en stroke-dashoffset para poder animarlo */
+const SP_C = 2 * Math.PI * 20;
+const spRing = (p, d) => `<div style="position:relative;width:52px;height:52px;flex:none"><svg width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="none" stroke="var(--line)" stroke-width="8"/><circle class="sprc" cx="26" cy="26" r="20" fill="none" stroke="var(--color-success-graphic)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${SP_C.toFixed(2)}" stroke-dashoffset="${(SP_C * (1 - p)).toFixed(2)}" transform="rotate(-90 26 26)"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center"><span class="sprn" style="font:600 13px Inter;font-variant-numeric:tabular-nums">${d}/4</span></div></div>`;
+const SETUP_ROWS = [['gr', 'check', 'Crear tu cuenta', 'Listo'], ['b', 'pill', 'Agregar tu primer medicamento', '1 min'], ['b', 'calendar', 'Agregar tu próxima cita', '1 min'], ['b', 'fileUp', 'Subir un documento', '30 s']];
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -862,6 +884,59 @@ const DEMOS = [
       at(3700, () => st.classList.remove('held'));
     },
   },
+  /* ─── progreso (2026-12-02, pedido del usuario: gradiente de meta, efecto Zeigarnik y progreso regalado de brochbuilds.com/ux).
+     Siguen movimiento-interacciones.md §5–§7 («Paso de misión completado», «Acción bloqueada», «Anillos y barras de progreso»)
+     y las pantallas «Detalle de misión», «Paso desbloqueado», «Paso que no aplica» e «Inicio · primer uso». En A + C sin rebote. ─── */
+  {
+    id: 'mstep', title: 'Paso de misión', q: '¿Funcionó? ¿Qué sigue?', tall: true,
+    vars: { done: ['Completar', 'nodo ✓ → riel → siguiente'], skip: ['No aplica', 'gris con guion'], locked: ['Paso bloqueado', 'sin sacudida'] },
+    note: {
+      done: 'Es «Paso desbloqueado». Al confirmar el paso en su hoja («Ya estoy listo»), el cambio se ve al instante (es optimista): el nodo se achica a su tamaño de hecho, pasa a verde y el ✓ se dibuja; la fila deja la tarjeta «AHORA» y muestra «Completado · hoy». El riel se llena de verde hasta el siguiente nodo (700 ms) y recién ahí ese nodo se enciende: crece, pasa a azul con su halo y su tarjeta aparece. Arriba, el contador gira y la barra avanza; entra el aviso «¡Listo! Sigue: …». Sin rebote: el avance se lee por el riel, no por un salto.',
+      skip: 'Es «Paso que no aplica». Igual que completar, pero el nodo queda gris con guion y la fila dice «No aplica»: no es un error, así que nada es rojo. El riel sigue verde porque la misión avanzó, y el siguiente paso se enciende.',
+      locked: 'Tocar un paso que todavía no está disponible solo cambia el fondo de la fila: el nodo no se sacude. Entra un aviso que dice qué hay que completar antes («Primero completa: …»). Lo que falta queda a la vista en la línea de tiempo.',
+    },
+    stage: () => `${msHead(1)}${msTimeline(1)}<div class="tst"></div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const rows = st.querySelectorAll('.msr'), r1 = rows[1], r2 = rows[2], r3 = rows[3], box = st.querySelector('.tst');
+      const show = (html, ms) => { box.innerHTML = html; const t = box.firstElementChild; t.classList.add('tin'); at(ms, () => { t.classList.remove('tin'); t.classList.add('tout'); }); };
+      const nodeTo = (r, k) => { const n = r.querySelector('.nd'); n.className = 'nd nd-' + k; r.classList.remove('d', 'c', 'o', 'k'); r.classList.add(k); };
+      if (v === 'locked') { at(500, () => r3.classList.add('pressing')); at(620, () => { r3.classList.remove('pressing'); show(toast('Primero completa: Prepararte para el examen', 'gray', 'info'), 4000); }); return; }
+      const cb = r1.querySelector('.mcbox');
+      at(500, () => cb.classList.add('pressing'));
+      at(620, () => { cb.classList.remove('pressing');
+        nodeTo(r1, v === 'skip' ? 'k' : 'd'); r1.classList.remove('cur', 'lit'); r1.querySelector('.mps').textContent = v === 'skip' ? 'No aplica' : 'Completado · hoy';
+        r1.querySelector('.mcu').classList.add('gone'); r1.querySelector('.mpl').classList.remove('gone');
+        r2.classList.add('cur'); r2.querySelector('.mpl').classList.add('gone'); r2.querySelector('.mcu').classList.remove('gone');
+        r1.querySelector('.mseg.bot').classList.add('on');
+        rollNum(st.querySelector('.mshc .chip'), '2 de 4 pasos'); st.querySelector('.msbar i').style.transform = 'scaleX(.5)';
+        fadeText(st.querySelector('.mssig'), 'Sigue: realizar el examen', at);
+        show(toast(v === 'skip' ? 'Paso marcado como «No aplica»' : '¡Listo! Sigue: realizar el examen', v === 'skip' ? 'gray' : 'gr', 'check'), 4000); });
+      at(1120, () => r2.querySelector('.mseg.top').classList.add('on'));
+      at(1320, () => { nodeTo(r2, 'c'); r2.classList.add('lit'); });
+    },
+  },
+  {
+    id: 'setup', title: 'Primeros pasos', q: '¿Cuánto falta?', tall: true,
+    vars: { open: ['Al abrir', 'crece desde 0 · 600 ms'], step: ['Un paso más', 'anillo y número avanzan'], last: ['El último', 'se cierra y se va'] },
+    note: {
+      open: 'Es «Inicio · primer uso». La lista ya arranca con la cuenta hecha, así que el anillo nunca empieza vacío (progreso regalado: quien ya avanzó quiere terminar). El anillo crece desde 0 solo la primera vez que se abre la pantalla (600 ms); las siguientes veces y al refrescar aparece directo. Lo que falta queda a la vista, cada fila con su tiempo («1 min»).',
+      step: 'Al volver después de agregar el medicamento, la fila cambia «›» por «✓ Hecho» con un fundido cruzado, el anillo avanza hasta 2/4 (600 ms) y el número gira como la racha. Solo se anima porque lo hizo la persona; si el dato llega al refrescar, cambia sin animar.',
+      last: 'Con el último paso el anillo se cierra; la tarjeta se queda 1,2 s para que se vea completa y después se desvanece y su lugar se cierra: lo de abajo sube sin saltos. Sin confeti: es un logro discreto.',
+    },
+    stage: (v) => { const d = v === 'last' ? 3 : 1;
+      return `<div class="row" style="align-items:flex-end;gap:6px"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="66" style="width:56px;height:66px;flex:none"></div><div class="card grow" style="padding:12px 16px;gap:2px"><div class="h2">¡Hola, Alejandra!</div><div class="sub">Empecemos por lo que más te sirve.</div></div></div>
+      <div class="col" style="gap:0"><div class="clp spw" style="--clp-pb:12px"><div>${card(`<div class="row"><div class="grow"><div class="ey">EMPIEZA EN 4 PASOS</div><div class="h3">Configura Helu · <span class="spt">${d}</span> de 4</div></div>${spRing(v === 'open' ? 0 : d / 4, d)}</div>${SETUP_ROWS.map(([t, n, a, b], i) => row(t, n, a, b, `<span class="ofx${i < d ? ' done' : ''}">${ic('chevR', 18, 'var(--color-text-muted)')}${chip('Hecho', 'gr', ic('check', 12, 'currentColor', 3))}</span>`)).join('')}`, 'spc')}</div></div>
+      ${card(row('am', 'pill', 'Losartán 50 mg', '7:00 a. m. · 1 tableta', btn('Tomar', 'ok sm')), 'tight')}</div>`; },
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const rc = st.querySelector('.sprc'), num = st.querySelector('.sprn'), tt = st.querySelector('.spt'), xs = st.querySelectorAll('.spc .ofx');
+      const to = (p) => { rc.style.strokeDashoffset = (SP_C * (1 - p)).toFixed(2); };
+      if (v === 'open') { at(300, () => to(.25)); return; }
+      const k = v === 'last' ? 3 : 1;
+      at(700, () => xs[k].classList.add('done'));
+      at(800, () => { to((k + 1) / 4); rollNum(num, `${k + 1}/4`); rollNum(tt, `${k + 1}`); });
+      if (v === 'last') { at(800 + 600 + 1200, () => st.querySelector('.spc').classList.add('fadeout')); at(800 + 600 + 1200 + 150, () => st.querySelector('.spw').classList.add('gone')); }
+    },
+  },
   /* ─── errores que terminan bien (2026-12-02, pedido del usuario: pico-final y checklist 102–106 de brochbuilds.com/ux).
      Siguen movimiento-interacciones.md §6 («Error de red», «Reintento que funciona», «Acción optimista que falla»,
      «Borrador recuperado») y las pantallas del módulo Estados: «No se pudo guardar», «Sin conexión», «Error al cargar»,
@@ -947,6 +1022,7 @@ const LAB_GROUPS = [
   ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
   ['lab-confirmar', 'Confirmar y deshacer', 'Cómo se confirma una acción (checklist 92 y 93): la señal principal es el cambio en el elemento tocado y el aviso la completa; lo que se puede lamentar se deshace.', ['toast', 'saved', 'remove']],
   ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['upload', 'ai', 'skel', 'search', 'pull']],
+  ['lab-progreso', 'Progreso', 'Cómo se ve que algo avanza (gradiente de meta, efecto Zeigarnik y progreso regalado): el avance se ve donde se hizo, lo que falta queda a la vista y las barras y anillos solo se animan cuando la persona avanzó. Sin rebote.', ['mstep', 'setup']],
   ['lab-errores', 'Errores que terminan bien', 'Qué pasa cuando algo falla (regla pico-final y checklist 102–106): nada se sacude, el error dice qué pasó y qué hacer, lo escrito se conserva y, cuando se resuelve, el mismo aviso termina en positivo.', ['neterr', 'optfail', 'offline', 'loadfail', 'draft']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],

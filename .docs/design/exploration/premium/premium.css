@@ -769,3 +769,49 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 @media (prefers-reduced-motion:reduce){.stage .inp.hlb{animation:none;border-color:var(--color-brand-focus,var(--b))}}
 .stage .ofc{flex:none}
 .stage .ofcw>div{padding-bottom:4px}
+
+/* ───────── laboratorio · progreso (2026-12-02) ───────── */
+.stage .msr{position:relative;align-items:stretch;gap:14px}
+.stage .msrail{align-items:center;gap:0;width:40px;flex:none}
+.stage .mseg{width:3px;border-radius:2px;background:var(--line);position:relative;overflow:hidden;flex:1 1 0;min-height:6px;margin-top:6px;transition:flex-grow 200ms var(--motion-ease-out),min-height 200ms var(--motion-ease-out),margin 200ms var(--motion-ease-out)}
+.stage .mseg>i{position:absolute;inset:0;background:var(--color-success-graphic);transform:scaleY(0);transform-origin:top;transition:transform 500ms var(--motion-ease-out)}
+.stage .mseg.top>i{transition-duration:200ms}
+.stage .mseg.on>i{transform:none}
+.stage .mseg.top{flex-grow:0;min-height:0;margin:0}
+.stage .msr.cur .mseg.top{flex-grow:1;min-height:10px;margin-bottom:6px}
+.stage .msn{width:40px;height:40px;flex:none;display:grid;place-items:center;margin:-5px 0}
+.stage .msr.cur .msn{margin:0}
+.stage .nd{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transform:scale(.75);background:var(--card-bg,#fff);border:2px solid var(--color-border);color:var(--color-text-muted);box-shadow:0 0 0 0 var(--color-brand-tint);transition:transform 250ms var(--motion-ease-out),background-color 200ms,border-color 200ms,color 200ms,box-shadow 250ms var(--motion-ease-out)}
+.stage .nd-c{transform:none;background:var(--color-brand-solid);border-color:var(--color-brand-solid);color:#fff;box-shadow:0 0 0 5px var(--color-brand-tint)}
+.stage .nd-d{background:var(--color-success-graphic);border-color:var(--color-success-graphic);color:#fff}
+.stage .nd-k{background:var(--color-surface-muted);border-style:dashed}
+.stage .ndl{grid-area:1/1;display:grid;place-items:center;opacity:0;transition:opacity 150ms linear}
+.stage .nd-d .ndc,.stage .nd-c .ndi,.stage .nd-o .ndi,.stage .nd-k .ndk{opacity:1}
+.stage .ndk{font:600 20px Inter;line-height:1}
+.stage .ndc svg *{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 180ms var(--motion-ease-out) 80ms}
+.stage .nd-d .ndc svg *{stroke-dashoffset:0}
+.stage .msr .clp>div{padding:0;margin:0}
+.stage .mplin{display:flex;flex-direction:column;gap:3px;padding:4px 26px 22px 8px;margin-left:-8px;border-radius:10px;transition:background-color 150ms}
+.stage .msr.pressing .mplin{background:var(--color-surface-muted)}
+.stage .mpt{font-size:15px;color:var(--tx3);font-weight:500;transition:color 150ms}
+.stage .mps{color:var(--tx3);transition:color 150ms}
+.stage .msr.d .mpt{color:var(--tx);font-weight:600}
+.stage .msr.d .mps{color:var(--color-success-fg)}
+.stage .mcuin{padding:14px 0}
+.stage .mcbox{background:var(--b50);border:1px solid var(--b100);border-radius:16px;padding:12px;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 150ms linear,transform 150ms var(--motion-ease-out)}
+.stage .msr.lit .mcbox{opacity:1}
+.stage .mcbox.pressing{transform:scale(.98);transition-duration:100ms}
+.stage .msch{position:absolute;right:0;top:5px;display:flex;opacity:0;transition:opacity 150ms linear}
+.stage .msr.d .msch{opacity:1}
+.stage .msbar i{transform-origin:left center;transition:transform 600ms var(--motion-ease-out)}
+.stage .fto{opacity:0}
+.stage .mssig{transition:opacity 150ms linear}
+.stage .mssig.fto{transition-duration:100ms}
+.stage .sprc{transition:stroke-dashoffset 600ms var(--motion-ease-out)}
+.stage .ofx.done>svg{opacity:0;transition:opacity 100ms linear}
+.stage .ofx:not(.done)>.chip{opacity:0}
+.stage .spw>div{padding-bottom:12px}
+.stage .spw .card.fadeout{opacity:0;transition:opacity 150ms linear}
+@media (prefers-reduced-motion:reduce){.stage .mseg>i,.stage .nd,.stage .sprc,.stage .msbar i{transition:none}}
+/* la línea de tiempo completa de una misión no entra en 560 px a 305 de ancho: el grupo Progreso usa 680 */
+#demo-mstep .stage,#demo-setup .stage{height:680px}

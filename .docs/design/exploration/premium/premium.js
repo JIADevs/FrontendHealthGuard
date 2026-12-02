@@ -352,7 +352,7 @@ const DS_MOTION = [
   ['Reintento que funciona', 'El mismo aviso pasa a éxito con un fundido cruzado de color, ícono y texto; el Latido se dobla en ✓. A los 3 s el aviso se va y su lugar se cierra', '100 + 150 ms · se va a los 3 s', '¿Funcionó?'],
   ['Acción optimista que falla', 'Lo tocado vuelve a su estado anterior con fundido cruzado y el aviso cambia a la causa con «Reintentar», que se queda hasta que se toque', '100 + 150 ms', '¿Qué pasó?'],
   ['Sin conexión', 'El aviso oscuro abre su lugar arriba y los datos marcan «Guardado 8:40 a. m.»; al volver la conexión pasa a éxito como el reintento', '200 ms · se va a los 3 s', '¿Qué pasa?'],
-  ['Error al cargar', 'El mensaje va en el lugar del contenido; al reintentar sale con fundido, entra el esqueleto y después el contenido', '100 ms · fundido cruzado 150 ms', '¿Qué pasó?'],
+  ['Error al cargar', 'El mensaje va en el lugar del contenido; al reintentar sale con fundido, entra el esqueleto y después el contenido. Si vuelve a fallar, el mensaje regresa con fundido y sube 4 px, dice «Sigue sin cargar» y «Reintentar» sigue ahí', '100 ms · fundido cruzado 150 ms', '¿Qué pasó?'],
   ['Borrador recuperado', 'El aviso se desvanece y su lugar se cierra; la pantalla baja al último campo editado y su borde se resalta. El teclado no se abre solo', '150 + 200 ms · resalte 1,2 s', '¿Dónde quedé?'],
   ['Tirar para actualizar · falla', 'El Latido se desvanece y la píldora pasa a «No pudimos actualizar» en rojo; los datos de antes no se mueven', '2,5 s visible', '¿Qué pasó?'],
 ];
@@ -915,14 +915,17 @@ const DEMOS = [
   },
   {
     id: 'loadfail', title: 'Error al cargar', q: '¿Qué pasó?',
-    vars: { retry: ['Reintentar', 'esqueleto → contenido'] },
-    note: { retry: 'Es la pantalla «Error al cargar»: el mensaje va en el lugar del contenido, con Helu pensando, la causa y «Reintentar»; nunca una pantalla en blanco. Al tocar, el mensaje sale con fundido (100 ms), el esqueleto ocupa su lugar con el pulso de siempre y el contenido llega con un fundido cruzado de 150 ms, sin desplazarse.' },
+    vars: { retry: ['Reintentar', 'esqueleto → contenido'], again: ['Falla otra vez', 'vuelve el mensaje'] },
+    note: { retry: 'Es la pantalla «Error al cargar»: el mensaje va en el lugar del contenido, con Helu pensando, la causa y «Reintentar»; nunca una pantalla en blanco. Al tocar, el mensaje sale con fundido (100 ms), el esqueleto ocupa su lugar con el pulso de siempre y el contenido llega con un fundido cruzado de 150 ms, sin desplazarse.',
+      again: 'Si el reintento también falla, el esqueleto se va con fundido (después de al menos 400 ms, para no parpadear) y el mensaje vuelve a su lugar con fundido y 4 px hacia arriba, sin sacudida. Cambia el texto para que se note que sí se intentó: «Sigue sin cargar. Revisa tu conexión e intenta de nuevo.», y el lector de pantalla lo anuncia. «Reintentar» sigue ahí: se puede intentar las veces que haga falta.' },
     stage: () => { const sk = `<div class="card tight"><div class="row"><span class="skb2" style="width:40px;height:40px;border-radius:12px"></span><div class="grow col" style="gap:7px"><span class="skb2" style="width:62%;height:12px"></span><span class="skb2" style="width:44%;height:10px"></span></div></div></div>`;
-      return `${mtitle('Mochilas')}<div style="position:relative;flex:1"><div class="lfe col center" style="gap:8px;text-align:center;padding-top:6px"><div class="mkw lvw" data-kind="prem" data-s="think" data-z="64" style="width:54px;height:64px"></div><div class="h3">No se pudieron cargar las mochilas</div><div class="s" style="margin-bottom:6px">Revisa tu conexión e intenta de nuevo.</div>${btn('Reintentar', 'block pressable', ic('refresh', 17, '#fff', 2.4))}</div><div class="sklist lfl" style="position:absolute;inset:0"><div class="col skreal" style="gap:10px">${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="col sklayer" style="gap:10px">${sk}${sk}</div></div></div>`; },
-    play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      return `${mtitle('Mochilas')}<div style="position:relative;flex:1"><div class="lfe col center" style="gap:8px;text-align:center;padding-top:6px"><div class="mkw lvw" data-kind="prem" data-s="think" data-z="64" style="width:54px;height:64px"></div><div class="h3">No se pudieron cargar las mochilas</div><div class="s lfm" role="status" style="margin-bottom:6px">Revisa tu conexión e intenta de nuevo.</div>${btn('Reintentar', 'block pressable', ic('refresh', 17, '#fff', 2.4))}</div><div class="sklist lfl" style="position:absolute;inset:0"><div class="col skreal" style="gap:10px">${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="col sklayer" style="gap:10px">${sk}${sk}</div></div></div>`; },
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const e = st.querySelector('.lfe'), l = st.querySelector('.lfl'), b = e.querySelector('.btn');
       at(900, () => b.classList.add('pressing')); at(1000, () => { b.classList.remove('pressing'); e.classList.add('out'); });
-      at(1100, () => l.classList.add('on')); at(2300, () => l.classList.add('loaded'));
+      at(1100, () => l.classList.add('on'));
+      if (v === 'again') { at(2300, () => { l.classList.remove('on'); st.querySelector('.lfm').textContent = 'Sigue sin cargar. Revisa tu conexión e intenta de nuevo.'; }); at(2450, () => e.classList.remove('out')); }
+      else at(2300, () => l.classList.add('loaded'));
     },
   },
   {

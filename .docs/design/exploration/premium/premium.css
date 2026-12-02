@@ -756,8 +756,8 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .ofx.done>.btn,.stage .ofx:not(.done)>.chip{opacity:0;transition:opacity 100ms linear;pointer-events:none}
 .stage .ofc{display:inline-flex;opacity:0;transition:opacity 150ms linear}
 .stage .ofc.on{opacity:1}
-.stage .lfe{transition:opacity 150ms linear}
-.stage .lfe.out{opacity:0;transition-duration:100ms;pointer-events:none}
+.stage .lfe{transition:opacity 150ms linear,transform 150ms var(--motion-ease-out)}
+.stage .lfe.out{opacity:0;transform:translateY(4px);transition-duration:100ms;pointer-events:none}
 .stage .lfl{opacity:0;transition:opacity 150ms linear}
 .stage .lfl.on{opacity:1}
 .stage .dfw>div>*{transition:opacity 150ms linear}

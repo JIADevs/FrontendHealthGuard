@@ -43,6 +43,21 @@ const AC_DOCS = [
 const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
 { const m = MODS.find(x => x.id === 'agenda'), b = m && m.mob.find(x => x.n === 'Bienestar'); if (b && !m.mob.some(x => x.n === CAP_MOOD20)) m.mob.push({ n: CAP_MOOD20, h: b.h, nt: '' }); }
 
+/* L6 con la estructura de L7 (2026-12-01, pedido del usuario): cuando la barra fija del Calendario habla de un paso de misión,
+   arriba va «MISIÓN · PASO 3 DE 4» (azul, como L7) y el cuándo va abajo, en la línea secundaria. El chip «Misión resonancia ·
+   paso 3 de 4» se va porque repetía el eyebrow. Se ajusta acá, sobre el HTML registrado en MODS, sin tocar m12-agenda-foco.js. */
+{
+  const m = MODS.find(x => x.id === 'agendaux'), sc = m && m.mob.find(x => x.n === 'L6 · Hoy · cita de una misión en un rato');
+  if (sc) {
+    const h0 = sc.h;
+    sc.h = sc.h
+      .replace('<div class="ey" style="color:var(--color-feature-appointment-fg)">HOY · 7:30 A. M. · EN 1 HORA</div>', '<div class="ey" style="color:var(--color-brand-solid)">MISIÓN · PASO 3 DE 4</div>')
+      .replace('>En ayunas · Clínica Central</div>', '>Hoy · 7:30 a. m. · En 1 hora</div>')
+      .replace(/<div class="row" style="margin-top:-4px"><span class="chip c-b">(?:(?!<\/span>).)*Misión resonancia · paso 3 de 4<\/span><\/div>/, '');
+    if (sc.h === h0 || /HOY · 7:30 A\. M\. · EN 1 HORA|Misión resonancia · paso 3 de 4/.test(sc.h)) console.warn('L6: la barra no cambió como se esperaba');
+  }
+}
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [

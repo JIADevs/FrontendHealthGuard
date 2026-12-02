@@ -323,6 +323,12 @@ const DS_ELEV = [
 ];
 const DS_MOTION = [
   ['Presionar', 'Escala 0,97 y −8 % de brillo', '100 ms al bajar · 150 ms al soltar', '¿Me escuchó?'],
+  ['Tocar una tarjeta, fila o ícono', 'Tarjeta a 0,98; fila: solo cambia el fondo; botón de ícono a 0,94 con fondo gris', '100 ms al bajar · 150 ms al soltar', '¿Me escuchó?'],
+  ['Elegir una opción', 'Chip: el ícono se vuelve ✓ y pasa a azul, mismo ancho. Radio: el punto crece desde el centro', '150 ms · ✓ dibujado en 180 ms', '¿Me escuchó?'],
+  ['Interruptor', 'La perilla se estira al apoyar y se desliza; el fondo pasa a azul', '200 ms', '¿Me escuchó?'],
+  ['Casilla', 'Se llena de azul y el ✓ se dibuja de un trazo', '120 ms + 180 ms', '¿Me escuchó?'],
+  ['Campo · foco', 'Borde azul y halo de 4 px que crece desde el borde', '150 ms', '¿Dónde estoy?'],
+  ['Campo · error', 'Borde rojo; el mensaje abre su lugar y entra con fundido, sin sacudida. Se va apenas se corrige', '150 ms · sale en 100 ms', '¿Qué pasó?'],
   ['Entrar a un detalle', 'Fundido y sube 10 px', '280 ms · sale en 180 ms', '¿Dónde estoy?'],
   ['Hoja inferior', 'Resorte amortiguado, sin rebote', '380 ms · cubic-bezier(.18,.9,.25,1)', '¿Dónde estoy?'],
   ['Lista al cargar', 'Por grupos: cada grupo entra entero', '280 ms · +90 ms por grupo', '¿Qué cambió?'],
@@ -332,6 +338,9 @@ const DS_MOTION = [
   ['Racha diaria', 'Optimista: ✓ del día, el número gira y el corazón late una vez', '< 400 ms (≈ 300 medidos)', '¿Funcionó?'],
   ['Hito de racha (7, 30 días o récord)', 'Animación completa del corazón: anticipación, latido doble, anillo y partículas', '≈ 1 s', '¿Funcionó?'],
   ['Misión completada', 'Helu celebra: un salto y el ✓ verde. Sin confeti', '≈ 0,8 s', '¿Funcionó?'],
+  ['Aviso', 'Entra desde arriba y frena sin rebote; sale hacia arriba. Uno a la vez', '300 ms · 4 s (5 s con acción) · sale en 180 ms', '¿Funcionó?'],
+  ['Guardado en su lista', 'Se abre su lugar y la fila entra con fondo azul claro que se desvanece', '250 ms · resalte 0,3 + 1,2 s', '¿Qué cambió?'],
+  ['Quitar con «Deshacer»', 'Se desvanece, su lugar se cierra y entra el aviso; «Deshacer» la devuelve resaltada', '150 + 200 ms · 5 s para deshacer', '¿Qué cambió?'],
 ];
 const DS_A11Y = [
   ['Contraste', 'Texto ≥ 4,5:1; texto grande (≥ 24 px, o ≥ 19 px en 600), íconos y gráficos ≥ 3:1. Las cifras de la paleta se miden en esta página.'],
@@ -627,11 +636,111 @@ const DEMOS = [
     stage: () => `<div class="col center" style="gap:14px;margin:auto"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="110" style="width:96px;height:112px"></div>${card(`<div class="row g8"><div class="ey" style="margin:0">Recomendación</div></div><div class="mmsg" style="font-size:14px">Sube la orden de la resonancia antes del jueves.</div>`, 'tight mmsgcard', 'width:250px;gap:4px')}</div>`,
     play(st) { const w = st.querySelector('.lvw'), v = st.dataset.v, msg = st.querySelector('.mmsgcard'); if (!w || !window.setMk) return; msg.classList.remove('on'); setMk(w, 'idle'); setTimeout(() => { setMk(w, v); if (v === 'say') msg.classList.add('on'); }, 200); if (v === 'say') setTimeout(() => setMk(w, 'idle'), 1600); },
   },
+  /* ─── controles y confirmar (2026-12-02, pedido del usuario: checklist 31, 92, 93 y 114 de brochbuilds.com/ux) ─── */
+  {
+    id: 'tap', title: 'Tocar una tarjeta, fila o ícono', q: '¿Me escuchó?',
+    vars: { tap: ['Tarjeta 0,98 · ícono 0,94', '100 / 150 ms'] },
+    note: { tap: 'Lo grande se achica menos que lo chico para que el gesto se vea igual. La tarjeta baja a 0,98 y se aclara; el botón de ícono baja a 0,94 y toma el gris de los tiles; en una fila dentro de una tarjeta solo cambia el fondo de la fila y la tarjeta no se mueve. 100 ms al apoyar y 150 ms al soltar, como el botón.' },
+    stage: () => `<div class="row between"><div class="h2" style="font-size:18px">Citas</div><div class="iconbtn tapi" aria-label="Agregar cita">${ic('plus', 18, 'currentColor', 2.4)}</div></div>
+      ${card(row('pk', 'calendarDays', 'Cardiología', 'Jue 5 nov · 10:00 a. m.', ic('chevR', 18, 'var(--color-text-muted)')), 'tight tapc')}
+      <div class="card tight" style="padding:0;gap:0;overflow:hidden"><div class="tapw">${row('pk', 'calendarDays', 'Odontología', 'Lun 16 nov · 8:00 a. m.', ic('chevR', 18, 'var(--color-text-muted)'))}</div><div class="tapw" style="border-top:1px solid var(--color-border)">${row('pk', 'calendarDays', 'Laboratorio', 'Vie 27 nov · 7:00 a. m.', ic('chevR', 18, 'var(--color-text-muted)'))}</div></div>`,
+    play(st) { const tap = (el, at) => { setTimeout(() => el.classList.add('pressing'), at); setTimeout(() => el.classList.remove('pressing'), at + 160); };
+      tap(st.querySelector('.tapi'), 200); tap(st.querySelector('.tapc'), 850); tap(st.querySelectorAll('.tapw')[0], 1500); },
+  },
+  {
+    id: 'choose', title: 'Elegir una opción', q: '¿Me escuchó?',
+    vars: { pick: ['Chip y radio', '150 ms · ✓ en 180 ms'] },
+    note: { pick: 'En el chip, el ícono del tipo se vuelve un ✓ que se dibuja y el chip pasa a azul; el ancho no cambia, así que nada se corre. El elegido antes vuelve a su ícono al mismo tiempo. En una lista con radio, el punto crece desde el centro y el borde de la opción pasa a azul. Sin rebote: elegir es una acción tranquila.' },
+    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="lbl">Orden de</div><div class="row g8 wrap">${[['calendarDays', 'Cita'], ['activity', 'Examen'], ['pill', 'Medicamento']].map(([n, t], i) => `<span class="pick cp ${i === 0 ? 'on' : ''}"><span class="cpi">${ic(n, 14, 'currentColor', 2.4)}${ic('check', 14, 'currentColor', 3)}</span>${t}</span>`).join('')}</div>
+      <div class="lbl" style="margin-top:2px">¿Cuándo te lo recordamos?</div><div class="col g8">${['El día antes, 6:00 p. m.', 'El mismo día, 2 h antes'].map((t, i) => `<div class="optc ${i === 0 ? 'on' : ''}"><span class="radio ${i === 0 ? 'on' : ''}"></span><div class="grow t" style="font-weight:500">${t}</div></div>`).join('')}</div>`, '', 'gap:8px')}</div>`,
+    play(st) { st.innerHTML = this.stage(); const cs = st.querySelectorAll('.cp'), os = st.querySelectorAll('.optc');
+      const pick = (list, i, at) => { setTimeout(() => list[i].classList.add('pressing'), at); setTimeout(() => { list[i].classList.remove('pressing'); list.forEach((x, k) => { x.classList.toggle('on', k === i); const r = x.querySelector('.radio'); if (r) r.classList.toggle('on', k === i); }); }, at + 110); };
+      pick(cs, 1, 350); pick(os, 1, 1250); },
+  },
+  {
+    id: 'toggle', title: 'Interruptor y casilla', q: '¿Me escuchó?',
+    vars: { tog: ['Interruptor · casilla', '200 ms · 120 + 180 ms'] },
+    note: { tog: 'Al apoyar el dedo, la perilla del interruptor se estira hacia donde va a ir (como en iOS) y al soltar se desliza mientras el fondo pasa a azul. Azul porque es una acción: el verde queda para los estados. La casilla se llena de azul y el ✓ se dibuja de un trazo. Responden al tocar y se guardan de fondo (Doherty).' },
+    stage: () => `<div style="margin:auto 0;width:100%">${card(`<div class="row g12"><div class="grow"><div class="t">Recordatorio de tomas</div><div class="s">Te avisamos a la hora de cada dosis</div></div><span class="tg2"><i></i></span></div><div class="divider"></div>
+      <div class="lbl">Qué ve Carlos</div>${[['Citas', true], ['Medicamentos', false], ['Documentos', false]].map(([t, on]) => `<div class="row g12" style="min-height:44px"><span class="cbx ${on ? 'on' : ''}">${ic('check', 14, '#fff', 3)}</span><div class="grow t" style="font-weight:500">${t}</div></div>`).join('')}`, '', 'gap:10px')}</div>`,
+    play(st) { st.innerHTML = this.stage(); const t = st.querySelector('.tg2'), c = st.querySelectorAll('.cbx')[1];
+      setTimeout(() => t.classList.add('pressing'), 300); setTimeout(() => { t.classList.remove('pressing'); t.classList.add('on'); }, 520);
+      setTimeout(() => c.classList.add('pressing'), 1250); setTimeout(() => { c.classList.remove('pressing'); c.classList.add('on'); }, 1360); },
+  },
+  {
+    id: 'field', title: 'Campo · foco y error', q: '¿Dónde estoy? ¿Qué pasó?',
+    vars: { focus: ['Foco', '150 ms'], error: ['Error', 'entra en 150 ms'], fixed: ['Corregido', 'sale en 100 ms'] },
+    note: {
+      focus: 'El borde pasa a azul y el halo de 4 px crece desde el borde: se ve dónde se escribe sin que nada se mueva. La etiqueta queda arriba, quieta.',
+      error: 'Al tocar «Guardar», el campo que falta pasa a rojo y el mensaje abre su lugar y entra con fundido, con el ícono a la altura de la primera línea. Sin sacudida: molesta y no es accesible. La pantalla baja al primer error y le pasa el foco.',
+      fixed: 'El error se va apenas el dato es válido, sin esperar a «Guardar»: el mensaje se desvanece, su lugar se cierra y el borde vuelve al azul del foco. Castigar tarde, premiar temprano.',
+    },
+    stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="field fx"><div class="lbl">Especialidad <span style="color:var(--color-danger-fg)">*</span></div><div class="inp ${v === 'fixed' ? 'err focus' : ''}"><span class="grow fxv">${v === 'fixed' ? '' : 'Elige una especialidad'}</span><i class="fxc"></i></div><div class="fxm ${v === 'fixed' ? 'on' : ''}"><div><div class="row g6 s" role="alert" style="color:var(--color-danger-fg);align-items:flex-start;padding-top:6px"><span style="display:flex;margin-top:2px">${ic('info', 14, 'currentColor')}</span><span>Elige la especialidad de la cita.</span></div></div></div></div>${field('Fecha', { val: 'Jue 5 nov · 10:00 a. m.', icon: 'calendarDays' })}${btn('Guardar cita', 'block pressable fxb')}`, '', 'gap:12px')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); const inp = st.querySelector('.fx .inp'), m = st.querySelector('.fxm'), val = st.querySelector('.fxv'), b = st.querySelector('.fxb'); (st._t || []).forEach(clearTimeout); const at = (ms, fn) => st._t.push(setTimeout(fn, ms)); st._t = [];
+      if (v === 'focus') at(350, () => inp.classList.add('focus'));
+      if (v === 'error') { at(300, () => b.classList.add('pressing')); at(420, () => { b.classList.remove('pressing'); inp.classList.add('err', 'focus'); m.classList.add('on'); }); }
+      if (v === 'fixed') { val.classList.add('typed'); const w = 'Odontología'; [...w].forEach((_, i) => at(400 + i * 45, () => { val.textContent = w.slice(0, i + 1); })); at(400 + w.length * 45 + 80, () => { inp.classList.remove('err'); m.classList.remove('on'); }); }
+    },
+  },
+  {
+    id: 'toast', title: 'Aviso', q: '¿Funcionó?',
+    vars: { save: ['Guardado', '4 s'], undo: ['Con «Deshacer»', '5 s'], swap: ['Uno reemplaza a otro', 'nunca dos'] },
+    note: {
+      save: 'Entra desde arriba y frena sin rebote (la misma curva de la hoja, 300 ms), se queda 4 s y sale hacia arriba en 180 ms. Completa el cambio del elemento tocado: nunca es la única señal. Mientras el dedo está encima, el tiempo se detiene; deslizarlo hacia arriba lo cierra.',
+      undo: 'Con una acción («Deshacer», «Reintentar») se queda 5 s, para que dé tiempo a leer y tocar. La acción va en azul a la derecha, con su área de 44 px.',
+      swap: 'Si llega otro aviso, el que está sale en 120 ms y recién después entra el nuevo: nunca hay dos apilados ni encimados.',
+    },
+    stage: () => `<div class="h2" style="font-size:18px;margin-top:64px">Agenda</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', chip('✓ Tomado', 'gr')), 'tight')}${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}<div class="tst"></div>`,
+    play(st) { const v = st.dataset.v, box = st.querySelector('.tst'); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const show = (html, ms) => { box.innerHTML = html; const t = box.firstElementChild; t.classList.add('tin'); at(ms, () => { t.classList.remove('tin'); t.classList.add('tout'); }); return t; };
+      box.innerHTML = '';
+      if (v === 'save') at(250, () => show(toast('Cita guardada'), 4000));
+      if (v === 'undo') at(250, () => show(toast('Documento quitado', 'gray', 'trash', 'Deshacer'), 5000));
+      if (v === 'swap') { at(250, () => { const t = show(toast('Toma registrada a la 1:05 p. m.'), 99999); at(1700, () => { t.classList.remove('tin'); t.classList.add('tout', 'quick'); }); }); at(1830, () => show(toast('Cita guardada'), 4000)); }
+    },
+  },
+  {
+    id: 'saved', title: 'Guardado · en su lista', q: '¿Qué cambió?',
+    vars: { saved: ['Entra resaltado', '250 ms · resalte 1,2 s'] },
+    note: { saved: 'Proximidad: la señal principal es el elemento en su lista. El botón espera al servidor con el Latido; al confirmar, la hoja baja, el lugar de la cita se abre en su orden (nada salta de golpe), la fila entra con un fondo azul claro que se queda 0,3 s y se desvanece en 1,2 s, y el aviso entra arriba. Si la cita queda fuera de la pantalla, la lista baja hasta ella.' },
+    stage: () => `<div class="h2" style="font-size:18px">Citas</div><div class="col" style="gap:0">
+      <div class="clp"><div>${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}</div></div>
+      <div class="clp gone svnew"><div>${card(row('pk', 'calendarDays', 'Odontología', 'Lun 16 nov · 8:00 a. m.'), 'tight hlc')}</div></div>
+      <div class="clp"><div>${card(row('pk', 'calendarDays', 'Laboratorio', 'Vie 27 nov · 7:00 a. m.'), 'tight')}</div></div></div>
+      <div class="ov"></div><div class="sh"><div class="grab"></div><div class="h3">Nueva cita</div><div class="s">Odontología · Lun 16 nov · 8:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}</div><div class="tst"></div>`,
+    play(st) { const b = st.querySelector('.lb'); if (b && b._busy) return; (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const nw = st.querySelector('.svnew'), hc = st.querySelector('.hlc'), box = st.querySelector('.tst');
+      box.innerHTML = ''; nw.classList.add('gone'); hc.classList.remove('hl'); st.classList.remove('closing'); st.classList.add('open', 'svopen');
+      b._onDone = () => at(450, () => { st.classList.remove('open'); st.classList.add('closing');
+        at(220, () => { nw.classList.remove('gone'); box.innerHTML = toast('Cita guardada'); const t = box.firstElementChild; t.classList.add('tin'); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); });
+        at(470, () => hc.classList.add('hl')); });
+      at(500, () => playButton(b)); },
+  },
+  {
+    id: 'remove', title: 'Quitar con «Deshacer»', q: '¿Qué cambió?',
+    vars: { remove: ['Quitar', '150 + 200 ms'], undo: ['Deshacer', 'vuelve resaltado'] },
+    note: {
+      remove: 'Se anima la tarjeta entera (región común): se desvanece y se achica apenas en 150 ms, y después su lugar se cierra en 200 ms y las de abajo suben. El aviso con «Deshacer» entra al terminar y se queda 5 s. Se usa para lo que se puede recuperar: quitar de una mochila, archivar. Lo que no se recupera pide confirmación antes.',
+      undo: '«Deshacer» devuelve la tarjeta a su lugar: primero se abre el espacio (200 ms), después entra con fundido y el mismo resalte azul de lo guardado, para que se vea dónde quedó. El aviso sale.',
+    },
+    stage: () => `<div class="h2" style="font-size:18px">Rodilla derecha</div><div class="s" style="margin-top:-6px">Mochila · 3 documentos</div><div class="col" style="gap:0">${[['fileText', 'Orden médica · Resonancia', '28 oct · Orden'], ['activity', 'Hemograma completo', '15 oct · Resultado'], ['fileText', 'Autorización N.º 48213', '30 oct · Autorización']].map(([n, t, s], i) => `<div class="clp ${i === 1 ? 'rmv' : ''}"><div>${card(row('sky', n, t, s), 'tight' + (i === 1 ? ' rmc' : ''))}</div></div>`).join('')}</div><div class="tst"></div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const w = st.querySelector('.rmv'), c = st.querySelector('.rmc'), box = st.querySelector('.tst');
+      at(300, () => c.classList.add('fadeout')); at(450, () => w.classList.add('gone'));
+      at(650, () => { box.innerHTML = toast('Documento quitado', 'gray', 'trash', 'Deshacer'); box.firstElementChild.classList.add('tin'); });
+      if (v === 'remove') at(5650, () => { const t = box.firstElementChild; if (t) { t.classList.remove('tin'); t.classList.add('tout'); } });
+      if (v === 'undo') { at(1900, () => { const a = box.querySelector('.act'); if (a) a.classList.add('pressing'); });
+        at(2020, () => { const t = box.firstElementChild; t.classList.remove('tin'); t.classList.add('tout'); w.classList.remove('gone'); });
+        at(2220, () => { c.classList.remove('fadeout'); c.classList.add('hl'); }); }
+    },
+  },
 ];
 
 /* subsecciones del laboratorio: qué responde cada grupo de animaciones */
 const LAB_GROUPS = [
   ['lab-tocar', 'Tocar y esperar', 'Lo que pasa al tocar: el botón se hunde, el Latido late mientras el servidor trabaja y se dobla en ✓.', ['press', 'button', 'take']],
+  ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
+  ['lab-confirmar', 'Confirmar y deshacer', 'Cómo se confirma una acción (checklist 92 y 93): la señal principal es el cambio en el elemento tocado y el aviso la completa; lo que se puede lamentar se deshace.', ['toast', 'saved', 'remove']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],

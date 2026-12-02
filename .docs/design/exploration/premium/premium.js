@@ -197,7 +197,6 @@ const AC_AGENDA = [
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
   ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
   ['Bienestar y tareas', 'agenda', ['Bienestar', CAP_MOOD20, 'Agregar a agenda', 'Nueva tarea', 'Detalle de tarea', 'Completar tarea']],
-  ['Calendario anterior (módulo 3, reemplazado por la propuesta 15)', 'agenda', ['Calendario', 'Calendario · ir a una fecha']],
   ['Web', 'agenda', webOf('agenda'), 'web'],
 ];
 function acModule(id, title, lead, groups) {
@@ -215,7 +214,7 @@ function acModule(id, title, lead, groups) {
 const acModules = () =>
   acModule('scr-acceso', 'Acceso', 'Todas las pantallas de Acceso, móviles y web: iniciar sesión, registrarse, el error, la bienvenida y la recuperación de la contraseña. El logo «Helu» va en el azul de la mascota, Helu saluda y «Iniciar sesión» lleva el Latido.', AC_ACCESO) +
   acModule('scr-inicio', 'Inicio', 'Todas las pantallas de Inicio, móviles y web: el panel del día, el primer uso, el check-in y la racha, y «Tirar para actualizar». La racha usa el corazón azul: «Hacer check-in de hoy» suma el día con la racha optimista; en «Racha sumada» y «Todo al día» el día ya está marcado. Helu saluda y celebra.', AC_INICIO) +
-  acModule('ac-agenda', 'Agenda', 'Todas las pantallas de la Agenda, móviles y web. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Al final, el Calendario anterior del módulo 3, como referencia. Solo en el Calendario, donde conviven módulos, el ícono lleva el color de su módulo.', AC_AGENDA) +
+  acModule('ac-agenda', 'Agenda', 'Todas las pantallas de la Agenda, móviles y web. La pestaña Calendario es la propuesta «lo importante primero» (módulo 15), que reemplaza al Calendario del módulo 3; del módulo 3 quedan Citas, Medicamentos y Bienestar, con sus formularios y detalles. Como en toda la app, el ícono principal lleva el color de su módulo.', AC_AGENDA) +
   acModule('ac-misiones', 'Misiones', 'Todas las pantallas de misiones y tratamientos de los mockups v2 (módulos 4, 4b y 4c), móviles y web. Helu en los mensajes, el Latido en los botones que esperan al servidor y celebración sin confeti.', AC_MISSIONS) +
   acModule('scr-docs', 'Documentos', 'Todas las pantallas de Documentos, móviles y web: la lista, el detalle, editar, los filtros, agregar y subir un documento y el escáner. Sin permiso de cámara, Helu piensa y explica qué hacer.', AC_DOCS) +
   acModule('scr-mochilas', 'Mochilas', 'Grupos de documentos que la persona arma para llevar o compartir: la lista, el detalle, crear, agregar documentos y editar.', AC_MOCHILAS) +

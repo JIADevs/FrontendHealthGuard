@@ -743,3 +743,29 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .plpill.live .pll{display:grid}
 .stage .plt{transition:opacity 100ms}
 @media (prefers-reduced-motion:reduce){.stage .sklayer{animation:none}}
+
+/* ───────── laboratorio · errores que terminan bien (2026-12-02) ───────── */
+.stage .ebw>div{padding-bottom:12px}
+.stage .ebw .banner{transition:opacity 150ms,transform 200ms var(--motion-ease-out),background-color 200ms,color 200ms,border-color 200ms}
+.stage .ebw.gone .banner{opacity:0;transform:translateY(-6px)}
+.stage .ebn.ok{background:var(--color-success-bg)!important;color:var(--color-success-fg)!important;border-color:var(--color-success-solid)!important}
+.stage .ebn .ebi,.stage .ebn .ebt{transition:opacity 150ms linear}
+.stage .ebn .out{opacity:0;transition-duration:100ms}
+.stage .ofx{display:inline-grid;justify-items:end;align-items:center;flex:none}
+.stage .ofx>*{grid-area:1/1;transition:opacity 150ms linear 100ms}
+.stage .ofx.done>.btn,.stage .ofx:not(.done)>.chip{opacity:0;transition:opacity 100ms linear;pointer-events:none}
+.stage .ofc{display:inline-flex;opacity:0;transition:opacity 150ms linear}
+.stage .ofc.on{opacity:1}
+.stage .lfe{transition:opacity 150ms linear}
+.stage .lfe.out{opacity:0;transition-duration:100ms;pointer-events:none}
+.stage .lfl{opacity:0;transition:opacity 150ms linear}
+.stage .lfl.on{opacity:1}
+.stage .dfw>div>*{transition:opacity 150ms linear}
+.stage .dfw.fade>div>*{opacity:0}
+.stage .inp.hlb{animation:hlBorder 1500ms linear both}
+@keyframes hlBorder{0%,20%{border-color:var(--color-brand-focus,var(--b));box-shadow:0 0 0 4px rgba(37,99,235,.16)}}
+.stage .plpill.bad{color:var(--color-danger-fg)}
+.stage .plpill .plt{transition:opacity 100ms linear}
+@media (prefers-reduced-motion:reduce){.stage .inp.hlb{animation:none;border-color:var(--color-brand-focus,var(--b))}}
+.stage .ofc{flex:none}
+.stage .ofcw>div{padding-bottom:4px}

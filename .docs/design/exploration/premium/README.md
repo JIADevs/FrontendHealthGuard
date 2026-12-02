@@ -23,7 +23,7 @@ Un índice lateral fijo lleva a cada sección, subsección y grupo, y marca dón
 1. **Sistema:** Principios · Color (con el contraste medido en la página a partir del mismo hex) · Tipografía · Espacio, forma y elevación · Íconos y tiles · Componentes · Estados vacíos (anatomía y cinco tipos, 2026-12-01) · Movimiento · Accesibilidad · Qué no se hace.
 2. **Pantallas, por módulo**: todas las pantallas vigentes de los mockups v2, móviles y web, agrupadas por flujo; cada módulo cierra con sus pantallas web. Acceso · Inicio · Agenda (con el Calendario de la propuesta 15 y tres pruebas de «Hecho hoy») · Misiones (con Tratamientos) · Documentos · Mochilas · Compartir · Dependientes · Cuenta · Confirmaciones y errores (módulo 10, sin los vacíos) · Estados de carga · Estados vacíos (un solo juego: el módulo 12 más Bienestar, Tratamientos y Dependientes del 10) · Selectores de formulario (solo las 4 elegidas: 1B, 2C, 3B3 y 3C) · Acciones al deslizar (validadas). Son 223 móviles y 61 web; ninguna usa el Calendario anterior del módulo 3.
 3. **Mascota:** Helu (estados, tamaños y tres contextos) · El Latido (estados y los botones donde vive, incluido el error).
-4. **Movimiento:** Tocar y esperar · Controles · Confirmar y deshacer · Carga y esperas · Navegar · Logros · Helu. Donde una demo tiene más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
+4. **Movimiento:** Tocar y esperar · Controles · Confirmar y deshacer · Carga y esperas · Errores que terminan bien · Navegar · Logros · Helu. Donde una demo tiene más de un botón son estados de la misma animación (racha diaria, hito y error), no alternativas.
 
 ## Ver
 

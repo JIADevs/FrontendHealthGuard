@@ -348,6 +348,13 @@ const DS_MOTION = [
   ['Aviso', 'Entra desde arriba y frena sin rebote; sale hacia arriba. Uno a la vez', '300 ms · 4 s (5 s con acción) · sale en 180 ms', '¿Funcionó?'],
   ['Guardado en su lista', 'Se abre su lugar y la fila entra con fondo azul claro que se desvanece', '250 ms · resalte 0,3 + 1,2 s', '¿Qué cambió?'],
   ['Quitar con «Deshacer»', 'Se desvanece, su lugar se cierra y entra el aviso; «Deshacer» la devuelve resaltada', '150 + 200 ms · 5 s para deshacer', '¿Qué cambió?'],
+  ['Error de red', 'El Latido del botón se desvanece, el aviso rojo abre su lugar arriba y entra con fundido, sin sacudida; el botón pasa a «Reintentar» y lo escrito se conserva', '200 ms · fundido 150 ms', '¿Qué pasó?'],
+  ['Reintento que funciona', 'El mismo aviso pasa a éxito con un fundido cruzado de color, ícono y texto; el Latido se dobla en ✓. A los 3 s el aviso se va y su lugar se cierra', '100 + 150 ms · se va a los 3 s', '¿Funcionó?'],
+  ['Acción optimista que falla', 'Lo tocado vuelve a su estado anterior con fundido cruzado y el aviso cambia a la causa con «Reintentar», que se queda hasta que se toque', '100 + 150 ms', '¿Qué pasó?'],
+  ['Sin conexión', 'El aviso oscuro abre su lugar arriba y los datos marcan «Guardado 8:40 a. m.»; al volver la conexión pasa a éxito como el reintento', '200 ms · se va a los 3 s', '¿Qué pasa?'],
+  ['Error al cargar', 'El mensaje va en el lugar del contenido; al reintentar sale con fundido, entra el esqueleto y después el contenido', '100 ms · fundido cruzado 150 ms', '¿Qué pasó?'],
+  ['Borrador recuperado', 'El aviso se desvanece y su lugar se cierra; la pantalla baja al último campo editado y su borde se resalta. El teclado no se abre solo', '150 + 200 ms · resalte 1,2 s', '¿Dónde quedé?'],
+  ['Tirar para actualizar · falla', 'El Latido se desvanece y la píldora pasa a «No pudimos actualizar» en rojo; los datos de antes no se mueven', '2,5 s visible', '¿Qué pasó?'],
 ];
 const DS_A11Y = [
   ['Contraste', 'Texto ≥ 4,5:1; texto grande (≥ 24 px, o ≥ 19 px en 600), íconos y gráficos ≥ 3:1. Las cifras de la paleta se miden en esta página.'],
@@ -556,6 +563,23 @@ function playButton(b, fail = false) {
 /* ───────── laboratorio de movimiento ───────── */
 /* datos del documento de «Subir documento»: la etiqueta se ve desde el principio y solo el campo es esqueleto hasta que la IA lo llena */
 const dkFields = (ai) => [field('Título <span style="color:var(--color-danger-fg)">*</span>', { val: 'Orden médica · Resonancia de rodilla', ai }), select('Tipo <span style="color:var(--color-danger-fg)">*</span>', 'Orden médica', '', ai), field('Fecha', { icon: 'calendar', val: '28 oct 2026', ai }), select('Especialidad', 'Ortopedia', '', ai)].map(h => h.replace('class="inp ', 'class="inp skl ')).join('');
+/* errores que terminan bien: el aviso de la pantalla (.banner del kit) abre su lugar con .clp; al resolverse, el MISMO aviso
+   pasa a éxito con un fundido cruzado (sale el contenido en 100 ms, cambia el color, entra el nuevo en 150 ms) */
+const errBanner = (cls, style, icon, t, s, sStyle = 'color:inherit', extra = '') => `<div class="clp ebw ${cls}"><div><div class="banner ebn" role="alert" style="${style}"><span class="ebi" style="display:flex">${icon}</span><div class="grow ebt"><div style="font:800 14px Nunito">${t}</div><div class="s" style="${sStyle}">${s}</div>${extra}</div></div></div></div>`;
+function errOk(bn, t, s, at) {
+  const parts = bn.querySelectorAll('.ebi,.ebt'); parts.forEach(x => x.classList.add('out'));
+  at(100, () => { bn.classList.add('ok'); bn.setAttribute('role', 'status');
+    bn.querySelector('.ebi').innerHTML = ic('check', 20, 'currentColor', 2.6);
+    bn.querySelector('.ebt').innerHTML = `<div style="font:800 14px Nunito">${t}</div>${s ? `<div class="s" style="color:inherit">${s}</div>` : ''}`;
+    parts.forEach(x => x.classList.remove('out')); });
+}
+/* botón con Latido sin volver a su texto al final (playButton lo reinicia para repetir la demo; aquí el estado final importa) */
+function errRun(b, ok, at, t0, onEnd) {
+  const t = b.querySelector('.lb-t'), line = b.querySelector('.lvw.lb-line');
+  at(t0, () => b.classList.add('lb-press'));
+  at(t0 + 110, () => { b.classList.remove('lb-press'); b.classList.add('lb-loading'); lbSwap(t, b.dataset.loading); if (line && window.setMk) setMk(line, 'think'); });
+  at(t0 + 1600, () => { if (ok) { b.classList.add('lb-done'); lbSwap(t, b.dataset.done); if (line && window.setMk) setMk(line, 'cele'); } else { b.classList.remove('lb-loading'); if (line && window.setMk) setMk(line, 'idle'); } if (onEnd) onEnd(); });
+}
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -816,8 +840,9 @@ const DEMOS = [
   },
   {
     id: 'pull', title: 'Tirar para actualizar', q: '¿Funcionó?',
-    vars: { pull: ['Tirar y soltar', 'Latido → ✓ · 1 s'] },
-    note: { pull: 'Mientras se tira, la píldora dice cuándo se actualizó por última vez (no carga nada todavía, así que no late nada). Al soltar pasado el punto de recarga, el Latido late con «Actualizando…» y se dobla en ✓ con «Actualizado ahora» aunque no haya nada nuevo; se queda 1 s, se desvanece en 150 ms y el contenido vuelve arriba en 250 ms. Solo el gesto muestra la píldora; las recargas de fondo no.' },
+    vars: { pull: ['Tirar y soltar', 'Latido → ✓ · 1 s'], fail: ['Si falla', '2,5 s en rojo'] },
+    note: { pull: 'Mientras se tira, la píldora dice cuándo se actualizó por última vez (no carga nada todavía, así que no late nada). Al soltar pasado el punto de recarga, el Latido late con «Actualizando…» y se dobla en ✓ con «Actualizado ahora» aunque no haya nada nuevo; se queda 1 s, se desvanece en 150 ms y el contenido vuelve arriba en 250 ms. Solo el gesto muestra la píldora; las recargas de fondo no.',
+      fail: 'Si la recarga falla, el Latido se desvanece (nunca queda plano) y la píldora pasa con un fundido cruzado al ícono de alerta y «No pudimos actualizar» en rojo; se queda 2,5 s. Los datos de antes siguen en pantalla, quietos: nada se vacía.' },
     stage: () => `<div class="plpill"><span class="plic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><span class="mkw lvw pll" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span><span class="plt">Actualizado hace 3 min</span></div><div class="plbody col" style="gap:10px"><div class="h2" style="font-size:18px">Hoy</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', chip('✓ Tomado', 'gr')), 'tight')}${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}${card(row('well', 'heart', '¿Cómo te sientes hoy?', 'Estado de ánimo · 1 minuto'), 'tight')}</div>`,
     play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const b = st.querySelector('.plbody'), p = st.querySelector('.plpill'), l = st.querySelector('.pll'), t = st.querySelector('.plt');
@@ -825,9 +850,90 @@ const DEMOS = [
       at(250, () => { st.classList.add('pulling'); });
       at(650, () => p.classList.add('on'));
       at(1150, () => { st.classList.remove('pulling'); st.classList.add('held'); p.classList.add('live'); if (window.setMk) setMk(l, 'think'); swap('Actualizando…'); });
+      if (st.dataset.v === 'fail') {
+        at(2550, () => { l.style.opacity = 0; if (window.setMk) setMk(l, 'idle'); t.style.opacity = 0; });
+        at(2650, () => { p.classList.remove('live'); p.querySelector('.plic').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger-fg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'; t.textContent = 'No pudimos actualizar'; p.classList.add('bad'); t.style.opacity = 1; });
+        at(5150, () => p.classList.remove('on'));
+        at(5300, () => st.classList.remove('held'));
+        return;
+      }
       at(2550, () => { l.style.color = 'var(--color-success-solid)'; if (window.setMk) setMk(l, 'cele'); swap('Actualizado ahora'); });
       at(3550, () => p.classList.remove('on'));
       at(3700, () => st.classList.remove('held'));
+    },
+  },
+  /* ─── errores que terminan bien (2026-12-02, pedido del usuario: pico-final y checklist 102–106 de brochbuilds.com/ux).
+     Siguen movimiento-interacciones.md §6 («Error de red», «Reintento que funciona», «Acción optimista que falla»,
+     «Borrador recuperado») y las pantallas del módulo Estados: «No se pudo guardar», «Sin conexión», «Error al cargar»,
+     «Borrador recuperado». Sin sacudidas: el error explica qué pasó y qué hacer, y cuando se resuelve termina en positivo. ─── */
+  {
+    id: 'neterr', title: 'No se pudo guardar', q: '¿Qué pasó? ¿Funcionó?', tall: true,
+    vars: { fail: ['Falla la red', 'el aviso abre su lugar'], retry: ['Reintentar', 'el aviso pasa a éxito · 3 s'] },
+    note: {
+      fail: 'Es la pantalla «No se pudo guardar». El Latido late en el botón mientras se guarda; si la red falla, se desvanece (nunca queda plano), el aviso rojo abre su lugar arriba y entra con fundido, sin sacudida, y el botón pasa a «Reintentar». Dice la causa y la salida, y lo escrito sigue ahí.',
+      retry: 'Al reintentar y funcionar, el mismo aviso cambia a éxito con un fundido cruzado de color, ícono y texto («Listo, ya quedó guardado») mientras el Latido del botón se dobla en ✓. A los 3 s el aviso se va y su lugar se cierra. No desaparece de golpe: el error termina en un final positivo.',
+    },
+    stage: (v) => `${mback('Nueva cita')}<div class="col" style="gap:0">${errBanner(v === 'fail' ? 'gone' : '', 'background:var(--color-danger-bg);color:var(--color-danger-fg);border:1.5px solid var(--color-danger-solid)', ic('globe', 20, 'currentColor'), 'No pudimos guardar la cita', 'Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.')}${card(`<div class="h3">Fecha y hora</div>${field('Fecha', { icon: 'calendar', val: 'Jue 5 nov' })}${field('Hora', { icon: 'clock', val: '10:00 a. m.' })}`)}</div><div class="bbar dkbar">${v === 'fail' ? lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada') : lbtn('Reintentar', 'block', ic('refresh', 17, '#fff', 2.4), 'Guardando…', 'Cita guardada')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const b = st.querySelector('.lb'), w = st.querySelector('.ebw'); lbFit(b);
+      if (v === 'fail') errRun(b, false, at, 400, () => { w.classList.remove('gone'); const s = b.querySelector('.lb-slot'); s.classList.remove('empty'); s.insertAdjacentHTML('afterbegin', `<span class="lb-ic">${ic('refresh', 17, '#fff', 2.4)}</span>`); lbSwap(b.querySelector('.lb-t'), 'Reintentar'); });
+      else errRun(b, true, at, 700, () => { errOk(w.querySelector('.banner'), 'Listo, ya quedó guardado', '', at); at(3000, () => w.classList.add('gone')); });
+    },
+  },
+  {
+    id: 'optfail', title: 'Acción optimista que falla', q: '¿Qué pasó?',
+    vars: { fail: ['Vuelve atrás', 'fundido cruzado + aviso'], retry: ['Reintentar', 'cambia y confirma'] },
+    note: {
+      fail: 'Lo de bajo riesgo cambia al tocar y se guarda de fondo: «Completar» pasa a «✓ Completada» y entra el aviso. Si el servidor falla, la fila vuelve a su estado anterior con un fundido cruzado (sin sacudida) y el aviso cambia a la causa con «Reintentar», que se queda hasta que se toque. Nada queda en un estado falso.',
+      retry: '«Reintentar» vuelve a aplicar el cambio al instante, igual que el primer toque: la fila pasa a «✓ Completada», el aviso de error sale y entra «Tarea completada». El error termina en positivo.',
+    },
+    stage: () => `<div class="h2" style="font-size:18px;margin-top:64px">Agenda</div>${card(row('mis', 'route', 'Recoger fórmula', '5:00 p. m. · Tarea', `<span class="ofx">${btn('Completar', 'sec sm pressable')}${chip('Completada', 'gr', ic('check', 12, 'currentColor', 3))}</span>`), 'tight')}${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}<div class="tst"></div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const x = st.querySelector('.ofx'), b = x.querySelector('.btn'), box = st.querySelector('.tst');
+      const show = (html) => { box.innerHTML = html; box.firstElementChild.classList.add('tin'); return box.firstElementChild; };
+      const hide = () => { const t = box.firstElementChild; if (t) { t.classList.remove('tin'); t.classList.add('tout', 'quick'); } };
+      const bad = () => toast('No pudimos completar la tarea. Revisa tu conexión.', 'red', 'info', 'Reintentar');
+      if (v === 'fail') { at(350, () => b.classList.add('pressing')); at(460, () => { b.classList.remove('pressing'); x.classList.add('done'); show(toast('Tarea completada')); });
+        at(1900, () => { x.classList.remove('done'); hide(); }); at(2030, () => show(bad())); }
+      else { at(150, () => show(bad())); at(1100, () => box.querySelector('.act').classList.add('pressing'));
+        at(1220, () => { x.classList.add('done'); hide(); }); at(1350, () => { const t = show(toast('Tarea completada')); at(4000, () => { t.classList.remove('tin'); t.classList.add('tout'); }); }); }
+    },
+  },
+  {
+    id: 'offline', title: 'Sin conexión', q: '¿Qué pasa?', tall: true,
+    vars: { lost: ['Se corta', 'el aviso abre su lugar'], back: ['Vuelve', 'pasa a éxito · 3 s'] },
+    note: {
+      lost: 'Es la pantalla «Sin conexión». El aviso oscuro abre su lugar arriba y entra con fundido; la tarjeta marca desde cuándo son los datos con «Guardado 8:40 a. m.». Nada se vacía: se muestra lo último guardado y lo que la persona hace se envía al reconectar.',
+      back: 'Cuando vuelve la conexión (sola o con «Reintentar»), el mismo aviso pasa a éxito con un fundido cruzado de color, ícono y texto, y la marca «Guardado» se desvanece. A los 3 s el aviso se va y su lugar se cierra.',
+    },
+    stage: (v) => `<div class="col" style="gap:0">${errBanner(v === 'lost' ? 'gone' : '', 'background:var(--color-text-primary);color:#fff;border:1.5px solid var(--color-text-primary)', ic('globe', 18, '#FCA5A5'), 'Sin conexión a internet', 'Mostramos lo último guardado. Tus cambios se enviarán al reconectar.', 'color:var(--primitive-color-slate-300)', `<div style="margin-top:10px">${btn('Reintentar', 'sec sm')}</div>`)}${card(`<div class="col" style="gap:0"><div class="h3" style="margin-bottom:6px">Medicamentos de hoy</div><div class="clp ofcw${v === 'lost' ? ' gone' : ''}"><div><span class="ofc${v === 'lost' ? '' : ' on'}">${chip('Guardado 8:40 a. m.', 'gray')}</span></div></div></div>${row('gr', 'check', 'Losartán 50 mg', '7:00 a. m. · tomado', chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)))}${row('am', 'pill', 'Metformina 850 mg', '1:00 p. m.', btn('Tomar', 'ok sm'))}`)}${card(row('pk', 'calendar', 'Control de odontología', 'Jue 5 nov · 10:00 a. m.', ''), '', 'margin-top:12px')}</div>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const w = st.querySelector('.ebw'), c = st.querySelector('.ofc'), cw = st.querySelector('.ofcw');
+      if (v === 'lost') { at(400, () => w.classList.remove('gone')); at(600, () => cw.classList.remove('gone')); at(700, () => c.classList.add('on')); }
+      else at(1000, () => { errOk(w.querySelector('.banner'), 'Conectado de nuevo', 'Ya enviamos tus cambios.', at); c.classList.remove('on'); at(150, () => cw.classList.add('gone')); at(3000, () => w.classList.add('gone')); });
+    },
+  },
+  {
+    id: 'loadfail', title: 'Error al cargar', q: '¿Qué pasó?',
+    vars: { retry: ['Reintentar', 'esqueleto → contenido'] },
+    note: { retry: 'Es la pantalla «Error al cargar»: el mensaje va en el lugar del contenido, con Helu pensando, la causa y «Reintentar»; nunca una pantalla en blanco. Al tocar, el mensaje sale con fundido (100 ms), el esqueleto ocupa su lugar con el pulso de siempre y el contenido llega con un fundido cruzado de 150 ms, sin desplazarse.' },
+    stage: () => { const sk = `<div class="card tight"><div class="row"><span class="skb2" style="width:40px;height:40px;border-radius:12px"></span><div class="grow col" style="gap:7px"><span class="skb2" style="width:62%;height:12px"></span><span class="skb2" style="width:44%;height:10px"></span></div></div></div>`;
+      return `${mtitle('Mochilas')}<div style="position:relative;flex:1"><div class="lfe col center" style="gap:8px;text-align:center;padding-top:6px"><div class="mkw lvw" data-kind="prem" data-s="think" data-z="64" style="width:54px;height:64px"></div><div class="h3">No se pudieron cargar las mochilas</div><div class="s" style="margin-bottom:6px">Revisa tu conexión e intenta de nuevo.</div>${btn('Reintentar', 'block pressable', ic('refresh', 17, '#fff', 2.4))}</div><div class="sklist lfl" style="position:absolute;inset:0"><div class="col skreal" style="gap:10px">${card(row('teal', 'backpack', 'Rodilla derecha', '6 documentos · compartida'), 'tight')}${card(row('teal', 'backpack', 'Chequeo anual', '3 documentos'), 'tight')}</div><div class="col sklayer" style="gap:10px">${sk}${sk}</div></div></div>`; },
+    play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const e = st.querySelector('.lfe'), l = st.querySelector('.lfl'), b = e.querySelector('.btn');
+      at(900, () => b.classList.add('pressing')); at(1000, () => { b.classList.remove('pressing'); e.classList.add('out'); });
+      at(1100, () => l.classList.add('on')); at(2300, () => l.classList.add('loaded'));
+    },
+  },
+  {
+    id: 'draft', title: 'Borrador recuperado', q: '¿Dónde quedé?', tall: true,
+    vars: { resume: ['Continuar borrador', 'resalta dónde quedó · 1,2 s'] },
+    note: { resume: 'Es la pantalla «Borrador recuperado». Al tocar «Continuar borrador», el aviso se desvanece y su lugar se cierra; la pantalla baja hasta el último campo que se editó (si quedó fuera de vista) y su borde se resalta en azul 1,2 s. El teclado no se abre solo: la persona decide cuándo seguir escribiendo.' },
+    stage: () => `${mback('Nueva cita')}<div class="col" style="gap:0"><div class="clp dfw"><div><div class="col" style="gap:10px"><div class="banner" style="background:var(--color-brand-tint);color:var(--color-brand-text)">${ic('info', 20, 'currentColor')}<div class="grow"><div style="font:800 14px Nunito">Tienes un borrador de cita sin guardar</div><div class="s" style="color:inherit">Lo guardamos ayer a las 6:40 p. m.</div></div></div><div class="col" style="gap:8px">${btn('Continuar borrador', 'block pressable dfc')}${btn('Empezar de nuevo', 'sec block')}</div></div></div></div>${card(`<div class="h3">Fecha y hora</div>${field('Fecha', { icon: 'calendar', val: 'Jue 5 nov' })}${field('Hora', { icon: 'clock', val: '10:00 a. m.' })}`)}${card(`<div class="h3">Modalidad y lugar</div>${seg(['Presencial', 'Virtual', 'Domiciliaria'], 0)}${field('Lugar', { icon: 'mapPin', val: 'Calle 93 #15-20, Bogotá' }).replace('class="inp', 'class="inp dfl')}`, '', 'margin-top:12px')}</div>`,
+    play(st) { st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const w = st.querySelector('.dfw'), b = st.querySelector('.dfc'), f = st.querySelector('.dfl');
+      at(700, () => b.classList.add('pressing')); at(810, () => { b.classList.remove('pressing'); w.classList.add('fade'); });
+      at(960, () => w.classList.add('gone')); at(1200, () => f.classList.add('hlb'));
     },
   },
 ];
@@ -838,6 +944,7 @@ const LAB_GROUPS = [
   ['lab-controles', 'Controles', 'Cómo responde cada control al tocarlo: tarjetas, filas e íconos, opciones, interruptor, casilla y campos. Todos contestan en menos de 100 ms (checklist 31) y el foco siempre se ve (114).', ['tap', 'choose', 'toggle', 'field']],
   ['lab-confirmar', 'Confirmar y deshacer', 'Cómo se confirma una acción (checklist 92 y 93): la señal principal es el cambio en el elemento tocado y el aviso la completa; lo que se puede lamentar se deshace.', ['toast', 'saved', 'remove']],
   ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['upload', 'ai', 'skel', 'search', 'pull']],
+  ['lab-errores', 'Errores que terminan bien', 'Qué pasa cuando algo falla (regla pico-final y checklist 102–106): nada se sacude, el error dice qué pasó y qué hacer, lo escrito se conserva y, cuando se resuelve, el mismo aviso termina en positivo.', ['neterr', 'optfail', 'offline', 'loadfail', 'draft']],
   ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],

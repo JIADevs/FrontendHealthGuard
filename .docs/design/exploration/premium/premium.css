@@ -823,3 +823,57 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .msn.no{animation:ndNo 320ms var(--motion-ease-out)}
 @keyframes ndNo{0%{transform:none}18%{transform:translateX(-4px)}42%{transform:translateX(4px)}66%{transform:translateX(-2px)}84%{transform:translateX(1px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.stage .msn.no{animation:none}}
+
+/* ───────── laboratorio · navegación (2026-12-02) ───────── */
+.stage:has(>.mini),.stage:has(>.wmini){padding:0}
+.stage .mini{width:390px;flex:none;transform-origin:top left}
+.stage .mini .phone{min-height:0}
+.stage .wmini{width:1440px;flex:none;transform-origin:top left}
+.stage .fbo{opacity:0;transition:opacity 100ms linear}
+.stage .fbi{opacity:0;transform:translateY(4px);transition:none!important}
+.stage .mgc,.stage .sgc{transition:opacity 250ms linear,transform 250ms var(--motion-ease-out)}
+.stage .mgc.fbo,.stage .sgc.fbo{transition:opacity 100ms linear}
+/* la barra de estado queda encima de pantallas que entran (iOS); el velo de diálogo la cubre */
+.stage .mini .sbar{z-index:8}
+/* volver */
+.stage .bksh{position:absolute;inset:0;background:rgba(16,24,40,.14);z-index:6;transition:opacity 250ms linear}
+.stage .bkd{position:absolute;inset:0;background:var(--bg);padding:54px 16px 0;display:flex;flex-direction:column;gap:14px;z-index:7;box-shadow:-12px 0 28px rgba(16,24,40,0);transition:transform 250ms var(--motion-ease-out),opacity 180ms var(--motion-ease-in),box-shadow 200ms}
+.stage .bkd.drag{transition:transform 480ms linear,box-shadow 150ms;box-shadow:-12px 0 28px rgba(16,24,40,.14)}
+.stage .bkd.back{transition-duration:200ms}
+.stage .bkd.out{opacity:0;transform:translateY(10px);transition:opacity 180ms var(--motion-ease-in),transform 180ms var(--motion-ease-in)}
+.stage .tch{position:absolute;left:10px;top:46%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(16,24,40,.18);border:2px solid rgba(255,255,255,.85);opacity:0;z-index:8;pointer-events:none;transition:opacity 150ms linear,transform 250ms var(--motion-ease-out)}
+.stage .tch.on{opacity:1}
+.stage .tch.drag{transition:opacity 150ms linear,transform 480ms linear}
+/* pestañas internas */
+.stage .sgx{position:relative}
+.stage .sgx>div{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;transition:color 150ms linear}
+.stage .sgx>div.pressing{opacity:.7}
+.stage .sgi{position:absolute;left:0;top:4px;bottom:4px;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform 250ms var(--motion-ease-out)}
+/* formulario de creación */
+.stage .crsh{position:absolute;inset:0;background:var(--bg);padding:54px 16px 0;display:flex;flex-direction:column;gap:14px;z-index:7;transform:translateY(100%);transition:transform 350ms var(--motion-ease-out)}
+.stage .crsh.on{transform:none}
+.stage .crsh.closing{transition:transform 250ms var(--motion-ease-in)}
+.stage .crov{position:absolute;inset:0;background:rgba(15,23,42,.5);z-index:8;opacity:0;pointer-events:none;transition:opacity 200ms linear}
+.stage .crov.on{opacity:1}
+.stage .crdlg{position:absolute;left:20px;right:20px;top:300px;z-index:9;background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity 200ms var(--motion-ease-out),transform 200ms var(--motion-ease-out)}
+.stage .crdlg.on{opacity:1;transform:none}
+.stage .crdlg.out,.stage .crov.out{transition-duration:150ms;transition-timing-function:var(--motion-ease-in)}
+/* modal web */
+/* el modal web ocupa todo el ancho del grupo: a escala de tarjeta (0,33) no se leía */
+#demo-webmodal{grid-column:1/-1}
+.stage .wov{opacity:0;transition:opacity 250ms linear}
+.stage .wov.on{opacity:1}
+.stage .wmd{opacity:0;transform:scale(.96);transition:opacity 250ms var(--motion-ease-out),transform 250ms var(--motion-ease-out)}
+.stage .wmd.on{opacity:1;transform:none}
+.stage .wov.out,.stage .wmd.out{transition-duration:150ms;transition-timing-function:var(--motion-ease-in)}
+.stage .wtrg{transition:box-shadow 150ms}
+.stage .wtrg.focus{box-shadow:0 0 0 4px rgba(29,78,216,.35)}
+.stage .inp.wf1{transition:border-color 150ms,box-shadow 150ms}
+.stage .inp.wf1.focus{box-shadow:0 0 0 4px rgba(29,78,216,.16)}
+.stage .kbd{position:absolute;right:12px;bottom:12px;font:600 12px Inter;color:var(--tx);padding:4px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;opacity:0;transition:opacity 150ms linear;z-index:9}
+.stage .kbd.on{opacity:1}
+/* modo gestión */
+.stage .tab.center .tw{transition:border-color 250ms linear,box-shadow 250ms linear}
+.stage .tab.center .tw>*{transition:opacity 150ms linear}
+.stage .tab.center .tw.twout>*{opacity:0;transition-duration:100ms}
+@media (prefers-reduced-motion:reduce){.stage .tch{display:none}}

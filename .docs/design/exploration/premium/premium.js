@@ -337,7 +337,12 @@ const DS_MOTION = [
   ['La IA lee el documento', 'El destello del aviso violeta respira; después el banner abre su lugar, los campos se llenan uno por uno con su marca «IA» y el botón se habilita', '80 ms por campo · máx. 6', '¿Qué está haciendo?'],
   ['Buscar y filtrar', 'Los resultados de antes se atenúan al 50 % y el Latido late en el buscador; los que salen se desvanecen y su lugar se cierra', '150 ms · salen en 100 ms', '¿Me escuchó?'],
   ['Tirar para actualizar', 'La píldora dice cuándo se actualizó; al soltar, el Latido late y se dobla en ✓', '1 s visible · vuelve en 250 ms', '¿Funcionó?'],
+  ['Volver', 'Con ‹: lo inverso de entrar, se desvanece y baja 10 px. Con el gesto de borde la pantalla sigue al dedo; al soltar pasada la mitad termina, antes vuelve a su lugar', '180 ms · al soltar 250 ms (200 si vuelve)', '¿Dónde estoy?'],
   ['Hoja inferior', 'Resorte amortiguado, sin rebote', '380 ms · cubic-bezier(.18,.9,.25,1)', '¿Dónde estoy?'],
+  ['Formulario de creación', 'Sube desde abajo y cubre la pantalla, sin rebote; se cierra hacia abajo. Con cambios, primero «¿Descartar los cambios?» (0,96 → 1 con fundido)', '350 ms · cierra en 250 ms · diálogo 200 / 150 ms', '¿Dónde estoy?'],
+  ['Pestañas internas (segmentado)', 'El indicador se desliza; el contenido hace un fundido cruzado y sube 4 px. Nada se desliza de lado ni hay dos listas encimadas', '250 ms · sale en 100 ms', '¿Dónde estoy?'],
+  ['Modal web', 'Fondo a 50 % con fundido; el modal crece de 0,96 a 1 con fundido. Esc, ×, «Cancelar» o clic afuera lo cierran y el foco vuelve al botón que lo abrió', '250 ms · cierra en 150 ms', '¿Dónde estoy?'],
+  ['Entrar o salir del modo gestión', 'Fundido cruzado del contenido; el botón de Inicio pasa a las iniciales con el borde de color del dependiente, que queda fijo mientras dure. Sin banner', '100 + 250 ms', '¿De quién es esto?'],
   ['Lista al cargar', 'Por grupos: cada grupo entra entero', '280 ms · +90 ms por grupo', '¿Qué cambió?'],
   ['Cambiar de pestaña', 'Fundido puro, nada se desplaza', '150 ms', '¿Dónde estoy?'],
   ['Botón que espera al servidor', 'Se hunde; el Latido late y se dobla en ✓. El ancho no cambia', 'según el servidor', '¿Funcionó?'],
@@ -602,6 +607,19 @@ const fadeText = (el, txt, at) => { el.classList.add('fto'); at(100, () => { el.
 const SP_C = 2 * Math.PI * 20;
 const spRing = (p, d) => `<div style="position:relative;width:52px;height:52px;flex:none"><svg width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="none" stroke="var(--line)" stroke-width="8"/><circle class="sprc" cx="26" cy="26" r="20" fill="none" stroke="var(--color-success-graphic)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${SP_C.toFixed(2)}" stroke-dashoffset="${(SP_C * (1 - p)).toFixed(2)}" transform="rotate(-90 26 26)"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center"><span class="sprn" style="font:600 13px Inter;font-variant-numeric:tabular-nums">${d}/4</span></div></div>`;
 const SETUP_ROWS = [['gr', 'check', 'Crear tu cuenta', 'Listo'], ['b', 'pill', 'Agregar tu primer medicamento', '1 min'], ['b', 'calendar', 'Agregar tu próxima cita', '1 min'], ['b', 'fileUp', 'Subir un documento', '30 s']];
+/* navegación: las pantallas del kit (phone a 390 px, web a 1440 px) reducidas al ancho del escenario, así la demo es la pantalla
+   del mockup y no una versión dibujada aparte. fitMini() las escala al reproducir. */
+const miniPhone = (inner, o = {}) => `<div class="mini">${phone(inner, { ...o, st: 'border-radius:0;box-shadow:none;' + (o.st || '') })}</div>`;
+function fitMini(st) { const m = st.querySelector('.mini'); if (!m) return; const k = st.clientWidth / 390; m.style.transform = `scale(${k})`; const ph = m.querySelector('.phone'); if (ph) { ph.style.minHeight = ph.style.height = Math.ceil(st.clientHeight / k) + 'px'; } }
+const agTop = () => mtitle('Agenda', `<div class="row g8"><div class="iconbtn" aria-label="Ir a una fecha">${ic('calendar', 19, 'var(--primitive-color-slate-600,#475569)', 2.2)}</div><div class="iconbtn agplus" aria-label="Agregar a la agenda">${ic('plus', 20, 'var(--color-brand-solid)', 2.6)}</div></div>`);
+const agSeg = (on) => `<div class="seg sgx">${['Calendario', 'Citas', 'Medicamentos', 'Bienestar'].map((x, i) => `<div class="${i === on ? 'on' : ''}">${x}</div>`).join('')}<i class="sgi"></i></div>`;
+const agCitas = () => [['Control de odontología', 'Jue 5 nov · 10:00 a. m. · Dra. Ruiz'], ['Resonancia magnética de rodilla', 'Vie 6 nov · 7:30 a. m. · Clínica Central'], ['Medicina interna', 'Lun 9 nov · 3:30 p. m. · Virtual']].map(([t, d]) => card(row('pk', 'calendar', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight')).join('');
+const agMeds = () => [['Losartán 50 mg', '7:00 a. m. · todos los días'], ['Metformina 850 mg', '1:00 p. m. · todos los días'], ['Atorvastatina 20 mg', '9:00 p. m. · todos los días']].map(([t, d]) => card(row('am', 'pill', t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight')).join('');
+const mgHome = (juan) => `${mtop()}<div class="row" style="align-items:flex-end;gap:6px"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="60" style="width:52px;height:60px;flex:none"></div><div class="card grow" style="padding:12px 16px;gap:2px"><div class="h2">${juan ? 'Agenda de Juan' : '¡Hola, Alejandra!'}</div><div class="sub">${juan ? '2 tomas y 1 cita pendientes hoy.' : 'Tienes 3 cosas para hoy. Lo siguiente: tu Metformina a la 1:00 p. m.'}</div></div></div>${juan
+  ? card(`<div class="row"><div class="h3 grow">Medicamentos de hoy</div>${chip('0 de 2', 'b')}</div>${row('am', 'pill', 'Enalapril 10 mg', '8:00 a. m.', btn('Tomar', 'ok sm'))}${row('am', 'pill', 'Aspirina 100 mg', '2:00 p. m.', chip('Más tarde', 'gray'))}`) + card(row('pk', 'calendar', 'Cardiología · Dr. Lozano', 'Vie 6 nov · 7:30 a. m.', ''))
+  : card(`<div class="row"><div class="h3 grow">Medicamentos de hoy</div>${chip('1 de 3', 'gray')}</div>${row('gr', 'check', 'Losartán 50 mg', '7:00 a. m. · tomado', chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)))}${row('am', 'pill', 'Metformina 850 mg', '1:00 p. m.', btn('Tomar', 'ok sm'))}`) + card(row('pk', 'calendar', 'Control de odontología', 'Jue 5 nov · 10:00 a. m. · Dra. Ruiz', ''))}`;
+/* fundido cruzado de un bloque: sale en 100 ms, cambia y entra en 250 ms subiendo 4 px */
+const fadeBlock = (el, html, at, after) => { el.classList.add('fbo'); at(100, () => { el.innerHTML = html; if (after) after(); el.classList.remove('fbo'); el.classList.add('fbi'); void el.offsetWidth; el.classList.remove('fbi'); }); };
 const DEMOS = [
   {
     id: 'press', title: 'Presionar un botón', q: '¿Me escuchó?',
@@ -884,6 +902,101 @@ const DEMOS = [
       at(3700, () => st.classList.remove('held'));
     },
   },
+  /* ─── navegación (2026-12-02, pedido del usuario: modelo mental, proximidad y consistencia de brochbuilds.com/ux).
+     Siguen movimiento-interacciones.md §3–§4 y las pantallas Documentos, Agenda › Citas, Nueva cita, ¿Descartar los cambios?,
+     el modal web de Nueva cita y «Modo gestión (Inicio de Juan)». La dirección dice qué pasó: entrar a un detalle sube,
+     una tarea temporal sube desde abajo y se cierra hacia abajo, lo hermano cambia en el lugar. ─── */
+  {
+    id: 'back', title: 'Volver', q: '¿Dónde estoy?', tall: true,
+    vars: { btn: ['Botón ‹', 'fundido + baja 10 px · 180 ms'], edge: ['Gesto de borde', 'sigue al dedo'], cancel: ['Suelta antes', 'vuelve a su lugar'] },
+    note: {
+      btn: 'Con el botón ‹ el detalle hace lo inverso de entrar: se desvanece y baja 10 px en 180 ms (salir siempre más rápido que entrar) y debajo queda la lista como estaba, en el mismo lugar del desplazamiento.',
+      edge: 'Desde el borde izquierdo la pantalla sigue al dedo: nunca se bloquea el gesto del sistema. La lista asoma debajo y la sombra del detalle marca qué se está moviendo. Al soltar pasada la mitad (o con un deslizamiento rápido) termina de irse en 250 ms con la curva de salida.',
+      cancel: 'Si se suelta antes de la mitad y sin velocidad, el detalle vuelve a su lugar en 200 ms: nada cambió. El gesto se puede cancelar en cualquier momento.',
+    },
+    stage: () => miniPhone(`${mtitle('Documentos')}${search('Buscar documentos')}${[['fileText', 'Orden médica · Resonancia', '28 oct · Orden'], ['activity', 'Hemograma completo', '15 oct · Resultado'], ['shield', 'Autorización N.º 48213', '30 oct · Autorización']].map(([n, t, d]) => card(row('sky', n, t, d, ic('chevR', 18, 'var(--color-text-muted)')), 'tight')).join('')}`,
+      { tab: 'docs', over: `<div class="bksh"></div><div class="bkd">${mback('Orden médica')}${card(`${row('sky', 'fileText', 'Resonancia magnética de rodilla', 'Orden · 28 oct · Dr. Castillo')}<div class="divider"></div><div class="s">Rodilla derecha · Ortopedia · Vigente hasta el 28 ene</div>`)}${btn('Compartir', 'sec block', ic('share', 16, 'currentColor'))}</div><span class="tch"></span>` }),
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); fitMini(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const d = st.querySelector('.bkd'), sh = st.querySelector('.bksh'), t = st.querySelector('.tch'), b = d.querySelector('.iconbtn');
+      if (v === 'btn') { at(500, () => b.classList.add('pressing')); at(600, () => { b.classList.remove('pressing'); d.classList.add('out'); sh.style.opacity = 0; }); return; }
+      const far = v === 'edge' ? 45 : 26;
+      at(400, () => t.classList.add('on'));
+      at(520, () => { d.classList.add('drag'); t.classList.add('drag'); d.style.transform = `translateX(${far}%)`; t.style.transform = `translateX(${far * 3.9}px)`; sh.style.opacity = 1 - far / 100; });
+      at(1000, () => { d.classList.remove('drag'); t.classList.remove('drag', 'on'); if (v === 'edge') { d.style.transform = 'translateX(100%)'; sh.style.opacity = 0; } else { d.classList.add('back'); d.style.transform = ''; sh.style.opacity = 1; } });
+    },
+  },
+  {
+    id: 'seg', title: 'Pestañas internas', q: '¿Dónde estoy?', tall: true,
+    vars: { swap: ['Citas → Medicamentos', 'indicador 250 ms · fundido cruzado'] },
+    note: { swap: 'Es Agenda › Citas. Al tocar «Medicamentos», el indicador blanco del segmentado se desliza hasta la opción (250 ms) y el texto cambia de color; el contenido hace un fundido cruzado: la lista de citas sale en 100 ms y la de medicamentos entra en 250 ms subiendo 4 px. Nada se desliza de lado (eso significaría «bajé un nivel»), nunca hay dos listas encimadas y el título y sus botones no se mueven.' },
+    stage: () => miniPhone(`${agTop()}${agSeg(1)}<div class="col sgc" style="gap:12px">${agCitas()}</div>`, { tab: 'agenda' }),
+    play(st) { st.innerHTML = this.stage(); fitMini(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const sg = st.querySelector('.sgx'), it = sg.querySelectorAll(':scope>div'), ind = sg.querySelector('.sgi'), c = st.querySelector('.sgc');
+      const place = el => { ind.style.width = el.offsetWidth + 'px'; ind.style.transform = `translateX(${el.offsetLeft}px)`; };
+      ind.style.transition = 'none'; place(it[1]); void ind.offsetWidth; ind.style.transition = '';
+      at(600, () => it[2].classList.add('pressing'));
+      at(700, () => { it[2].classList.remove('pressing'); it[1].classList.remove('on'); it[2].classList.add('on'); place(it[2]); fadeBlock(c, agMeds(), at); });
+    },
+  },
+  {
+    id: 'create', title: 'Formulario de creación', q: '¿Dónde estoy?', tall: true,
+    vars: { open: ['Abrir', 'sube desde abajo · 350 ms'], close: ['Cerrar sin cambios', 'baja · 250 ms'], discard: ['Cerrar con cambios', 'pregunta antes'] },
+    note: {
+      open: 'El «+» de Agenda abre «Nueva cita» como una tarea temporal: sube desde abajo y cubre la pantalla en 350 ms con la curva de salida, sin rebote. No entra desde la derecha porque no es un nivel más de Agenda.',
+      close: 'Sin cambios, ‹ la cierra hacia abajo en 250 ms (salir más rápido que entrar) y Agenda queda como estaba, en Citas.',
+      discard: 'Con algo escrito, ‹ no la cierra de golpe: el fondo se oscurece y entra «¿Descartar los cambios?» (escala 0,96 → 1 con fundido, 200 ms). «Seguir editando» es lo primero y lo más fácil de tocar. Con «Descartar», el diálogo sale en 150 ms y la pantalla baja.',
+    },
+    stage: (v) => miniPhone(`${agTop()}${agSeg(1)}${agCitas()}`, { tab: 'agenda', over: `<div class="crsh${v === 'open' ? '' : ' on'}">${mback('Nueva cita')}${card(`<div class="h3">Fecha y hora</div><div class="row g10"><div class="grow">${field('Fecha', v === 'discard' ? { icon: 'calendar', val: 'Jue 5 nov' } : { icon: 'calendar', ph: 'Elegir' })}</div><div class="grow">${field('Hora', v === 'discard' ? { icon: 'clock', val: '10:00 a. m.' } : { icon: 'clock', ph: 'Elegir' })}</div></div>`)}${card(`<div class="h3">Modalidad y lugar</div>${seg(['Presencial', 'Virtual', 'Domiciliaria'], 0)}${field('Lugar', v === 'discard' ? { icon: 'mapPin', val: 'Calle 93 #15-20, Bogotá' } : { icon: 'mapPin', ph: 'Ej: Calle 123, Bogotá' })}`)}<div class="bbar">${btn('Guardar cita', 'block')}</div></div><div class="crov"></div><div class="crdlg"><div class="h2" style="font-size:19px">¿Descartar los cambios?</div><div class="sub" style="font-size:14px">Tu nueva cita no se guardará.</div><div class="col g10" style="width:100%">${btn('Seguir editando', 'block')}${btn('Descartar', 'block crdel', '', 'background:var(--color-danger-solid);--edge:var(--color-danger-edge)')}</div></div>` }),
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); fitMini(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const sh = st.querySelector('.crsh'), plus = st.querySelector('.agplus'), bk = sh.querySelector('.iconbtn'), ov = st.querySelector('.crov'), dg = st.querySelector('.crdlg');
+      const close = () => { sh.classList.add('closing'); sh.classList.remove('on'); };
+      if (v === 'open') { at(500, () => plus.classList.add('pressing')); at(600, () => { plus.classList.remove('pressing'); sh.classList.add('on'); }); return; }
+      at(700, () => bk.classList.add('pressing'));
+      if (v === 'close') { at(800, () => { bk.classList.remove('pressing'); close(); }); return; }
+      at(800, () => { bk.classList.remove('pressing'); ov.classList.add('on'); dg.classList.add('on'); });
+      at(2200, () => dg.querySelector('.crdel').classList.add('pressing'));
+      at(2320, () => { dg.querySelector('.crdel').classList.remove('pressing'); dg.classList.add('out'); ov.classList.add('out'); });
+      at(2470, () => { dg.classList.remove('on'); ov.classList.remove('on'); close(); });
+    },
+  },
+  {
+    id: 'webmodal', title: 'Modal web', q: '¿Dónde estoy?',
+    vars: { open: ['Abrir', '0,96 → 1 · 250 ms'], close: ['Cerrar con Esc', '150 ms · el foco vuelve'] },
+    note: {
+      open: 'En la web, «Nueva cita» abre el modal sobre la página: el fondo pasa a 50 % con fundido y el modal crece de 0,96 a 1 con fundido, en 250 ms. El foco entra al primer campo y queda atrapado dentro mientras el modal esté abierto.',
+      close: 'Esc, la ×, «Cancelar» o un clic afuera lo cierran en 150 ms (salir más rápido que entrar) y el foco vuelve al botón que lo abrió, para seguir con el teclado desde ahí. Si hay cambios, primero pregunta «¿Descartar los cambios?», como en el móvil.',
+    },
+    stage: (v) => `<div class="wmini">${web({ sel: 'agenda', title: 'Agenda médica', sub: 'Citas, medicamentos y bienestar', act: wnew('Nueva cita').replace('class="btn ', 'class="btn wtrg '), over: `<div class="overlay wov${v === 'close' ? ' on' : ''}"></div><div class="modal wmd${v === 'close' ? ' on' : ''}" style="top:24px"><div class="mhd"><div class="row"><div class="h2 grow">Nueva cita</div>${xbtn()}</div></div>${msec('Fecha y hora', `<div class="row g10"><div class="grow">${field('Fecha', { icon: 'calendar', ph: 'Elegir' }).replace('class="inp', 'class="inp wf1')}</div><div class="grow">${field('Hora', { icon: 'clock', ph: 'Elegir' })}</div></div>`)}${msec('Modalidad y lugar', `${seg(['Presencial', 'Virtual', 'Domiciliaria'], 0)}${field('Lugar', { icon: 'mapPin', ph: 'Ej: Calle 123, Bogotá' })}`)}${mfoot('Cancelar', 'Guardar cita')}</div>` }, `<div style="width:560px">${seg(['Calendario', 'Citas', 'Medicamentos', 'Bienestar'], 1)}</div>${'<div class="card" style="height:110px;opacity:.7"></div>'.repeat(3)}`)}</div><span class="kbd">Esc</span>`,
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const w = st.querySelector('.wmini'), md = st.querySelector('.wmd'), ov = st.querySelector('.wov'), tr = st.querySelector('.wtrg'), f1 = st.querySelector('.wf1'), kb = st.querySelector('.kbd');
+      /* encuadre: del borde izquierdo del modal al botón «Nueva cita» */
+      /* ancho: desde el título de la página; angosto: desde el borde del modal */
+      const h1 = w.querySelector('.h1'), x0 = st.clientWidth >= 700 && h1 ? h1.offsetLeft - 32 : md.offsetLeft - 40, x1 = tr.offsetLeft + tr.offsetWidth + 28, k = Math.min(1, st.clientWidth / (x1 - x0)), pad = (st.clientWidth / k - (x1 - x0)) / 2;
+      w.style.transform = `scale(${k}) translateX(${pad - x0}px)`;
+      st.style.height = Math.ceil((md.offsetTop + md.offsetHeight + 28) * k) + 'px';
+      if (v === 'open') { at(500, () => tr.classList.add('pressing')); at(600, () => { tr.classList.remove('pressing'); ov.classList.add('on'); md.classList.add('on'); }); at(900, () => f1.classList.add('focus')); return; }
+      f1.classList.add('focus');
+      at(700, () => kb.classList.add('on'));
+      at(900, () => { kb.classList.remove('on'); f1.classList.remove('focus'); ov.classList.add('out'); md.classList.add('out'); ov.classList.remove('on'); md.classList.remove('on'); });
+      at(1080, () => tr.classList.add('focus'));
+    },
+  },
+  {
+    id: 'manage', title: 'Modo gestión', q: '¿De quién es esto?', tall: true,
+    vars: { enter: ['Entrar', 'fundido + iniciales'], exit: ['Salir', 'vuelve a tu cuenta'] },
+    note: {
+      enter: 'Al elegir «Gestionar» en Dependientes, el contenido hace un fundido cruzado (sale en 100 ms, entra en 250 ms subiendo 4 px) a la agenda de Juan, y el botón de Inicio cambia el ícono por sus iniciales «JP» con el borde violeta de su contexto, que aparece en 250 ms. Esa marca queda fija en todas las pantallas mientras dure: el cambio de contexto se ve y no se olvida. Sin banner.',
+      exit: 'Al volver a la cuenta propia pasa lo mismo al revés: el contenido vuelve a la agenda de Alejandra con un fundido cruzado y el botón de Inicio pierde las iniciales y el borde violeta.',
+    },
+    stage: (v) => miniPhone(`<div class="col mgc" style="gap:14px">${mgHome(v === 'exit')}</div>`, v === 'exit' ? { tab: 'inicio', manage: { ini: 'JP', ring: '#7C3AED' } } : { tab: 'inicio' }),
+    play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); fitMini(st); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
+      const c = st.querySelector('.mgc'), tw = st.querySelector('.tab.center .tw'), juan = v === 'enter';
+      if (juan) tw.style.border = '3px solid transparent';
+      at(700, () => { fadeBlock(c, mgHome(juan), at, () => { if (window.mountLive) mountLive(c); }); tw.classList.add('twout'); });
+      at(800, () => { tw.innerHTML = juan ? '<span style="font:700 13px Inter;color:#fff">JP</span>' : ic('layoutDashboard', 24, '#fff', 2);
+        tw.style.borderColor = juan ? '#7C3AED' : 'transparent'; tw.style.boxShadow = juan ? '0 4px 8px color-mix(in srgb,#7C3AED 40%,transparent)' : ''; tw.classList.remove('twout'); });
+    },
+  },
   /* ─── progreso (2026-12-02, pedido del usuario: gradiente de meta, efecto Zeigarnik y progreso regalado de brochbuilds.com/ux).
      Siguen movimiento-interacciones.md §5–§7 («Paso de misión completado», «Acción bloqueada», «Anillos y barras de progreso»)
      y las pantallas «Detalle de misión», «Paso desbloqueado», «Paso que no aplica» e «Inicio · primer uso». En A + C sin rebote. ─── */
@@ -1024,7 +1137,7 @@ const LAB_GROUPS = [
   ['lab-carga', 'Carga y esperas', 'Qué se ve mientras algo tarda (umbral de Doherty y checklist 33–35 y 94–95): esqueleto en lugar de spinner, nada salta cuando llega el contenido, las esperas largas dicen qué pasa y cuánto falta, y el Latido es la única señal de «estoy trabajando».', ['upload', 'ai', 'skel', 'search', 'pull']],
   ['lab-progreso', 'Progreso', 'Cómo se ve que algo avanza (gradiente de meta, efecto Zeigarnik y progreso regalado): el avance se ve donde se hizo, lo que falta queda a la vista y las barras y anillos solo se animan cuando la persona avanzó. Sin rebote.', ['mstep', 'setup']],
   ['lab-errores', 'Errores que terminan bien', 'Qué pasa cuando algo falla (regla pico-final y checklist 102–106): nada se sacude, el error dice qué pasó y qué hacer, lo escrito se conserva y, cuando se resuelve, el mismo aviso termina en positivo.', ['neterr', 'optfail', 'offline', 'loadfail', 'draft']],
-  ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa: detalle, hoja inferior, pestañas y listas.', ['detail', 'sheet', 'tab', 'list']],
+  ['lab-navegar', 'Navegar', 'Cómo entra y sale cada capa (modelo mental y consistencia): la dirección dice qué pasó. Entrar a un detalle sube y volver baja o sigue al dedo; una tarea temporal sube desde abajo y se cierra hacia abajo; lo hermano (pestañas, segmentado) cambia en el lugar con un fundido; un cambio de contexto deja una marca fija.', ['detail', 'back', 'sheet', 'create', 'tab', 'seg', 'list', 'manage', 'webmodal']],
   ['lab-logros', 'Logros', 'La racha diaria, el hito y la misión completada.', ['streak', 'cele']],
   ['lab-helu', 'Helu', 'Los cuatro estados de la mascota.', ['mascot']],
 ];

@@ -6,7 +6,7 @@ Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, l
 
 ## Qué decide el sistema
 
-- **Estilo.** Base A completa (Inter, superficies blancas sobre gris frío `#F4F5F7` con borde al 6 % y sombra suave en lugar del canto de 3 px, radios 20 / 14 / 12, azul `#1D4ED8` como único color de acción) más dos reglas de C: íconos y tiles monocromos (`#475467` sobre `#F2F4F7`) y color solo para estado y acción. Cifras tabulares en datos y horas.
+- **Estilo.** Base A completa (Inter, superficies blancas sobre gris frío `#F4F5F7` con borde al 6 % y sombra suave en lugar del canto de 3 px, radios 20 / 14 / 12, azul `#1D4ED8` como único color de acción) más reglas de C: tiles grises (`#F2F4F7`) y color solo para estado y acción en texto y fondos. Desde el 2026-12-01, el trazo del ícono principal lleva el color de su módulo en toda la app: medicamentos `#B54708`, citas `#C11574`, bienestar `#067647`, misiones `#1D4ED8`, documentos `#026AA2`, mochilas `#0E7090` y tratamientos `#6941C6`. Los íconos sin módulo quedan en `#475467`. Botón blanco con borde `#858D9D`. Cifras tabulares en datos y horas.
 - **Color de módulo.** Solo en el Calendario de la Agenda (propuesta 15, `agendaux`), la única vista que mezcla módulos: ahí el trazo del ícono recupera su color; el tile sigue gris.
 - **Rojo = error.** Rojo solo para error y eliminar; ámbar solo para «atrasado»; naranja en ningún lado.
 - **Tipografía.** Una sola familia, Inter. Inter Display (tamaño óptico 32) solo en el título de pantalla (28; en un detalle, el nombre del objeto a 24), el título de una hoja (24) y los números grandes (racha 32, fecha 21). Todo lo demás en Inter 600 / 500 / 400, sin 700, en cinco tamaños por rol: 11 · 13 · 15 · 16 · 18.

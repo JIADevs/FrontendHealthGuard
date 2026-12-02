@@ -543,3 +543,20 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .dir-ac [style*="background:var(--b50)"] :is(.s,.sub,.ey),.dir-ac [style*="background:var(--color-brand-tint)"] :is(.s,.sub,.ey){color:#475467}
 /* encabezados de tabla (mapas de acciones): 600, no 700 */
 .dir-ac th{font-weight:600}
+
+/* ═══════════ A + C · comentarios del 2026-12-01 ═══════════ */
+/* Color de módulo en el trazo de los íconos principales, en toda la app (antes solo en el Calendario). El tile sigue gris;
+   el texto, los chips de atributo y los fondos no llevan color de módulo. Tratamiento en violeta, como en los mockups v2. */
+.dir-ac{--color-feature-medication-fg:#B54708;--color-feature-appointment-fg:#C11574;--color-feature-wellbeing-fg:#067647;--color-feature-mission-fg:#1D4ED8;--color-feature-document-fg:#026AA2;--color-feature-backpack-fg:#0E7090;--color-feature-treatment-fg:#6941C6;--color-feature-ai-fg:#6941C6}
+.dir-ac .tile.t-am{color:var(--color-feature-medication-fg)!important}
+.dir-ac .tile.t-pk{color:var(--color-feature-appointment-fg)!important}
+.dir-ac .tile.t-em{color:var(--color-feature-wellbeing-fg)!important}
+.dir-ac .tile.t-sky{color:var(--color-feature-document-fg)!important}
+.dir-ac .tile.t-teal{color:var(--color-feature-backpack-fg)!important}
+.dir-ac .tile.t-vi{color:var(--color-feature-treatment-fg)!important}
+/* Botones: el blanco con un borde que se ve (#858D9D, 3,34:1 sobre blanco; #D0D5DD daba 1,47:1) y las acciones de solo texto
+   («Ahora no», «Omitir este paso», «No pude, reprogramar»…) pasan a botón blanco con borde, del mismo alto. Eliminar: borde rojo. */
+.dir-ac .btn.sec{border-color:#858D9D}
+.dir-ac .btn.ghost{background:#fff;color:#344054;border:1px solid #858D9D;padding:12px 18px;min-height:48px}
+.dir-ac .btn.ghost.sm{padding:8px 14px;min-height:44px}
+.dir-ac .btn.danger{border-color:var(--color-danger-solid)}

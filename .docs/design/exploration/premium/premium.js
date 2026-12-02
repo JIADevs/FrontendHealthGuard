@@ -78,6 +78,39 @@ const CAP_DONE_MIX = 'Prueba · Hecho hoy: una toma y una cita', CAP_DONE_APPTS 
   }
 }
 
+/* comentarios del 2026-12-01: en Misiones sobran «Ver la misión completa» (hoja del paso que se abre desde la lista) y
+   «Explorar por mi cuenta» (primer uso). Se quitan del HTML registrado en MODS. */
+{
+  const m = MODS.find(x => x.id === 'misiones');
+  const drop = (name, html) => { const sc = m && m.mob.find(x => x.n === name); if (!sc) return; const h0 = sc.h; sc.h = sc.h.replace(html, ''); if (sc.h === h0) console.warn('No se encontró el botón en ' + name); };
+  drop('Misiones · paso desde la lista', '<div class="btn ghost block" style="">Ver la misión completa</div>');
+  drop('Misiones · primer uso', '<div class="btn ghost block" style="">Explorar por mi cuenta</div>');
+}
+/* el ícono de una misión es siempre el de misión (route): los chips del tipo («Realizar un examen», «Conseguir un medicamento»…)
+   y la línea «Misión: …» traían el ícono del tipo (latido, pastilla, calendario, corazón) */
+const MISSION_TYPES = /^(Realizar un examen|Conseguir un medicamento|Asistir a una cita médica|Terminar una terapia)$/;
+/* ícono principal con el color de su módulo (2026-12-01): muchas filas usan el tile gris («gray») con el ícono del módulo
+   (la pastilla, el calendario, el documento…). Se reconoce el ícono por su dibujo y el trazo toma el color del módulo. Los
+   íconos sin módulo (campana, ajustes, búsqueda, usuario, latido de un síntoma) quedan en gris. */
+const MODULE_ICONS = { pill: 'medication', calendar: 'appointment', fileText: 'document', file: 'document', route: 'mission', backpack: 'backpack', heart: 'wellbeing' };
+function moduleIconsInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const sig = n => { const t = document.createElement('div'); t.innerHTML = ic(n, 16, 'currentColor'); const e = t.querySelector('path,circle,rect'); return e ? e.outerHTML.replace(/\s+/g, ' ') : ''; };
+  const map = Object.entries(MODULE_ICONS).map(([n, m]) => [sig(n), m]);
+  root.querySelectorAll('.tile').forEach(t => {
+    if (/\bt-(am|pk|em|sky|teal|vi|b|gr|red)\b/.test(t.className) || t.closest('.skel')) return;
+    const svg = t.querySelector(':scope > svg'), first = svg && svg.querySelector('path,circle,rect'); if (!first) return;
+    const hit = map.find(([d]) => d === first.outerHTML.replace(/\s+/g, ' ')); if (!hit) return;
+    svg.setAttribute('stroke', `var(--color-feature-${hit[1]}-fg)`); t.dataset.mod = hit[1];
+  });
+}
+function missionIconsInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const swap = (svg, color) => { const t = document.createElement('div'); t.innerHTML = ic('route', +svg.getAttribute('width') || 12, color, +svg.getAttribute('stroke-width') || 2); svg.replaceWith(t.firstElementChild); };
+  root.querySelectorAll('.chip').forEach(c => { const svg = c.querySelector(':scope > svg'); if (svg && MISSION_TYPES.test(c.textContent.trim())) swap(svg, 'currentColor'); });
+  root.querySelectorAll('.row').forEach(r => { const svg = r.querySelector(':scope > svg'); if (svg && r.children.length <= 2 && /^Misión: /.test(r.textContent.trim())) swap(svg, svg.getAttribute('stroke') || 'currentColor'); });
+}
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
@@ -203,10 +236,11 @@ const DS_COLORS = [
     ['#FFFFFF', 'color-surface', 'Tarjeta, hoja, campo y barra de pestañas'],
     ['#F2F4F7', 'color-surface-muted', 'Tiles, chips y segmentado'],
     ['#E4E7EC', 'color-border', 'Bordes, divisores y días futuros de la racha'],
-    ['#D0D5DD', 'nuevo · border-input', 'Borde del campo y del botón secundario'],
+    ['#D0D5DD', 'nuevo · border-input', 'Borde del campo'],
+    ['#858D9D', 'nuevo · border-button', 'Borde del botón blanco (secundario y de texto), 2026-12-01', '#FFFFFF', 3],
     ['#101828', 'color-text-primary', 'Títulos y texto', '#FFFFFF', 4.5],
     ['#344054', 'nuevo · text-label', 'Etiquetas de campo y texto del botón secundario', '#FFFFFF', 4.5],
-    ['#475467', 'color-text-on-muted', 'Íconos y tiles monocromos, texto de chips (sobre #F2F4F7)', '#F2F4F7', 4.5],
+    ['#475467', 'color-text-on-muted', 'Íconos sin módulo (navegación, ajustes, búsqueda) y texto de chips, sobre #F2F4F7', '#F2F4F7', 4.5],
     ['#667085', 'color-text-secondary', 'Subtítulos, metadatos y pestañas inactivas', '#FFFFFF', 4.5],
   ]],
   ['Acción y marca', 'Un solo color de acción. El azul de Helu es de la marca, no de la acción.', [
@@ -215,7 +249,7 @@ const DS_COLORS = [
     ['#2A55C4', 'nuevo · brand-helu', 'Logo «Helu» y cuerpo de Helu', '#FFFFFF', 4.5],
     ['linear-gradient(#6C93E6,#2A55C4,#18378C)', 'nuevo · helu-volume', 'Volumen de Helu y del corazón de la racha (#6C93E6 → #2A55C4 → #18378C)'],
   ]],
-  ['Estado', 'El color dice qué pasó, nunca de qué módulo es, y siempre va con un ícono o un texto. Rojo solo para error y eliminar (y la escala de ánimo, abajo).', [
+  ['Estado', 'En texto y fondos, el color dice qué pasó y siempre va con un ícono o un texto; el color de módulo va solo en el trazo de los íconos (abajo). Rojo solo para error y eliminar (y la escala de ánimo, abajo).', [
     ['#079455', 'color-success-solid', 'Días hechos de la racha y otros gráficos de éxito, con ✓ blanco (gráfico: pide 3:1)', '#FFFFFF', 3],
     ['#067647', 'button-success-bg', 'Botón de éxito («Tomar», «Sí, me lo hice») con texto blanco: el #079455 daba 3,91:1 (2026-11-30)', '#FFFFFF', 4.5],
     ['#067647', 'color-success-fg', 'Texto de estado («✓ Tomado», «Hecho») sobre #ECFDF3', '#ECFDF3', 4.5],
@@ -233,12 +267,14 @@ const DS_COLORS = [
     ['#66C61C', 'Bien', 'Banderita, cajita y leyenda', '#FFFFFF', 3],
     ['#079455', 'Excelente', 'Banderita, cajita y leyenda (el verde de éxito)', '#FFFFFF', 3],
   ]],
-  ['Color de módulo · solo en el Calendario', 'La Agenda es la única vista que mezcla tomas, citas, check-in, tareas y misiones: ahí el trazo del ícono lleva el color de su módulo. El tile sigue gris, sin bordes ni tintes. En el resto de la app, los íconos son monocromos.', [
+  ['Color de módulo · trazo de los íconos principales', 'Decisión del 2026-12-01 (antes, solo en el Calendario): en toda la app, el ícono principal de una fila o tarjeta (cita, toma, documento, misión, mochila, tratamiento, bienestar) lleva el color de su módulo en el trazo. El tile sigue gris, sin bordes ni tintes, y el texto, los chips de atributo y los fondos no llevan color de módulo.', [
     ['#B54708', 'Medicamentos', 'Trazo del ícono, sobre el tile #F2F4F7', '#F2F4F7', 3],
     ['#C11574', 'Citas', 'Trazo del ícono', '#F2F4F7', 3],
     ['#067647', 'Bienestar', 'Trazo del ícono', '#F2F4F7', 3],
     ['#1D4ED8', 'Misiones', 'Trazo del ícono', '#F2F4F7', 3],
     ['#026AA2', 'Documentos', 'Trazo del ícono', '#F2F4F7', 3],
+    ['#0E7090', 'Mochilas', 'Trazo del ícono', '#F2F4F7', 3],
+    ['#6941C6', 'Tratamientos', 'Trazo del ícono (el violeta del tratamiento, como en los mockups v2; el chip «IA» usa #5925DC)', '#F2F4F7', 3],
   ]],
 ];
 function swatch([hex, tok, use, on, need]) {
@@ -295,7 +331,7 @@ const DS_DONT = [
   'Inter Display fuera del título de pantalla, el título de una hoja y los números grandes.',
   'Tamaños fuera de la escala (11 · 13 · 15 · 16 · 18, y Display 21 · 24 · 28 · 32).',
   'Canto inferior de 3 px en tarjetas y botones: la elevación es borde + sombra suave.',
-  'Color de módulo fuera del Calendario: en el resto, íconos y tiles en gris.',
+  'Color de módulo en texto, fondos, tiles o chips de atributo: va solo en el trazo del ícono principal.',
   'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
@@ -309,11 +345,11 @@ function dsSection() {
   const space = `<div class="dsspace">${[4, 8, 12, 16, 20, 24, 32, 48].map(v => `<div><i style="width:${v}px;height:${v}px"></i><span>${v}</span></div>`).join('')}</div>`;
   const radii = `<div class="dsradii">${DS_RADII.map(([t, r, br]) => `<div><i style="border-radius:${br || Math.min(r, 28) + 'px'}"></i><b>${r === 999 ? 'píldora' : r}</b><span>${t}</span></div>`).join('')}</div>`;
   const elev = `<div class="dselev">${DS_ELEV.map(([t, d, st, spec]) => `<div><i style="${st}"></i><b>${t}</b><span>${d}</span><code>${spec}</code></div>`).join('')}</div>`;
-  const icons = `<div class="dsicons"><div class="dsic"><div class="row g10">${tile('am', 'pill')}${tile('pk', 'calendar')}${tile('sky', 'fileText')}${tile('gray', 'route')}${tile('teal', 'backpack')}</div><b>Monocromos</b><span>Trazo #475467 sobre tile #F2F4F7, radio 12. Lucide, trazo 2.</span></div>
-    <div class="dsic"><div class="row g10">${tile('gr', 'check')}${tile('red', 'x')}${tile('b', 'plus')}</div><b>Estado y acción</b><span>Verde hecho, rojo error, azul acción: lo único que lleva color.</span></div>
-    <div class="dsic pv" data-mod="agendaux"><div class="row g10">${[['medication', 'pill'], ['appointment', 'calendar'], ['wellbeing', 'heart'], ['mission', 'route'], ['document', 'fileText']].map(([m, i]) => `<div class="tile">${ic(i, 19, `var(--color-feature-${m}-fg)`, 2.2)}</div>`).join('')}</div><b>Excepción · Calendario</b><span>Mismo tile gris; el trazo vuelve al color de su módulo.</span></div></div>`;
+  const icons = `<div class="dsicons"><div class="dsic"><div class="row g10">${[['medication', 'pill'], ['appointment', 'calendar'], ['wellbeing', 'heart'], ['mission', 'route'], ['document', 'fileText'], ['backpack', 'backpack'], ['treatment', 'activity']].map(([m, i]) => `<div class="tile">${ic(i, 19, `var(--color-feature-${m}-fg)`, 2.2)}</div>`).join('')}</div><b>Ícono principal · color de módulo</b><span>Trazo en el color de su módulo sobre el tile gris #F2F4F7, radio 12. Lucide, trazo 2. Una misión siempre lleva el ícono de misión.</span></div>
+    <div class="dsic"><div class="row g10">${tile('gr', 'check')}${tile('red', 'x')}${tile('b', 'plus')}</div><b>Estado y acción</b><span>Verde hecho, rojo error, azul acción.</span></div>
+    <div class="dsic"><div class="row g10">${tile('gray', 'search')}${tile('gray', 'settings')}${tile('gray', 'bell')}</div><b>Sin módulo</b><span>Navegación, ajustes y búsqueda en gris #475467.</span></div></div>`;
   const comps = `<div class="dscomp">
-    <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #D0D5DD. Éxito verde solo para «Tomar». Eliminar: blanco con borde y texto rojo. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
+    <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #858D9D (3,34:1); una acción de solo texto también es un botón blanco con borde. Éxito verde solo para «Tomar». Eliminar: blanco con borde y texto rojos. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
     <div class="dsc"><h4>Chips</h4><div class="row g8" style="flex-wrap:wrap">${chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3))}${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}${chip('Orden médica', 'sky')}${chip('Ortopedia', 'pk')}${chip('Más tarde', 'gray')}</div><p>Los de atributo (tipo de cita, documento, mochila) en gris. Conservan tinte solo los de estado y el de IA. 13 px, 600.</p></div>
     <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error junto al campo.</p></div>
     <div class="dsc"><h4>Selección</h4><div class="col g10">${seg(['Hoy', 'Semana', 'Mes'], 0)}<div class="row g8" style="flex-wrap:wrap"><span class="pick on">Mañana</span><span class="pick">Tarde</span><span class="pick">Noche</span></div><div class="row g16" style="align-items:center">${tog(true)}${tog(false)}${radio(true)}${radio(false)}</div></div><p>Segmentado gris con la opción en blanco. Selector con ✓ y borde azul. Interruptor encendido en verde de la A + C.</p></div>
@@ -324,7 +360,7 @@ function dsSection() {
   const a11y = `<div class="dsa11y">${DS_A11Y.map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
   const dont = `<ul class="dsdont">${DS_DONT.map(d => `<li>${d}</li>`).join('')}</ul>`;
   return `<div class="dsys dir-a dir-ac">
-    ${sec('ds-principios', 'Principios', '', `<div class="dsprin"><div><b>Calma</b>La salud ya genera ansiedad: superficies blancas sobre gris frío, movimiento corto y sin rebote, nada de urgencia visual.</div><div><b>Precisión</b>Una sola familia (Inter), cinco tamaños por rol, cifras tabulares y cada color con un solo significado.</div><div><b>Color con sentido</b>Gris salvo acción (azul) o estado (verde hecho, ámbar atrasado, rojo error). El módulo se distingue por el ícono y el texto.</div><div><b>Misma estructura</b>Cambia el estilo, no el lugar de nada: jerarquía, posiciones, barra de pestañas y textos quedan como en los mockups v2.</div></div>`)}
+    ${sec('ds-principios', 'Principios', '', `<div class="dsprin"><div><b>Calma</b>La salud ya genera ansiedad: superficies blancas sobre gris frío, movimiento corto y sin rebote, nada de urgencia visual.</div><div><b>Precisión</b>Una sola familia (Inter), cinco tamaños por rol, cifras tabulares y cada color con un solo significado.</div><div><b>Color con sentido</b>Superficies y texto en gris salvo acción (azul) o estado (verde hecho, ámbar atrasado, rojo error). El módulo se reconoce por el ícono: su forma y el color de su trazo.</div><div><b>Misma estructura</b>Cambia el estilo, no el lugar de nada: jerarquía, posiciones, barra de pestañas y textos quedan como en los mockups v2.</div></div>`)}
     ${sec('ds-color', 'Color', 'Cada muestra dice su token, su uso y, si es texto o gráfico, su contraste medido. «nuevo» marca los valores que todavía no tienen token en <code>tokens.css</code>.', colors)}
     ${sec('ds-tipo', 'Tipografía', 'Una sola familia: Inter. Inter Display es la misma Inter con el eje de tamaño óptico en 32, solo en el título de pantalla, el título de una hoja y los números grandes. El resto, Inter de texto en 600 / 500 / 400; nunca 700.', type)}
     ${sec('ds-forma', 'Espacio, forma y elevación', 'Ritmo de 4 y 8; padding de pantalla 16 en móvil y 32 en web; 16 px entre tarjetas.', `<h4>Espaciado</h4>${space}<h4>Radios</h4>${radii}<h4>Elevación</h4>${elev}`)}
@@ -559,6 +595,8 @@ function renderLabBind(id) {
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   document.getElementById('dirs').innerHTML = acBlock();
+  missionIconsInMockups();
+  moduleIconsInMockups();
   fitPhones();
   // las fuentes cambian el alto: volver a medir cuando carguen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhones);

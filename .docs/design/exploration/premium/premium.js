@@ -350,7 +350,7 @@ const DS_MOTION = [
   ['Quitar con «Deshacer»', 'Se desvanece, su lugar se cierra y entra el aviso; «Deshacer» la devuelve resaltada', '150 + 200 ms · 5 s para deshacer', '¿Qué cambió?'],
   ['Paso de misión completado', 'Al tocar: el nodo se achica, pasa a verde y el ✓ se dibuja; el riel se llena hasta el siguiente y ese nodo se enciende (crece y aparece su halo). El contador gira y la barra avanza. Sin rebote', '✓ 180 ms · riel 700 ms · nodo 250 ms', '¿Funcionó? ¿Qué sigue?'],
   ['Paso que no aplica', 'Como completar, pero el nodo queda gris con guion y dice «No aplica»; nada es rojo', 'igual que completar', '¿Qué cambió?'],
-  ['Paso bloqueado', 'La fila solo cambia de fondo; el nodo no se sacude. El aviso dice qué completar antes', '150 ms · aviso 4 s', '¿Qué pasó?'],
+  ['Paso bloqueado', 'El nodo hace un gesto de «todavía no»: 4 px a cada lado, dos veces y cada vez menos, sin rebote ni rojo. Solo el nodo; el aviso dice qué completar antes. Con movimiento reducido, quieto', '320 ms · aviso 4 s', '¿Qué pasó?'],
   ['Anillos y barras de progreso', 'Crecen desde 0 solo la primera vez que se abre la pantalla. Cuando la persona avanza, llegan al valor nuevo y el número gira; al refrescar cambian sin animar', '600 ms', '¿Cuánto falta?'],
   ['Primeros pasos completos', 'El anillo se cierra; la tarjeta se queda 1,2 s, se desvanece y su lugar se cierra. Sin confeti', '600 ms · 1,2 s · 150 + 200 ms', '¿Qué sigue?'],
   ['Error de red', 'El Latido del botón se desvanece, el aviso rojo abre su lugar arriba y entra con fundido, sin sacudida; el botón pasa a «Reintentar» y lo escrito se conserva', '200 ms · fundido 150 ms', '¿Qué pasó?'],
@@ -889,18 +889,18 @@ const DEMOS = [
      y las pantallas «Detalle de misión», «Paso desbloqueado», «Paso que no aplica» e «Inicio · primer uso». En A + C sin rebote. ─── */
   {
     id: 'mstep', title: 'Paso de misión', q: '¿Funcionó? ¿Qué sigue?', tall: true,
-    vars: { done: ['Completar', 'nodo ✓ → riel → siguiente'], skip: ['No aplica', 'gris con guion'], locked: ['Paso bloqueado', 'sin sacudida'] },
+    vars: { done: ['Completar', 'nodo ✓ → riel → siguiente'], skip: ['No aplica', 'gris con guion'], locked: ['Paso bloqueado', '«todavía no» · 320 ms'] },
     note: {
       done: 'Es «Paso desbloqueado». Al confirmar el paso en su hoja («Ya estoy listo»), el cambio se ve al instante (es optimista): el nodo se achica a su tamaño de hecho, pasa a verde y el ✓ se dibuja; la fila deja la tarjeta «AHORA» y muestra «Completado · hoy». El riel se llena de verde hasta el siguiente nodo (700 ms) y recién ahí ese nodo se enciende: crece, pasa a azul con su halo y su tarjeta aparece. Arriba, el contador gira y la barra avanza; entra el aviso «¡Listo! Sigue: …». Sin rebote: el avance se lee por el riel, no por un salto.',
       skip: 'Es «Paso que no aplica». Igual que completar, pero el nodo queda gris con guion y la fila dice «No aplica»: no es un error, así que nada es rojo. El riel sigue verde porque la misión avanzó, y el siguiente paso se enciende.',
-      locked: 'Tocar un paso que todavía no está disponible solo cambia el fondo de la fila: el nodo no se sacude. Entra un aviso que dice qué hay que completar antes («Primero completa: …»). Lo que falta queda a la vista en la línea de tiempo.',
+      locked: 'Al tocar un paso que todavía no está disponible, el nodo hace un gesto corto de «todavía no»: se mueve 4 px a cada lado dos veces y se detiene, cada vez menos (320 ms, sin rebote). Es la respuesta en el mismo lugar del toque (proximidad) y llega antes de 100 ms (Doherty). No es un error: nada se pone rojo, solo se mueve el nodo (no la fila ni la pantalla) y el aviso de arriba dice qué hay que completar antes («Primero completa: …»), porque el movimiento nunca es la única señal. Se usa solo para lo bloqueado; un error de formulario sigue sin sacudida. Con «Reducir movimiento» el nodo queda quieto y basta el aviso.',
     },
     stage: () => `${msHead(1)}${msTimeline(1)}<div class="tst"></div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const rows = st.querySelectorAll('.msr'), r1 = rows[1], r2 = rows[2], r3 = rows[3], box = st.querySelector('.tst');
       const show = (html, ms) => { box.innerHTML = html; const t = box.firstElementChild; t.classList.add('tin'); at(ms, () => { t.classList.remove('tin'); t.classList.add('tout'); }); };
       const nodeTo = (r, k) => { const n = r.querySelector('.nd'); n.className = 'nd nd-' + k; r.classList.remove('d', 'c', 'o', 'k'); r.classList.add(k); };
-      if (v === 'locked') { at(500, () => r3.classList.add('pressing')); at(620, () => { r3.classList.remove('pressing'); show(toast('Primero completa: Prepararte para el examen', 'gray', 'info'), 4000); }); return; }
+      if (v === 'locked') { const sn = r3.querySelector('.msn'); at(500, () => { r3.classList.add('pressing'); sn.classList.remove('no'); void sn.offsetWidth; sn.classList.add('no'); }); at(620, () => { r3.classList.remove('pressing'); show(toast('Primero completa: Prepararte para el examen', 'gray', 'info'), 4000); }); at(900, () => sn.classList.remove('no')); return; }
       const cb = r1.querySelector('.mcbox');
       at(500, () => cb.classList.add('pressing'));
       at(620, () => { cb.classList.remove('pressing');

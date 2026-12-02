@@ -815,3 +815,8 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 @media (prefers-reduced-motion:reduce){.stage .mseg>i,.stage .nd,.stage .sprc,.stage .msbar i{transition:none}}
 /* la línea de tiempo completa de una misión no entra en 560 px a 305 de ancho: el grupo Progreso usa 680 */
 #demo-mstep .stage,#demo-setup .stage{height:680px}
+/* paso bloqueado: gesto de «todavía no» (2026-12-02, pedido del usuario). Amplitud chica que se apaga, curva de salida,
+   sin pasarse ni rebotar; solo el nodo. Con movimiento reducido no se mueve (el aviso basta). */
+.stage .msn.no{animation:ndNo 320ms var(--motion-ease-out)}
+@keyframes ndNo{0%{transform:none}18%{transform:translateX(-4px)}42%{transform:translateX(4px)}66%{transform:translateX(-2px)}84%{transform:translateX(1px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.stage .msn.no{animation:none}}

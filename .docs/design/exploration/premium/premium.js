@@ -182,10 +182,10 @@ const AC_VACIOS = [
   ['Web', 'vacios', webOf('vacios'), 'web'],
   ['Web · módulo 10', 'estados', webOf('estados').filter(n => /vacío|sin resultados/.test(n) && !['Mochilas · vacío', 'Búsqueda sin resultados'].includes(n)), 'web'], /* Mochilas y Búsqueda ya están en la web del módulo 12 */
 ];
-const AC_SELECTORES = [
-  ['Tipo de documento', 'selectores', ['1A · Tipo · hoja con lista (hoy)', '1B · Tipo · hoja con íconos y ayuda · elegida', '1C · Tipo · chips en el formulario']],
-  ['Subtipo', 'selectores', ['2A · Subtipo · chips (hoy)', '2B · Subtipo · tarjetas de opción', '2C · Subtipo · chips con ícono · elegida']],
-  ['Especialidad y profesional', 'selectores', ['3A · Especialidad · hoja con lista (hoy)', '3B · Especialidad · recientes arriba', '3B2 · Especialidad · recientes con contexto', '3B3 · Especialidad · repetir con tu profesional · elegida', '3C · Profesional · selector con creación · elegida']],
+const AC_SELECTORES = [   /* 2026-12-02: solo las elegidas; las «A» (como está hoy) y las alternativas se borraron a pedido del usuario */
+  ['Tipo de documento', 'selectores', ['1B · Tipo · hoja con íconos y ayuda · elegida']],
+  ['Subtipo', 'selectores', ['2C · Subtipo · chips con ícono · elegida']],
+  ['Especialidad y profesional', 'selectores', ['3B3 · Especialidad · repetir con tu profesional · elegida', '3C · Profesional · selector con creación · elegida']],
 ];
 const AC_DESLIZAR = [
   ['Listas: cita, medicamento, documento y mochila', 'deslizar', ['Mapa de acciones', 'Cita · deslizar a la izquierda', 'Medicamento · deslizar a la derecha', 'Documento y mochila · deslizar', '«Más» · Cita', '«Más» · Medicamento', '«Más» · Documento', '«Más» · Mochila']],
@@ -231,7 +231,7 @@ const acModules = () =>
   acModule('scr-estados', 'Confirmaciones y errores', 'Los estados transversales del módulo 10 que no son vacíos: confirmaciones de borrado y revocación, deshacer, formularios con errores y borradores, carga, sin conexión y errores. Los vacíos están todos en «Estados vacíos».', AC_ESTADOS) +
   acModule('scr-carga', 'Estados de carga', 'Esqueletos del módulo 11: cada uno se genera de la misma pantalla real, con la forma del contenido.', AC_CARGA) +
   acModule('scr-vacios', 'Estados vacíos', 'Todos los vacíos de la app en un solo lugar (2026-12-01): la propuesta del módulo 12 más Bienestar, Tratamientos y Dependientes, del módulo 10, que no tenían otra versión. Siguen la definición de Sistema › Estados vacíos y el checklist de vacíos de las leyes de UX: nunca en blanco, una sola acción, un ejemplo de lo que va a aparecer, un «sin resultados» que ayuda y el «todo listo» como buena noticia.', AC_VACIOS) +
-  acModule('scr-selectores', 'Selectores de formulario', 'Los selectores para elegir tipo, subtipo, especialidad y profesional. Decididos: 1B para el tipo (confirmado por el usuario el 2026-12-02), 2C, 3B3 y 3C, marcados «elegida». Las demás (las «A», como está hoy, y las alternativas) quedan como referencia.', AC_SELECTORES) +
+  acModule('scr-selectores', 'Selectores de formulario', 'Los selectores elegidos para tipo, subtipo, especialidad y profesional: 1B para el tipo (confirmado por el usuario el 2026-12-02), 2C para el subtipo, 3B3 para la especialidad y 3C para el profesional.', AC_SELECTORES) +
   acModule('scr-deslizar', 'Acciones al deslizar', 'Las acciones al deslizar en las listas (citas, medicamentos, documentos y mochilas) y en los compartidos, validadas por el usuario el 2026-12-02: la acción principal a un lado, «Más» al otro y lo destructivo solo dentro de «Más».', AC_DESLIZAR);
 
 /* ───────── render · pantallas A + C ───────── */

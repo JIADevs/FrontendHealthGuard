@@ -861,3 +861,22 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
 
   **Medido:** 230 pantallas móviles y 61 web, sin errores en la consola, y ninguna pantalla sin capa encima tiene más de un primario grande.
 - **«›» en los pasos completados de una misión (2026-12-02).** Pedido del usuario, a continuación del punto 10 del día anterior: un paso completado se puede tocar (abre «Paso ya completado»), así que lleva «›» como el resto de las filas que abren un detalle. Son 46 pasos en 27 pantallas de misión, con el «›» alineado al título y al estado del paso. Los pasos futuros y los que no aplican siguen sin «›», y el paso actual conserva el suyo en azul. Además, la línea de la misión decía «Sube o confirma tus resultados» en el paso 4: pasa a «Sube tus resultados» (16 pantallas), porque confirmar sin subir ya no existe desde la corrección 12.
+- **Las notas que explican qué hace la app las dice Helu (2026-12-02).** Pedido del usuario: en «Seguimiento posterior», «Te la dejamos en «Sugeridas»…» debe tener el estilo de los mensajes de Helu, y lo mismo en los demás mockups que lo tengan.
+  - **Qué se revisó:** las 35 notas grises centradas de las pantallas. Siguiendo el concepto de la mascota (Helu habla cuando la app tiene algo propio que decir), pasan al consejo del sistema (Helu de 32 px a un lado, fondo gris y texto 13/500) las que explican qué hace la app, dónde deja algo o que algo es opcional.
+  - **Las 15 que cambian:**
+    - «Te la dejamos en «Sugeridas»…» (Seguimiento posterior).
+    - «Es opcional y no cambia la misión que completaste» (Seguimiento de cita).
+    - «Si lo decides después, la dejamos en Sugeridas» (D2, D2b, D4, D5 y D5b; conserva la negrita).
+    - «No pasa nada: mañana sigues sumando» (Registrar toma · no la tomé).
+    - «Puedes cambiarlo después…» (Cantidad de sesiones).
+    - «Queda en tu Agenda con su recordatorio» (Programar sesión).
+    - «Lo verás en tu Agenda y en este paso» (Nuevo recordatorio).
+    - «No se duplican…» (Crear misión desde una sugerencia).
+    - «Después eliges cuánto tiempo dura el enlace» (Compartir documentos de la misión).
+    - «La cita queda como «No asistí»…» (Cita · No pude asistir).
+    - «El historial no guarda datos clínicos…» (Historial de la misión).
+  - **No cambian:**
+    - Las notas pegadas a un control, como «Se registra a la 1:40 p. m. · Cambiar hora» y «Podrás marcarla como completada desde el jueves», porque explican ese control (proximidad).
+    - Las de pantallas donde Helu ya habla (Bienvenida, Misiones · primer uso, Revisa tu correo, la racha de Inicio), porque va un Helu por capa.
+    - Las que son enlaces.
+  - **Sistema:** «Qué no se hace» suma «una nota gris que explica qué hace la app: la dice Helu», y la regla de Helu pasa a «uno por capa». Una hoja es su propia capa, así que Helu puede hablar en una hoja aunque detrás esté el saludo. Medido: ninguna capa tiene más de un Helu.

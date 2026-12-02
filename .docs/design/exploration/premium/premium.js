@@ -409,6 +409,7 @@ const DS_DONT = [
   'Color de módulo en texto, fondos, tiles o chips de atributo: va solo en el trazo del ícono principal.',
   'Rojo fuera de error, eliminar o el * de un campo obligatorio; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
+  'Una nota gris centrada que explica qué hace la app («te la dejamos…», «queda en tu Agenda…»): la dice Helu, en un consejo con Helu a un lado.',
   'Botón o interruptor verde: la acción es azul y el verde es estado.',
   '«(opcional)» en una etiqueta: se marca lo obligatorio, con *.',
   'FAB o «+ Nueva» en la cabecera: agregar es el «+» redondo de la cabecera.',
@@ -417,7 +418,7 @@ const DS_DONT = [
   'Texto o ícono corrido dentro de un botón: el contenido va centrado, también en los botones con Latido.',
   'En un vacío: «No tienes … registrados», «Sin X» o «Todavía…» (va «Aún no tienes…»), dos botones primarios, o Helu en una sección vacía dentro de una pantalla con contenido.',
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
-  'Helu sobre datos clínicos o en borrados; más de un Helu por pantalla (salvo la escala de ánimo, donde Helu es cada opción).',
+  'Helu sobre datos clínicos o en borrados; más de un Helu por capa (una hoja es su propia capa; la escala de ánimo es la excepción, donde Helu es cada opción).',
   'Un estado que se entiende solo por el color.',
 ];
 function dsSection() {
@@ -781,6 +782,21 @@ const WORDING = [
   /* 16 · compartir documentos de la misión: sin el aviso ámbar del documento que solo está en el dispositivo */
   { const sc = get('misiones', 'Compartir documentos de la misión');
     if (sc) sc.h = dom(sc.h, d => { const w = [...d.querySelectorAll('span')].find(x => /^1 documento está guardado/.test(x.textContent.trim())); if (!w) return console.warn('Compartir: sin aviso'); w.closest('.row').remove(); }); }
+
+  /* mensajes de Helu (2026-12-02, pedido del usuario): una nota gris centrada que explica qué hace la app («Te la dejamos en
+     «Sugeridas»», «Queda en tu Agenda…», «No pasa nada…») la dice Helu, con el consejo del sistema (hint() del kit: Helu de
+     32 px a un lado, fondo gris, 13/500). No se tocan las notas pegadas a un control («Cambiar hora», «Podrás marcarla…») ni
+     las de pantallas donde Helu ya habla (una por capa: una hoja es su propia capa). */
+  const HELU_SAYS = ['Te la dejamos en «Sugeridas». Es opcional y no cambia la misión que completaste.', 'Es opcional y no cambia la misión que completaste.',
+    'Si lo decides después, la dejamos en Sugeridas.', 'No pasa nada: mañana sigues sumando.', 'Puedes cambiarlo después. Sin el total no mostramos porcentaje ni cerramos la misión.',
+    'Queda en tu Agenda con su recordatorio.', 'Lo verás en tu Agenda y en este paso.', 'No se duplican: el mismo documento queda en las dos misiones.',
+    'Después eliges cuánto tiempo dura el enlace.', 'La cita queda como «No asistí». Cerrar no cuenta como misión completada.', 'El historial no guarda datos clínicos, solo qué cambió y quién.'];
+  let said = 0;
+  all(sc => { const plain = sc.h.replace(/<[^>]+>/g, ''); if (!HELU_SAYS.some(t => plain.includes(t))) return;
+    sc.h = dom(sc.h, d => d.querySelectorAll('.s, .sub').forEach(e => {
+      if (!/text-align:\s*center/.test(e.getAttribute('style') || '') || e.closest('.card .row, .hint') || !HELU_SAYS.includes(e.textContent.trim())) return;
+      const t = document.createElement('div'); t.innerHTML = hint(e.innerHTML.trim()); e.replaceWith(t.firstElementChild); said++; })); });
+  if (said < 15) console.warn('Mensajes de Helu: solo ' + said);
 }
 /* 15 · el campo de cantidad funciona: solo dígitos, de 1 a 99, y los botones − y + lo ajustan */
 function stepWire(root = document) {

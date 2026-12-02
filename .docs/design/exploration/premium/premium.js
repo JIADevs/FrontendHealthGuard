@@ -360,6 +360,22 @@ const EMPTY_SCREENS = Object.fromEntries([
 ]);
 const EMPTY_POSE = { modulo: 'idle', sinresultados: 'think', aldia: 'say', permiso: 'think' };
 const emptyTypeOf = pv => pv && EMPTY_SCREENS[pv.dataset.mod + '|' + (pv.querySelector('.cap') || {}).textContent];
+/* modo gestión (2026-12-01, pedido del usuario): la app dice que estás gestionando la cuenta de otra persona con el ícono de
+   Inicio de la barra de pestañas, que muestra sus iniciales con un borde violeta (como en L22 y «Modo gestión · misión de Juan»),
+   no con una tarjeta «Gestionando a Juan Pérez». Se quita esa tarjeta, el ícono de Inicio pasa a «JP» con el borde, y en C6 se
+   arregla el ícono, que salía como «undefined». */
+{
+  const JP_TAB = '<span class="tw" style="border:3px solid #7C3AED;box-shadow:0 4px 8px color-mix(in srgb,#7C3AED 40%,transparent)"><span style="font:700 13px Inter;color:#fff">JP</span></span>';
+  const get = (mod, name) => { const m = MODS.find(x => x.id === mod); return m && m.mob.find(x => x.n === name); };
+  const jpTab = sc => { sc.h = sc.h.replace(/(<div class="tab center[^"]*">)<span class="tw"[^>]*>(?:(?!<span class="tl">)[\s\S])*?<\/span>(<span class="tl">Inicio<\/span>)/, '$1' + JP_TAB + '$2'); };
+  const noBanner = sc => { sc.h = sc.h.replace(/<div class="banner" style="background:(?:#7C3AED|var\(--color-feature-ai-fg\));color:#fff;border-bottom:3px solid #5B21B6">[\s\S]*?Volver a mi cuenta<\/div><\/div>/, ''); };
+  const jsd = get('vacios', 'Modo gestión · Juan sin documentos');
+  if (jsd) { noBanner(jsd); jpTab(jsd); jsd.h = jsd.h.replace('</svg>Subir el primer documento de Juan</div>', '</svg>Subir el primer documento</div>'); }
+  const dep = get('dependientes', 'Modo gestión (Inicio de Juan)');
+  if (dep) noBanner(dep);
+  const c6 = get('sugerencias', 'C6 · Modo gestión');
+  if (c6) jpTab(c6);
+}
 /* «Así se verá» (checklist de vacíos de las leyes de UX, 99: mostrar un ejemplo de lo que va a aparecer) en los tres vacíos que
    vienen del módulo 10, con la misma pieza que usa la propuesta del módulo 12: eyebrow, chip «Ejemplo» y tarjeta punteada */
 {
@@ -392,9 +408,11 @@ const DS_DONT = [
   'Color de módulo en texto, fondos, tiles o chips de atributo: va solo en el trazo del ícono principal.',
   'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
+  'Una tarjeta «Gestionando a…» para el modo gestión: lo dice el ícono de Inicio de la barra de pestañas, con las iniciales de la persona y el borde violeta.',
+  'Texto o ícono corrido dentro de un botón: el contenido va centrado, también en los botones con Latido.',
   'En un vacío: «No tienes … registrados», «Sin X» o «Todavía…» (va «Aún no tienes…»), dos botones primarios, o Helu en un día o una sección vacía.',
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
-  'Helu sobre datos clínicos, en borrados o en el aviso de modo gestión; más de un Helu por pantalla (salvo la escala de ánimo, donde Helu es cada opción).',
+  'Helu sobre datos clínicos o en borrados; más de un Helu por pantalla (salvo la escala de ánimo, donde Helu es cada opción).',
   'Un estado que se entiende solo por el color.',
 ];
 function dsSection() {

@@ -796,3 +796,11 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
 
     El mapa «Calendario y Compartidos» queda como referencia del gesto.
   - **Total:** 232 pantallas móviles y 61 web, y ninguna con el Calendario anterior.
+- **Botones centrados y modo gestión sin tarjeta (2026-12-01).** Pedido del usuario:
+  - **Botones con el texto o el ícono corrido.** Se midieron los 379 botones en reposo de todas las pantallas. Los corridos eran los que llevan el Latido, porque el hueco de la línea ocupaba lugar aunque estuviera vacío. En el botón chico medía 16 px y sumaba los 8 px de separación, así que «Tomar» quedaba 12 px a la derecha; en los grandes («Iniciar sesión», «Guardar check-in») eran 4 px. Con ícono, el hueco medía 20 px y el ✓, de 15 a 18, quedaba corrido 2 px. Ahora, en reposo, el hueco vacío no mide nada ni suma separación, y el que tiene ícono mide lo mismo que el ícono. Al cargar, vuelve a sus 20 px y el ancho del botón no cambia (lo fija `lbFit`: 107 px antes, durante y después). Medido: los 379 quedan centrados a menos de 1 px. «Qué no se hace» suma «texto o ícono corrido dentro de un botón».
+  - **Modo gestión.** La app dice que estás gestionando la cuenta de otra persona con el ícono de Inicio de la barra de pestañas, que muestra sus iniciales («JP») con un borde violeta, como en L22 y «Modo gestión · misión de Juan». Por eso:
+    - En «Modo gestión · Juan sin documentos» se quita la tarjeta «Gestionando a Juan Pérez», el ícono de Inicio pasa a «JP» con el borde, y el botón dice «Subir el primer documento» (sin «de Juan»).
+    - En «Modo gestión (Inicio de Juan)» también se quita la tarjeta.
+    - En «C6 · Modo gestión», el ícono de Inicio salía como «undefined»: ahora es «JP» con el borde.
+
+    «Qué no se hace» suma «una tarjeta "Gestionando a…" para el modo gestión», y la regla de Helu ya no menciona «el aviso de modo gestión». La pantalla web «Modo gestión» conserva su franja porque la web no tiene barra de pestañas: queda pendiente decidir cómo se marca ahí.

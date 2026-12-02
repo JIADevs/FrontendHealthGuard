@@ -575,3 +575,9 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .dser.hd{background:#F9FAFB;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#667085}
 .dser b{font-weight:600;color:#101828}
 @media (max-width:999px){.dser{grid-template-columns:1fr 1fr}.dser.hd{display:none}}
+/* botones con Latido (2026-12-01): en reposo, el hueco de la línea ocupaba lugar aunque estuviera vacío (16 px en el botón chico,
+   más los 8 px de separación) y corría el texto: «Tomar» quedaba 12 px a la derecha, «Iniciar sesión» 4 px. Vacío y en reposo, el
+   hueco no mide nada y no suma separación; al cargar vuelve a medir lo suyo (el ancho del botón no cambia: lo fija lbFit). */
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot.empty{width:0;margin-right:-8px}
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty){width:auto}
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty) .lb-line{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}

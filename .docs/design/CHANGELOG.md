@@ -830,3 +830,33 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - El texto del vacío de Bienestar pasa a «Lo anotamos cada día y así empieza tu racha», para no repetir el título.
 
   La pantalla «Check-in de hoy» se llama «¿Cómo te sientes hoy?» y la prueba, «Bienestar · 20 estados de ánimo en un día». El cambio se hace en `premium.js` (`WORDING`) sobre todas las pantallas registradas, móviles y web, y en el código de la página: los botones con Latido, la racha optimista, las demos y los textos del sistema. Medido: no queda ningún «check-in» en la página, y los botones con Latido son «Cuéntanos cómo estás» (9), «Así me siento» (1), «Iniciar sesión» (2) y «Tomar» (24). **Para revisar:** en el vacío de Bienestar, el título y el botón dicen lo mismo («Cuéntanos cómo te sientes»).
+- **18 correcciones del usuario, con las leyes de UX como criterio (2026-12-01).** Cada comentario se ubicó en su pantalla y se corrigió con el sistema. Donde la ley pedía cambiar el sistema, se cambió (ver «Cambios en el sistema» al final). Leyes: brochbuilds.com/ux.
+  1. **Acceso: enlace y ayuda de la contraseña** (proximidad). «¿Olvidaste tu contraseña?» quedaba a 28 px del campo y del botón porque su área táctil de 44 px empujaba todo. Ahora queda a 8 px del campo y a 16 del botón, con la misma área táctil. «Usa al menos 8 caracteres.» pasa de 14 a 7 px del campo.
+  2. **«Tomar» es primario** (Hick, similitud). Se elimina la excepción del botón verde: la acción es azul y el verde queda para el estado («✓ Tomado»).
+  3. **«¿Cómo te sientes hoy?»:** el mensaje «Contarnos cómo estás ayuda a ver cómo evolucionas entre citas» lo dice Helu, a un lado, como los demás consejos.
+  4. **Otros días (L15, L16 y L17):** los grupos pasan de «Con hora», «Esta noche», «Tomas» y «Bienestar» a «Esa mañana», «Esa tarde» y «Esa noche», con las filas ordenadas por hora. En el día pasado, «¿Cómo te sientes hoy?» dice «Estado de ánimo».
+  5. **L18 sale de la Agenda** y pasa a «Estados vacíos» como «Calendario · día sin nada», con la anatomía del sistema: Helu de 104 px, «Aún no tienes nada el sábado 21», un texto y el primario «Agregar a este día».
+  6. **El «+» sigue el estándar de L1** (Jakob, similitud). Agregar es siempre el botón redondo «+» de la cabecera. Se quitan los 11 botones flotantes y los botones «+ Nueva», «+ Crear» y «+ Nuevo» de las cabeceras. Las pestañas de la Agenda (Citas, Medicamentos, Bienestar) toman la cabecera de L1: ir a una fecha y agregar.
+  7. **Formularios:** se quita «(opcional)» de todas las etiquetas y textos, y los obligatorios llevan un * en `color-danger-fg` (123 campos). Los filtros no llevan *.
+  8. **«Sí, asistí»** (detalle de cita) es primario azul.
+  9. **Los demás botones verdes** («Aceptar», «Completar tarea», «Guardar y terminar», «Volver al inicio», «Sí, la tomé») son primarios azules. Las etiquetas verdes no cambian. En las tarjetas «Así se verá», el botón del ejemplo va atenuado para no competir con el primario de la pantalla (von Restorff).
+  10. **«›» en lo que se puede tocar.** La tarjeta «Ciclo» del detalle de medicamento y otras 20 pantallas con filas que abren un detalle: la lista de medicamentos, tratamientos y su detalle, misiones completadas, los documentos de una misión, compartidos, «Próximas citas» de Inicio y la tarjeta de perfil de «Más».
+  11. **Bienestar:** las cajitas se reemplazan por una barra por día con el degradado de los estados de ánimo de ese día, del peor abajo al mejor arriba. El alto sigue siendo la cantidad de registros y la tarjeta no cambia de tamaño.
+  12. **Paso 4 · Obtener resultados:** se quita «Ya tengo los resultados», porque el paso no es opcional. «Subir resultados» es el primario y el texto ya no dice «Subirlos es opcional».
+  13. **Misiones:** se quita el «♥ 12» de la racha de la cabecera de las 28 pantallas de misión.
+  14. **Interruptor encendido en azul** en todas las pantallas (un color, un significado: el verde es estado).
+  15. **Cantidad de sesiones:** el número es un campo que se puede escribir (solo dígitos, de 1 a 99) y también se ajusta con − y + (Postel y Fitts). Funciona en la página.
+  16. **Compartir documentos de la misión:** se quita el aviso ámbar «1 documento está guardado solo en este dispositivo…».
+  17. **Se elimina «Nueva misión · MVP».**
+  18. **Se elimina «D7 · Ahora no → Sugeridas»,** que estaba duplicada.
+
+  **Cambios en el sistema:**
+  - No hay botón ni interruptor verde: la acción es azul.
+  - Se marca lo obligatorio con *, y el rojo suma ese uso. Los opcionales no se marcan.
+  - La ayuda de un campo va pegada a él.
+  - Agregar es el «+» redondo de la cabecera, sin botón flotante.
+  - Una fila que abre un detalle termina en «›».
+  - En los vacíos, un día sin nada usa la anatomía completa con Helu. El tipo «sección vacía» queda para una parte de una pantalla que sí tiene contenido.
+  - Se quita el token `button-success-bg`.
+
+  **Medido:** 230 pantallas móviles y 61 web, sin errores en la consola, y ninguna pantalla sin capa encima tiene más de un primario grande.

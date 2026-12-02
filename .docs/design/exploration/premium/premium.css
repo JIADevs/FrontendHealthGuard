@@ -581,3 +581,25 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot.empty{width:0;margin-right:-8px}
 .lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty){width:auto}
 .lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty) .lb-line{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* ═══════════ A + C · correcciones del 2026-12-01 (18 comentarios; leyes de UX como criterio) ═══════════ */
+/* 1 · proximidad: el enlace y la ayuda de la contraseña pegados a su campo (8 y 6 px) y a 16 px del botón. El enlace conserva
+   su área táctil de 44 px: se monta 6 px sobre el borde del campo y queda a 2 px del botón */
+.dir-ac .fhelp-link{margin:-20px 0 -12px}
+.dir-ac .fhelp{margin:-8px 0 2px}
+/* 2, 8, 9 · no hay botón verde: «Tomar», «Sí, asistí», «Aceptar»… son primarios azules. El verde es estado («✓ Tomado») */
+.dir-ac{--button-success-bg:var(--b);--button-success-edge:var(--b)}
+/* en la tarjeta «Así se verá» el botón del ejemplo no compite con el primario de la pantalla (von Restorff) */
+.dir-ac [style*="dashed"] .btn{opacity:.5}
+/* 7 · obligatorio */
+.req{color:var(--color-danger-fg,#B91C1C);font-weight:600}
+/* 10 · «›» de las filas que abren un detalle */
+.nav-chev{flex:none;margin-left:2px}
+/* 11 · barra de ánimo con degradado */
+.mood-bar{display:block;width:16px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);flex:none}
+/* 14 · interruptor encendido: azul de acción (un color, un significado: el verde es estado) */
+.dir-ac .tog.on{background:var(--b)}
+/* 15 · cantidad editable: un campo numérico entre − y + */
+.stepnum{width:96px;height:56px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;text-align:center;font:600 32px/1 Inter,system-ui,sans-serif;font-variation-settings:'opsz' 32;letter-spacing:-.025em;color:#101828;font-variant-numeric:tabular-nums;padding:0;outline:0}
+.stepnum:focus{border-color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+[data-step]{cursor:pointer}

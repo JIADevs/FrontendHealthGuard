@@ -369,7 +369,7 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
     tmp.innerHTML = heluMoodBody(m, z + 4);   /* selector (48 px: más alto desbordaba «Excelente»), cabecera y lista: Helu entero con su banderita */
     svg.replaceWith(tmp.firstChild);
   });
-  root.querySelectorAll('.row').forEach(r => { if (!r.querySelector(':scope > .col > [data-mood]')) return; const cap = r.closest('.pv') && r.closest('.pv').querySelector('.cap'); moodBoxes(r, cap && cap.textContent === 'Bienestar · 20 check-ins en un día' ? MOOD_WEEK_20 : MOOD_WEEK); });
+  root.querySelectorAll('.row').forEach(r => { if (!r.querySelector(':scope > .col > [data-mood]')) return; const cap = r.closest('.pv') && r.closest('.pv').querySelector('.cap'); moodBoxes(r, cap && typeof CAP_MOOD20 !== 'undefined' && cap.textContent === CAP_MOOD20 ? MOOD_WEEK_20 : MOOD_WEEK); });
   if (typeof fitPhones === 'function') fitPhones();
 }
 /* gráfico del Bienestar (2026-11-29, pedido del usuario): barras verticales hechas de cuadrados, uno por check-in, del
@@ -385,21 +385,22 @@ function moodInMockups(root = document.getElementById('dir-ac')) {
 const MOOD_WEEK = [['miércoles', [3]], ['jueves', [2, 3]], ['viernes', [3, 3]], ['sábado', [4, 3, 4]], ['domingo', [1, 0]], ['lunes', [3, 3, 1, 1, 1]], ['hoy', [3]]];
 /* el mismo semana con 20 check-ins el sábado (4 excelente, 7 bien, 5 regular, 3 mal y 1 muy mal), para la pantalla de prueba */
 const MOOD_WEEK_20 = MOOD_WEEK.map(([d, c]) => d === 'sábado' ? [d, [...Array(4).fill(4), ...Array(7).fill(3), ...Array(5).fill(2), ...Array(3).fill(1), 0]] : [d, c]);
+/* 2026-12-01 (pedido del usuario): las cajitas se reemplazan por una sola barra por día, con el degradado de los estados de
+   ánimo de ese día, del peor (abajo) al mejor (arriba). Cada ánimo ocupa su parte de la barra y los colores se funden entre sí;
+   con un solo ánimo la barra es de un color. El alto sigue siendo la cantidad de registros, con una sola escala para toda la
+   semana, y el gráfico mide siempre 118 px. */
 function moodBoxes(row, week = MOOD_WEEK) {
-  const H = 118, W = 1;   /* alto fijo: la tarjeta no crece. W = 1: barra vertical (con W = 3 era la cara de un cubo) */
-  const rows = Math.max(1, ...week.map(([, c]) => Math.ceil(c.length / W)));
-  let SEAM = 2, box = (H - SEAM * (rows - 1)) / rows;
-  if (box < 8) { SEAM = 1; box = (H - SEAM * (rows - 1)) / rows; }   /* cuadrados chicos: juntas de 1 px */
-  box = Math.floor(Math.min(16, box) * 10) / 10;
-  const rad = Math.min(3, box / 4);
+  const H = 118, max = Math.max(1, ...week.map(([, c]) => c.length)), unit = Math.min(18, H / max);
   row.style.height = H + 'px';
   row.innerHTML = week.map(([day, checks]) => {
-    const up = [...checks].sort((a, b) => a - b);   /* del peor al mejor: el cubo se llena desde abajo, así el mejor queda arriba */
+    const up = [...checks].sort((a, b) => a - b);   /* del peor al mejor: el mejor queda arriba */
     const count = up.reduce((o, m) => (o[m] = (o[m] || 0) + 1, o), {});
     const label = `${day[0].toUpperCase() + day.slice(1)}: ${Object.keys(count).sort((a, b) => b - a).map(m => `${count[m]} ${MOOD_LABELS[m].toLowerCase()}`).join(', ')}`;
-    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;justify-content:flex-end;align-items:center;height:100%"><div class="mood-cube" style="width:${16 * W + (W - 1) * SEAM}px;gap:${SEAM}px">${up.map(m => `<i class="mood-box" data-mood="${m}" style="width:16px;height:${box}px;border-radius:${f2(rad)}px;background:${MOOD_COLORS[m]}"></i>`).join('')}</div></div>`;
+    const h = Math.max(16, Math.round(up.length * unit));
+    const bg = new Set(up).size === 1 ? MOOD_COLORS[up[0]] : `linear-gradient(to top, ${up.map((m, i) => `${MOOD_COLORS[m]} ${f2((i + .5) / up.length * 100)}%`).join(', ')})`;
+    return `<div class="col mood-col" role="img" aria-label="${label}" style="flex:1;justify-content:flex-end;align-items:center;height:100%"><i class="mood-bar" data-n="${up.length}" style="height:${h}px;background:${bg}"></i></div>`;
   }).join('');
-  row.dataset.boxes = box;
+  row.dataset.unit = f2(unit);
 }
 
 /* ═════ El Latido en los botones de los mockups A + C ═════

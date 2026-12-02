@@ -135,8 +135,8 @@ const AC_MISSIONS = [
   ['Misión de medicamento', 'misiones', ['Misión de medicamento · detalle', 'Medicamento · ¿Lo recibiste?', 'Medicamento · Recepción parcial', 'Primer medicamento · ¿lo tienes?']],
   ['Misión de terapia', 'misiones', ['Misión de terapia', 'Sesiones · próxima agendada', 'Sesiones · ¿Asististe?', 'Sesiones · Programar #11', 'Cantidad de sesiones', 'Sesiones · ¿Terminaste?', 'Sesiones · tus sesiones']],
   ['Opciones, pausa, historial y apoyo', 'misiones', ['Opciones de la misión', '¿Cancelar la misión?', 'Misión pausada', 'Historial de la misión', 'Compartir documentos de la misión', 'Paso con tarea de apoyo', 'Nuevo recordatorio del paso']],
-  ['Crear una misión', 'misiones', ['Nueva misión · MVP', 'Crear misión desde una sugerencia', 'Sugerencia descartada · deshacer']],
-  ['Misiones desde documentos y citas (4c)', 'sugerencias', ['D1 · Subir documento · orden', 'D2 · Orden guardada · elegir el tipo', 'D2b · Orden sin subtipo · elegir', 'D3 · Crear misión desde el documento', 'D4 · Autorización guardada', 'D5 · Ya hay una misión parecida', 'D5b · Varias misiones parecidas', 'D6 · Misión creada', 'D7 · Ahora no → Sugeridas', 'C1 · Cita guardada · misión creada', 'C2 · Detalle de cita · con su misión', 'C3 · Cita que ya pasó', 'C4 · Cita antigua sin misión', 'C5 · Cancelar una cita con misión', 'C6 · Modo gestión']],
+  ['Crear una misión', 'misiones', ['Crear misión desde una sugerencia', 'Sugerencia descartada · deshacer']],
+  ['Misiones desde documentos y citas (4c)', 'sugerencias', ['D1 · Subir documento · orden', 'D2 · Orden guardada · elegir el tipo', 'D2b · Orden sin subtipo · elegir', 'D3 · Crear misión desde el documento', 'D4 · Autorización guardada', 'D5 · Ya hay una misión parecida', 'D5b · Varias misiones parecidas', 'D6 · Misión creada', 'C1 · Cita guardada · misión creada', 'C2 · Detalle de cita · con su misión', 'C3 · Cita que ya pasó', 'C4 · Cita antigua sin misión', 'C5 · Cancelar una cita con misión', 'C6 · Modo gestión']],
   ['Modo gestión', 'misiones', ['Modo gestión · misión de Juan', 'Celebración · gestor', 'Inicio · misión completada por el gestor']],
   ['Tratamientos', 'misiones', ['Tratamientos', 'Nuevo tratamiento', 'Detalle de tratamiento']],
   ['Web', 'misiones', webOf('misiones'), 'web'],
@@ -173,6 +173,7 @@ const AC_CARGA = [
 const AC_VACIOS = [
   ['Inicio, Agenda y Misiones', 'vacios', ['Inicio · primer uso', 'Inicio · todo al día', 'Citas · vacío', 'Medicamentos · vacío', 'Medicamentos · todo tomado hoy', 'Misiones · todas completadas', 'Tratamiento · recién creado']],
   ['Documentos y búsqueda', 'vacios', ['Documentos · vacío', 'Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · buscando', 'Búsqueda · sin resultados por el filtro']],
+  ['Agenda · un día sin nada', 'agendaux', ['Calendario · día sin nada']],
   ['Bienestar, tratamientos y dependientes', 'estados', ['Bienestar · vacío', 'Tratamientos · vacío', 'Dependientes · vacío']],
   ['Mochilas, compartidos, gestión y avisos', 'vacios', ['Mochilas · vacío', 'Mochila · sin documentos', 'Agregar documentos · sin documentos', 'Compartidos · vacío', 'Modo gestión · Juan sin documentos', 'Notificaciones · al día']],
   ['Web', 'vacios', webOf('vacios'), 'web'],
@@ -195,7 +196,7 @@ const AC_DESLIZAR = [
 const AC_AGENDA = [
   ['Calendario · hoy', 'agendaux', ['L1 · Hoy · al abrir', 'L2 · Hoy · después de tomar', 'L3 · Hoy · temprano, nada pendiente aún', 'L4 · Hoy · cita en un rato', 'L5 · Hoy · después de la cita', 'L6 · Hoy · cita de una misión en un rato', 'L7 · Hoy · lo importante es una misión', 'L8 · Hoy · tarea atrasada', 'L9 · Hoy · toma atrasada', 'L10 · Hoy · toma atrasada, hoja del «⋯»', 'L11 · Hoy · dos tomas a la vez', 'L12 · Hoy · «Hecho hoy» abierto', 'L13 · Hoy · todo al día']],
   ['Calendario · pruebas del resumen «Hecho hoy»', 'agendaux', [CAP_DONE_MIX, CAP_DONE_APPTS, CAP_DONE_SIX]],
-  ['Calendario · otros días', 'agendaux', ['L14 · Otros días · mes completo (desde el ícono)', 'L15 · Otros días · día futuro', 'L16 · Otros días · cita de una misión en la lista', 'L17 · Otros días · día pasado', 'L18 · Otros días · día sin nada']],
+  ['Calendario · otros días', 'agendaux', ['L14 · Otros días · mes completo (desde el ícono)', 'L15 · Otros días · día futuro', 'L16 · Otros días · cita de una misión en la lista', 'L17 · Otros días · día pasado']],
   ['Calendario · primer uso, estados y agregar', 'agendaux', ['L19 · Primer uso · agenda vacía', 'L20 · Cargando', 'L21 · Sin conexión', 'L22 · Gestionando a otra persona', 'L23 · Agregar («+»)', 'L24 · Teléfono chico']],
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],
   ['Medicamentos', 'agenda', ['Medicamentos', 'Registrar toma', 'Registrar toma · no la tomé', 'Nuevo medicamento', 'Detalle de medicamento', 'Detalle de ciclo']],
@@ -258,19 +259,18 @@ const DS_COLORS = [
     ['#667085', 'color-text-secondary', 'Subtítulos, metadatos y pestañas inactivas', '#FFFFFF', 4.5],
   ]],
   ['Acción y marca', 'Un solo color de acción. El azul de Helu es de la marca, no de la acción.', [
-    ['#1D4ED8', 'color-brand-solid', 'Único color de acción: botón primario, enlaces, pestaña activa, nodo actual y foco', '#FFFFFF', 4.5],
+    ['#1D4ED8', 'color-brand-solid', 'Único color de acción: botón primario (también «Tomar»), enlaces, pestaña activa, nodo actual, interruptor encendido y foco', '#FFFFFF', 4.5],
     ['#EEF3FF', 'color-brand-tint', 'Fondo de selección y de pista'],
     ['#2A55C4', 'nuevo · brand-helu', 'Logo «Helu» y cuerpo de Helu', '#FFFFFF', 4.5],
     ['linear-gradient(#6C93E6,#2A55C4,#18378C)', 'nuevo · helu-volume', 'Volumen de Helu y del corazón de la racha (#6C93E6 → #2A55C4 → #18378C)'],
   ]],
-  ['Estado', 'En texto y fondos, el color dice qué pasó y siempre va con un ícono o un texto; el color de módulo va solo en el trazo de los íconos (abajo). Rojo solo para error y eliminar (y la escala de ánimo, abajo).', [
+  ['Estado', 'En texto y fondos, el color dice qué pasó y siempre va con un ícono o un texto; el color de módulo va solo en el trazo de los íconos (abajo). Rojo solo para error, eliminar y el * de un campo obligatorio (y la escala de ánimo, abajo). El verde es estado, nunca acción: no hay botón verde.', [
     ['#079455', 'color-success-solid', 'Días hechos de la racha y otros gráficos de éxito, con ✓ blanco (gráfico: pide 3:1)', '#FFFFFF', 3],
-    ['#067647', 'button-success-bg', 'Botón de éxito («Tomar», «Sí, me lo hice») con texto blanco: el #079455 daba 3,91:1 (2026-11-30)', '#FFFFFF', 4.5],
     ['#067647', 'color-success-fg', 'Texto de estado («✓ Tomado», «Hecho») sobre #ECFDF3', '#ECFDF3', 4.5],
     ['#ECFDF3', 'color-success-bg', 'Fondo de chip y tile de éxito'],
-    ['#17B26A', 'color-success-graphic', 'Anillo de la misión, barra de progreso e interruptor encendido', '#FFFFFF', 3],
+    ['#17B26A', 'color-success-graphic', 'Anillo de la misión y barra de progreso', '#FFFFFF', 3],
     ['#B54708', 'color-warning-fg', 'Atrasado: texto y punto, sobre #FFFAEB', '#FFFAEB', 4.5],
-    ['#B91C1C', 'color-danger-fg', 'Texto de error y enlace «Eliminar»', '#FFFFFF', 4.5],
+    ['#B91C1C', 'color-danger-fg', 'Texto de error, enlace «Eliminar» y el * de un campo obligatorio', '#FFFFFF', 4.5],
     ['#DC2626', 'color-danger-solid', 'Borde de un campo con error', '#FFFFFF', 3],
     ['#5925DC', 'IA', 'Solo el chip «IA», sobre #F4F3FF', '#F4F3FF', 4.5],
   ]],
@@ -345,11 +345,11 @@ const DS_A11Y = [
    título 18/600, texto 15/400 gris centrado, un solo botón primario y la voz de Helu (tuteo, plural: «te avisamos»). */
 const EMPTY_HELU = 104; // alto de Helu en un estado vacío de pantalla completa (dentro de 60–130 en reposo y 36–110 al pensar)
 const DS_EMPTY = [
-  ['modulo', 'Módulo sin nada', 'Primer uso de una sección: todavía no hay citas, medicamentos, documentos, mochilas…', 'Reposo', '«Aún no tienes citas»', 'Qué gana la persona, en la voz de Helu: «Agrega tu próxima cita y te recordamos antes de que llegue.»', 'Primario con la acción de crear, con las mismas palabras que en el resto de la app («Agregar cita»). Debajo, la tarjeta «Así se verá» con el chip «Ejemplo» (punteada, sobre gris). Opcional: un secundario («Escanear con la cámara»). Donde la persona no crea nada (los avisos), un secundario para ajustarlo.', 'Checklist 97–99 (nunca en blanco, una acción, un ejemplo) · Hick y von Restorff: un solo primario'],
+  ['modulo', 'Módulo sin nada', 'Primer uso de una sección (todavía no hay citas, medicamentos, documentos, mochilas…) o un día de la Agenda sin nada.', 'Reposo', '«Aún no tienes citas»', 'Qué gana la persona, en la voz de Helu: «Agrega tu próxima cita y te recordamos antes de que llegue.»', 'Primario con la acción de crear, con las mismas palabras que en el resto de la app («Agregar cita»). Debajo, la tarjeta «Así se verá» con el chip «Ejemplo» (punteada, sobre gris). Opcional: un secundario («Escanear con la cámara»). Donde la persona no crea nada (los avisos), un secundario para ajustarlo.', 'Checklist 97–99 (nunca en blanco, una acción, un ejemplo) · Hick y von Restorff: un solo primario'],
   ['sinresultados', 'Sin resultados', 'Una búsqueda o un filtro no encuentra nada.', 'Pensando', '«No encontramos «radio» en Fórmulas»', 'Dónde se buscó y qué hay fuera del filtro: «Hay 1 documento con «radio» en otros tipos.»', 'Primario que amplía la búsqueda («Quitar el filtro «2025»», «Buscar en todos los documentos»). Si hay coincidencias cercanas, se muestran debajo; si la palabra parece mal escrita, «¿Quisiste decir…?».', 'Checklist 100 (corregir la palabra, ampliar el filtro, mostrar relacionados) · Postel: aceptar «electrocardigrama»'],
   ['aldia', 'Al día', 'No queda nada pendiente: todo se hizo o se completó.', 'Mensaje', '«Estás al día», «¡Completaste todas tus misiones!»', 'Lo que pasó y lo que sigue: «Mañana a las 7:00 a. m. sigue Losartán.»', 'Ninguno o un secundario. Sin confeti: Helu celebra solo una misión confirmada.', 'Checklist 101 («todo listo» como buena noticia) · pico y final · gradiente de meta: decir lo que sigue'],
   ['permiso', 'Sin permiso', 'Falta un permiso del teléfono (cámara, notificaciones).', 'Pensando', '«Necesitamos tu cámara»', 'Para qué y por cuánto tiempo: «Solo la usamos mientras escaneas.»', 'Primario que lleva a la solución («Abrir ajustes») y secundario con otro camino («Subir un archivo en su lugar»).', 'Errores 102–103 (en palabras simples, decir cómo se arregla) · Tesler: la app ofrece el otro camino'],
-  ['seccion', 'Día o sección vacía', 'Una parte de una pantalla que sí tiene contenido: un día sin nada, una mochila sin documentos, una sección de un tratamiento.', 'Sin Helu', '«Nada para el sábado 21»', 'Qué va a aparecer ahí: «Aquí verás tus tomas, citas y tareas del jueves.»', 'Secundario, o primario si es la única acción de la pantalla. Ícono del módulo en su tile (con el color de su módulo) o tarjeta con borde punteado.', 'Proximidad y región común: el vacío queda dentro de su día o de su tarjeta · un Helu por pantalla'],
+  ['seccion', 'Sección vacía', 'Una parte de una pantalla que sí tiene contenido: una mochila sin documentos, una sección de un tratamiento.', 'Sin Helu', '«Esta mochila está vacía»', 'Qué va a aparecer ahí: «Agrega lo que vas a llevar.»', 'Secundario, o primario si es la única acción de la pantalla. Ícono del módulo en su tile (con el color de su módulo) o tarjeta con borde punteado.', 'Proximidad y región común: el vacío queda dentro de su tarjeta · un Helu por pantalla'],
 ];
 const EMPTY_SCREENS = Object.fromEntries([
   ...['Bienestar · vacío', 'Tratamientos · vacío', 'Dependientes · vacío'].map(n => ['estados|' + n, 'modulo']),
@@ -358,7 +358,7 @@ const EMPTY_SCREENS = Object.fromEntries([
   ...['Documentos · filtro sin resultados', 'Documentos · filtro sin resultados (un filtro)', 'Búsqueda sin resultados', 'Búsqueda · sin resultados por el filtro'].map(n => ['vacios|' + n, 'sinresultados']),
   ['vacios|Misiones · todas completadas', 'aldia'], ['vacios|Medicamentos · todo tomado hoy', 'aldia'], ['vacios|Notificaciones · al día', 'aldia'],
   ['docs|Escáner · sin permiso de cámara', 'permiso'],
-  ['agendaux|L18 · Otros días · día sin nada', 'seccion'], ['vacios|Mochila · sin documentos', 'seccion'], ['vacios|Tratamiento · recién creado', 'seccion'],
+  ['agendaux|Calendario · día sin nada', 'modulo'], ['vacios|Mochila · sin documentos', 'seccion'], ['vacios|Tratamiento · recién creado', 'seccion'],
 ]);
 const EMPTY_POSE = { modulo: 'idle', sinresultados: 'think', aldia: 'say', permiso: 'think' };
 const emptyTypeOf = pv => pv && EMPTY_SCREENS[pv.dataset.mod + '|' + (pv.querySelector('.cap') || {}).textContent];
@@ -398,7 +398,6 @@ const emptyTypeOf = pv => pv && EMPTY_SCREENS[pv.dataset.mod + '|' + (pv.querySe
   fix('misiones', 'Misiones · sin misiones en curso', [['>No tienes misiones en curso<', '>No hay misiones en curso<']]);
   fix('cuenta', 'Notificaciones · vacío', [['>Sin notificaciones<', '>Aún no tienes avisos<']]);
   fix('agendaux', 'L19 · Primer uso · agenda vacía', [['<div style="font:900 20px Nunito">Tu agenda está vacía</div>', '<div style="font:900 18px Nunito">Aún no tienes nada en tu agenda</div>']]);
-  fix('agendaux', 'L18 · Otros días · día sin nada', [['<div style="font:900 18px Nunito">Nada para el sábado 21</div>', '<div style="font:600 16px/1.3 Inter">Nada para el sábado 21</div>']]);
   fix('vacios', 'Mochila · sin documentos', [['<div class="t">Esta mochila está vacía</div><div class="s" style="text-align:center;max-width:260px">', '<div class="t" style="font-weight:600;font-size:16px">Esta mochila está vacía</div><div class="s" style="text-align:center;max-width:260px;font-size:15px">']]);
 }
 
@@ -408,11 +407,15 @@ const DS_DONT = [
   'Tamaños fuera de la escala (11 · 13 · 15 · 16 · 18, y Display 21 · 24 · 28 · 32).',
   'Canto inferior de 3 px en tarjetas y botones: la elevación es borde + sombra suave.',
   'Color de módulo en texto, fondos, tiles o chips de atributo: va solo en el trazo del ícono principal.',
-  'Rojo fuera de error o eliminar; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
+  'Rojo fuera de error, eliminar o el * de un campo obligatorio; ámbar fuera de «atrasado»; naranja en ningún lado. La única excepción es la escala de ánimo del Bienestar.',
   'Confeti, rebotes de juguete o sonidos al celebrar.',
+  'Botón o interruptor verde: la acción es azul y el verde es estado.',
+  '«(opcional)» en una etiqueta: se marca lo obligatorio, con *.',
+  'FAB o «+ Nueva» en la cabecera: agregar es el «+» redondo de la cabecera.',
+  'Una fila que abre un detalle sin «›».',
   'Una tarjeta «Gestionando a…» para el modo gestión: lo dice el ícono de Inicio de la barra de pestañas, con las iniciales de la persona y el borde violeta.',
   'Texto o ícono corrido dentro de un botón: el contenido va centrado, también en los botones con Latido.',
-  'En un vacío: «No tienes … registrados», «Sin X» o «Todavía…» (va «Aún no tienes…»), dos botones primarios, o Helu en un día o una sección vacía.',
+  'En un vacío: «No tienes … registrados», «Sin X» o «Todavía…» (va «Aún no tienes…»), dos botones primarios, o Helu en una sección vacía dentro de una pantalla con contenido.',
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
   'Helu sobre datos clínicos o en borrados; más de un Helu por pantalla (salvo la escala de ánimo, donde Helu es cada opción).',
   'Un estado que se entiende solo por el color.',
@@ -428,11 +431,11 @@ function dsSection() {
     <div class="dsic"><div class="row g10">${tile('gr', 'check')}${tile('red', 'x')}${tile('b', 'plus')}</div><b>Estado y acción</b><span>Verde hecho, rojo error, azul acción.</span></div>
     <div class="dsic"><div class="row g10">${tile('gray', 'search')}${tile('gray', 'settings')}${tile('gray', 'bell')}</div><b>Sin módulo</b><span>Navegación, ajustes y búsqueda en gris #475467.</span></div></div>`;
   const comps = `<div class="dscomp">
-    <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #858D9D (3,34:1); una acción de solo texto también es un botón blanco con borde. Éxito verde solo para «Tomar». Eliminar: blanco con borde y texto rojos. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
+    <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #858D9D (3,34:1); una acción de solo texto también es un botón blanco con borde. No hay botón verde: «Tomar» y «Sí, asistí» son primarios; el verde queda para el estado («✓ Tomado»). Agregar en una lista es el «+» redondo de la cabecera (44 px), como en la Agenda: sin FAB. Eliminar: blanco con borde y texto rojos. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
     <div class="dsc"><h4>Chips</h4><div class="row g8" style="flex-wrap:wrap">${chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3))}${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}${chip('Orden médica', 'sky')}${chip('Ortopedia', 'pk')}${chip('Más tarde', 'gray')}</div><p>Los de atributo (tipo de cita, documento, mochila) en gris. Conservan tinte solo los de estado y el de IA. 13 px, 600.</p></div>
-    <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error junto al campo.</p></div>
-    <div class="dsc"><h4>Selección</h4><div class="col g10">${seg(['Hoy', 'Semana', 'Mes'], 0)}<div class="row g8" style="flex-wrap:wrap"><span class="pick on">Mañana</span><span class="pick">Tarde</span><span class="pick">Noche</span></div><div class="row g16" style="align-items:center">${tog(true)}${tog(false)}${radio(true)}${radio(false)}</div></div><p>Segmentado gris con la opción en blanco. Selector con ✓ y borde azul. Interruptor encendido en verde de la A + C.</p></div>
-    <div class="dsc"><h4>Tarjeta y fila</h4>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))), 'tight')}${card(`<div class="ey">MISIÓN · RESONANCIA DE RODILLA</div><div class="h3">Preparar el examen</div><div class="s">Paso 2 de 4 · vence el jueves</div>${bar(.5)}`, '', 'gap:6px')}<p>Una idea por tarjeta. Tile, nombre de ítem (16, 500), metadato (13) y la acción a la derecha.</p></div>
+    <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error junto al campo. Los obligatorios llevan un * rojo junto a la etiqueta; los opcionales no se marcan. La ayuda de un campo va pegada a él (6 a 8 px).</p></div>
+    <div class="dsc"><h4>Selección</h4><div class="col g10">${seg(['Hoy', 'Semana', 'Mes'], 0)}<div class="row g8" style="flex-wrap:wrap"><span class="pick on">Mañana</span><span class="pick">Tarde</span><span class="pick">Noche</span></div><div class="row g16" style="align-items:center">${tog(true)}${tog(false)}${radio(true)}${radio(false)}</div></div><p>Segmentado gris con la opción en blanco. Selector con ✓ y borde azul. Interruptor encendido en el azul de acción.</p></div>
+    <div class="dsc"><h4>Tarjeta y fila</h4>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))), 'tight')}${card(`<div class="ey">MISIÓN · RESONANCIA DE RODILLA</div><div class="h3">Preparar el examen</div><div class="s">Paso 2 de 4 · vence el jueves</div>${bar(.5)}`, '', 'gap:6px')}<p>Una idea por tarjeta. Tile, nombre de ítem (16, 500), metadato (13) y la acción a la derecha. Una fila que abre un detalle termina en «›».</p></div>
     <div class="dsc"><h4>Aviso y barra de pestañas</h4><div class="dstoast">${toast('¡13 días seguidos cuidándote!', 'gr', 'check', 'Ver')}</div><div class="dstab">${tabbar('agenda')}</div><p>El aviso en Inter 600, con sombra y sin canto. Pestañas inactivas en #667085, activa en azul; Inicio al centro.</p></div>
   </div>`;
   const motion = `<div class="dsmot"><div class="dsmr hd"><span>Interacción</span><span>Qué pasa</span><span>Tiempo</span><span>Responde a</span></div>${DS_MOTION.map(r => `<div class="dsmr">${r.map(c => `<span>${c}</span>`).join('')}</div>`).join('')}</div><p class="dsl" style="margin-top:12px">Curvas: <code>ease-out cubic-bezier(0.2, 0, 0, 1)</code> para entrar y <code>ease-in cubic-bezier(0.4, 0, 1, 1)</code> para salir; salir siempre más rápido que entrar. Se ven funcionando en <a href="#lab">Movimiento</a>.</p>`;
@@ -715,12 +718,139 @@ const WORDING = [
   }));
 }
 
+/* ───────── correcciones del 2026-12-01 (18 comentarios del usuario; leyes de UX de brochbuilds.com/ux como criterio) ─────────
+   Se aplican sobre el HTML registrado en MODS (móvil y web), sin tocar los módulos de los mockups. */
+{
+  const dom = (html, fn) => { const d = document.createElement('div'); d.innerHTML = html; fn(d); return d.innerHTML; };
+  const all = fn => MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => fn(sc, m)));
+  const get = (mod, name, web) => { const m = MODS.find(x => x.id === mod); return m && (web ? m.web : m.mob).find(x => x.n === name); };
+
+  /* 1 · proximidad: el enlace y la ayuda de la contraseña van pegados a su campo (clases .fhelp-link y .fhelp en premium.css) */
+  all(sc => {
+    sc.h = sc.h.split('<div class="row" style="justify-content:flex-end"><span class="link" style="font-size:13px">¿Olvidaste tu contraseña?</span></div>').join('<div class="row fhelp-link" style="justify-content:flex-end"><span class="link" style="font-size:13px">¿Olvidaste tu contraseña?</span></div>');
+    sc.h = sc.h.replace(/<div class="row g6">(<svg[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg><span class="s">Usa al menos 8 caracteres\.<\/span>)<\/div>/g, '<div class="row g6 fhelp">$1</div>');
+  });
+
+  /* 3 · el mensaje de «¿Cómo te sientes hoy?» lo dice Helu, como los demás consejos (hint() del kit) */
+  [get('inicio', '¿Cómo te sientes hoy?'), get('inicio', '¿Cómo te sientes hoy?', true)].forEach(sc => { if (!sc) return;
+    const a = '<div class="s" style="text-align:center">Contarnos cómo estás ayuda a ver cómo evolucionas entre citas.</div>';
+    if (!sc.h.includes(a)) console.warn('¿Cómo te sientes hoy?: no está el mensaje'); sc.h = sc.h.split(a).join(hint('Contarnos cómo estás ayuda a ver cómo evolucionas entre citas.')); });
+
+  /* 4 · otros días (L15–L17): los grupos son momentos de ese día, «Esa mañana», «Esa tarde» y «Esa noche», no «Con hora» / «Esta noche» / «Tomas» */
+  const mins = t => { const m = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.\s*m\./); return m ? ((+m[1] % 12) + (m[3] === 'p' ? 12 : 0)) * 60 + +m[2] : 13 * 60; };
+  ['L15 · Otros días · día futuro', 'L16 · Otros días · cita de una misión en la lista', 'L17 · Otros días · día pasado'].forEach(name => { const sc = get('agendaux', name); if (!sc) return;
+    sc.h = dom(sc.h, d => {
+      const groups = [...d.querySelectorAll('.col')].filter(c => c.children.length === 2 && c.firstElementChild.classList.contains('ey') && c.lastElementChild.classList.contains('card') && !c.closest('[style*="bottom:94px"]'));
+      if (!groups.length) return console.warn(name + ': sin grupos');
+      const rows = groups.flatMap(g => [...g.lastElementChild.children]).map((r, i) => [mins(r.textContent), i, r]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const mark = document.createComment(''); groups[0].before(mark); const tpl = groups[0].cloneNode(true); groups.forEach(g => g.remove());
+      [['ESA MAÑANA', 0, 12 * 60], ['ESA TARDE', 12 * 60, 19 * 60], ['ESA NOCHE', 19 * 60, 24 * 60]].forEach(([label, from, to]) => {
+        const part = rows.filter(([t]) => t >= from && t < to); if (!part.length) return;
+        const g = tpl.cloneNode(true); g.firstElementChild.textContent = label; const card = g.lastElementChild; card.innerHTML = '';
+        part.forEach(([, , r], k) => { r.style.borderTop = k ? '1px solid var(--color-border)' : ''; card.appendChild(r); });
+        mark.before(g);
+      });
+      mark.remove();
+    });
+  });
+  { const sc = get('agendaux', 'L17 · Otros días · día pasado'); if (sc) sc.h = sc.h.split('¿Cómo te sientes hoy?').join('Estado de ánimo'); }
+
+  /* 5 · L18 deja la Agenda y pasa a «Estados vacíos» con la anatomía del sistema: Helu, «Aún no tienes…», texto y un primario */
+  { const sc = get('agendaux', 'L18 · Otros días · día sin nada');
+    if (sc) { sc.n = 'Calendario · día sin nada';
+      sc.h = dom(sc.h, d => { const t = [...d.querySelectorAll('div')].find(e => !e.children.length && e.textContent.trim() === 'Nada para el sábado 21'); if (!t) return console.warn('L18: sin título');
+        const blk = document.createElement('div'); blk.className = 'col center g10'; blk.style.cssText = 'padding:28px 10px 0';
+        blk.innerHTML = `${mas(89, 'happy')}<div class="h2">Aún no tienes nada el sábado 21</div><div class="sub" style="max-width:290px;font-size:14px">Agrega una cita, una tarea o un recordatorio y te avisamos ese día.</div><div class="col g10" style="width:270px;margin-top:6px"><div class="btn block">${ic('plus', 18, '#fff', 2.6)}Agregar a este día</div></div>`;
+        t.closest('.card').replaceWith(blk); }); } }
+
+  /* 12 · paso 4: obtener los resultados no es opcional. Se va «Ya tengo los resultados» y «Subir resultados» es el primario */
+  { const sc = get('misiones', 'Paso 4 · Obtener resultados');
+    if (sc) sc.h = dom(sc.h, d => { const b = k => [...d.querySelectorAll('.btn')].find(x => x.textContent.trim() === k); const out = b('Ya tengo los resultados'), up = b('Subir resultados');
+      if (!out || !up) return console.warn('Paso 4: faltan botones'); out.remove(); up.className = 'btn block'; up.querySelectorAll('svg').forEach(v => v.setAttribute('stroke', '#fff'));
+      const sub = [...d.querySelectorAll('.sub')].find(x => /Subirlos es opcional/.test(x.textContent)); if (sub) sub.textContent = 'La misión termina cuando subes los resultados o vinculas un documento que ya tienes.'; }); }
+
+  /* 15 · cantidad de sesiones: el número se escribe directo o se ajusta con − y + (un campo numérico; ver stepWire()) */
+  { const sc = get('misiones', 'Cantidad de sesiones');
+    if (sc) sc.h = dom(sc.h, d => { const n = [...d.querySelectorAll('div')].find(x => (x.getAttribute('style') || '').startsWith('font:900 44px Nunito')); if (!n) return console.warn('Sesiones: sin número');
+      const row = n.parentElement, [minus, , plus] = row.children; minus.dataset.step = '-1'; plus.dataset.step = '1'; minus.setAttribute('role', 'button'); plus.setAttribute('role', 'button'); minus.setAttribute('aria-label', 'Una sesión menos'); plus.setAttribute('aria-label', 'Una sesión más');
+      n.outerHTML = `<input class="stepnum" type="text" inputmode="numeric" maxlength="2" value="${n.textContent.trim()}" aria-label="Cantidad de sesiones">`; }); }
+
+  /* 16 · compartir documentos de la misión: sin el aviso ámbar del documento que solo está en el dispositivo */
+  { const sc = get('misiones', 'Compartir documentos de la misión');
+    if (sc) sc.h = dom(sc.h, d => { const w = [...d.querySelectorAll('span')].find(x => /^1 documento está guardado/.test(x.textContent.trim())); if (!w) return console.warn('Compartir: sin aviso'); w.closest('.row').remove(); }); }
+}
+/* 15 · el campo de cantidad funciona: solo dígitos, de 1 a 99, y los botones − y + lo ajustan */
+function stepWire(root = document) {
+  root.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b) return; const inp = b.parentElement.querySelector('.stepnum'); if (!inp) return; inp.value = Math.min(99, Math.max(1, (parseInt(inp.value, 10) || 0) + +b.dataset.step)); });
+  root.addEventListener('input', e => { const i = e.target; if (!i.classList || !i.classList.contains('stepnum')) return; i.value = i.value.replace(/\D/g, '').slice(0, 2); });
+  root.addEventListener('focusout', e => { const i = e.target; if (i.classList && i.classList.contains('stepnum') && !(parseInt(i.value, 10) >= 1)) i.value = 1; });
+}
+/* 6 · agregar es siempre el «+» redondo de la cabecera, como en la Agenda (L1): sin FAB y sin botones «+ Nueva / Crear / Nuevo».
+   Las pestañas de la Agenda del módulo 3 toman la cabecera de L1 (ir a una fecha y agregar). */
+function plusInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const PLUS = 'M12 5v14M5 12h14', isPlus = el => { const p = el && el.querySelector('svg path'); return !!p && p.getAttribute('d') === PLUS; };
+  const plusBtn = label => { const t = document.createElement('div'); t.innerHTML = `<div class="iconbtn" data-plus="1" aria-label="${label}">${ic('plus', 20, 'var(--color-brand-solid)', 2.6)}</div>`; return t.firstElementChild; };
+  const l1 = root.querySelector('.pv[data-mod="agendaux"] .mhead'), LABEL = { Nueva: 'Nueva misión', Crear: 'Crear tratamiento', Nuevo: 'Nuevo enlace' };
+  root.querySelectorAll('.pv > .phone').forEach(ph => {
+    const head = ph.querySelector(':scope > .mhead'), fab = ph.querySelector('.fab'); const fabPlus = isPlus(fab); if (fab) fab.remove();
+    if (!head) return;
+    const title = ((head.querySelector('.h1') || {}).textContent || '').trim();
+    if (title === 'Agenda' && l1 && !head.querySelector('[aria-label="Agregar a la agenda"]')) { head.innerHTML = l1.innerHTML; return; }
+    head.querySelectorAll('.btn').forEach(b => { if (isPlus(b)) b.replaceWith(plusBtn(LABEL[b.textContent.trim()] || b.textContent.trim())); });
+    if (fabPlus && !head.querySelector('[data-plus]')) {
+      const b = plusBtn('Agregar'), last = head.lastElementChild;
+      if (last && last.classList.contains('iconbtn')) { const w = document.createElement('div'); w.className = 'row g8'; last.replaceWith(w); w.append(last, b); } else head.appendChild(b);
+    }
+  });
+}
+/* 7 · formularios: los opcionales no se marcan; los obligatorios llevan un * en color-danger-fg junto a la etiqueta */
+function requiredInMockups(roots = [document.getElementById('dir-ac'), document.getElementById('ds-comp')]) {
+  const OPT = /\s*\(opcional(es)?\)/i, STAR = ' <span class="req" title="Obligatorio" aria-label="obligatorio">*</span>';
+  roots.filter(Boolean).forEach(root => root.querySelectorAll('.pv, .wv, .dsc').forEach(box => {
+    const cap = (box.querySelector(':scope > .cap') || {}).textContent || '';
+    box.querySelectorAll('.lbl').forEach(l => {
+      if (OPT.test(l.textContent)) return;
+      const nx = l.nextElementSibling, field = l.parentElement.classList.contains('field') || (nx && (nx.classList.contains('seg') || nx.querySelector(':scope > .pick')));
+      if (field && cap !== 'Filtros' && !l.querySelector('.req')) l.insertAdjacentHTML('beforeend', STAR);
+    });
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), hit = []; let n; while ((n = w.nextNode())) if (OPT.test(n.textContent) && !n.parentElement.closest('.cap')) hit.push(n);
+    hit.forEach(t => { t.textContent = t.textContent.replace(OPT, ''); const pe = t.parentElement; if (pe && pe.classList.contains('s') && !pe.textContent.trim()) pe.remove(); });
+  }));
+}
+/* 10 · una fila o tarjeta que abre un detalle termina en «›» */
+function chevronsInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const add = row => { if (!row || row.closest('.sheet, .modal, .skel, [style*="dashed"]') || row.querySelector(':scope > .nav-chev, :scope > svg:last-child, :scope > .btn, :scope > .iconbtn, :scope > .tog, :scope > .radio')) return;
+    const t = document.createElement('div'); t.innerHTML = ic('chevR', 18, 'var(--color-text-muted)', 2); const c = t.firstElementChild; c.classList.add('nav-chev'); c.setAttribute('aria-hidden', 'true'); row.appendChild(c); };
+  const tileRow = r => !!r.querySelector(':scope > .tile, :scope > .avatar') && !!r.querySelector(':scope > .grow');
+  root.querySelectorAll('.pv').forEach(pv => {
+    const cap = pv.querySelector(':scope > .cap').textContent, ph = pv.firstElementChild, rows = sel => [...ph.querySelectorAll(sel)];
+    if (cap === 'Detalle de medicamento') rows('.card > .row:first-child').filter(r => /^Ciclo ·/.test((r.querySelector('.t') || {}).textContent || '')).forEach(add);
+    if (['Medicamentos', 'Propuesta · medicamento, deslizar a la derecha', '«Más» · Medicamento'].includes(cap)) rows('.card > .row:first-child').filter(r => tileRow(r) && r.querySelector(':scope > .chip')).forEach(add);
+    if (['Tratamientos', 'Nuevo tratamiento'].includes(cap) && pv.dataset.mod === 'misiones') rows('.card > .row:first-child').filter(tileRow).forEach(add);
+    if (cap === 'Detalle de tratamiento') rows('.card > .row').filter(r => tileRow(r) && r.children.length === 2 && !r.querySelector('.tile.lg')).forEach(add);
+    if (['Misiones · Completadas', 'Misiones · todas completadas'].includes(cap)) rows('.card > .row').filter(r => tileRow(r) && /^Lista$/.test((r.querySelector(':scope > .chip') || {}).textContent || '')).forEach(add);
+    if (['Compartidos', 'Compartidos · enlace activo', '«Más» · Enlace compartido'].includes(cap)) rows('.card > .row:first-child').filter(r => tileRow(r) && r.querySelector(':scope > .chip')).forEach(add);
+    if (cap === 'Más') add(rows('.card > .row').find(r => r.querySelector(':scope > .avatar')));
+    if (['Misión de cita · detalle', 'Misión completada · detalle'].includes(cap)) rows('.card .row').filter(r => tileRow(r) && r.children.length === 2).forEach(add);
+    rows('.card').filter(c => [...c.querySelectorAll('.h3')].some(h => h.textContent.trim() === 'Próximas citas')).forEach(c => [...c.querySelectorAll('.row')].filter(r => tileRow(r) && r.children.length === 2).forEach(add));
+  });
+}
+/* 13 · la racha («♥ 12») no va en la cabecera de las pantallas de misión */
+function noStreakInMissionHeads(root = document.getElementById('dir-ac')) { if (root) root.querySelectorAll('.pv .mhead .chip.c-or').forEach(c => c.remove()); }
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */
   document.getElementById('dirs').innerHTML = acBlock();
   missionIconsInMockups();
+  plusInMockups();
+  requiredInMockups();
+  chevronsInMockups();
+  noStreakInMissionHeads();
   moduleIconsInMockups();
+  stepWire();
   fitPhones();
   // las fuentes cambian el alto: volver a medir cuando carguen
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPhones);

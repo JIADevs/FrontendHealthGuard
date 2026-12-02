@@ -307,7 +307,9 @@ const POSE2STATE = { wave: 'say', point: 'say', happy: 'idle', think: 'think', j
 function heluInMockups(root = document.getElementById('dir-ac')) {
   if (!root) return;
   root.querySelectorAll('svg.mascot').forEach(svg => {
-    const z = +svg.getAttribute('width'), st = POSE2STATE[svg.dataset.pose] || 'idle', h = Math.round(z * 140 / 120);
+    /* en un estado vacío (EMPTY_SCREENS en premium.js) Helu mide siempre EMPTY_HELU de alto y toma la pose de su tipo */
+    const et = typeof emptyTypeOf === 'function' ? emptyTypeOf(svg.closest('.pv')) : null, ep = et && EMPTY_POSE[et];
+    const z = ep ? Math.round(EMPTY_HELU * 120 / 140) : +svg.getAttribute('width'), st = ep || POSE2STATE[svg.dataset.pose] || 'idle', h = Math.round(z * 140 / 120);
     const w = document.createElement('div');
     w.className = 'mkw lvw'; w.dataset.kind = 'prem'; w.dataset.pose = svg.dataset.pose || 'happy'; w.dataset.z = h; w.dataset.s = st === 'say' ? 'idle' : st;
     w.style.cssText = `width:${z}px;height:${h}px;flex:none`;

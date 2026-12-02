@@ -929,6 +929,15 @@ const WORDING = [
   }));
 }
 
+/* «Subir documento · subiendo» (2026-12-02, pedido del usuario): los campos en esqueleto llevan su etiqueta, la misma de «Subir documento».
+   Lo fijo se ve real y nada salta cuando la IA llena los datos (igual que la demo «La IA lee el documento»). */
+{
+  const m = MODS.find(x => x.id === 'docs'), sc = m && m.mob.find(x => x.n === 'Subir documento · subiendo');
+  const sk = '<div style="height:48px;border-radius:14px;background:#E9EEF5"></div>';
+  if (!sc || !sc.h.includes(sk.repeat(4))) console.warn('Subir documento · subiendo: no están los cuatro campos en esqueleto');
+  else sc.h = sc.h.replace(sk.repeat(4), ['Título', 'Tipo', 'Fecha (opcional)', 'Especialidad (opcional)'].map(l => `<div class="field"><div class="lbl">${l}</div>${sk}</div>`).join(''));
+}
+
 /* ───────── correcciones del 2026-12-01 (18 comentarios del usuario; leyes de UX de brochbuilds.com/ux como criterio) ─────────
    Se aplican sobre el HTML registrado en MODS (móvil y web), sin tocar los módulos de los mockups. */
 {

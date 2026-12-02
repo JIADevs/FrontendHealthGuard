@@ -58,6 +58,26 @@ const CAP_MOOD20 = 'Bienestar · 20 check-ins en un día';
   }
 }
 
+/* «Hecho hoy» cerrado (2026-12-01, pedido del usuario): con 1 cosa, el nombre y la hora («Losartán 50 mg · 7:00 a. m.»);
+   con 2 o más, la cuenta por tipo en las palabras de la Agenda, en este orden: tomas · citas · tareas · pasos · Check-in
+   («2 tomas», «1 toma · 1 cita», «2 tomas · Check-in»). Los nombres y las horas se ven al abrirlo (L12). Así el resumen
+   nunca se corta con «…» y siempre dice qué tipo de cosa hiciste. Más tres pantallas de prueba sobre L7. */
+const CAP_DONE_MIX = 'Prueba · Hecho hoy: una toma y una cita', CAP_DONE_APPTS = 'Prueba · Hecho hoy: dos citas', CAP_DONE_SIX = 'Prueba · Hecho hoy: seis cosas';
+{
+  const m = MODS.find(x => x.id === 'agendaux');
+  if (m) {
+    m.mob.forEach(sc => { sc.h = sc.h.replace('>Losartán · Metformina · Check-in</div>', '>2 tomas · Check-in</div>').replace('>Losartán · Metformina</div>', '>2 tomas</div>'); });
+    const base = m.mob.find(x => x.n === 'L7 · Hoy · lo importante es una misión');
+    if (base && !m.mob.some(x => x.n === CAP_DONE_SIX)) {
+      const h = base.h;
+      m.mob.push({ n: CAP_DONE_MIX, h: h.replace('>2 tomas</div>', '>1 toma · 1 cita</div>'), nt: '' });
+      m.mob.push({ n: CAP_DONE_APPTS, h: h.replace('>2 tomas</div>', '>2 citas</div>'), nt: '' });
+      m.mob.push({ n: CAP_DONE_SIX, h: h.replace('Hecho hoy · 2</div>', 'Hecho hoy · 6</div>').replace('>2 tomas</div>', '>3 tomas · 2 citas · 1 tarea</div>')
+        .replace('width:33%;background:var(--color-success-graphic)', 'width:60%;background:var(--color-success-graphic)').replace('>2 de 6 hoy<', '>6 de 10 hoy<'), nt: '' });
+    }
+  }
+}
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
@@ -126,6 +146,7 @@ const AC_DESLIZAR = [
    vuelve en el Calendario (agendaux), la única vista que mezcla módulos. */
 const AC_AGENDA = [
   ['Calendario · hoy', 'agendaux', ['L1 · Hoy · al abrir', 'L2 · Hoy · después de tomar', 'L3 · Hoy · temprano, nada pendiente aún', 'L4 · Hoy · cita en un rato', 'L5 · Hoy · después de la cita', 'L6 · Hoy · cita de una misión en un rato', 'L7 · Hoy · lo importante es una misión', 'L8 · Hoy · tarea atrasada', 'L9 · Hoy · toma atrasada', 'L10 · Hoy · toma atrasada, hoja del «⋯»', 'L11 · Hoy · dos tomas a la vez', 'L12 · Hoy · «Hecho hoy» abierto', 'L13 · Hoy · todo al día']],
+  ['Calendario · pruebas del resumen «Hecho hoy»', 'agendaux', [CAP_DONE_MIX, CAP_DONE_APPTS, CAP_DONE_SIX]],
   ['Calendario · otros días', 'agendaux', ['L14 · Otros días · mes completo (desde el ícono)', 'L15 · Otros días · día futuro', 'L16 · Otros días · cita de una misión en la lista', 'L17 · Otros días · día pasado', 'L18 · Otros días · día sin nada']],
   ['Calendario · primer uso, estados y agregar', 'agendaux', ['L19 · Primer uso · agenda vacía', 'L20 · Cargando', 'L21 · Sin conexión', 'L22 · Gestionando a otra persona', 'L23 · Agregar («+»)', 'L24 · Teléfono chico']],
   ['Citas', 'agenda', ['Citas', 'Nueva cita', 'Nueva cita · más detalles', 'Detalle de cita', 'Detalle de cita · después de la hora', 'Nuevo profesional']],

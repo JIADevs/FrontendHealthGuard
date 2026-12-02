@@ -26,6 +26,7 @@ El lienzo es muy grande. Para verlo entero, usa los botones **Zoom 25 % · 40 % 
 | `m9-vacios.js` | 12 · Estados vacíos (propuesta): primer uso, ejemplos, plantillas, «sin resultados» útil y «todo al día». Viene de la v1 sin adaptar; pendiente unificarlo con los vacíos del módulo 10 |
 | `m10-selectores.js` | 13 · Selectores de formulario (propuesta v2.32): alternativas de tipo y subtipo del documento y de especialidad y profesional de la cita, con las elegidas marcadas |
 | `m11-deslizar.js` | 14 · Acciones al deslizar (propuesta, #127): las tarjetas de lista dejan el «⋮»; paneles al deslizar como en iOS, las hojas «Más» de cada tarjeta y cómo se descubre el gesto |
+| `m12-agenda-foco.js` | 15 · Agenda: lo importante primero (propuesta): «barra del pulgar» con lo que toca ahora y un solo botón; arriba lo que viene después, agrupado y neutro. Todas las situaciones de la pantalla: hoy (al abrir, después de tomar, temprano, cita, después de la cita, misión, tarea y toma atrasadas con «⋯», dos tomas, lo hecho abierto, todo al día), otros días (mes desde el ícono de la cabecera, futuro, pasado, vacío) y vacíos, carga y contexto (primer uso, cargando, sin conexión, gestionando a otra persona, hoja «+», teléfono chico) |
 
 ## Ver
 
@@ -34,7 +35,7 @@ python3 -m http.server 5180 --directory .docs/design
 ```
 
 - Todo: `http://localhost:5180/mockups/index.html`
-- Un módulo o varios: `?m=misiones` · `?m=agenda,docs` (ids: `acceso`, `inicio`, `agenda`, `misiones`, `docs`, `mochilas`, `compartir`, `dependientes`, `cuenta`, `estados`, `carga`, `vacios`, `selectores`, `deslizar`)
+- Un módulo o varios: `?m=misiones` · `?m=agenda,docs` (ids: `acceso`, `inicio`, `agenda`, `misiones`, `docs`, `mochilas`, `compartir`, `dependientes`, `cuenta`, `estados`, `carga`, `vacios`, `selectores`, `deslizar`, `agendaux`)
 
 ## Agregar o cambiar una pantalla
 

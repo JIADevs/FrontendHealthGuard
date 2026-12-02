@@ -19,6 +19,9 @@ const pickW = (modId, name) => {
 };
 /* «Check-in de hoy» se llama «¿Cómo te sientes hoy?» (2026-12-01): se renombra antes de armar las listas de pantallas */
 MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => { if (sc.n === 'Check-in de hoy') sc.n = '¿Cómo te sientes hoy?'; }));
+/* acciones al deslizar validadas (2026-12-02): las pantallas dejan de llamarse «Propuesta · …» */
+{ const ren = { 'Propuesta · cita, deslizar a la izquierda': 'Cita · deslizar a la izquierda', 'Propuesta · medicamento, deslizar a la derecha': 'Medicamento · deslizar a la derecha', 'Propuesta · documento y mochila': 'Documento y mochila · deslizar' };
+  MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => { if (ren[sc.n]) sc.n = ren[sc.n]; })); }
 /* todas las pantallas web de un módulo, en el orden de los mockups v2 (2026-11-30) */
 const webOf = modId => { const m = MODS.find(x => x.id === modId); return m ? m.web.map(x => x.n) : []; };
 /* módulos Acceso, Inicio y Documentos completos en la A + C (2026-11-29): todas sus pantallas, agrupadas por flujo; las web desde el 2026-11-30 */
@@ -185,7 +188,7 @@ const AC_SELECTORES = [
   ['Especialidad y profesional', 'selectores', ['3A · Especialidad · hoja con lista (hoy)', '3B · Especialidad · recientes arriba', '3B2 · Especialidad · recientes con contexto', '3B3 · Especialidad · repetir con tu profesional · elegida', '3C · Profesional · selector con creación · elegida']],
 ];
 const AC_DESLIZAR = [
-  ['Listas: cita, medicamento, documento y mochila', 'deslizar', ['Mapa de acciones', 'Propuesta · cita, deslizar a la izquierda', 'Propuesta · medicamento, deslizar a la derecha', 'Propuesta · documento y mochila', '«Más» · Cita', '«Más» · Medicamento', '«Más» · Documento', '«Más» · Mochila']],
+  ['Listas: cita, medicamento, documento y mochila', 'deslizar', ['Mapa de acciones', 'Cita · deslizar a la izquierda', 'Medicamento · deslizar a la derecha', 'Documento y mochila · deslizar', '«Más» · Cita', '«Más» · Medicamento', '«Más» · Documento', '«Más» · Mochila']],
   ['Descubrir el gesto', 'deslizar', ['D1 · Asomo la primera vez', 'D2 · Mantener presionado']],
   ['Compartidos', 'deslizar', ['Mapa · Calendario y Compartidos', 'Compartidos · enlace activo', '«Más» · Enlace compartido']],
 ];
@@ -228,8 +231,8 @@ const acModules = () =>
   acModule('scr-estados', 'Confirmaciones y errores', 'Los estados transversales del módulo 10 que no son vacíos: confirmaciones de borrado y revocación, deshacer, formularios con errores y borradores, carga, sin conexión y errores. Los vacíos están todos en «Estados vacíos».', AC_ESTADOS) +
   acModule('scr-carga', 'Estados de carga', 'Esqueletos del módulo 11: cada uno se genera de la misma pantalla real, con la forma del contenido.', AC_CARGA) +
   acModule('scr-vacios', 'Estados vacíos', 'Todos los vacíos de la app en un solo lugar (2026-12-01): la propuesta del módulo 12 más Bienestar, Tratamientos y Dependientes, del módulo 10, que no tenían otra versión. Siguen la definición de Sistema › Estados vacíos y el checklist de vacíos de las leyes de UX: nunca en blanco, una sola acción, un ejemplo de lo que va a aparecer, un «sin resultados» que ayuda y el «todo listo» como buena noticia.', AC_VACIOS) +
-  acModule('scr-selectores', 'Selectores de formulario (propuesta)', 'Alternativas del módulo 13 para elegir tipo, subtipo, especialidad y profesional. «A» es como está hoy; las marcadas «elegida» son las decididas.', AC_SELECTORES) +
-  acModule('scr-deslizar', 'Acciones al deslizar (propuesta)', 'Alternativas del módulo 14 para las acciones al deslizar en listas, el Calendario y los compartidos.', AC_DESLIZAR);
+  acModule('scr-selectores', 'Selectores de formulario', 'Los selectores para elegir tipo, subtipo, especialidad y profesional. Decididos: 1B para el tipo (confirmado por el usuario el 2026-12-02), 2C, 3B3 y 3C, marcados «elegida». Las demás (las «A», como está hoy, y las alternativas) quedan como referencia.', AC_SELECTORES) +
+  acModule('scr-deslizar', 'Acciones al deslizar', 'Las acciones al deslizar en las listas (citas, medicamentos, documentos y mochilas) y en los compartidos, validadas por el usuario el 2026-12-02: la acción principal a un lado, «Más» al otro y lo destructivo solo dentro de «Más».', AC_DESLIZAR);
 
 /* ───────── render · pantallas A + C ───────── */
 function acBlock() {
@@ -847,7 +850,7 @@ function chevronsInMockups(root = document.getElementById('dir-ac')) {
   root.querySelectorAll('.pv').forEach(pv => {
     const cap = pv.querySelector(':scope > .cap').textContent, ph = pv.firstElementChild, rows = sel => [...ph.querySelectorAll(sel)];
     if (cap === 'Detalle de medicamento') rows('.card > .row:first-child').filter(r => /^Ciclo ·/.test((r.querySelector('.t') || {}).textContent || '')).forEach(add);
-    if (['Medicamentos', 'Propuesta · medicamento, deslizar a la derecha', '«Más» · Medicamento'].includes(cap)) rows('.card > .row:first-child').filter(r => tileRow(r) && r.querySelector(':scope > .chip')).forEach(add);
+    if (['Medicamentos', 'Medicamento · deslizar a la derecha', '«Más» · Medicamento'].includes(cap)) rows('.card > .row:first-child').filter(r => tileRow(r) && r.querySelector(':scope > .chip')).forEach(add);
     if (['Tratamientos', 'Nuevo tratamiento'].includes(cap) && pv.dataset.mod === 'misiones') rows('.card > .row:first-child').filter(tileRow).forEach(add);
     if (cap === 'Detalle de tratamiento') rows('.card > .row').filter(r => tileRow(r) && r.children.length === 2 && !r.querySelector('.tile.lg')).forEach(add);
     if (['Misiones · Completadas', 'Misiones · todas completadas'].includes(cap)) rows('.card > .row').filter(r => tileRow(r) && /^Lista$/.test((r.querySelector(':scope > .chip') || {}).textContent || '')).forEach(add);

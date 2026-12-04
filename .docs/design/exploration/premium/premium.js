@@ -503,15 +503,16 @@ function dsSection() {
 /* escala de los teléfonos: entran los 5 en el ancho disponible, nunca por debajo de 0,42 */
 let userZoom = 0; // 0 = automático
 function fitPhones() {
+  /* primero se mide todo y después se escribe todo: leer el tamaño justo después de cambiar la escala obligaba a
+     recalcular la página entera una vez por teléfono (284 veces), y el zoom congelaba la página unos 10 s (2026-12-03) */
+  const writes = [];
   document.querySelectorAll('.phones').forEach(row => {
     const gap = 20, n = row.classList.contains('grid') ? 5 : row.children.length; /* las grillas se miden como una fila de 5: todos los módulos con la misma escala */
     const auto = Math.min(0.78, (row.clientWidth - gap * (n - 1) - 8) / (390 * n));
     const z = userZoom || Math.max(0.42, auto);
     row.querySelectorAll('.pv').forEach(pv => {
-      const ph = pv.firstElementChild;
-      ph.style.transform = `scale(${z})`;
-      pv.style.width = Math.round((ph.offsetWidth || 390) * z) + 'px'; /* el ancho real: «Teléfono chico» mide 375 y los mapas de acciones son tarjetas de 900 */
-      pv.style.height = Math.round(ph.offsetHeight * z) + 'px';
+      const ph = pv.firstElementChild;   /* offsetWidth/offsetHeight no cambian con transform: se pueden medir antes de escalar */
+      writes.push([ph, pv, z, ph.offsetWidth || 390, ph.offsetHeight]); /* el ancho real: «Teléfono chico» mide 375 y los mapas de acciones son tarjetas de 900 */
     });
   });
   /* pantallas web: dos por fila en «Auto» (medido sobre 1440 px); con un zoom elegido, nunca más anchas que la fila */
@@ -520,12 +521,10 @@ function fitPhones() {
     const auto = Math.max(0.25, (W - gap) / (2 * 1440));
     row.querySelectorAll('.wv').forEach(wv => {
       const el = wv.firstElementChild, w = el.offsetWidth || 1440;
-      const z = userZoom ? Math.min(userZoom, W / w) : auto;
-      el.style.transform = `scale(${z})`;
-      wv.style.width = Math.round(w * z) + 'px';
-      wv.style.height = Math.round(el.offsetHeight * z) + 'px';
+      writes.push([el, wv, userZoom ? Math.min(userZoom, W / w) : auto, w, el.offsetHeight]);
     });
   });
+  writes.forEach(([el, box, z, w, h]) => { el.style.transform = `scale(${z})`; box.style.width = Math.round(w * z) + 'px'; box.style.height = Math.round(h * z) + 'px'; });
 }
 
 /* ───────── botón con Latido (concepto 2026-11-28: Helu habla en los mensajes; el Latido responde en los controles) ─────────
@@ -1595,6 +1594,14 @@ function buildToc() {
     return item(sec, sec.querySelector('h2').textContent.replace(/^\d+ · /, ''), 1, subs);
   }).join('');
   nav.addEventListener('click', e => {
+    /* enlaces: la página mide más de 100.000 px y el desplazamiento suave del navegador a veces se corta en saltos largos
+       (la dirección cambia y la página no se mueve). Lejos: salto directo; cerca (menos de 3 pantallas): suave. */
+    const a = e.target.closest('a[data-t]');
+    if (a) { const t = document.getElementById(a.dataset.t); if (!t) return; e.preventDefault();
+      const far = Math.abs(t.getBoundingClientRect().top) > innerHeight * 3, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      t.scrollIntoView({ behavior: far || reduce ? 'instant' : 'smooth', block: 'start' });
+      if (location.hash !== '#' + t.id) history.pushState(null, '', '#' + t.id);
+      return; }
     const b = e.target.closest('.tg'); if (!b) return;
     const li = b.closest('li'), open = li.classList.toggle('closed') === false, label = li.querySelector('a').textContent;
     b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', `${open ? 'Ocultar' : 'Mostrar'} subsecciones de ${label}`);

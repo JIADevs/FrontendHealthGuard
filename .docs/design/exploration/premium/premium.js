@@ -155,9 +155,15 @@ const CAP_SUGG_OPEN = 'Misiones sugeridas · abrir una de «Después»';
   const inner = screen('med', ['exam', 'cita'], '1 de 3');
   const sc = find('Misiones sugeridas');
   if (sc) sc.h = phone(inner, { tab: 'mas' }); else console.warn('No se encontró «Misiones sugeridas»');
-  /* tocar una fila de «Después» la trae a la tarjeta (cambio de contenido en el lugar, fundido de 200 ms, sin rebote) y la que
-     estaba enfocada vuelve a la lista sin decidirse; el contador dice la posición de la que se ve */
-  if (sc && !find(CAP_SUGG_OPEN)) m.mob.splice(m.mob.indexOf(sc) + 1, 0, { n: CAP_SUGG_OPEN, h: phone(screen('exam', ['med', 'cita'], '2 de 3'), { tab: 'mas' }), nt: '' });
+  /* tocar una fila de «Después» abre una hoja de abajo hacia arriba (como «Más» y la hoja del paso), sin mover la tarjeta
+     enfocada: la sugerencia con su documento, «Crear misión» como acción principal y «Eliminar sugerencia» con el estilo de
+     peligro del sistema (borde y texto rojos, nunca relleno). Eliminar no pide confirmación: cierra la hoja, saca la fila de
+     «Después» y muestra el toast «Sugerencia eliminada» con «Deshacer» (MASTER §7). «Crear misión» sigue a la hoja de creación. */
+  const later = k => { const [o, t, type, doc, docS] = S[k];
+    return sheet(`${sheetHead('gray', 'route', o, t)}<div class="sub">${type}</div>
+      ${doc ? card(`<div class="row g10">${tile('gray', 'fileText')}<div class="grow"><div class="t">${doc}</div><div class="s">${docS}</div></div>${ic('check', 16, 'var(--color-success-fg)', 3)}</div>`, 'tight') : ''}
+      ${btn('Crear misión', 'block')}${btn('Eliminar sugerencia', 'danger block')}`); };
+  if (sc && !find(CAP_SUGG_OPEN)) m.mob.splice(m.mob.indexOf(sc) + 1, 0, { n: CAP_SUGG_OPEN, h: phone(inner, { tab: 'mas', over: later('exam') }), nt: '' });
   /* «Crear misión» abre la misma hoja de antes (RF-57), ahora sobre la pantalla nueva */
   const sh = find('Crear misión desde una sugerencia'), at = sh ? sh.h.indexOf('<div class="overlay"></div>') : -1;
   if (at > 0) sh.h = phone(inner, { tab: 'mas', over: sh.h.slice(at, sh.h.lastIndexOf('</div>')) });

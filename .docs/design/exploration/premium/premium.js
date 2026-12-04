@@ -134,6 +134,7 @@ function missionIconsInMockups(root = document.getElementById('dir-ac')) {
    que ya tiene) y una sola acción primaria; «1 de 3» marca el avance (gradiente de meta) y las demás esperan en «Después».
    Al crear o decir «Ahora no», pasa a la siguiente. Se reemplaza el HTML registrado en MODS, sin tocar m3-misiones.js;
    B (lista y hoja), C (elegir varias) y la versión de tarjetas azules se descartaron. */
+const CAP_SUGG_OPEN = 'Misiones sugeridas · abrir una de «Después»';
 {
   const m = MODS.find(x => x.id === 'misiones'), find = n => m && m.mob.find(x => x.n === n);
   const ey = t => `<div class="ey">${t}</div>`;
@@ -154,6 +155,9 @@ function missionIconsInMockups(root = document.getElementById('dir-ac')) {
   const inner = screen('med', ['exam', 'cita'], '1 de 3');
   const sc = find('Misiones sugeridas');
   if (sc) sc.h = phone(inner, { tab: 'mas' }); else console.warn('No se encontró «Misiones sugeridas»');
+  /* tocar una fila de «Después» la trae a la tarjeta (cambio de contenido en el lugar, fundido de 200 ms, sin rebote) y la que
+     estaba enfocada vuelve a la lista sin decidirse; el contador dice la posición de la que se ve */
+  if (sc && !find(CAP_SUGG_OPEN)) m.mob.splice(m.mob.indexOf(sc) + 1, 0, { n: CAP_SUGG_OPEN, h: phone(screen('exam', ['med', 'cita'], '2 de 3'), { tab: 'mas' }), nt: '' });
   /* «Crear misión» abre la misma hoja de antes (RF-57), ahora sobre la pantalla nueva */
   const sh = find('Crear misión desde una sugerencia'), at = sh ? sh.h.indexOf('<div class="overlay"></div>') : -1;
   if (at > 0) sh.h = phone(inner, { tab: 'mas', over: sh.h.slice(at, sh.h.lastIndexOf('</div>')) });
@@ -167,7 +171,7 @@ function missionIconsInMockups(root = document.getElementById('dir-ac')) {
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
-  ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso', 'Misiones sugeridas']],
+  ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso', 'Misiones sugeridas', CAP_SUGG_OPEN]],
   ['Misión de examen: detalle, pasos y cierre', 'misiones', ['Detalle de misión', 'Paso 1 · Autorizar y programar', 'Paso 2 · Prepararte', 'Paso 3 · Realizar el examen', 'Paso 4 · Obtener resultados', 'Paso que no aplica', 'Paso ya completado', 'Paso desbloqueado', 'Celebración', 'Seguimiento posterior', 'Nueva misión · después', 'Misión completada · detalle']],
   ['Hoja de paso «Autorización» (4b)', 'misiones-paso', ['Autorización · sin documento', 'Autorización · con el documento', 'Autorización · paso omitido']],
   ['Misión de cita', 'misiones', ['Misión de cita · detalle', 'Cita · ¿Pudiste asistir?', 'Cita · No pude asistir', 'Paso final · Guardar documentos', 'Seguimiento de cita · ¿algo más?']],

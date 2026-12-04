@@ -932,3 +932,10 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .hka{display:block;font:500 11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085;margin-top:1px}
 .stage .hkw{display:block;font:400 12.5px/1.4 Inter,sans-serif;color:#475467;margin-top:3px}
 @media (prefers-reduced-motion:reduce){.hw.go i{animation:none}.stage .hkr{transition:none}}
+
+/* «Misiones sugeridas» · alternativas (2026-12-03): casilla de selección múltiple y la nota con las leyes bajo el nombre */
+.sgk{width:22px;height:22px;border-radius:7px;border:2px solid var(--color-border-strong,#CBD5E1);display:grid;place-items:center;flex:none;transition:background .2s ease,border-color .2s ease}
+.sgk.on{background:var(--color-brand-solid);border-color:var(--color-brand-solid)}
+.pv .cap .capn{display:block;max-width:300px;margin:4px auto 0;font:400 11px/1.45 Inter;color:var(--color-text-secondary)}
+.phones.grid:has(.capn){row-gap:110px;padding-bottom:96px}
+@media (max-width:700px){.phones.grid:has(.capn){row-gap:150px;padding-bottom:140px}}

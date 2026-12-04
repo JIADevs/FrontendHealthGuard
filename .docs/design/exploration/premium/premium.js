@@ -128,58 +128,46 @@ function missionIconsInMockups(root = document.getElementById('dir-ac')) {
   root.querySelectorAll('.row').forEach(r => { const svg = r.querySelector(':scope > svg'); if (svg && r.children.length <= 2 && /^Misión: /.test(r.textContent.trim())) swap(svg, svg.getAttribute('stroke') || 'currentColor'); });
 }
 
-/* «Misiones sugeridas» · tres alternativas (2026-12-03, pedido del usuario). Hoy cada sugerencia es una tarjeta azul con
-   «Crear misión» y «Ahora no»: con 3 sugerencias son 6 botones iguales y ninguno manda (Hick, Von Restorff), y el azul de
-   fondo pinta algo que no es estado ni acción. Las tres se arman con el kit, con los mismos datos que la actual, y van
-   al lado de ella en Misiones › «Misiones sugeridas · actual y alternativas». La nota de cada una dice qué ley sigue. */
-const CAP_SUGG_A = 'Sugeridas · A · una a la vez', CAP_SUGG_B = 'Sugeridas · B · lista y hoja', CAP_SUGG_C = 'Sugeridas · C · elegir varias';
-const CAP_NOTES = {
-  'Misiones sugeridas': 'Actual: 3 tarjetas azules con 2 botones cada una. 6 botones iguales, ninguno manda.',
-  [CAP_SUGG_A]: 'Hick: una decisión por vez. Von Restorff: un solo botón azul. Gradiente de meta: «1 de 3». Fitts: botones de ancho completo.',
-  [CAP_SUGG_B]: 'Jakob: la misma fila con «›» del resto de la app. Región común: una tarjeta por origen. Tesler: crear o «Ahora no» viven en la hoja que ya existe.',
-  [CAP_SUGG_C]: 'Valores por defecto: marcadas las que pidió el médico. Hick: una sola acción. Fitts: el botón fijo abajo, al alcance del pulgar. Pico y final: un solo toast al crear.',
-};
+/* «Misiones sugeridas» · una a la vez (2026-12-03, elegida por el usuario entre tres alternativas). Antes cada sugerencia era
+   una tarjeta azul con «Crear misión» y «Ahora no»: con 3 sugerencias, 6 botones iguales y ninguno mandaba (Hick, Von
+   Restorff), y el fondo azul no era estado ni acción. Ahora la más reciente ocupa la tarjeta con su contexto (el documento
+   que ya tiene) y una sola acción primaria; «1 de 3» marca el avance (gradiente de meta) y las demás esperan en «Después».
+   Al crear o decir «Ahora no», pasa a la siguiente. Se reemplaza el HTML registrado en MODS, sin tocar m3-misiones.js;
+   B (lista y hoja), C (elegir varias) y la versión de tarjetas azules se descartaron. */
 {
-  const m = MODS.find(x => x.id === 'misiones');
+  const m = MODS.find(x => x.id === 'misiones'), find = n => m && m.mob.find(x => x.n === n);
   const ey = t => `<div class="ey">${t}</div>`;
-  const S = [ /* [origen, título de la misión, tipo, lo que ya tiene] */
-    ['DE TU CITA DE ORTOPEDIA · 6 NOV', 'Realizar tu resonancia de rodilla', 'Realizar un examen', 'La orden ya está en Documentos'],
-    ['DE TU CITA DE ORTOPEDIA · 6 NOV', 'Conseguir tu Ibuprofeno 400 mg', 'Conseguir un medicamento', 'La fórmula ya está en Documentos'],
-    ['DE TU EXAMEN DE SANGRE · 2 NOV', 'Una cita para revisar tus resultados', 'Asistir a una cita médica', 'Para después de tu examen'],
-  ];
-  const chev = ic('chevR', 18, 'var(--color-text-muted)', 2);
-  const sRow = ([, t, , s], right = chev) => `<div class="row g10">${tile('gray', 'route')}<div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div>${right}</div>`;
-  const box = on => `<span class="sgk${on ? ' on' : ''}">${on ? ic('check', 14, '#fff', 3) : ''}</span>`;
-  const head = mback('Misiones sugeridas');
-  /* A · una a la vez: la sugerencia más reciente ocupa la pantalla con su contexto y una sola acción primaria; las demás esperan abajo */
-  const a = `${mback('Misiones sugeridas', chip('1 de 3', 'gray'))}
-    ${card(`${ey(S[1][0])}<div class="row g10">${tile('gray', 'route')}<div class="grow"><div class="h3">${S[1][1]}</div><div class="s">${S[1][2]}</div></div></div>
-      <div class="row g10">${tile('gray', 'fileText')}<div class="grow"><div class="t">Fórmula · Ibuprofeno 400 mg</div><div class="s">${S[1][3]}</div></div>${ic('check', 16, 'var(--color-success-fg)', 3)}</div>
+  const S = { /* origen, misión, tipo, lo que ya tiene (documento), línea de la fila en «Después» */
+    med: ['DE TU CITA DE ORTOPEDIA · 6 NOV', 'Conseguir tu Ibuprofeno 400 mg', 'Conseguir un medicamento', 'Fórmula · Ibuprofeno 400 mg', 'La fórmula ya está en Documentos'],
+    exam: ['DE TU CITA DE ORTOPEDIA · 6 NOV', 'Realizar tu resonancia de rodilla', 'Realizar un examen', 'Orden · Resonancia de rodilla', 'La orden ya está en Documentos'],
+    cita: ['DE TU EXAMEN DE SANGRE · 2 NOV', 'Una cita para revisar tus resultados', 'Asistir a una cita médica', '', 'Para después de tu examen'],
+  };
+  const row = k => `<div class="row g10">${tile('gray', 'route')}<div class="grow"><div class="t">${S[k][1]}</div><div class="s">${S[k][4]}</div></div>${ic('chevR', 18, 'var(--color-text-muted)', 2)}</div>`;
+  /* screen(enfocada, después, «n de m», arriba): una tarjeta con la sugerencia y su documento, una sola acción primaria */
+  const screen = (k, rest, count, top = '') => { const [o, t, type, doc, docS] = S[k];
+    return `${top}${mback('Misiones sugeridas', chip(count, 'gray'))}
+    ${card(`${ey(o)}<div class="row g10">${tile('gray', 'route')}<div class="grow"><div class="h3">${t}</div><div class="s">${type}</div></div></div>
+      ${doc ? `<div class="row g10">${tile('gray', 'fileText')}<div class="grow"><div class="t">${doc}</div><div class="s">${docS}</div></div>${ic('check', 16, 'var(--color-success-fg)', 3)}</div>` : ''}
       ${btn('Crear misión', 'block')}${btn('Ahora no', 'ghost block')}`, '', 'gap:12px')}
-    ${ey('DESPUÉS')}${card(sRow(S[0]) + sRow(S[2]), 'tight')}
-    ${hint('Ninguna es obligatoria. Si eliges «Ahora no», la sugerencia sigue aquí.')}`;
-  /* B · lista y hoja: una fila por sugerencia, agrupadas por origen; al tocar abre la hoja «Crear misión desde una sugerencia» */
-  const b = `${head}${hint('Las detectamos después de tus misiones. Toca una para verla. Ninguna es obligatoria.')}
-    ${ey(S[0][0])}${card(sRow(S[0]) + sRow(S[1]), 'tight')}
-    ${ey(S[2][0])}${card(sRow(S[2]), 'tight')}`;
-  /* C · elegir varias: casillas, las que pidió el médico ya marcadas, y un botón fijo que crea todas de una */
-  const c = `${head}${hint('Marcamos las que pidió tu médico. Las que no marques siguen aquí.')}
-    ${ey(S[0][0])}${card(sRow(S[0], box(true)) + sRow(S[1], box(true)), 'tight')}
-    ${ey(S[2][0])}${card(sRow(S[2], box(false)), 'tight')}`;
-  if (m && !m.mob.some(x => x.n === CAP_SUGG_A)) {
-    const at = m.mob.findIndex(x => x.n === 'Misiones sugeridas') + 1;
-    m.mob.splice(at, 0,
-      { n: CAP_SUGG_A, h: phone(a, { tab: 'mas' }), nt: '' },
-      { n: CAP_SUGG_B, h: phone(b, { tab: 'mas' }), nt: '' },
-      { n: CAP_SUGG_C, h: phone(c, { bar: btn('Crear 2 misiones', 'block') }), nt: '' });
-  }
+    ${rest.length ? ey('DESPUÉS') + card(rest.map(row).join(''), 'tight') : ''}
+    ${hint('Ninguna es obligatoria. Si eliges «Ahora no», puedes deshacerlo.')}`; };
+  const inner = screen('med', ['exam', 'cita'], '1 de 3');
+  const sc = find('Misiones sugeridas');
+  if (sc) sc.h = phone(inner, { tab: 'mas' }); else console.warn('No se encontró «Misiones sugeridas»');
+  /* «Crear misión» abre la misma hoja de antes (RF-57), ahora sobre la pantalla nueva */
+  const sh = find('Crear misión desde una sugerencia'), at = sh ? sh.h.indexOf('<div class="overlay"></div>') : -1;
+  if (at > 0) sh.h = phone(inner, { tab: 'mas', over: sh.h.slice(at, sh.h.lastIndexOf('</div>')) });
+  else console.warn('No se encontró la hoja de «Crear misión desde una sugerencia»');
+  /* «Ahora no»: pasa a la siguiente, con el toast «Deshacer» de 5 s (MASTER §7) */
+  const dz = find('Sugerencia descartada · deshacer');
+  if (dz) dz.h = phone(screen('exam', ['cita'], '1 de 2', toast('Sugerencia descartada', 'gray', 'x', 'Deshacer')), { tab: 'mas' });
+  else console.warn('No se encontró «Sugerencia descartada · deshacer»');
 }
 
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
-  ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso']],
-  ['Misiones sugeridas · actual y alternativas', 'misiones', ['Misiones sugeridas', CAP_SUGG_A, CAP_SUGG_B, CAP_SUGG_C]],
+  ['Lista de misiones', 'misiones', ['Misiones', 'Misiones · Completadas', 'Misiones · paso desde la lista', 'Misiones · ningún paso con fecha', 'Misiones · muchas sugerencias', 'Misiones · con una pausada', 'Misiones · primer uso', 'Misiones · sin misiones en curso', 'Misiones sugeridas']],
   ['Misión de examen: detalle, pasos y cierre', 'misiones', ['Detalle de misión', 'Paso 1 · Autorizar y programar', 'Paso 2 · Prepararte', 'Paso 3 · Realizar el examen', 'Paso 4 · Obtener resultados', 'Paso que no aplica', 'Paso ya completado', 'Paso desbloqueado', 'Celebración', 'Seguimiento posterior', 'Nueva misión · después', 'Misión completada · detalle']],
   ['Hoja de paso «Autorización» (4b)', 'misiones-paso', ['Autorización · sin documento', 'Autorización · con el documento', 'Autorización · paso omitido']],
   ['Misión de cita', 'misiones', ['Misión de cita · detalle', 'Cita · ¿Pudiste asistir?', 'Cita · No pude asistir', 'Paso final · Guardar documentos', 'Seguimiento de cita · ¿algo más?']],
@@ -262,7 +250,7 @@ function acModule(id, title, lead, groups) {
     <p>${lead}</p>
     ${groups.map(([t, m, names, kind], i) => `${many ? `<div class="rowlbl" id="${id}-${i + 1}" data-sub3="${t}">${t} · ${names.length}</div>` : ''}${kind === 'web'
       ? `<div class="webs">${names.map(nm => `<div class="wv" data-mod="${m}">${pickW(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`
-      : `<div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}"${EMPTY_SCREENS[m + '|' + nm] ? ` data-empty="${EMPTY_SCREENS[m + '|' + nm]}"` : ''}>${pick(m, nm)}<div class="cap">${nm}${CAP_NOTES[nm] && m === 'misiones' ? `<span class="capn">${CAP_NOTES[nm]}</span>` : ''}</div></div>`).join('')}</div>`}`).join('')}
+      : `<div class="phones grid">${names.map(nm => `<div class="pv" data-mod="${m}"${EMPTY_SCREENS[m + '|' + nm] ? ` data-empty="${EMPTY_SCREENS[m + '|' + nm]}"` : ''}>${pick(m, nm)}<div class="cap">${nm}</div></div>`).join('')}</div>`}`).join('')}
   </section>`;
 }
 /* pantallas por módulo, en el orden de la barra de pestañas y del flujo: Acceso → Inicio → Agenda → Misiones → Documentos */

@@ -1590,6 +1590,44 @@ function alignMessageIcons(root = document.getElementById('dir-ac')) {
 /* 13 · la racha («♥ 12») no va en la cabecera de las pantallas de misión */
 function noStreakInMissionHeads(root = document.getElementById('dir-ac')) { if (root) root.querySelectorAll('.pv .mhead .chip.c-or').forEach(c => c.remove()); }
 
+/* acciones destructivas en rojo (2026-12-03, pedido del usuario: «Cancelar misión» se veía azul). Regla del sistema: lo que
+   borra, cancela, revoca, quita un acceso o termina algo va con el color de peligro, nunca en azul ni en gris:
+   - enlace al final de una pantalla u hoja (redLink): texto rojo, lo arregla `.dir-a .link.red` en premium.css;
+   - botón de confirmar en el diálogo: relleno rojo (como «¿Cancelar la misión?»), la opción segura va arriba con su nombre;
+   - botón suelto: borde y texto rojos (.btn.danger, como «Cerrar sesión» en Más);
+   - fila de una hoja «Más» o de un menú: ícono y texto rojos, sin «›», en la tarjeta de las destructivas al final (como «Eliminar cita»).
+   Pantallas que no cumplían y se corrigen acá sobre el HTML ya armado, sin tocar los mockups. «Cancelar subida» queda gris:
+   detiene una carga, no borra nada guardado. */
+const DANGER_CONFIRM = /^(Finalizar ciclo|Cerrar sesión)$/;
+function dangerInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const capOf = box => (box.querySelector(':scope > .cap') || {}).textContent || '';
+  root.querySelectorAll('.pv, .wv').forEach(box => {
+    const cap = capOf(box);
+    box.querySelectorAll('.btn').forEach(b => {
+      const t = b.textContent.trim();
+      /* diálogo: el par «opción segura» + confirmar; el confirmar destructivo va relleno de rojo */
+      if (DANGER_CONFIRM.test(t) && !b.classList.contains('danger') && !b.classList.contains('sec') && b.parentElement.querySelector(':scope > .btn.sec')) {
+        b.style.background = 'var(--color-danger-solid)'; b.style.setProperty('--edge', 'var(--color-danger-edge)');
+      }
+      if (cap === 'Mi plan' && t === 'Cancelar suscripción') { b.classList.remove('sec'); b.classList.add('danger'); }
+    });
+    if (cap === '«Más» · Medicamento') box.querySelectorAll('.row').forEach(r => {
+      const t = r.querySelector(':scope > .grow > .t'); if (!t || t.textContent.trim() !== 'Finalizar ciclo') return;
+      const tl = r.querySelector(':scope > .tile'); if (tl) { tl.classList.remove('t-gray'); tl.classList.add('t-red'); }
+      t.style.color = 'var(--color-danger-fg)';
+      const last = r.lastElementChild; if (last && last.tagName.toLowerCase() === 'svg') last.remove();
+      /* junto a «Eliminar medicamento», en la tarjeta de las destructivas (como «Cancelar cita» y «Eliminar cita» en «Más» · Cita) */
+      const del = [...box.querySelectorAll('.row')].find(x => /^Eliminar medicamento/.test(x.textContent.trim()));
+      if (del && del !== r) del.parentElement.insertBefore(r, del);
+    });
+    box.querySelectorAll('.amenu .mi').forEach(mi => {
+      if (mi.textContent.trim() !== 'Cerrar sesión') return;
+      mi.style.color = 'var(--color-danger-fg)'; const svg = mi.querySelector('svg'); if (svg) svg.setAttribute('stroke', 'var(--color-danger-fg)');
+    });
+  });
+}
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */
@@ -1598,6 +1636,7 @@ function renderPremium() {
   plusInMockups();
   requiredInMockups();
   chevronsInMockups();
+  dangerInMockups();
   noStreakInMissionHeads();
   alignMessageIcons();
   moduleIconsInMockups();

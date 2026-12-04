@@ -932,3 +932,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .hka{display:block;font:500 11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085;margin-top:1px}
 .stage .hkw{display:block;font:400 12.5px/1.4 Inter,sans-serif;color:#475467;margin-top:3px}
 @media (prefers-reduced-motion:reduce){.hw.go i{animation:none}.stage .hkr{transition:none}}
+
+/* acciones destructivas (2026-12-03): `.dir-a .link` pintaba de azul también el enlace rojo del kit («Cancelar misión»,
+   «Eliminar documento», «Revocar acceso»…). El enlace destructivo vuelve al color de peligro. */
+.dir-a .link.red{color:var(--color-danger-fg)}

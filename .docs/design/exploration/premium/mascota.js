@@ -55,7 +55,7 @@ const KINDS = {
 <linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A55C4"/><stop offset="1" stop-color="#18378C"/></linearGradient>
 <radialGradient id="${u}g"><stop offset="0" stop-color="#101828" stop-opacity=".22"/><stop offset="1" stop-color="#101828" stop-opacity="0"/></radialGradient>
 <linearGradient id="${u}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#15803D"/></linearGradient>
-</defs><ellipse class="sh" cx="60" cy="133" rx="34" ry="6" fill="url(#${u}g)"/><g class="bg"><path class="al" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><path class="ar" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}b)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}r)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}s)"/><rect x="24.5" y="16.5" width="71" height="111" rx="35.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><rect x="38" y="69.5" width="44" height="46" rx="20" fill="#0B1E5B" opacity=".1"/><rect x="38" y="68" width="44" height="46" rx="20" fill="url(#${u}w)"/><ellipse cx="43" cy="28" rx="6.5" ry="3" fill="#fff" opacity=".26" transform="rotate(-20 43 28)"/><g class="ey"><ellipse cx="49" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><ellipse cx="71" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><circle cx="50.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/><circle cx="72.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/></g><path class="ej" d="M45 45.5Q49 41.5 53 45.5M67 45.5Q71 41.5 75 45.5" stroke="#0F1B3D" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="ms" d="M55.5 56.5Q60 59.5 64.5 56.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="mf" d="M55.5 57.5H64.5" stroke="#0F1B3D" stroke-width="2.2" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="57.5" rx="3" ry="2.2" fill="#0F1B3D"/><path class="mj" d="M53.5 55.5Q60 61.5 66.5 55.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><g class="bdg"><circle r="11" fill="url(#${u}k)"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`; },
+</defs><ellipse class="sh" cx="60" cy="133" rx="34" ry="6" fill="url(#${u}g)"/><g class="bg"><path class="al" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><path class="ar" fill="none" stroke="url(#${u}a)" stroke-width="8" stroke-linecap="round"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}b)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}r)"/><rect x="24" y="16" width="72" height="112" rx="36" fill="url(#${u}s)"/><rect x="24.5" y="16.5" width="71" height="111" rx="35.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><rect x="38" y="69.5" width="44" height="46" rx="20" fill="#0B1E5B" opacity=".1"/><rect x="38" y="68" width="44" height="46" rx="20" fill="url(#${u}w)"/><ellipse cx="43" cy="28" rx="6.5" ry="3" fill="#fff" opacity=".26" transform="rotate(-20 43 28)"/><g class="ey"><ellipse cx="49" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><ellipse cx="71" cy="44" rx="3.9" ry="4.9" fill="#0F1B3D"/><circle cx="50.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/><circle cx="72.2" cy="42.4" r="1.1" fill="#fff" opacity=".85"/></g><path class="ej" d="M45 45.5Q49 41.5 53 45.5M67 45.5Q71 41.5 75 45.5" stroke="#0F1B3D" stroke-width="2.4" fill="none" stroke-linecap="round"/><path class="ms" d="M55.5 56.5Q60 59.5 64.5 56.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/><path class="mf" d="M55.5 57.5H64.5" stroke="#0F1B3D" stroke-width="2.2" stroke-linecap="round"/><ellipse class="mo" cx="60" cy="57.5" rx="3" ry="2.2" fill="#0F1B3D"/><path class="mj" d="M53.5 55.5Q60 61.5 66.5 55.5" stroke="#0F1B3D" stroke-width="2.2" fill="none" stroke-linecap="round"/></g><g class="bdg"><circle r="11" fill="url(#${u}k)"/><path d="M-4.5 .5l3 3 6-6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g class="td" fill="#2A55C4" opacity="0"><circle cx="92" cy="13" r="2.2"/><circle cx="100" cy="8" r="2.8"/><circle cx="109" cy="4" r="3.4"/></g>`; },
     ARMS: { happy: [30, 78, 14, 86, 18, 102, 90, 78, 106, 86, 102, 102], wave: [30, 78, 14, 86, 18, 102, 90, 76, 110, 64, 106, 40], point: [30, 78, 14, 86, 18, 102, 90, 78, 108, 76, 116, 66], joy: [30, 76, 10, 62, 14, 38, 90, 76, 110, 62, 106, 38], think: [30, 78, 14, 86, 18, 102, 90, 78, 104, 70, 86, 58] },
     init(m) {
       const S = m.sp; m.base = m.w.dataset.pose || 'happy';
@@ -64,7 +64,8 @@ const KINDS = {
       m.arm = KINDS.prem.ARMS[m.rest].map(v => spr(v));
       ['hop', 'tilt', 'ex', 'ey', 'bdg'].forEach(k => { S[k] = spr(0); }); S.blink = spr(1);
       ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => { S[k] = spr(k === 'ms' ? 1 : 0); });
-      ['bg', 'al', 'ar', 'ey', 'ej', 'ms', 'mf', 'mo', 'mj', 'sh', 'bdg'].forEach(k => { m['e_' + k] = m.el.querySelector('.' + k); });
+      ['bg', 'al', 'ar', 'ey', 'ej', 'ms', 'mf', 'mo', 'mj', 'sh', 'bdg', 'td'].forEach(k => { m['e_' + k] = m.el.querySelector('.' + k); });
+      S.td = spr(0); m.e_tdc = m.e_td ? [...m.e_td.querySelectorAll('circle')] : []; m.tdR = [2.2, 2.8, 3.4];
       m.nextBlink = 1 + Math.random() * 3; m.waveUntil = 0;
     },
     enter(m, s) {
@@ -84,13 +85,19 @@ const KINDS = {
     update(m, dt, s, t) {
       const S = m.sp, K = KINDS.prem;
       const pose = s === 'think' ? 'think' : s === 'cele' ? 'joy' : s === 'say' ? (m.base === 'point' ? 'point' : 'wave') : m.rest;
-      const target = K.ARMS[pose];
+      /* «Pensando» es un bucle fijo de 2,4 s, como un gif (2026-12-05, pedido del usuario: antes casi no se movía):
+         mira arriba de un lado al otro, la cabeza acompaña la mirada, se toca el mentón dos veces y aparecen tres puntitos
+         de pensamiento, uno tras otro, que se van juntos al final del ciclo. Sin rebote ni azar: cada vuelta es igual. */
+      const THINK = 2.4, think = s === 'think', p = think && !RM ? (t % THINK) / THINK : .5, w = Math.sin(2 * Math.PI * p);
+      let target = K.ARMS[pose];
+      if (think && !RM) { target = target.slice(); const tap = Math.max(0, Math.sin(4 * Math.PI * p)); target[10] += 1.5 * tap; target[11] -= 2.5 * tap; }
       m.arm.forEach((a, i) => { a.t = target[i]; stepS(a, dt, 220, 20); });
       if (t < m.waveUntil && !RM) { m.arm[10].x += Math.sin(t * 14) * 1; m.arm[11].x += Math.cos(t * 14) * .8; }
-      if (s === 'think') { S.ex.t = 2; S.ey.t = -2.2; S.tilt.t = -3.5 + 1 * Math.sin(1.1 * t); S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
+      if (think) { S.ex.t = RM ? 2 : 3 * w; S.ey.t = -2.4; S.tilt.t = RM ? -4 : -4 + 2.5 * w; S.mf.t = 1; S.ms.t = 0; S.mo.t = 0; }
       else { S.ex.t = 0; S.ey.t = 0; S.tilt.t = s === 'static' ? 0 : .8 * Math.sin(.7 * t + m.ph[0]); S.mf.t = 0; if (s !== 'say') { S.ms.t = s === 'cele' ? 0 : 1; S.mo.t = 0; } }
       S.mj.t = s === 'cele' ? 1 : 0; S.ej.t = s === 'cele' ? 1 : 0;
-      if (s !== 'static' && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.5 + Math.random() * 3.5; }
+      if (think && !RM) { const cyc = Math.floor(t / THINK); if (cyc % 2 === 0 && p > .55 && m.tBlink !== cyc) { m.tBlink = cyc; S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); } m.nextBlink = t + 2.5; }
+      else if (s !== 'static' && s !== 'cele' && t > m.nextBlink && !RM) { S.blink.t = .08; m.later(.11, () => { S.blink.t = 1; }); m.nextBlink = t + 2.5 + Math.random() * 3.5; }
       S.sc.t = s === 'static' ? 1 : 1 + .012 * Math.sin(2.2 * t + m.ph[1]);
       stepS(S.hop, dt, 260, 18); stepS(S.tilt, dt, 120, 12); stepS(S.ex, dt, 160, 16); stepS(S.ey, dt, 160, 16); stepS(S.blink, dt, 900, 45); stepS(S.bdg, dt, 220, 16);
       ['ms', 'mf', 'mo', 'mj', 'ej'].forEach(k => stepS(S[k], dt, 300, 30));
@@ -104,6 +111,12 @@ const KINDS = {
       ['ms', 'mf', 'mo', 'mj'].forEach(k => m['e_' + k].setAttribute('opacity', clamp01(S[k].x).toFixed(3)));
       m.e_sh.setAttribute('rx', f2(34 * (1 + hop / 140))); m.e_sh.setAttribute('opacity', (1 + hop / 120).toFixed(3));
       m.e_bdg.setAttribute('transform', `translate(100 24) scale(${Math.max(0, S.bdg.x).toFixed(3)})`);
+      S.td.t = think ? 1 : 0; stepS(S.td, dt, 300, 30);
+      if (m.e_td) {
+        m.e_td.setAttribute('opacity', clamp01(S.td.x).toFixed(3));
+        m.e_tdc.forEach((c, i) => { const a = .12 + .16 * i, o = RM ? .9 : .9 * clamp01((p - a) / .12) * clamp01((.94 - p) / .12);
+          c.setAttribute('opacity', o.toFixed(3)); c.setAttribute('r', (m.tdR[i] * (.6 + .4 * o / .9)).toFixed(2)); });
+      }
     },
   },
   /* Latido de los controles: solo la línea del latido, en el color del texto del botón (currentColor).
@@ -228,7 +241,7 @@ const lvIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => e
    del sistema dentro de los botones que esperan al servidor. Las otras formas exploradas se descartaron y se borraron. */
 const HELU_NOTES = {
   idle: 'Respira, parpadea y, cada 5–11 s, mira a un lado o se inclina. Bienvenida, primer uso y estados vacíos (60–130 px).',
-  think: 'Mira hacia arriba y pone la boca recta: la IA está leyendo o Helu busca algo; también en errores recuperables (36–110 px). La espera de un botón la muestra el Latido, no Helu.',
+  think: 'Bucle de 2,4 s, como un gif: mira arriba de un lado al otro, se toca el mentón y aparecen tres puntitos que se van juntos. La IA está leyendo o Helu busca algo; también en errores recuperables (36–110 px). La espera de un botón la muestra el Latido, no Helu.',
   say: 'Un salto bajo, la boca apenas abierta y el mensaje entra al lado: una recomendación o una respuesta de la IA (30–80 px).',
   cele: 'Solo al completar una misión que el servidor confirmó: un salto, los brazos arriba y el ✓ verde a su lado. Sin confeti (100–130 px).',
 };

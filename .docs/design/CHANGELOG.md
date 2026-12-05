@@ -963,3 +963,13 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - **Menú de cuenta (web) · «Cerrar sesión»:** ahora va en rojo, como en «Más» del móvil.
   - **Regla:** lo que borra, cancela, revoca, quita un acceso o termina algo va con el color de peligro. Enlace al final: texto rojo. Confirmar en un diálogo: relleno rojo, con la opción segura arriba. Botón suelto: borde y texto rojos. Fila de «Más» o de un menú: ícono y texto rojos, sin «›», en la tarjeta del final. «Cancelar subida» sigue gris porque detiene una carga y no borra nada guardado.
   - Medido en el navegador: las 42 acciones destructivas de la página salen en rojo y no hay errores en la consola.
+- **Cuatro comentarios del usuario (2026-12-05, exploración A + C).**
+  - **Configuración:** se quitó la nota de Helu «Los cambios se guardan al instante.».
+  - **«¿Descartar los cambios?» (móvil, web y la demo «Crear»):** «Seguir editando» pasa a botón secundario, con borde, como «Mantener misión» en los demás diálogos. El único botón con relleno es el rojo de «Descartar».
+  - **Helu «Pensando» como un gif:** antes casi no se movía (miraba arriba e inclinaba la cabeza ±1°). Ahora es un bucle fijo de 2,4 s:
+    - mira arriba de un lado al otro y la cabeza acompaña la mirada (de −6,5° a −1,5°);
+    - se toca el mentón dos veces por vuelta y parpadea una vez cada dos vueltas;
+    - aparecen tres puntitos de pensamiento, uno tras otro, que se van juntos al final.
+    No hay rebote ni azar, así que cada vuelta es igual. Con «Reducir movimiento», la pose queda quieta con los tres puntos. Se aplica a todos los lugares donde Helu piensa: la mascota, los estados vacíos «sin resultados» y «Error al cargar», y la búsqueda.
+  - **Selectores · 3C:** el hueco entre «+ Agregar nuevo profesional» y la lista venía de `alignMessageIcons()`, que subía el ícono y el texto al tope de esa fila de 52 px. Ahora esa alineación con la primera línea solo se aplica a los mensajes de dos líneas o más; en una línea, centrado se ve igual.
+  - Probado en el navegador: no hay errores ni avisos en la consola.

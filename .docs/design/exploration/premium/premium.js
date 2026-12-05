@@ -174,6 +174,16 @@ const CAP_SUGG_OPEN = 'Misiones sugeridas · abrir una de «Después»';
   else console.warn('No se encontró «Sugerencia descartada · deshacer»');
 }
 
+/* comentarios del 2026-12-05: «Configuración» pierde la nota «Los cambios se guardan al instante.» (Helu explicaba algo que
+   se ve solo) y en «¿Descartar los cambios?» «Seguir editando» es secundario: la opción segura va con borde, como
+   «Mantener misión» en los demás diálogos, y el único botón con relleno es el rojo de «Descartar». */
+{
+  MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => {
+    if (sc.n === 'Configuración' && sc.h.includes('Los cambios se guardan al instante.')) { const h0 = sc.h; sc.h = sc.h.replace(/<div class="hint">(?:(?!<div class="hint">).)*?Los cambios se guardan al instante\.<\/span><\/div>/s, ''); if (sc.h === h0) console.warn('Configuración: no se encontró la nota'); }
+    if (sc.n === '¿Descartar los cambios?') { const h0 = sc.h; sc.h = sc.h.replace(/<div class="btn ([^"]*)" style="">Seguir editando<\/div>/g, (_, k) => `<div class="btn sec ${k}" style="">Seguir editando</div>`); if (sc.h === h0) console.warn('Descartar: no se encontró «Seguir editando»'); }
+  }));
+}
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
@@ -816,7 +826,7 @@ const DEMOS = [
   {
     id: 'mascot', title: 'Mascota · Helu', q: '¿Quién me habla?',
     vars: { idle: ['Reposo', 'respira · gestos cada 5–11 s'], think: ['Pensando', 'mira hacia arriba'], say: ['Mensaje', 'salto bajo · ≈ 0,6 s'], cele: ['Celebra', 'un salto + ✓'] },
-    note: { idle: 'Helu es la cara de los mensajes. En reposo respira, parpadea y, cada tanto, mira a un lado o se inclina. Aparece en la bienvenida, en los vacíos y en el primer uso.', think: 'Mira hacia arriba y pone la boca recta: la IA está leyendo o Helu busca algo. En los botones, la espera la muestra el Latido, no Helu.', say: 'Un salto bajo, la boca apenas abierta y el mensaje entra al lado. Es el gesto de una recomendación o de una respuesta de la IA.', cele: 'Solo al completar una misión: un salto, los brazos arriba y el ✓ verde a su lado.' },
+    note: { idle: 'Helu es la cara de los mensajes. En reposo respira, parpadea y, cada tanto, mira a un lado o se inclina. Aparece en la bienvenida, en los vacíos y en el primer uso.', think: 'Bucle de 2,4 s, como un gif: mira arriba de un lado al otro, se toca el mentón y aparecen tres puntitos que se van juntos. La IA está leyendo o Helu busca algo. En los botones, la espera la muestra el Latido, no Helu.', say: 'Un salto bajo, la boca apenas abierta y el mensaje entra al lado. Es el gesto de una recomendación o de una respuesta de la IA.', cele: 'Solo al completar una misión: un salto, los brazos arriba y el ✓ verde a su lado.' },
     stage: () => `<div class="col center" style="gap:14px;margin:auto"><div class="mkw lvw" data-kind="prem" data-s="idle" data-z="110" style="width:96px;height:112px"></div>${card(`<div class="row g8"><div class="ey" style="margin:0">Recomendación</div></div><div class="mmsg" style="font-size:14px">Sube la orden de la resonancia antes del jueves.</div>`, 'tight mmsgcard', 'width:250px;gap:4px')}</div>`,
     play(st) { const w = st.querySelector('.lvw'), v = st.dataset.v, msg = st.querySelector('.mmsgcard'); if (!w || !window.setMk) return; msg.classList.remove('on'); setMk(w, 'idle'); setTimeout(() => { setMk(w, v); if (v === 'say') msg.classList.add('on'); }, 200); if (v === 'say') setTimeout(() => setMk(w, 'idle'), 1600); },
   },
@@ -1055,9 +1065,9 @@ const DEMOS = [
     note: {
       open: 'El «+» de Agenda abre «Nueva cita» como una tarea temporal: sube desde abajo y cubre la pantalla en 350 ms con la curva de salida, sin rebote. No entra desde la derecha porque no es un nivel más de Agenda.',
       close: 'Sin cambios, ‹ la cierra hacia abajo en 250 ms (salir más rápido que entrar) y Agenda queda como estaba, en Citas.',
-      discard: 'Con algo escrito, ‹ no la cierra de golpe: el fondo se oscurece y entra «¿Descartar los cambios?» (escala 0,96 → 1 con fundido, 200 ms). «Seguir editando» es lo primero y lo más fácil de tocar. Con «Descartar», el diálogo sale en 150 ms y la pantalla baja.',
+      discard: 'Con algo escrito, ‹ no la cierra de golpe: el fondo se oscurece y entra «¿Descartar los cambios?» (escala 0,96 → 1 con fundido, 200 ms). «Seguir editando» va arriba y es secundario (la opción segura, como en los demás diálogos); «Descartar», en rojo. Con «Descartar», el diálogo sale en 150 ms y la pantalla baja.',
     },
-    stage: (v) => miniPhone(`${agTop()}${agSeg(1)}${agCitas()}`, { tab: 'agenda', over: `<div class="crsh${v === 'open' ? '' : ' on'}">${mback('Nueva cita')}${card(`<div class="h3">Fecha y hora</div><div class="row g10"><div class="grow">${field('Fecha', v === 'discard' ? { icon: 'calendar', val: 'Jue 5 nov' } : { icon: 'calendar', ph: 'Elegir' })}</div><div class="grow">${field('Hora', v === 'discard' ? { icon: 'clock', val: '10:00 a. m.' } : { icon: 'clock', ph: 'Elegir' })}</div></div>`)}${card(`<div class="h3">Modalidad y lugar</div>${seg(['Presencial', 'Virtual', 'Domiciliaria'], 0)}${field('Lugar', v === 'discard' ? { icon: 'mapPin', val: 'Calle 93 #15-20, Bogotá' } : { icon: 'mapPin', ph: 'Ej: Calle 123, Bogotá' })}`)}<div class="bbar">${btn('Guardar cita', 'block')}</div></div><div class="crov"></div><div class="crdlg"><div class="h2" style="font-size:19px">¿Descartar los cambios?</div><div class="sub" style="font-size:14px">Tu nueva cita no se guardará.</div><div class="col g10" style="width:100%">${btn('Seguir editando', 'block')}${btn('Descartar', 'block crdel', '', 'background:var(--color-danger-solid);--edge:var(--color-danger-edge)')}</div></div>` }),
+    stage: (v) => miniPhone(`${agTop()}${agSeg(1)}${agCitas()}`, { tab: 'agenda', over: `<div class="crsh${v === 'open' ? '' : ' on'}">${mback('Nueva cita')}${card(`<div class="h3">Fecha y hora</div><div class="row g10"><div class="grow">${field('Fecha', v === 'discard' ? { icon: 'calendar', val: 'Jue 5 nov' } : { icon: 'calendar', ph: 'Elegir' })}</div><div class="grow">${field('Hora', v === 'discard' ? { icon: 'clock', val: '10:00 a. m.' } : { icon: 'clock', ph: 'Elegir' })}</div></div>`)}${card(`<div class="h3">Modalidad y lugar</div>${seg(['Presencial', 'Virtual', 'Domiciliaria'], 0)}${field('Lugar', v === 'discard' ? { icon: 'mapPin', val: 'Calle 93 #15-20, Bogotá' } : { icon: 'mapPin', ph: 'Ej: Calle 123, Bogotá' })}`)}<div class="bbar">${btn('Guardar cita', 'block')}</div></div><div class="crov"></div><div class="crdlg"><div class="h2" style="font-size:19px">¿Descartar los cambios?</div><div class="sub" style="font-size:14px">Tu nueva cita no se guardará.</div><div class="col g10" style="width:100%">${btn('Seguir editando', 'sec block')}${btn('Descartar', 'block crdel', '', 'background:var(--color-danger-solid);--edge:var(--color-danger-edge)')}</div></div>` }),
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); fitMini(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const sh = st.querySelector('.crsh'), plus = st.querySelector('.agplus'), bk = sh.querySelector('.iconbtn'), ov = st.querySelector('.crov'), dg = st.querySelector('.crdlg');
       const close = () => { sh.classList.add('closing'); sh.classList.remove('on'); };
@@ -1584,6 +1594,10 @@ function alignMessageIcons(root = document.getElementById('dir-ac')) {
     if (!msg) return;
     const w2 = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n, t = null; while ((n = w2.nextNode())) if (n.textContent.trim()) { t = n.parentElement; break; } if (!t) return;
     const ts = getComputedStyle(t), lh = ts.lineHeight === 'normal' ? parseFloat(ts.fontSize) * 1.2 : parseFloat(ts.lineHeight);
+    /* solo si el texto ocupa dos líneas o más: en una línea, centrado es lo mismo, y en una fila alta (min-height, como
+       «+ Agregar nuevo profesional» en 3C) subir el contenido dejaba un hueco abajo (2026-12-05) */
+    let c = t; while (c && c.parentElement !== p) c = c.parentElement;
+    if (c && c !== p && c.offsetHeight < lh * 1.5) return;
     p.style.alignItems = 'flex-start'; p.classList.add('msg-first'); svg.style.marginTop = Math.max(0, (lh - (+svg.getAttribute('height') || w)) / 2).toFixed(1) + 'px'; svg.style.flex = 'none';
   }));
 }

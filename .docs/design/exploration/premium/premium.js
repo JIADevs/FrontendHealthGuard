@@ -1642,6 +1642,62 @@ function dangerInMockups(root = document.getElementById('dir-ac')) {
   });
 }
 
+/* acciones destructivas con la fila de «Más» · Cita (2026-12-05, pedido del usuario, las 22): en lugar de un enlace rojo,
+   un botón con borde rojo o un ítem de menú, cada una es una fila con tile rojo claro, ícono y título en rojo y una línea
+   gris con la consecuencia, sin «›» (abre una confirmación, no un detalle). Va en una tarjeta aparte al final; si ya
+   estaba dentro de una tarjeta (paneles web, Configuración, la persona en Dependientes), va al final de esa tarjeta con
+   una línea arriba. Los botones de confirmar de los diálogos no cambian: ahí se confirma, no se elige. */
+const DANGER_ROWS = [ /* [móvil|web, pantalla, acción, consecuencia, ícono] */
+  ['mob', 'Detalle de cita', 'Cancelar cita', 'Queda en tu historial como cancelada', 'x'],
+  ['web', 'Citas', 'Cancelar cita', 'Queda en tu historial como cancelada', 'x'],
+  ['mob', 'Opciones de la misión', 'Cancelar misión', 'Queda en tu historial como cancelada', 'x'],
+  ['mob', 'Detalle de documento', 'Eliminar documento', 'Puedes deshacerlo durante 5 s', 'trash'],
+  ['web', 'Detalle de documento', 'Eliminar documento', 'Puedes deshacerlo durante 5 s', 'trash'],
+  ['mob', 'Detalle de mochila', 'Eliminar mochila', 'Tus documentos no se borran', 'trash'],
+  ['mob', 'Editar mochila', 'Eliminar mochila', 'Tus documentos no se borran', 'trash'],
+  ['web', 'Mochilas', 'Eliminar mochila', 'Tus documentos no se borran', 'trash'],
+  ['mob', 'Configuración', 'Eliminar mi cuenta', 'Se borran tu cuenta y tus datos', 'trash'],
+  ['web', 'Configuración', 'Eliminar mi cuenta', 'Se borran tu cuenta y tus datos', 'trash'],
+  ['mob', 'Misiones sugeridas · abrir una de «Después»', 'Eliminar sugerencia', 'Puedes deshacerlo durante 5 s', 'trash'],
+  ['mob', 'Mi plan', 'Cancelar suscripción', 'Conservas tu plan hasta el {3 dic 2026}', 'x'],
+  ['mob', 'Detalle de ciclo', 'Finalizar ciclo', 'Dejamos de recordarte las tomas', 'x'],
+  ['web', 'Detalle de ciclo', 'Finalizar', 'Dejamos de recordarte las tomas', 'x', 'Finalizar ciclo'],
+  ['mob', 'Enlace listo · QR', 'Revocar enlace', 'El enlace deja de funcionar', 'x'],
+  ['mob', 'Detalle compartido', 'Revocar acceso', 'El enlace deja de funcionar', 'x'],
+  ['web', 'Compartir', 'Revocar acceso', 'El enlace deja de funcionar', 'x'],
+  ['mob', 'Dependientes', 'Quitar acceso', 'Deja de gestionar tu cuenta', 'x'],
+  ['web', 'Dependientes', 'Quitar acceso', 'Deja de gestionar tu cuenta', 'x'],
+  ['mob', 'Invitar', 'Quitar acceso', 'Deja de gestionar tu cuenta', 'x'],
+  ['mob', 'Más', 'Cerrar sesión', 'Sales de Helu en este teléfono', 'logout'],
+  ['web', 'Menú de cuenta', 'Cerrar sesión', 'Sales de Helu en este equipo', 'logout'],
+];
+function dangerRowsInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const el = html => { const t = document.createElement('div'); t.innerHTML = html; return t.firstElementChild; };
+  const rowHTML = (t, sub, n, st = '') => `<div class="row drow"${st ? ` style="${st}"` : ''}><div class="tile t-red">${ic(n, 19, 'currentColor', 2.2)}</div><div class="grow"><div class="t" style="color:var(--color-danger-fg)">${t}</div><div class="s">${sub}</div></div></div>`;
+  const cardHTML = r => `<div class="card tight">${r}</div>`;
+  const SEP = 'border-top:1px solid var(--line);padding-top:12px;margin-top:4px';
+  DANGER_ROWS.forEach(([kind, cap, act, sub, n, title = act]) => {
+    const box = [...root.querySelectorAll(kind === 'web' ? '.wv' : '.pv')].find(b => (b.querySelector(':scope > .cap') || {}).textContent === cap);
+    const a = box && [...box.querySelectorAll('.link, .btn, .mi')].find(e => e.textContent.trim() === act && !e.classList.contains('skt'));
+    if (!a) { if (box && !box.querySelector('.drow')) console.warn('Fila destructiva: no se encontró «' + act + '» en ' + cap); return; }
+    if (a.classList.contains('mi')) { /* menú de la cuenta (web): la misma fila, dentro del menú, con la línea de arriba */
+      a.replaceWith(el(rowHTML(title, sub, n, 'border-top:1px solid var(--line);padding:10px 12px 6px;margin-top:4px'))); return;
+    }
+    if (a.closest('.wtop')) { /* web: el botón de la cabecera pasa a una tarjeta al final del contenido */
+      const col = box.querySelector('.wct .cols > *') || box.querySelector('.wct'); a.remove(); if (col) col.appendChild(el(cardHTML(rowHTML(title, sub, n)))); return;
+    }
+    if (a.classList.contains('btn')) { /* botón suelto en una pantalla u hoja */
+      const prev = a.previousElementSibling; if (cap === 'Mi plan' && prev && prev.classList.contains('hint')) prev.remove(); /* la consecuencia ya va en la fila */
+      a.replaceWith(el(cardHTML(rowHTML(title, sub, n)))); return;
+    }
+    const wrap = a.parentElement; /* enlace: redLink va solo en su fila; en Dependientes va al lado de la persona */
+    if (wrap.children.length > 1) { a.remove(); wrap.insertAdjacentElement('afterend', el(rowHTML(title, sub, n, SEP))); return; }
+    if (wrap.parentElement.classList.contains('card')) wrap.replaceWith(el(rowHTML(title, sub, n, SEP)));
+    else wrap.replaceWith(el(cardHTML(rowHTML(title, sub, n))));
+  });
+}
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */
@@ -1651,6 +1707,7 @@ function renderPremium() {
   requiredInMockups();
   chevronsInMockups();
   dangerInMockups();
+  dangerRowsInMockups();
   noStreakInMissionHeads();
   alignMessageIcons();
   moduleIconsInMockups();

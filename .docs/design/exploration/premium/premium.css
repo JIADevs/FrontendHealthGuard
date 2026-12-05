@@ -767,7 +767,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .stage .dfw.fade>div>*{opacity:0}
 .stage .inp.hlb{animation:hlBorder 1500ms linear both}
 @keyframes hlBorder{0%,20%{border-color:var(--color-brand-focus,var(--b));box-shadow:0 0 0 4px rgba(37,99,235,.16)}}
-.stage .plpill.bad{color:var(--color-danger-fg)}
+.stage .plpill.bad{color:var(--color-text-primary)}
 .stage .plpill .plt{transition:opacity 100ms linear}
 @media (prefers-reduced-motion:reduce){.stage .inp.hlb{animation:none;border-color:var(--color-brand-focus,var(--b))}}
 .stage .ofc{flex:none}
@@ -936,3 +936,21 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 /* acciones destructivas (2026-12-03): `.dir-a .link` pintaba de azul también el enlace rojo del kit («Cancelar misión»,
    «Eliminar documento», «Revocar acceso»…). El enlace destructivo vuelve al color de peligro. */
 .dir-a .link.red{color:var(--color-danger-fg)}
+
+/* estándar de errores (2026-12-05): el error vive donde ocurrió. Un solo ícono «!» en danger-solid; el rojo va en el ícono,
+   el borde y el título, y el cuerpo en gris oscuro para que se lea. */
+.dir-a .inp.err{border:1.5px solid var(--color-danger-solid);padding:11.5px 13.5px}
+.dir-a .inp.err.focus{box-shadow:0 0 0 4px rgba(217,45,32,.12)}
+.dir-a .errm{color:var(--color-danger-fg);align-items:flex-start}
+.dir-a .errm>svg{flex:none;margin-top:2px}
+.dir-a .banner.errb{background:var(--color-danger-bg);border:1px solid var(--color-danger-border);color:#475467;align-items:flex-start}
+.dir-a .banner.errb>svg,.dir-a .banner.errb .ebi{flex:none;margin-top:0}
+.dir-a .banner.errb .et{font:600 15px/20px Inter;color:var(--color-danger-fg)}
+.dir-a .banner.errb .s{color:#475467;margin-top:2px}
+.dir-a .banner.offb{align-items:flex-start}
+.dir-a .banner.offb>.btn{align-self:center}
+.dir-a .banner.offb>svg{flex:none}
+.dir-a .banner.offb .grow>div:first-child{font:600 15px/20px Inter!important}
+.dir-a .banner.offb .s{color:var(--primitive-color-slate-300)}
+.stage .ebn.errb.ok{border-color:#ABEFC6!important}
+.stage .ebn.ok .et,.stage .ebn.ok .s{color:inherit!important}

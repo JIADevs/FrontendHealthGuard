@@ -184,6 +184,11 @@ const CAP_SUGG_OPEN = 'Misiones sugeridas · abrir una de «Después»';
   }));
 }
 
+/* estándar de errores (2026-12-05): las notas de «Tirar para actualizar» describían el texto en rojo; ahora el rojo va solo en el «!» */
+MODS.forEach(m => [...m.mob, ...m.web].forEach(sc => {
+  if (sc.nt && sc.nt.includes('«No pudimos actualizar» en rojo')) sc.nt = sc.nt.replace('ícono de alerta y «No pudimos actualizar» en rojo', '«!» rojo y «No pudimos actualizar» en texto oscuro').replace('«No pudimos actualizar» en rojo', '«No pudimos actualizar» con el «!» rojo');
+}));
+
 /* ───────── módulo Misiones completo en la A + C (2026-11-29) ─────────
    Todas las pantallas de misiones de los mockups (módulos 4, 4b y 4c), agrupadas por flujo. Tratamientos y las web se suman el 2026-11-30. */
 const AC_MISSIONS = [
@@ -423,7 +428,7 @@ const DS_MOTION = [
   ['Sin conexión', 'El aviso oscuro abre su lugar arriba y los datos marcan «Guardado 8:40 a. m.»; al volver la conexión pasa a éxito como el reintento', '200 ms · se va a los 3 s', '¿Qué pasa?'],
   ['Error al cargar', 'El mensaje va en el lugar del contenido; al reintentar sale con fundido, entra el esqueleto y después el contenido. Si vuelve a fallar, el mensaje regresa con fundido y sube 4 px, dice «Sigue sin cargar» y «Reintentar» sigue ahí', '100 ms · fundido cruzado 150 ms', '¿Qué pasó?'],
   ['Borrador recuperado', 'El aviso se desvanece y su lugar se cierra; la pantalla baja al último campo editado y su borde se resalta. El teclado no se abre solo', '150 + 200 ms · resalte 1,2 s', '¿Dónde quedé?'],
-  ['Tirar para actualizar · falla', 'El Latido se desvanece y la píldora pasa a «No pudimos actualizar» en rojo; los datos de antes no se mueven', '2,5 s visible', '¿Qué pasó?'],
+  ['Tirar para actualizar · falla', 'El Latido se desvanece y la píldora pasa al «!» rojo con «No pudimos actualizar»; los datos de antes no se mueven', '2,5 s visible', '¿Qué pasó?'],
 ];
 const DS_A11Y = [
   ['Contraste', 'Texto ≥ 4,5:1; texto grande (≥ 24 px, o ≥ 19 px en 600), íconos y gráficos ≥ 3:1. Las cifras de la paleta se miden en esta página.'],
@@ -516,6 +521,7 @@ const DS_DONT = [
   'Spinner dentro de un botón: va el Latido. Y el Latido nunca plano ni en rojo.',
   'Helu sobre datos clínicos o en borrados; más de un Helu por capa (una hoja es su propia capa; la escala de ánimo es la excepción, donde Helu es cada opción).',
   'Un estado que se entiende solo por el color.',
+  'Un error con otro ícono que «!», con todo el texto en rojo o con la acción dentro del aviso rojo; ni rojo en «Sin conexión», que no es un error de la persona.',
 ];
 function dsSection() {
   const sec = (id, t, lead, inner) => `<section class="dss" id="${id}" data-sub="${t}"><h3>${t}</h3>${lead ? `<p class="dsl">${lead}</p>` : ''}${inner}</section>`;
@@ -530,7 +536,7 @@ function dsSection() {
   const comps = `<div class="dscomp">
     <div class="dsc"><h4>Botones</h4><div class="col g10">${btn('Guardar cita', 'block')}${btn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2))}<div class="row g10">${btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))}${btn('Más tarde', 'sec sm')}${btn('Cancelar', 'ghost sm')}</div>${btn('Eliminar cita', 'danger block', ic('trash', 16, 'currentColor', 2.2))}</div><p>Primario azul, uno por pantalla. Secundario blanco con borde #858D9D (3,34:1); una acción de solo texto también es un botón blanco con borde. No hay botón verde: «Tomar» y «Sí, asistí» son primarios; el verde queda para el estado («✓ Tomado»). Agregar en una lista es el «+» redondo de la cabecera (44 px), como en la Agenda: sin FAB. Eliminar: blanco con borde y texto rojos. Sin canto: al presionar se hunde (escala 0,97). Alto 48, chico 44.</p></div>
     <div class="dsc"><h4>Chips</h4><div class="row g8" style="flex-wrap:wrap">${chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3))}${chip('Clasificado por IA', 'vi', ic('sparkles', 11))}${chip('Orden médica', 'sky')}${chip('Ortopedia', 'pk')}${chip('Más tarde', 'gray')}</div><p>Los de atributo (tipo de cita, documento, mochila) en gris. Conservan tinte solo los de estado y el de IA. 13 px, 600.</p></div>
-    <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error junto al campo. Los obligatorios llevan un * rojo junto a la etiqueta; los opcionales no se marcan. La ayuda de un campo va pegada a él (6 a 8 px).</p></div>
+    <div class="dsc"><h4>Campos</h4><div class="col g10">${field('Medicamento', { val: 'Metformina 850 mg' })}${field('Dosis', { val: '1 tableta', focus: true })}${field('Hora', { ph: 'Elige una hora', err: 'Elige a qué hora la tomas.' })}</div><p>Etiqueta visible arriba (13, 500, #344054), borde #D0D5DD, radio 12. Foco: borde azul y anillo de 4 px. Error: borde rojo de 1,5 px y el mensaje pegado debajo (ver Errores). Los obligatorios llevan un * rojo junto a la etiqueta; los opcionales no se marcan. La ayuda de un campo va pegada a él (6 a 8 px).</p></div>
     <div class="dsc"><h4>Selección</h4><div class="col g10">${seg(['Hoy', 'Semana', 'Mes'], 0)}<div class="row g8" style="flex-wrap:wrap"><span class="pick on">Mañana</span><span class="pick">Tarde</span><span class="pick">Noche</span></div><div class="row g16" style="align-items:center">${tog(true)}${tog(false)}${radio(true)}${radio(false)}</div></div><p>Segmentado gris con la opción en blanco. Selector con ✓ y borde azul. Interruptor encendido en el azul de acción.</p></div>
     <div class="dsc"><h4>Tarjeta y fila</h4>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', btn('Tomar', 'ok sm', ic('check', 15, '#fff', 3))), 'tight')}${card(`<div class="ey">MISIÓN · RESONANCIA DE RODILLA</div><div class="h3">Preparar el examen</div><div class="s">Paso 2 de 4 · vence el jueves</div>${bar(.5)}`, '', 'gap:6px')}<p>Una idea por tarjeta. Tile, nombre de ítem (16, 500), metadato (13) y la acción a la derecha. Una fila que abre un detalle termina en «›».</p></div>
     <div class="dsc"><h4>Aviso y barra de pestañas</h4><div class="dstoast">${toast('¡13 días seguidos cuidándote!', 'gr', 'check', 'Ver')}</div><div class="dstab">${tabbar('agenda')}</div><p>El aviso en Inter 600, con sombra y sin canto. Pestañas inactivas en #667085, activa en azul; Inicio al centro.</p></div>
@@ -542,6 +548,13 @@ function dsSection() {
     <div class="dsetab"><div class="dser hd"><span>Tipo</span><span>Cuándo</span><span>Helu</span><span>Título</span><span>Texto</span><span>Acción</span><span>Leyes de UX</span></div>${DS_EMPTY.map(([k, t, when, h, title, body, act, law]) => `<div class="dser"><span><b>${t}</b></span><span>${when}</span><span>${h}</span><span>${title}</span><span>${body}</span><span>${act}</span><span>${law}</span></div>`).join('')}</div></div>`;
   const a11y = `<div class="dsa11y">${DS_A11Y.map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join('')}</div>`;
   const dont = `<ul class="dsdont">${DS_DONT.map(d => `<li>${d}</li>`).join('')}</ul>`;
+  const errs = `<div class="dscomp">
+    <div class="dsc"><h4>1 · Campo</h4><div class="col g10">${field('Fecha <span style="color:var(--color-danger-fg)">*</span>', { icon: 'calendar', ph: 'Elegir', err: 'Elige la fecha de la cita.' })}</div><p>Lo que la persona corrige. Borde rojo de 1,5 px y, pegado debajo, «!» de 14 con el texto rojo en 13: la causa y cómo corregirlo. Un grupo para elegir lo lleva debajo de la lista. Sin resumen arriba: la pantalla baja al primer error y le pasa el foco.</p></div>
+    <div class="dsc"><h4>2 · Aviso en la pantalla</h4><div class="col g10">${errBox('No pudimos guardar la cita', 'Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.')}${btn('Reintentar', 'block', ic('refresh', 17, '#fff', 2.4))}</div><p>Una acción que falló con la persona ahí (iniciar sesión, guardar). Fondo rojo claro con borde #FECACA, «!» de 20, título rojo 15/600 y cuerpo gris oscuro 13 con la causa y la salida. Sin botón adentro: el principal pasa a «Reintentar» y lo escrito se conserva.</p></div>
+    <div class="dsc"><h4>3 · Pasajero</h4><div class="dstoast" style="height:auto">${toast('No pudimos completar la tarea.', 'red', 'alert', 'Reintentar')}</div><p>Algo que falló de fondo: una acción optimista (vuelve atrás) o tirar para actualizar (la píldora «No pudimos actualizar»). Blanco, con el «!» en rojo y el texto oscuro. Con «Reintentar» se queda hasta que se toque; sin acción, 2,5 s.</p></div>
+    <div class="dsc"><h4>4 · Sin conexión</h4><div class="banner offb" style="background:var(--color-text-primary);color:#fff">${ic('wifiOff', 20, '#fff')}<div class="grow"><div style="font:600 15px/20px Inter">Sin conexión a internet</div><div class="s" style="color:var(--primitive-color-slate-300)">Mostramos lo último guardado.</div></div>${btn('Reintentar', 'sec sm')}</div><p>No es un error de la persona, así que no lleva rojo. Aviso oscuro arriba con el wifi tachado en blanco; los datos marcan desde cuándo son («Guardado 8:40 a. m.») y «Reintentar» es secundario, igual en móvil y web.</p></div>
+    <div class="dsc"><h4>5 · Pantalla completa</h4><div class="col center g6" style="background:#fff;border-radius:14px;padding:16px"><div class="mkw lvw" data-kind="prem" data-s="think" data-z="64" style="width:55px;height:64px;flex:none"></div><div class="t" style="font:600 16px Inter">No se pudieron cargar las mochilas</div><div class="s" style="text-align:center">Revisa tu conexión e intenta de nuevo.</div></div><p>No hay nada que mostrar: no cargó, no existe o venció. En el lugar del contenido: Helu pensando, título 18/600, texto gris 15 y una sola acción principal («Reintentar», «Volver a la agenda»). En la vista pública, Helu va chico y sin acción si no hay a dónde ir.</p></div>
+  </div>`;
   return `<div class="dsys dir-a dir-ac">
     ${sec('ds-principios', 'Principios', '', `<div class="dsprin"><div><b>Calma</b>La salud ya genera ansiedad: superficies blancas sobre gris frío, movimiento corto y sin rebote, nada de urgencia visual.</div><div><b>Precisión</b>Una sola familia (Inter), cinco tamaños por rol, cifras tabulares y cada color con un solo significado.</div><div><b>Color con sentido</b>Superficies y texto en gris salvo acción (azul) o estado (verde hecho, ámbar atrasado, rojo error). El módulo se reconoce por el ícono: su forma y el color de su trazo.</div><div><b>Misma estructura</b>Cambia el estilo, no el lugar de nada: jerarquía, posiciones, barra de pestañas y textos quedan como en los mockups v2.</div></div>`)}
     ${sec('ds-color', 'Color', 'Cada muestra dice su token, su uso y, si es texto o gráfico, su contraste medido. «nuevo» marca los valores que todavía no tienen token en <code>tokens.css</code>.', colors)}
@@ -550,6 +563,7 @@ function dsSection() {
     ${sec('ds-iconos', 'Íconos y tiles', '', icons)}
     ${sec('ds-comp', 'Componentes', 'Dibujados con el kit de los mockups y el estilo A + C. El botón con Latido está en <a href="#mascota">Mascota</a>.', comps)}
     ${sec('ds-vacios', 'Estados vacíos', 'Un vacío dice qué falta, qué gana la persona y cuál es el siguiente paso. Cinco tipos, revisados con las leyes de UX de brochbuilds.com/ux; las pantallas de Pantallas › Estados vacíos los siguen.', empty)}
+    ${sec('ds-errores', 'Errores', 'El error vive donde ocurrió. Un solo ícono para todos: «!» en rojo #DC2626 (la «i» es información). El rojo va en el ícono, el borde y el título; el cuerpo va en gris oscuro para que se lea. El texto dice qué pasó y qué hacer, sin culpar: «No pudimos…». Cinco niveles; las pantallas de Pantallas › Confirmaciones y errores los siguen.', errs)}
     ${sec('ds-mov', 'Movimiento', 'El paquete de A, con Helu y el Latido. Cada animación responde a una pregunta de la persona.', motion)}
     ${sec('ds-a11y', 'Accesibilidad', 'Obligatorio en cada pantalla.', a11y)}
     ${sec('ds-no', 'Qué no se hace', '', dont)}
@@ -633,12 +647,20 @@ function playButton(b, fail = false) {
 const dkFields = (ai) => [field('Título <span style="color:var(--color-danger-fg)">*</span>', { val: 'Orden médica · Resonancia de rodilla', ai }), select('Tipo <span style="color:var(--color-danger-fg)">*</span>', 'Orden médica', '', ai), field('Fecha', { icon: 'calendar', val: '28 oct 2026', ai }), select('Especialidad', 'Ortopedia', '', ai)].map(h => h.replace('class="inp ', 'class="inp skl ')).join('');
 /* errores que terminan bien: el aviso de la pantalla (.banner del kit) abre su lugar con .clp; al resolverse, el MISMO aviso
    pasa a éxito con un fundido cruzado (sale el contenido en 100 ms, cambia el color, entra el nuevo en 150 ms) */
-const errBanner = (cls, style, icon, t, s, sStyle = 'color:inherit', extra = '') => `<div class="clp ebw ${cls}"><div><div class="banner ebn" role="alert" style="${style}"><span class="ebi" style="display:flex">${icon}</span><div class="grow ebt"><div style="font:800 14px Nunito">${t}</div><div class="s" style="${sStyle}">${s}</div>${extra}</div></div></div></div>`;
+/* estándar de errores (2026-12-05): un solo ícono «!» en danger-solid; mensaje de campo (errLine), aviso en la pantalla
+   (errBox: título rojo y cuerpo gris oscuro, sin acción adentro: el botón principal pasa a «Reintentar») y sin conexión
+   con el wifi tachado en blanco (no es un error de la persona, así que sin rojo). */
+IC.alert = '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>';
+IC.wifiOff = '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>';
+const errIc = (z = 20) => ic('alert', z, 'var(--color-danger-solid)', 2.2);
+const errLine = (t, cls = '') => `<div class="row g6 s errm ${cls}" role="alert">${errIc(14)}<span>${t}</span></div>`;
+const errBox = (t, s) => `<div class="banner errb" role="alert">${errIc(20)}<div class="grow"><div class="et">${t}</div><div class="s">${s}</div></div></div>`;
+const errBanner = (cls, kind, style, icon, t, s, extra = '') => `<div class="clp ebw ${cls}"><div><div class="banner ebn ${kind}" role="alert" style="${style}"><span class="ebi" style="display:flex">${icon}</span><div class="grow ebt"><div class="et">${t}</div><div class="s">${s}</div>${extra}</div></div></div></div>`;
 function errOk(bn, t, s, at) {
   const parts = bn.querySelectorAll('.ebi,.ebt'); parts.forEach(x => x.classList.add('out'));
   at(100, () => { bn.classList.add('ok'); bn.setAttribute('role', 'status');
     bn.querySelector('.ebi').innerHTML = ic('check', 20, 'currentColor', 2.6);
-    bn.querySelector('.ebt').innerHTML = `<div style="font:800 14px Nunito">${t}</div>${s ? `<div class="s" style="color:inherit">${s}</div>` : ''}`;
+    bn.querySelector('.ebt').innerHTML = `<div class="et" style="font:600 15px/20px Inter">${t}</div>${s ? `<div class="s" style="color:inherit">${s}</div>` : ''}`;
     parts.forEach(x => x.classList.remove('out')); });
 }
 /* botón con Latido sin volver a su texto al final (playButton lo reinicia para repetir la demo; aquí el estado final importa) */
@@ -802,7 +824,7 @@ const DEMOS = [
       fail: 'Se ve el cambio al instante; si el servidor falla, el número vuelve con el giro al revés, el día se desmarca y se explica qué pasó y qué hacer. Nada queda en un estado falso.',
     },
     stage: (v) => { const ms = v === 'milestone', start = ms ? 6 : 12, done = ms ? 6 : 1;
-      return `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none"><div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div></div><div class="grow"><div class="stk-n" data-start="${start}" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">${start} días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i < done ? 'var(--tx)' : i === done ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i < done ? 'background:var(--color-success-solid);border:2px solid var(--color-success-solid)' : i === done ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i < done ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar tu check-in. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:16px')}</div>`; },
+      return `<div style="margin:auto 0;width:100%">${card(`<div class="row g16"><div style="width:56px;height:56px;border-radius:18px;background:var(--card-bg,#fff);border:1.5px solid var(--line);display:grid;place-items:center;flex:none"><div class="mkw lvw" data-kind="heart" data-s="idle" data-z="40" style="width:40px;height:40px"></div></div><div class="grow"><div class="stk-n" data-start="${start}" style="font:600 30px/1.1 Inter;letter-spacing:-.02em;font-variation-settings:'opsz' 32">${start} días</div><div class="sub">de racha cuidándote</div></div></div><div class="row between stk-wk">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => `<div class="col center g6" style="font:600 13px Inter;color:${i < done ? 'var(--tx)' : i === done ? 'var(--b)' : 'var(--tx2)'}"><div style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;${i < done ? 'background:var(--color-success-solid);border:2px solid var(--color-success-solid)' : i === done ? 'background:#fff;border:2px solid var(--b)' : 'background:#fff;border:1.5px solid var(--line)'}">${i < done ? ic('check', 14, '#fff', 3) : ''}</div>${d}</div>`).join('')}</div>${v === 'fail' ? errLine('No pudimos guardar tu check-in. Revisa tu conexión e intenta de nuevo.', 'lb-err') : ''}`, '', 'gap:16px')}</div>`; },
     play(st) {
       const v = st.dataset.v, n = st.querySelector('.stk-n'), start = +n.dataset.start, today = st.querySelectorAll('.stk-wk > .col > div')[v === 'milestone' ? 6 : 1];
       const h = st.querySelector('.lvw'), err = st.querySelector('.lb-err');
@@ -820,7 +842,7 @@ const DEMOS = [
     id: 'button', title: 'Botón · carga y confirmación', q: '¿Me escuchó? ¿Funcionó?',
     vars: { latido: ['Latido', 'late y se vuelve ✓'], fail: ['Latido · si falla', 'la línea se desvanece'] },
     note: { latido: 'El Latido es la respuesta del sistema: dentro del botón primario va en blanco y en el secundario en azul, solo la línea, sin el círculo. Late mientras el servidor trabaja y se dobla en ✓ al confirmar. Solo en acciones que esperan al servidor (guardar, tomar, subir); el hundimiento del botón sigue siendo la respuesta a cualquier toque.', fail: 'Si el servidor falla, la línea no queda plana (en un electrocardiograma una línea plana es grave): se desvanece, el botón vuelve a su texto y el error se explica debajo, en el lugar donde se tocó.' },
-    stage: (v) => `<div class="col g10" style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="s">Control de odontología · Jue 5 nov · 10:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido')}${v === 'fail' ? '<div class="s lb-err" style="color:var(--color-danger-fg)">No se pudo guardar. Revisa tu conexión e intenta de nuevo.</div>' : ''}`, '', 'gap:10px')}</div>`,
+    stage: (v) => `<div class="col g10" style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="s">Control de odontología · Jue 5 nov · 10:00 a. m.</div>${lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada')}${lbtn('Subir documento', 'sec block', ic('upload', 16, 'currentColor', 2.2), 'Subiendo…', 'Documento subido')}${v === 'fail' ? errLine('No pudimos guardar la cita. Revisa tu conexión e intenta de nuevo.', 'lb-err') : ''}`, '', 'gap:10px')}</div>`,
     play(st) { const bs = st.querySelectorAll('.lb'), fail = st.dataset.v === 'fail', err = st.querySelector('.lb-err'); if (err) { err.classList.remove('on'); setTimeout(() => err.classList.add('on'), 1800); setTimeout(() => err.classList.remove('on'), 4200); } bs.forEach((b, i) => setTimeout(() => playButton(b, fail), i * 450)); },
   },
   {
@@ -869,7 +891,7 @@ const DEMOS = [
       error: 'Al tocar «Guardar», el campo que falta pasa a rojo y el mensaje abre su lugar y entra con fundido, con el ícono a la altura de la primera línea. Sin sacudida: molesta y no es accesible. La pantalla baja al primer error y le pasa el foco.',
       fixed: 'El error se va apenas el dato es válido, sin esperar a «Guardar»: el mensaje se desvanece, su lugar se cierra y el borde vuelve al azul del foco. Castigar tarde, premiar temprano.',
     },
-    stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="field fx"><div class="lbl">Especialidad <span style="color:var(--color-danger-fg)">*</span></div><div class="inp ${v === 'fixed' ? 'err focus' : ''}"><span class="grow fxv">${v === 'fixed' ? '' : 'Elige una especialidad'}</span><i class="fxc"></i></div><div class="fxm ${v === 'fixed' ? 'on' : ''}"><div><div class="row g6 s" role="alert" style="color:var(--color-danger-fg);align-items:flex-start;padding-top:6px"><span style="display:flex;margin-top:2px">${ic('info', 14, 'currentColor')}</span><span>Elige la especialidad de la cita.</span></div></div></div></div>${field('Fecha', { val: 'Jue 5 nov · 10:00 a. m.', icon: 'calendarDays' })}${btn('Guardar cita', 'block pressable fxb')}`, '', 'gap:12px')}</div>`,
+    stage: (v) => `<div style="margin:auto 0;width:100%">${card(`<div class="h3">Nueva cita</div><div class="field fx"><div class="lbl">Especialidad <span style="color:var(--color-danger-fg)">*</span></div><div class="inp ${v === 'fixed' ? 'err focus' : ''}"><span class="grow fxv">${v === 'fixed' ? '' : 'Elige una especialidad'}</span><i class="fxc"></i></div><div class="fxm ${v === 'fixed' ? 'on' : ''}"><div><div class="row g6 s" role="alert" style="color:var(--color-danger-fg);align-items:flex-start;padding-top:6px"><span style="display:flex;margin-top:2px">${errIc(14)}</span><span>Elige la especialidad de la cita.</span></div></div></div></div>${field('Fecha', { val: 'Jue 5 nov · 10:00 a. m.', icon: 'calendarDays' })}${btn('Guardar cita', 'block pressable fxb')}`, '', 'gap:12px')}</div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); const inp = st.querySelector('.fx .inp'), m = st.querySelector('.fxm'), val = st.querySelector('.fxv'), b = st.querySelector('.fxb'); (st._t || []).forEach(clearTimeout); const at = (ms, fn) => st._t.push(setTimeout(fn, ms)); st._t = [];
       if (v === 'focus') at(350, () => inp.classList.add('focus'));
       if (v === 'error') { at(300, () => b.classList.add('pressing')); at(420, () => { b.classList.remove('pressing'); inp.classList.add('err', 'focus'); m.classList.add('on'); hapFire(st, 'warning'); }); }
@@ -963,7 +985,7 @@ const DEMOS = [
       steps.forEach((pct, i) => at(300 + i * 260, () => set(pct)));
       const end = 300 + steps.length * 260;
       if (v === 'fail') at(end + 300, () => { bar.classList.add('bad'); p.outerHTML = '<span class="link upp" style="font-size:13px">Reintentar</span>'; b.textContent = 'Guardar documento';
-        n.classList.add('swap'); at(100, () => { n.innerHTML = `${ic('info', 16, 'var(--color-danger-fg)')}<span class="s" style="color:var(--color-danger-fg)">No se pudo subir. Revisa tu conexión e intenta de nuevo.</span>`; n.classList.remove('swap'); }); });
+        n.classList.add('swap'); at(100, () => { n.innerHTML = `${errIc(14)}<span class="s" style="color:var(--color-danger-fg)">No pudimos subir el archivo. Revisa tu conexión e intenta de nuevo.</span>`; n.classList.remove('swap'); }); });
       else at(end + 150, () => { p.textContent = '100 %'; n.classList.add('swap'); b.textContent = 'Leyendo el documento…'; at(100, () => { n.innerHTML = `<span class="aisp">${ic('sparkles', 16, 'var(--color-feature-ai-fg)')}</span><span class="s" style="color:var(--color-feature-ai-fg)">La IA está leyendo el documento…</span>`; n.classList.remove('swap'); }); });
     },
   },
@@ -1001,9 +1023,9 @@ const DEMOS = [
   },
   {
     id: 'pull', title: 'Tirar para actualizar', q: '¿Funcionó?',
-    vars: { pull: ['Tirar y soltar', 'Latido → ✓ · 1 s'], fail: ['Si falla', '2,5 s en rojo'] },
+    vars: { pull: ['Tirar y soltar', 'Latido → ✓ · 1 s'], fail: ['Si falla', '2,5 s · «!» rojo'] },
     note: { pull: 'Mientras se tira, la píldora dice cuándo se actualizó por última vez (no carga nada todavía, así que no late nada). Al soltar pasado el punto de recarga, el Latido late con «Actualizando…» y se dobla en ✓ con «Actualizado ahora» aunque no haya nada nuevo; se queda 1 s, se desvanece en 150 ms y el contenido vuelve arriba en 250 ms. Solo el gesto muestra la píldora; las recargas de fondo no.',
-      fail: 'Si la recarga falla, el Latido se desvanece (nunca queda plano) y la píldora pasa con un fundido cruzado al ícono de alerta y «No pudimos actualizar» en rojo; se queda 2,5 s. Los datos de antes siguen en pantalla, quietos: nada se vacía.' },
+      fail: 'Si la recarga falla, el Latido se desvanece (nunca queda plano) y la píldora pasa con un fundido cruzado al «!» rojo y «No pudimos actualizar» en texto oscuro, como todo aviso pasajero (Sistema › Errores); se queda 2,5 s. Los datos de antes siguen en pantalla, quietos: nada se vacía.' },
     stage: () => `<div class="plpill"><span class="plic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-secondary)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span><span class="mkw lvw pll" data-kind="line" data-s="idle" data-z="14" style="width:22px;height:14px;color:var(--b)"></span><span class="plt">Actualizado hace 3 min</span></div><div class="plbody col" style="gap:10px"><div class="h2" style="font-size:18px">Hoy</div>${card(row('am', 'pill', 'Metformina 850 mg', '1:00 p. m. · 1 tableta', chip('✓ Tomado', 'gr')), 'tight')}${card(row('pk', 'calendarDays', 'Control de cardiología', 'Jue 5 nov · 10:00 a. m.'), 'tight')}${card(row('well', 'heart', '¿Cómo te sientes hoy?', 'Estado de ánimo · 1 minuto'), 'tight')}</div>`,
     play(st) { st.innerHTML = this.stage(); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const b = st.querySelector('.plbody'), p = st.querySelector('.plpill'), l = st.querySelector('.pll'), t = st.querySelector('.plt');
@@ -1013,7 +1035,7 @@ const DEMOS = [
       at(1150, () => { st.classList.remove('pulling'); st.classList.add('held'); p.classList.add('live'); if (window.setMk) setMk(l, 'think'); swap('Actualizando…'); });
       if (st.dataset.v === 'fail') {
         at(2550, () => { l.style.opacity = 0; if (window.setMk) setMk(l, 'idle'); t.style.opacity = 0; });
-        at(2650, () => { p.classList.remove('live'); p.querySelector('.plic').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger-fg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'; t.textContent = 'No pudimos actualizar'; p.classList.add('bad'); t.style.opacity = 1; });
+        at(2650, () => { p.classList.remove('live'); p.querySelector('.plic').innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-danger-solid)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'; t.textContent = 'No pudimos actualizar'; p.classList.add('bad'); t.style.opacity = 1; });
         at(5150, () => p.classList.remove('on'));
         at(5300, () => st.classList.remove('held'));
         return;
@@ -1260,7 +1282,7 @@ const DEMOS = [
       fail: 'Es la pantalla «No se pudo guardar». El Latido late en el botón mientras se guarda; si la red falla, se desvanece (nunca queda plano), el aviso rojo abre su lugar arriba y entra con fundido, sin sacudida, y el botón pasa a «Reintentar». Dice la causa y la salida, y lo escrito sigue ahí.',
       retry: 'Al reintentar y funcionar, el mismo aviso cambia a éxito con un fundido cruzado de color, ícono y texto («Listo, ya quedó guardado») mientras el Latido del botón se dobla en ✓. A los 3 s el aviso se va y su lugar se cierra. No desaparece de golpe: el error termina en un final positivo.',
     },
-    stage: (v) => `${mback('Nueva cita')}<div class="col" style="gap:0">${errBanner(v === 'fail' ? 'gone' : '', 'background:var(--color-danger-bg);color:var(--color-danger-fg);border:1.5px solid var(--color-danger-solid)', ic('globe', 20, 'currentColor'), 'No pudimos guardar la cita', 'Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.')}${card(`<div class="h3">Fecha y hora</div>${field('Fecha', { icon: 'calendar', val: 'Jue 5 nov' })}${field('Hora', { icon: 'clock', val: '10:00 a. m.' })}`)}</div><div class="bbar dkbar">${v === 'fail' ? lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada') : lbtn('Reintentar', 'block', ic('refresh', 17, '#fff', 2.4), 'Guardando…', 'Cita guardada')}</div>`,
+    stage: (v) => `${mback('Nueva cita')}<div class="col" style="gap:0">${errBanner(v === 'fail' ? 'gone' : '', 'errb', '', errIc(20), 'No pudimos guardar la cita', 'Revisa tu conexión e intenta de nuevo. Lo que escribiste sigue aquí.')}${card(`<div class="h3">Fecha y hora</div>${field('Fecha', { icon: 'calendar', val: 'Jue 5 nov' })}${field('Hora', { icon: 'clock', val: '10:00 a. m.' })}`)}</div><div class="bbar dkbar">${v === 'fail' ? lbtn('Guardar cita', 'block', '', 'Guardando…', 'Cita guardada') : lbtn('Reintentar', 'block', ic('refresh', 17, '#fff', 2.4), 'Guardando…', 'Cita guardada')}</div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); if (window.mountLive) mountLive(st); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const b = st.querySelector('.lb'), w = st.querySelector('.ebw'); lbFit(b);
       if (v === 'fail') errRun(b, false, at, 400, () => { hapFire(st, 'error'); w.classList.remove('gone'); const s = b.querySelector('.lb-slot'); s.classList.remove('empty'); s.insertAdjacentHTML('afterbegin', `<span class="lb-ic">${ic('refresh', 17, '#fff', 2.4)}</span>`); lbSwap(b.querySelector('.lb-t'), 'Reintentar'); });
@@ -1279,7 +1301,7 @@ const DEMOS = [
       const x = st.querySelector('.ofx'), b = x.querySelector('.btn'), box = st.querySelector('.tst');
       const show = (html) => { box.innerHTML = html; box.firstElementChild.classList.add('tin'); return box.firstElementChild; };
       const hide = () => { const t = box.firstElementChild; if (t) { t.classList.remove('tin'); t.classList.add('tout', 'quick'); } };
-      const bad = () => toast('No pudimos completar la tarea. Revisa tu conexión.', 'red', 'info', 'Reintentar');
+      const bad = () => toast('No pudimos completar la tarea. Revisa tu conexión.', 'red', 'alert', 'Reintentar');
       if (v === 'fail') { at(350, () => b.classList.add('pressing')); at(460, () => { b.classList.remove('pressing'); x.classList.add('done'); show(toast('Tarea completada')); hapFire(st, 'success'); });
         at(1900, () => { x.classList.remove('done'); hide(); }); at(2030, () => { show(bad()); hapFire(st, 'error'); }); }
       else { at(150, () => show(bad())); at(1100, () => box.querySelector('.act').classList.add('pressing'));
@@ -1293,7 +1315,7 @@ const DEMOS = [
       lost: 'Es la pantalla «Sin conexión». El aviso oscuro abre su lugar arriba y entra con fundido; la tarjeta marca desde cuándo son los datos con «Guardado 8:40 a. m.». Nada se vacía: se muestra lo último guardado y lo que la persona hace se envía al reconectar.',
       back: 'Cuando vuelve la conexión (sola o con «Reintentar»), el mismo aviso pasa a éxito con un fundido cruzado de color, ícono y texto, y la marca «Guardado» se desvanece. A los 3 s el aviso se va y su lugar se cierra.',
     },
-    stage: (v) => `<div class="col" style="gap:0">${errBanner(v === 'lost' ? 'gone' : '', 'background:var(--color-text-primary);color:#fff;border:1.5px solid var(--color-text-primary)', ic('globe', 18, '#FCA5A5'), 'Sin conexión a internet', 'Mostramos lo último guardado. Tus cambios se enviarán al reconectar.', 'color:var(--primitive-color-slate-300)', `<div style="margin-top:10px">${btn('Reintentar', 'sec sm')}</div>`)}${card(`<div class="col" style="gap:0"><div class="h3" style="margin-bottom:6px">Medicamentos de hoy</div><div class="clp ofcw${v === 'lost' ? ' gone' : ''}"><div><span class="ofc${v === 'lost' ? '' : ' on'}">${chip('Guardado 8:40 a. m.', 'gray')}</span></div></div></div>${row('gr', 'check', 'Losartán 50 mg', '7:00 a. m. · tomado', chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)))}${row('am', 'pill', 'Metformina 850 mg', '1:00 p. m.', btn('Tomar', 'ok sm'))}`)}${card(row('pk', 'calendar', 'Control de odontología', 'Jue 5 nov · 10:00 a. m.', ''), '', 'margin-top:12px')}</div>`,
+    stage: (v) => `<div class="col" style="gap:0">${errBanner(v === 'lost' ? 'gone' : '', 'offb', 'background:var(--color-text-primary);color:#fff;border:1.5px solid var(--color-text-primary)', ic('wifiOff', 20, '#fff'), 'Sin conexión a internet', 'Mostramos lo último guardado. Tus cambios se enviarán al reconectar.', `<div style="margin-top:10px">${btn('Reintentar', 'sec sm')}</div>`)}${card(`<div class="col" style="gap:0"><div class="h3" style="margin-bottom:6px">Medicamentos de hoy</div><div class="clp ofcw${v === 'lost' ? ' gone' : ''}"><div><span class="ofc${v === 'lost' ? '' : ' on'}">${chip('Guardado 8:40 a. m.', 'gray')}</span></div></div></div>${row('gr', 'check', 'Losartán 50 mg', '7:00 a. m. · tomado', chip('Tomado', 'gr', ic('check', 12, 'currentColor', 3)))}${row('am', 'pill', 'Metformina 850 mg', '1:00 p. m.', btn('Tomar', 'ok sm'))}`)}${card(row('pk', 'calendar', 'Control de odontología', 'Jue 5 nov · 10:00 a. m.', ''), '', 'margin-top:12px')}</div>`,
     play(st) { const v = st.dataset.v; st.innerHTML = this.stage(v); (st._t || []).forEach(clearTimeout); st._t = []; const at = (ms, fn) => st._t.push(setTimeout(fn, ms));
       const w = st.querySelector('.ebw'), c = st.querySelector('.ofc'), cw = st.querySelector('.ofcw');
       if (v === 'lost') { at(400, () => w.classList.remove('gone')); at(600, () => cw.classList.remove('gone')); at(700, () => c.classList.add('on')); }
@@ -1698,6 +1720,44 @@ function dangerRowsInMockups(root = document.getElementById('dir-ac')) {
   });
 }
 
+/* estándar de errores en los mockups (2026-12-05, pedido del usuario): cada pantalla mostraba su error a su manera (globo,
+   «i» o «!»; todo en rojo o solo el ícono; con o sin borde). Se llevan al estándar de Sistema › Errores sin tocar los módulos. */
+function errorsInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+  const capOf = x => { const b = x.closest('.pv,.wv'); return b && b.querySelector(':scope>.cap'); };
+  /* 1 · campo y grupo: la «i» roja pasa a «!» y el mensaje toma la clase del estándar */
+  root.querySelectorAll('.row[role=alert]').forEach(m => {
+    const svg = m.querySelector(':scope>svg'), d = svg && svg.querySelector('path');
+    if (!d || d.getAttribute('d') !== 'M12 16v-4M12 8h.01' || getComputedStyle(m).color !== 'rgb(185, 28, 28)') return;
+    svg.replaceWith(el(errIc(14))); m.classList.add('errm');
+  });
+  /* 2 · avisos rojos de la pantalla: título rojo y cuerpo gris oscuro; el de inicio de sesión gana su título */
+  root.querySelectorAll('.banner').forEach(b => {
+    if (!/--color-danger-bg/.test(b.getAttribute('style') || '')) return;
+    const t = b.querySelector('.grow>div:first-child'), s = b.querySelector('.grow>.s');
+    if (t && s) b.replaceWith(el(errBox(t.textContent.trim(), s.textContent.trim())));
+    else if (/contraseña/.test(b.textContent)) b.replaceWith(el(errBox('No pudimos iniciar sesión', b.textContent.trim())));
+    else console.warn('Aviso rojo sin título: ' + b.textContent.trim());
+  });
+  /* 4 · sin conexión: wifi tachado en blanco (sale el globo rosa) y «Reintentar» secundario también en web */
+  root.querySelectorAll('.banner').forEach(b => {
+    const g = [...b.querySelectorAll(':scope>svg')].find(x => x.getAttribute('stroke') === '#FCA5A5'); if (!g) return;
+    g.replaceWith(el(ic('wifiOff', 20, '#fff'))); b.classList.add('offb');
+    const r = b.querySelector('.btn'); if (r && !r.classList.contains('sec')) r.replaceWith(el(btn('Reintentar', 'sec sm')));
+  });
+  /* 3 · píldora de «No pudimos actualizar»: el «!» en rojo y el texto oscuro, como el aviso pasajero */
+  root.querySelectorAll('[role=status]').forEach(p => {
+    if (!/No pudimos actualizar/.test(p.textContent)) return;
+    p.style.color = 'var(--color-text-primary)'; const svg = p.querySelector('svg'); if (svg) svg.setAttribute('stroke', 'var(--color-danger-solid)');
+  });
+  /* 5 · «Vista pública · enlace vencido» es una pantalla completa de error: Helu pensando (chico, regla de la vista pública) en lugar del tile gris */
+  root.querySelectorAll('.tile.lg.t-gray').forEach(t => {
+    const c = capOf(t); if (!c || c.textContent.trim() !== 'Vista pública · enlace vencido') return;
+    t.replaceWith(el(mas(72, 'think')));
+  });
+}
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */
@@ -1708,6 +1768,8 @@ function renderPremium() {
   chevronsInMockups();
   dangerInMockups();
   dangerRowsInMockups();
+  errorsInMockups();
+  errorsInMockups(document.getElementById('sistema-ds'));
   noStreakInMissionHeads();
   alignMessageIcons();
   moduleIconsInMockups();

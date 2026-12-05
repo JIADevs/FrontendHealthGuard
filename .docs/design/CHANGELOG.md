@@ -990,3 +990,20 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
     - Cerrar sesión, en Más del móvil y en el menú de cuenta web.
   - **Sin cambios:** los botones de confirmar de los diálogos (ahí se confirma, no se elige) y «Cancelar subida».
   - Se hace con `dangerRowsInMockups()` y la tabla `DANGER_ROWS` en `premium.js`, sobre el HTML ya armado y sin tocar los mockups. Medido: 22 filas y ningún enlace ni botón destructivo suelto en la página, sin errores en la consola.
+- **Estándar de errores (2026-12-05).** El usuario notó que cada pantalla mostraba su error a su manera. La auditoría encontró 7 formas en 13 pantallas: globo, «i» o «!» en cinco tamaños; a veces todo el texto en rojo y a veces solo el ícono; con o sin borde; «Reintentar» dentro del aviso o en el botón principal. Además había un bug: el campo con error quedaba con borde gris porque `.dir-a .inp` pisaba a `.inp.err`. El usuario aprobó este estándar: el error vive donde ocurrió, con un solo ícono «!» en `danger-solid` (la «i» queda para información). El rojo va en el ícono, el borde y el título; el cuerpo va en gris oscuro.
+  - **Sistema › Errores** (sección nueva) muestra los cinco niveles:
+    1. **Campo:** borde rojo de 1,5 px y debajo «!» de 14 px con texto rojo de 13 px.
+    2. **Aviso en la pantalla:** fondo rojo claro, borde `#FECACA`, título rojo 15/600 y cuerpo gris oscuro. No lleva botón adentro: el principal pasa a «Reintentar».
+    3. **Pasajero:** toast o píldora blanca con el «!» rojo y el texto oscuro.
+    4. **Sin conexión:** aviso oscuro con el wifi tachado en blanco, sin rojo, y «Reintentar» secundario.
+    5. **Pantalla completa:** Helu pensando, título, texto y una sola acción.
+    Se agregó la regla correspondiente a «Qué no se hace».
+  - **Pantallas** (con `errorsInMockups()` en `premium.js`, sin tocar los mockups):
+    - Formulario con errores (móvil y web) y D2b: borde rojo y «!».
+    - Error de inicio de sesión (móvil y web): gana el título «No pudimos iniciar sesión».
+    - No se pudo guardar (móvil y web): el cuerpo pasa a gris oscuro y el borde a `#FECACA`.
+    - Sin conexión y L21 (móvil y web): wifi tachado, ícono alineado con la primera línea y «Reintentar» secundario también en web.
+    - Inicio · actualizar · error: el texto pasa a oscuro y el «!» queda rojo.
+    - Vista pública · enlace vencido: Helu pensando, chico (72 px), en lugar del tile gris.
+  - **Laboratorio:** se actualizaron «No se pudo guardar», «Sin conexión», «Acción optimista que falla», «Tirar para actualizar · falla», el error del botón con Latido, el de la racha, el de «Subir un documento» y el de «Campo · foco y error». Al resolverse, el aviso sigue pasando a éxito con el borde verde claro.
+  - Probado en el navegador a 1400 y 390 px, con las variantes de falla y reintento: no hay errores en la consola.

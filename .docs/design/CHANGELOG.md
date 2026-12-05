@@ -973,3 +973,9 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
     No hay rebote ni azar, así que cada vuelta es igual. Con «Reducir movimiento», la pose queda quieta con los tres puntos. Se aplica a todos los lugares donde Helu piensa: la mascota, los estados vacíos «sin resultados» y «Error al cargar», y la búsqueda.
   - **Selectores · 3C:** el hueco entre «+ Agregar nuevo profesional» y la lista venía de `alignMessageIcons()`, que subía el ícono y el texto al tope de esa fila de 52 px. Ahora esa alineación con la primera línea solo se aplica a los mensajes de dos líneas o más; en una línea, centrado se ve igual.
   - Probado en el navegador: no hay errores ni avisos en la consola.
+- **Helu «Pensando»: el brazo doblado se ve (2026-12-05).** El usuario pidió que el doblez de la mano se viera más. Causa: el brazo que va al mentón se dibujaba detrás del cuerpo, así que solo asomaba un pedacito al costado. Ahora, mientras piensa:
+  - ese brazo pasa por delante del cuerpo, en dos tramos: del hombro baja al codo, se dobla en V y la mano sube hasta debajo de la boca, con la unión redondeada;
+  - lleva un filo claro de 1,75 px que lo separa del azul del cuerpo;
+  - aparece junto con los puntitos, y el brazo de atrás se apaga mientras tanto;
+  - el toque en el mentón del bucle de 2,4 s sigue igual.
+  Probado a 300, 64 y 36 px, sin errores en la consola.

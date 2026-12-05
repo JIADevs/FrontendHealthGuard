@@ -979,3 +979,4 @@ Exploración del 2026-11-27, en la rama `design/premium-exploration`. Objetivo: 
   - aparece junto con los puntitos, y el brazo de atrás se apaga mientras tanto;
   - el toque en el mentón del bucle de 2,4 s sigue igual.
   Probado a 300, 64 y 36 px, sin errores en la consola.
+- **Helu «Pensando»: vuelve como antes, con el brazo un poco más doblado (2026-12-05).** Al usuario no le gustó el brazo por delante del cuerpo, así que se deshizo ese cambio y el brazo vuelve a ir detrás del cuerpo. El hombro (90, 78) y la mano (86, 58) quedan en el mismo lugar. Solo el punto de control del codo sale de (104, 70) a (114, 73), así que la curva asoma por fuera del cuerpo y el doblez se nota. El bucle de 2,4 s sigue igual. Probado a 300, 64 y 36 px.

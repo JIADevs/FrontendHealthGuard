@@ -29,7 +29,7 @@ export function AgendaAddSheet({
   if (!visible) return null;
 
   const options: { tone: Tone; icon: typeof Heart; title: string; subtitle: string; onPress: () => void }[] = [
-    { tone: "wellbeing", icon: Heart, title: "Registrar check-in", subtitle: "Cómo te sientes hoy", onPress: onAddCheckIn },
+    { tone: "wellbeing", icon: Heart, title: "Cuéntanos cómo estás", subtitle: "Cómo te sientes hoy", onPress: onAddCheckIn },
     { tone: "appointment", icon: CalendarDays, title: "Nueva cita", subtitle: "Consulta, examen o control", onPress: onAddAppointment },
     { tone: "medication", icon: Pill, title: "Nuevo medicamento", subtitle: "Con recordatorios de cada toma", onPress: onAddMedication },
     { tone: "mission", icon: CheckSquare, title: "Nueva tarea", subtitle: "Recoger, llamar o enviar algo", onPress: onAddTask },

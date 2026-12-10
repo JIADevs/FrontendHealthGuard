@@ -18,7 +18,7 @@ const NOTIFICATION_TOGGLES: { label: string; types: string[] }[] = [
   { label: "Recordatorios de medicamentos", types: ["MEDICATION", "MEDICATION_FOLLOWUP"] },
   { label: "Recordatorios de citas", types: ["APPOINTMENT", "APPOINTMENT_FOLLOWUP"] },
   { label: "Recordatorios de tareas", types: ["AGENDA_TASK", "AGENDA_TASK_FOLLOWUP"] },
-  { label: "Check-in diario", types: ["CHECKIN"] },
+  { label: "Estado de ánimo diario", types: ["CHECKIN"] },
 ];
 
 type NotificationPrefs = Record<string, boolean>;

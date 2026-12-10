@@ -20,7 +20,7 @@ export function levelProgress(points: number, level: UserLevel) {
 export function LevelCard({ points, level, managedName }: { points: number; level: UserLevel; managedName?: string | null }) {
   const t = useAppTheme();
   const { done, span, ratio } = levelProgress(points, level);
-  const sub = managedName ? "Suman sus check-in, tomas, pasos y misiones" : "Suman tus check-in, tomas, pasos y misiones";
+  const sub = managedName ? "Suman sus estados de ánimo, tomas, pasos y misiones" : "Suman tus estados de ánimo, tomas, pasos y misiones";
   return (
     <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.row}>

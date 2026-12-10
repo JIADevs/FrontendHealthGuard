@@ -141,7 +141,7 @@ export function useHomeData() {
         ? `${nextDose.data.name.trim()} ${atClock(nextDose.intakeTime)}`
         : todayAppointments[0]
           ? `la cita de ${todayAppointments[0].name || todayAppointments[0].specialty || "hoy"}`
-          : "el check-in de hoy";
+          : "contarnos cómo estás";
       return {
         pose: "wave",
         title,
@@ -154,8 +154,8 @@ export function useHomeData() {
     const allDone = doses.open.length === 0 && doneToday && todayAppointments.length === 0;
     if (allDone) {
       const tookPart = meds.today.length > 0
-        ? `Tomaste ${plural(meds.today.length, "tu medicamento", `tus ${meds.today.length} medicamentos`)} e hiciste tu check-in.`
-        : "Hiciste tu check-in.";
+        ? `Tomaste ${plural(meds.today.length, "tu medicamento", `tus ${meds.today.length} medicamentos`)} y nos contaste cómo estás.`
+        : "Nos contaste cómo estás.";
       const nextDose = meds.tomorrow[0];
       const nextAppt = dash.upcomingAppts[0];
       const next = nextDose
@@ -168,14 +168,14 @@ export function useHomeData() {
 
     const left = `${pendingCount} ${plural(pendingCount, "cosa", "cosas")}`;
     if (celebrateKey > 0 && doneToday) {
-      return { pose: "joy", title: "¡Así se hace!", message: `Check-in listo. ${pendingCount === 1 ? "Queda 1 cosa" : `Quedan ${left}`} para hoy.` };
+      return { pose: "joy", title: "¡Así se hace!", message: `Gracias por contarnos. ${pendingCount === 1 ? "Queda 1 cosa" : `Quedan ${left}`} para hoy.` };
     }
     const nextDose = doses.open[0]?.event;
     const next = nextDose
       ? `tu ${nextDose.data.name.trim()} ${atClock(nextDose.intakeTime)}`
       : todayAppointments[0]
         ? `tu cita de ${todayAppointments[0].name || todayAppointments[0].specialty || "hoy"}`
-        : "tu check-in de hoy";
+        : "contarnos cómo estás";
     return { pose: "wave", title: hello, message: sentence(`Tienes ${left} para hoy. Lo siguiente: ${next}`) };
   }, [managing, dash.userFirstName, dash.upcomingAppts, showSetup, setupState.medication, setupState.appointment, setupState.document, doses.open, doneToday, todayAppointments, meds, pendingCount, celebrateKey]);
 

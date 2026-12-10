@@ -339,7 +339,7 @@ function CalendarLegend() {
     const items: { kind: CalendarTypeKind; label: string }[] = [
         { kind: "medication", label: "Tomas" },
         { kind: "appointment", label: "Citas" },
-        { kind: "checkin", label: "Check-in" },
+        { kind: "checkin", label: "Estado de ánimo" },
         { kind: "task", label: "Tareas" },
     ];
     return (

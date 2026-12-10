@@ -179,7 +179,7 @@ export function eventTimeLabel(event: AgendaEvent): string {
 
 export function eventLabel(event: AgendaEvent): string {
     if (event.type === "checkin") {
-        return "Check-in";
+        return "Estado de ánimo";
     }
     if (event.type === "medication") {
         return event.data.name;

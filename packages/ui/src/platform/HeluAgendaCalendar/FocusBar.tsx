@@ -128,7 +128,7 @@ export function FocusBar(props: FocusBarProps) {
                 <Row
                     eyebrow="CUANDO QUIERAS"
                     eyebrowColor={t.accent.wellbeingFg}
-                    title="Check-in diario"
+                    title="¿Cómo te sientes hoy?"
                     sub="¿Cómo te sientes hoy? · 1 minuto"
                     action={<Button onPress={props.onCheckIn}>Hacer</Button>}
                 />

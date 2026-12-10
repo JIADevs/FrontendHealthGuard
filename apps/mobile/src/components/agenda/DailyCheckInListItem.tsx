@@ -38,7 +38,7 @@ export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemPr
 
     if (!onEdit) {
         return (
-            <View style={styles.wrap} accessible accessibilityLabel={`Check-in: ${label}, ${time}`}>
+            <View style={styles.wrap} accessible accessibilityLabel={`Estado de ánimo: ${label}, ${time}`}>
                 {body}
             </View>
         );
@@ -49,8 +49,8 @@ export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemPr
             style={styles.wrap}
             onPress={() => onEdit(checkIn)}
             accessibilityRole="button"
-            accessibilityLabel={`Check-in: ${label}, ${time}`}
-            accessibilityHint="Abre el check-in para editarlo"
+            accessibilityLabel={`Estado de ánimo: ${label}, ${time}`}
+            accessibilityHint="Ábrelo para editarlo"
         >
             {body}
         </PressableScale>

@@ -47,7 +47,7 @@ export function useDailyCheckInIntent(enabled: boolean): DailyCheckInIntentResul
       .then((page) => {
         if (cancelled) return;
         if (page.total > 0) {
-          notify({ tone: "info", message: "Ya hiciste tu check-in de hoy", description: "Puedes cambiarlo desde Agenda › Bienestar." });
+          notify({ tone: "info", message: "Ya nos contaste cómo estás hoy", description: "Puedes cambiarlo desde Agenda › Bienestar." });
           setStatus("already-done");
         } else {
           setStatus("form");

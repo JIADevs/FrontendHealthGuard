@@ -127,7 +127,7 @@ function StreakCardFull({ current, longest, week, doneToday, confirmedToday, onC
         ) : null}
       </View>
 
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }} accessibilityLabel="Check-ins de esta semana">
+      <View style={{ flexDirection: "row", justifyContent: "space-between" }} accessibilityLabel="Estados de ánimo de esta semana">
         {week.map((day) => (
           <View key={day.key} style={{ alignItems: "center", gap: 6 }}>
             <View
@@ -237,7 +237,7 @@ function CheckInCard({ doneToday, onCheckIn }: { doneToday: boolean; onCheckIn: 
         <IconTile tone="brand" icon={<Heart size={20} strokeWidth={2.4} color={t.brand.solid} />} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 16, lineHeight: 20, letterSpacing: -0.16, fontFamily: nativeFont("body", 600), color: t.text.primary }} accessibilityRole="header">
-            Check-in de hoy
+            Estado de ánimo
           </Text>
           <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
             {other ? "Registra cómo se siente hoy." : "Cuéntanos cómo te sientes hoy."}

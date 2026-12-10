@@ -51,7 +51,7 @@ export function WellbeingTab() {
     <>
       <WellbeingSummary />
       <View style={styles.listTitleRow}>
-        <Text style={styles.listTitle} accessibilityRole="header">Check-ins</Text>
+        <Text style={styles.listTitle} accessibilityRole="header">Estados de ánimo</Text>
         {streak > 0 ? (
           <View accessible accessibilityLabel={`${streak} ${streak === 1 ? "día" : "días"} de racha`}>
             <Chip label={String(streak)} tone="neutral" icon={<StreakHeart size={15} />} />
@@ -67,7 +67,7 @@ export function WellbeingTab() {
       return (
         <View>
           {listHeader}
-          <SkeletonGroup label="Cargando check-ins" style={styles.skeletonList}>
+          <SkeletonGroup label="Cargando estados de ánimo" style={styles.skeletonList}>
             <Skeleton width={70} height={11} />
             <DailyCheckInListItemSkeleton />
             <DailyCheckInListItemSkeleton />
@@ -80,7 +80,7 @@ export function WellbeingTab() {
       return (
         <View>
           {/* No chart either: it would be empty and push the message out of sight. */}
-          <LoadError title="No se pudieron cargar tus check-ins" onRetry={() => void screen.refetch()} />
+          <LoadError title="No se pudieron cargar tus estados de ánimo" onRetry={() => void screen.refetch()} />
         </View>
       );
     }
@@ -100,9 +100,9 @@ export function WellbeingTab() {
           ListEmptyComponent={
             <AgendaEmpty
               pose="happy"
-              title="Aún no tienes check-ins"
-              description="Cuéntanos cómo te sientes cada día y verás cómo evolucionas entre citas."
-              actionLabel="Registrar check-in"
+              title="Cuéntanos cómo te sientes"
+              description="Lo anotamos cada día y así empieza tu racha."
+              actionLabel="Cuéntanos cómo estás"
               onAction={() => setFormTarget("new")}
               example={{
                 tone: "wellbeing",
@@ -122,7 +122,7 @@ export function WellbeingTab() {
           ListFooterComponent={
             screen.isFetchingNextPage ? (
               // §6c «Página siguiente»: 2 filas de esqueleto al final.
-              <SkeletonGroup label="Cargando más check-ins" style={styles.skeletonList}>
+              <SkeletonGroup label="Cargando más estados de ánimo" style={styles.skeletonList}>
                 <DailyCheckInListItemSkeleton />
                 <DailyCheckInListItemSkeleton />
               </SkeletonGroup>

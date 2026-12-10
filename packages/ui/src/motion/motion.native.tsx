@@ -262,10 +262,12 @@ export function Skeleton({
 }
 
 /**
- * Esqueleto sin parpadeo (§6c): si llegó a mostrarse, se mantiene al menos 300 ms.
- * Devuelve `true` mientras hay que dibujar el esqueleto.
+ * Esqueleto sin parpadeo: si llegó a mostrarse, dura al menos 400 ms (A + C). Devuelve `true`
+ * mientras hay que dibujarlo.
+ * shortcut: aparece de inmediato; A + C pide esperar 200 ms, pero las pantallas caen al contenido
+ * (o al vacío) cuando esto es `false`. Hace falta un estado en blanco por pantalla (módulos).
  */
-export function useSkeletonVisible(loading: boolean, minimumMs = 300) {
+export function useSkeletonVisible(loading: boolean, minimumMs: number = motion.skeletonMin) {
   const [visible, setVisible] = useState(loading);
   const shownAt = useRef<number | null>(loading ? Date.now() : null);
   useEffect(() => {

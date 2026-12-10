@@ -112,7 +112,7 @@ export function Settings() {
                   value={isOn(item.types)}
                   onValueChange={(on) => toggle(item.types, on)}
                   disabled={prefs.isLoading}
-                  trackColor={{ true: t.brand.solid, false: t.border.medium }}
+                  trackColor={{ true: t.brand.solid, false: t.border.input }}
                   accessibilityLabel={item.label}
                 />
               </View>
@@ -133,7 +133,7 @@ export function Settings() {
               value={progress.data?.showProgress ?? true}
               onValueChange={(on) => setMotivation({ showProgress: on })}
               disabled={!progress.data}
-              trackColor={{ true: t.brand.solid, false: t.border.medium }}
+              trackColor={{ true: t.brand.solid, false: t.border.input }}
               accessibilityLabel="Mostrar racha y nivel"
             />
           </View>
@@ -147,7 +147,7 @@ export function Settings() {
               value={progress.data?.celebrationsEnabled ?? true}
               onValueChange={(on) => setMotivation({ celebrationsEnabled: on })}
               disabled={!progress.data}
-              trackColor={{ true: t.brand.solid, false: t.border.medium }}
+              trackColor={{ true: t.brand.solid, false: t.border.input }}
               accessibilityLabel="Celebraciones"
             />
           </View>

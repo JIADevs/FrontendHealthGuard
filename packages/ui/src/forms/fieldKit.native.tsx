@@ -1,39 +1,42 @@
 import { useEffect } from 'react';
 import { Text } from 'react-native';
-import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { AlertCircle } from 'lucide-react-native';
-import { colors, fontSize, motion, nativeFont, radii, spacing } from '../tokens/tokens';
+import { fontSize, motion, nativeFont, radii, spacing } from '../tokens/tokens';
 import { useAppTheme, type ThemeContextValue } from '../tokens/ThemeProvider';
 
 /**
- * Anatomía común de los campos v2 (formularios.md §2–3, kit `.lbl` / `.inp`):
- * etiqueta Nunito 800 13, caja de 48 px con radio 14 y borde de 1,5 px,
- * fondo `--input-bg` (#F8FAFC) que pasa a la superficie en foco, y error con ícono.
+ * Anatomía común de los campos A + C (`.lbl` / `.inp`): etiqueta 13/500, caja blanca de 48 px
+ * con radio 12 y borde de 1 px `#D0D5DD`; error con borde de 1,5 px rojo e ícono.
  */
 export const FIELD_MIN_HEIGHT = 48;
+
+// A + C `.inp.focus` / `.inp.err.focus`: el azul y el rojo de acción al 12 %
+const FOCUS_HALO = 'rgba(29, 78, 216, 0.12)';
+const FOCUS_HALO_DANGER = 'rgba(217, 45, 32, 0.12)';
 
 export function fieldBox(
   t: ThemeContextValue,
   { focused = false, error = false, disabled = false }: { focused?: boolean; error?: boolean; disabled?: boolean },
 ) {
-  const inputBg = t.mode === 'dark' ? t.surface.muted : colors.slate[50];
   return {
     minHeight: FIELD_MIN_HEIGHT,
     borderRadius: radii.input,
-    borderWidth: focused ? 2 : 1.5,
-    borderColor: error ? t.status.dangerSolid : focused ? t.brand.focus : t.border.default,
-    backgroundColor: disabled ? t.surface.muted : focused ? t.surface.bgCard : inputBg,
-    paddingHorizontal: 14,
+    borderWidth: error ? 1.5 : 1,
+    borderColor: error ? t.status.dangerSolid : focused ? t.brand.solid : t.border.input,
+    backgroundColor: disabled ? t.surface.muted : t.surface.bgCard,
+    // Con borde de 1,5 px el texto no se corre (A + C `.inp.err`: padding 13,5)
+    paddingHorizontal: error ? 13.5 : 14,
     opacity: disabled ? 0.5 : 1,
-    // Foco: borde azul + halo de 3 px (formularios.md §3, movimiento-interacciones.md §5)
-    boxShadow: focused && !error ? `0 0 0 3px ${t.brand.tintBorder}` : undefined,
   } as const;
 }
 
-export function FieldLabel({ t, label }: { t: ThemeContextValue; label: string }) {
+/** Etiqueta de campo (A + C `.lbl`): 13/500 `#344054`; lo obligatorio lleva `*` rojo (`.req`). */
+export function FieldLabel({ t, label, required }: { t: ThemeContextValue; label: string; required?: boolean }) {
   return (
-    <Text style={{ fontSize: fontSize.sm, fontFamily: nativeFont('heading', 800), color: t.text.primary }}>
+    <Text style={{ fontSize: fontSize.sm, lineHeight: 18, fontFamily: nativeFont('body', 500), color: t.text.label }}>
       {label}
+      {required ? <Text style={{ color: t.status.errorFg, fontFamily: nativeFont('body', 600) }}> *</Text> : null}
     </Text>
   );
 }
@@ -42,15 +45,16 @@ export function FieldLabel({ t, label }: { t: ThemeContextValue; label: string }
 export function FieldErrorText({ t, message }: { t: ThemeContextValue; message?: string }) {
   if (!message) return null;
   return (
-    // Entra con fundido bajando 4 px en 150 ms; sin sacudida (movimiento-interacciones.md §5).
+    // Entra con fundido en 150 ms y sale en 100 ms; sin sacudida (A + C «Campo · foco y error»).
     <Animated.View
-      entering={FadeInDown.duration(motion.fast).withInitialValues({ opacity: 0, transform: [{ translateY: -4 }] })}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}
+      entering={FadeIn.duration(motion.fast)}
+      exiting={FadeOut.duration(motion.instant)}
+      style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
     >
-      <AlertCircle size={14} color={t.status.errorFg} />
-      <Text style={{ flex: 1, fontSize: fontSize.sm, fontFamily: nativeFont('body', 400), color: t.status.errorFg }}>
+      <AlertCircle size={14} color={t.status.errorFg} style={{ marginTop: 2 }} />
+      <Text style={{ flex: 1, fontSize: fontSize.sm, lineHeight: 18, fontFamily: nativeFont('body', 400), color: t.status.errorFg }}>
         {message}
       </Text>
     </Animated.View>
@@ -73,12 +77,10 @@ export const fieldTextStyle = (t: ThemeContextValue, filled: boolean) => ({
 });
 
 /**
- * Anillo de foco (formularios.md §3, movimiento-interacciones.md §5 «Campo»): borde azul de 2 px,
- * halo de 3 px y fondo de superficie, en una capa detrás del texto que entra y sale con opacidad
- * en 150 ms. Así el foco se anima sin tocar el borde ni el layout (§8). Con error no se muestra:
- * el borde rojo manda.
+ * Foco A + C: borde azul y halo de 4 px que crece desde el borde en 150 ms, en una capa aparte
+ * (nada se mueve). Con error el borde sigue rojo y el halo es rojo.
  */
-export function FieldFocusRing({ t, visible }: { t: ThemeContextValue; visible: boolean }) {
+export function FieldFocusRing({ t, visible, error = false }: { t: ThemeContextValue; visible: boolean; error?: boolean }) {
   const reduced = useReducedMotion();
   const opacity = useSharedValue(visible ? 1 : 0);
   useEffect(() => {
@@ -91,15 +93,14 @@ export function FieldFocusRing({ t, visible }: { t: ThemeContextValue; visible: 
       style={[
         {
           position: 'absolute',
-          top: -1.5,
-          left: -1.5,
-          right: -1.5,
-          bottom: -1.5,
+          top: error ? -1.5 : -1,
+          left: error ? -1.5 : -1,
+          right: error ? -1.5 : -1,
+          bottom: error ? -1.5 : -1,
           borderRadius: radii.input,
-          borderWidth: 2,
-          borderColor: t.brand.focus,
-          backgroundColor: t.surface.bgCard,
-          boxShadow: `0 0 0 3px ${t.brand.tintBorder}`,
+          borderWidth: error ? 1.5 : 1,
+          borderColor: error ? t.status.dangerSolid : t.brand.solid,
+          boxShadow: `0 0 0 4px ${error ? FOCUS_HALO_DANGER : FOCUS_HALO}`,
         },
         style,
       ]}

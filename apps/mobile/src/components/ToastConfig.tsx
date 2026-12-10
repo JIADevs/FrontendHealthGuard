@@ -1,10 +1,12 @@
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
 import { CheckCircle2, XCircle, AlertTriangle, Info, Heart, Trophy } from "lucide-react-native";
 import Toast, { type ToastConfig } from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { elevation, useAppTheme, toneColors, nativeFont, spacing, type Tone } from "@helu/ui";
+import { elevation, motion, useAppTheme, toneColors, nativeFont, spacing, type Tone } from "@helu/ui";
 import { Mascot } from "./brand/Mascot";
+
+const SHEET_EASING = Easing.bezier(...motion.easeSheet);
 
 // ─── v2 (MASTER §7, «Toast») ────────────────────────────────────────────────
 // Arriba, 320 px, tarjeta clara con borde y elevación 3, ícono en cuadro con el tinte del tono,
@@ -46,8 +48,9 @@ function ToastItem({ text1, text2, type, action }: ToastItemProps) {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.spring(translateY, { toValue: 0, useNativeDriver: true, tension: 80, friction: 9 }),
-      Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }),
+      // A + C «Aviso»: entra desde arriba con la curva de la hoja (300 ms) y frena sin rebote
+      Animated.timing(translateY, { toValue: 0, duration: motion.toast, easing: SHEET_EASING, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 1, duration: motion.fast, useNativeDriver: true }),
     ]).start();
   }, []);
 
@@ -121,14 +124,14 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 34,
     height: 34,
-    borderRadius: 11,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
   },
   textWrap: { flex: 1, gap: 2 },
-  title: { fontSize: 14, lineHeight: 18, fontFamily: nativeFont("heading", 800) },
+  title: { fontSize: 15, lineHeight: 20, fontFamily: nativeFont("body", 600) },
   subtitle: { fontSize: 13, lineHeight: 17, fontFamily: nativeFont("body", 400) },
   actionBtn: { minHeight: 44, minWidth: 44, paddingHorizontal: spacing[1], alignItems: "center", justifyContent: "center" },
-  actionLabel: { fontSize: 14, fontFamily: nativeFont("heading", 900) },
+  actionLabel: { fontSize: 15, fontFamily: nativeFont("body", 600) },
 });

@@ -7,11 +7,12 @@ import { fieldBox, FieldFocusRing, FieldLabel, FieldErrorText, fieldTextStyle } 
 import type { TextFieldProps } from './TextField.types';
 
 /**
- * Campo de texto v2 (formularios.md §2–3). Lo opcional se marca en la etiqueta con
- * «(opcional)»; `required` ya no dibuja asterisco y solo se conserva por compatibilidad.
+ * Campo de texto A + C. Lo obligatorio lleva `*` rojo (`required`); lo opcional puede seguir
+ * diciendo «(opcional)» en la etiqueta.
  */
 export function TextField({
   label,
+  required,
   value,
   onChange,
   placeholder,
@@ -45,7 +46,7 @@ export function TextField({
 
   return (
     <View style={{ gap: 6 }}>
-      {label ? <FieldLabel t={t} label={label} /> : null}
+      {label ? <FieldLabel t={t} label={label} required={required} /> : null}
 
       <View
         style={[
@@ -60,7 +61,7 @@ export function TextField({
           },
         ]}
       >
-        <FieldFocusRing t={t} visible={focused && !error} />
+        <FieldFocusRing t={t} visible={focused} error={!!error} />
         {leadingIcon}
         <TextInput
           ref={inputRef}

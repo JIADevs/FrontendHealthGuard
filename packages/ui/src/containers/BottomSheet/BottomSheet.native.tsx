@@ -271,11 +271,11 @@ function makeStyles(t: ThemeContextValue) {
     },
     grabber: {
       alignSelf: 'center',
-      width: 36,
-      height: 4,
+      width: 44,
+      height: 5,
       marginTop: spacing[2],
       borderRadius: radii.full,
-      backgroundColor: t.border.medium,
+      backgroundColor: t.border.default,
     },
     header: {
       flexDirection: 'row',
@@ -292,19 +292,21 @@ function makeStyles(t: ThemeContextValue) {
     titles: {
       flex: 1,
     },
-    // MASTER §5: eyebrow Nunito 900 11, mayúsculas, .08em
+    // A + C `.ey`: 11/600, mayúsculas, .07em, gris
     eyebrow: {
       fontSize: fontSize.xs,
-      fontFamily: nativeFont('heading', 900),
+      fontFamily: nativeFont('body', 600),
       textTransform: 'uppercase',
-      letterSpacing: 0.9,
-      color: t.text.primary,
+      letterSpacing: 0.77,
+      color: t.text.secondary,
       marginBottom: spacing[1],
     },
-    // Kit `sheetHead`: H2 de 19 px
+    // A + C: título de hoja en Display 24
     title: {
-      fontSize: 19,
-      fontFamily: nativeFont('heading', 900),
+      fontSize: 24,
+      lineHeight: 28,
+      letterSpacing: -0.48,
+      fontFamily: nativeFont('display', 600),
       color: t.text.primary,
     },
     close: {

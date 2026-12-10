@@ -1,9 +1,10 @@
 import type { ComponentRef } from "react";
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, spacing, radii, fontSize } from '../../tokens/tokens';
+import { radii } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { SearchFieldProps } from './SearchField.types';
+import { fieldBox, FieldFocusRing, fieldTextStyle } from '../fieldKit.native';
 import { Spinner } from '../../primitives/Spinner/Spinner.native';
 
 // ── Inline icons (no lucide dependency) ────────────────────────────────────
@@ -44,14 +45,17 @@ export function SearchField({
 }: SearchFieldProps) {
   const t = useAppTheme();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
 
   return (
     <TouchableOpacity
       activeOpacity={1}
       onPress={() => inputRef.current?.focus()}
-      style={[styles.container, { backgroundColor: t.border.light }]}
+      // A + C `.search`: la misma caja que un campo, con su foco
+      style={[fieldBox(t, {}), styles.container]}
       accessibilityRole="search"
     >
+      <FieldFocusRing t={t} visible={focused} />
       <SearchIcon color={t.text.secondary} />
 
       <TextInput
@@ -60,7 +64,9 @@ export function SearchField({
         onChangeText={onChange}
         placeholder={placeholder}
         placeholderTextColor={t.text.muted}
-        style={[styles.input, { color: t.text.primary }]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[fieldTextStyle(t, true), styles.input]}
         autoCorrect={false}
         autoCapitalize="none"
         returnKeyType="search"
@@ -89,14 +95,11 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: radii.lg,
-    paddingHorizontal: spacing[3],
-    paddingVertical: 10,
+    minHeight: 44,
     gap: 10,
   },
   input: {
     flex: 1,
-    fontSize: fontSize.sm,
     paddingVertical: 0,
   },
   clearBtn: {

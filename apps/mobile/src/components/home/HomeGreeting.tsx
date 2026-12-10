@@ -19,7 +19,7 @@ export const homeBlockLayout = LinearTransition.duration(motion.base).easing(mot
  * Es local: se ve real desde el primer momento, nunca como esqueleto (§6c).
  */
 function titleStyle(t: ReturnType<typeof useAppTheme>) {
-  return { fontSize: 20, lineHeight: 26, fontFamily: nativeFont("heading", 900), color: t.text.primary } as const;
+  return { fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontFamily: nativeFont("body", 600), color: t.text.primary } as const;
 }
 
 export function HomeGreeting({ pose, title, message, loading = false }: HomeGreetingProps) {
@@ -61,7 +61,7 @@ export function HomeGreeting({ pose, title, message, loading = false }: HomeGree
               return (
                 <>
                   <Text style={titleStyle(t)}>{shownTitle}</Text>
-                  <Text style={{ fontSize: 14, lineHeight: 21, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+                  <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
                     {rest.join("\n")}
                   </Text>
                 </>

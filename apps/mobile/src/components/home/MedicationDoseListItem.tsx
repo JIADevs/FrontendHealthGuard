@@ -88,11 +88,13 @@ function makeStyles(t: ThemeContextValue) {
     },
     // MASTER §5: dato en fila Inter 600, metadato Inter 400 13
     title: {
-      fontSize: 14,
-      fontFamily: nativeFont("body", 600),
+      fontSize: 16,
+      lineHeight: 21,
+      fontFamily: nativeFont("body", 500),
     },
     subtitle: {
       fontSize: fontSize.sm,
+      lineHeight: 18,
       fontFamily: nativeFont("body", 400),
     },
   });

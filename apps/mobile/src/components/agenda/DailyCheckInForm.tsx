@@ -34,6 +34,7 @@ import { useOptimisticStreak } from "../../hooks/useOptimisticStreak";
 /** Inicio's flame (600 ms) and number bounce end here; the streak toast waits for them (movimiento §6). */
 const CELEBRATION_MS = 700;
 import { MoodPicker } from "./MoodPicker";
+import { Mascot } from "../brand/Mascot";
 
 interface DailyCheckInFormProps {
     onClose: () => void;
@@ -41,9 +42,9 @@ interface DailyCheckInFormProps {
 }
 
 /**
- * Check-in sheet (mockup «Check-in de hoy»). New: eyebrow «CHECK-IN DE HOY», the question as the
- * title, the five faces, optional treatment and notes, and «Guardar check-in» in the streak color.
- * v2.15: a check-in for today is optimistic end to end — the sheet closes, the day fills, the flame
+ * Check-in sheet (A + C «¿Cómo te sientes hoy?»). New: eyebrow «ESTADO DE ÁNIMO», the question as the
+ * title, Helu in five moods, optional treatment and notes, «Así me siento» and Helu's note.
+ * v2.15: a check-in for today is optimistic end to end — the sheet closes, the day fills, the heart
  * and the number animate and the streak toast («¡13 días seguidos cuidándote!») follows, all on tap;
  * a failed save rolls the streak back and says so (movimiento §6 «Check-in guardado»).
  */
@@ -182,11 +183,11 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
     return (
         <>
             <BottomSheet
-                eyebrow={isEdit ? "CHECK-IN" : "CHECK-IN DE HOY"}
+                eyebrow={isEdit ? "CHECK-IN" : "ESTADO DE ÁNIMO"}
                 title={isEdit ? "Editar check-in" : "¿Cómo te sientes hoy?"}
                 icon={
                     <IconTile
-                        tone="wellbeing"
+                        tone="neutral"
                         size="lg"
                         round
                         icon={<Heart size={24} strokeWidth={2.4} color={t.accent.wellbeingFg} />}
@@ -201,7 +202,7 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
 
                     {treatmentOptions.length > 0 ? (
                         <View style={styles.group}>
-                            <Text style={styles.label}>Tratamiento (opcional)</Text>
+                            <Text style={styles.label}>Tratamiento</Text>
                             <ChoiceChips
                                 options={treatmentOptions}
                                 value={treatmentId}
@@ -211,7 +212,7 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                     ) : null}
 
                     <TextField
-                        label="Notas (opcional)"
+                        label="Notas"
                         value={notes}
                         onChange={setNotes}
                         placeholder="Ej: Dormí mal anoche"
@@ -220,7 +221,7 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                     />
 
                     <DateTimePicker
-                        label="Fecha y hora (opcional)"
+                        label="Fecha y hora"
                         value={recordedAt}
                         onChange={(value) => setRecordedAt(clampPickerValueToMax(value))}
                         maxDate={toISOLocal(new Date())}
@@ -229,16 +230,14 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
 
                 <View style={styles.actions}>
                     <Button
-                        variant={isEdit ? "primary" : "streak"}
                         size="lg"
                         fullWidth
-                        icon={isEdit ? undefined : <Heart size={18} strokeWidth={2.4} color={t.text.onSolid} />}
                         onPress={handleSubmit}
                         disabled={!mood || isPending}
                         loading={isPending && !deleteMutation.isPending}
                         loadingLabel="Guardando…"
                     >
-                        {isEdit ? "Guardar cambios" : "Guardar check-in"}
+                        {isEdit ? "Guardar cambios" : "Así me siento"}
                     </Button>
                     {isEdit ? (
                         <DangerLink
@@ -248,7 +247,10 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                             disabled={isPending}
                         />
                     ) : (
-                        <Text style={styles.hint}>Tu check-in ayuda a ver cómo evolucionas entre citas.</Text>
+                        <View style={styles.hint}>
+                            <Mascot pose="happy" size={30} />
+                            <Text style={styles.hintText}>Contarnos cómo estás ayuda a ver cómo evolucionas entre citas.</Text>
+                        </View>
                     )}
                 </View>
 
@@ -279,22 +281,33 @@ function makeStyles(t: ThemeContextValue) {
         group: {
             gap: spacing[2],
         },
-        // MASTER «Campo»: etiqueta visible, Nunito 800 13
+        // A + C field label: Inter 500 13
         label: {
             fontSize: 13,
-            fontFamily: nativeFont("heading", 800),
-            color: t.text.primary,
+            fontFamily: nativeFont("body", 500),
+            color: t.text.label,
         },
         actions: {
             gap: spacing[3],
             marginTop: spacing[5],
             alignItems: "stretch",
         },
+        // A + C: Helu's note in a gray box under the button.
         hint: {
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing[3],
+            borderRadius: 14,
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            backgroundColor: t.surface.muted,
+        },
+        hintText: {
+            flex: 1,
             fontSize: fontSize.sm,
-            fontFamily: nativeFont("body", 400),
-            color: t.text.secondary,
-            textAlign: "center",
+            lineHeight: 18,
+            fontFamily: nativeFont("body", 500),
+            color: t.text.label,
         },
     });
 }

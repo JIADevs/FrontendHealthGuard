@@ -263,7 +263,7 @@ function StreakSkeleton() {
           {["L", "M", "M", "J", "V", "S", "D"].map((letter, i) => (
             <View key={i} style={{ alignItems: "center", gap: 6 }}>
               <Skeleton width={34} height={34} radius={17} />
-              <Text style={{ fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.secondary }}>{letter}</Text>
+              <Text style={{ fontSize: 13, fontFamily: nativeFont("body", 600), color: t.text.muted }}>{letter}</Text>
             </View>
           ))}
         </View>

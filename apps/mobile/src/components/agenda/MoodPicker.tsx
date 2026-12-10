@@ -5,7 +5,7 @@ import { spacing, nativeFont, useAppTheme } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import type { MoodEnum } from "@helu/api";
 import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
-import { MoodFace } from "./MoodFace";
+import { HeluMood } from "../brand/HeluMood";
 
 interface MoodPickerProps {
     value: MoodEnum | null;
@@ -13,7 +13,7 @@ interface MoodPickerProps {
 }
 
 /**
- * Five drawn faces, Muy mal → Excelente, each with its label (mockup «Check-in de hoy»).
+ * Helu in five moods, Muy mal → Excelente, each with its flag and label (A + C «¿Cómo te sientes hoy?»).
  * The chosen one gets the brand tint and border (A + C: no bounce).
  */
 export function MoodPicker({ value, onChange }: MoodPickerProps) {
@@ -40,8 +40,8 @@ function MoodOption({ mood, selected, onPress }: { mood: MoodEnum; selected: boo
             style={styles.pressable}
         >
             <Animated.View style={[styles.option, selected ? themed.optionSelected : themed.optionIdle]}>
-                <MoodFace mood={mood} size={44} />
-                <Text style={[styles.label, { color: selected ? t.brand.text : t.text.secondary }]} numberOfLines={1}>
+                <HeluMood mood={MOOD_ORDER.indexOf(mood)} height={44} />
+                <Text style={[styles.label, { color: selected ? t.brand.solid : t.text.muted }]} numberOfLines={1}>
                     {label}
                 </Text>
             </Animated.View>
@@ -63,8 +63,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         borderWidth: 2,
     },
-    // Mockup: Nunito 800 11
-    label: { fontSize: 11, fontFamily: nativeFont("heading", 800) },
+    label: { fontSize: 11, letterSpacing: -0.11, fontFamily: nativeFont("body", 600) },
 });
 
 function makeThemed(t: ThemeContextValue) {

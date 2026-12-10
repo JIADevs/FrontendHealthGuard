@@ -43,8 +43,8 @@ function Action({ label, icon, onPress }: { label: string; icon: ReactNode; onPr
         borderColor: elevation.cardBorder,
       }}
     >
-      <IconTile tone="brand" icon={icon} />
-      <Text style={{ fontSize: 12.5, fontFamily: nativeFont("heading", 800), color: t.text.primary }}>{label}</Text>
+      <IconTile tone="neutral" icon={icon} />
+      <Text style={{ fontSize: 13, letterSpacing: -0.13, fontFamily: nativeFont("body", 600), color: t.text.label }}>{label}</Text>
     </PressableScale>
     </View>
   );

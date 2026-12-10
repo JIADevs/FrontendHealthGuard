@@ -30,7 +30,7 @@ export function RecentDocumentsCard({
   return (
     <HomeCard title="Documentos recientes" right={<SeeAllLink label="Ver todos" onPress={onSeeAll} />}>
       {documents.length === 0 ? (
-        <Text style={{ fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+        <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
           {other ? "Aún no tiene documentos." : "Aún no tienes documentos."}
         </Text>
       ) : (

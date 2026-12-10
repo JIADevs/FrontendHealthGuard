@@ -18,7 +18,7 @@ import type { Mission, UserProgress } from "@helu/api";
 import { Mascot } from "../brand/Mascot";
 import { haptics } from "../../lib/haptics";
 import { celebrationSummary } from "./missionCopy";
-import { Flame } from "../home/Flame";
+import { StreakHeart } from "../home/StreakHeart";
 import { Medal } from "../motivation/Medal";
 import { badgeCopy } from "../motivation/badgeCatalog";
 
@@ -101,7 +101,7 @@ export function MissionCelebration({
             />
             {showProgress && progress ? (
               <>
-                <StatBox icon={<Flame size={22} />} value={String(streakDays)} label={streakDays === 1 ? "día de racha" : "días de racha"} />
+                <StatBox icon={<StreakHeart size={22} />} value={String(streakDays)} label={streakDays === 1 ? "día de racha" : "días de racha"} />
                 <StatBox
                   icon={<Star size={20} strokeWidth={2.4} color={t.motivation.level} fill={t.motivation.level} />}
                   value={`Nivel ${progress.level.number}`}

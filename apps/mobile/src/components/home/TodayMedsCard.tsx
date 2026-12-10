@@ -31,7 +31,7 @@ export function TodayMedsCard({ events, takenCount, takingCycleId, takingSchedul
       right={events.length > 0 ? <Chip label={`${takenCount} de ${events.length}`} tone="neutral" /> : null}
     >
       {events.length === 0 ? (
-        <Text style={{ fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+        <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
           {other ? "No tiene tomas programadas para hoy." : "No tienes tomas programadas para hoy."}
         </Text>
       ) : (

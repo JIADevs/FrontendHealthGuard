@@ -52,7 +52,7 @@ export function SetupChecklist({ state, onStep, onHide }: SetupChecklistProps) {
     return (
       <HomeRow
         key={key}
-        tone={isDone ? "success" : "brand"}
+        tone={isDone ? "success" : "neutral"}
         icon={icon(isDone ? Check : I, isDone ? t.status.successFg : t.brand.text)}
         title={title}
         meta={isDone ? "Listo" : meta}
@@ -66,7 +66,7 @@ export function SetupChecklist({ state, onStep, onHide }: SetupChecklistProps) {
     <HomeCard>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[3] }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: 11, letterSpacing: 0.9, fontFamily: nativeFont("heading", 900), color: t.brand.text }}>
+          <Text style={{ fontSize: 11, letterSpacing: 0.77, fontFamily: nativeFont("body", 600), color: t.text.muted }}>
             EMPIEZA EN 4 PASOS
           </Text>
           <Text accessibilityRole="header" style={{ fontSize: 16, lineHeight: 20, fontFamily: nativeFont("heading", 800), color: t.text.primary }}>
@@ -93,7 +93,7 @@ export function SetupChecklist({ state, onStep, onHide }: SetupChecklistProps) {
         accessibilityRole="button"
         style={({ pressed }) => ({ alignSelf: "center", minHeight: 44, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
       >
-        <Text style={{ fontSize: 14, fontFamily: nativeFont("heading", 800), color: t.text.secondary }}>Ocultar esta lista</Text>
+        <Text style={{ fontSize: 15, fontFamily: nativeFont("body", 600), color: t.text.muted }}>Ocultar esta lista</Text>
       </Pressable>
     </HomeCard>
   );

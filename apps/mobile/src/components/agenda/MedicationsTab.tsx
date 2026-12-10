@@ -28,6 +28,7 @@ import { MedicationCard, MedicationCardSkeleton } from "./MedicationCard";
 import { MedicationsFilterSheet } from "./MedicationsFilterSheet";
 import { useTakeDose } from "./useTakeDose";
 import { currentCycleOf, isMedicationActive } from "./medicationCycles";
+import { WeeklyGoalCard } from "./WeeklyGoalCard";
 import { haptics } from "../../lib/haptics";
 import { useSwipeDiscovery } from "../../lib/swipeDiscovery";
 import { LoadError } from "../states/LoadError";
@@ -150,7 +151,12 @@ export function MedicationsTab() {
               keyExtractor={(m) => m.id}
               contentContainerStyle={items.length === 0 ? styles.emptyListContent : cardContentStyle}
               stickySectionHeadersEnabled={false}
-              ListHeaderComponent={discovery.hint}
+              ListHeaderComponent={
+                <>
+                  {discovery.hint}
+                  <WeeklyGoalCard medications={items} />
+                </>
+              }
               refreshControl={pull.refreshControl}
               onScroll={pull.onScroll}
               onScrollBeginDrag={() => rows.current?.closeAll()}

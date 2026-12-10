@@ -7,6 +7,7 @@ import {
   formatNextDose,
   isCycleActive,
   scheduledNextIntake,
+  weekAdherence,
 } from "../src/components/agenda/medicationCycles";
 
 // Runs with TZ=America/Bogota (UTC−5): see the "test" script.
@@ -70,4 +71,18 @@ test("next dose reads «hoy» / «mañana» by local day, across midnight", () =
   const now = at(2026, 12, 10, 22);
   assert.match(formatNextDose("2026-12-11T04:30:00Z", now), /^hoy /); // 23:30 local, still today
   assert.match(formatNextDose("2026-12-11T12:00:00Z", now), /^mañana /);
+});
+
+test("the weekly goal counts doses due since Monday, not the last 7 days", () => {
+  // Every 12 h at 07:00 / 19:00 since 1 Dec, no end. Thursday 10 Dec 20:00: Mon–Thu are 8 doses due.
+  const c = cycle({
+    endDate: null,
+    intakes: [{ scheduledTime: "2026-12-07T12:00:00Z", status: "TAKEN" }] as MedicationCycle["intakes"],
+  });
+  const week = weekAdherence([{ cycles: [c] } as never], at(2026, 12, 10, 20, 0));
+  assert.deepEqual(week, { taken: 1, due: 8, days: 4 });
+});
+
+test("the weekly goal is empty when nothing was due yet", () => {
+  assert.equal(weekAdherence([], at(2026, 12, 10, 20, 0)), null);
 });

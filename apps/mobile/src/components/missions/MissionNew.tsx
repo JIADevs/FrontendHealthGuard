@@ -68,6 +68,7 @@ export function MissionNew({
           <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             <TextField
               label={field.label}
+              required={field.required}
               value={value}
               onChange={setValue}
               placeholder={field.placeholder}

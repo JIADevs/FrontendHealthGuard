@@ -39,7 +39,7 @@ export function ReceiptBody({
       <View style={styles.body}>
         <TextField label="Lo que falta" value={note} onChange={setNote} placeholder="Ej: 30 tabletas" error={error} />
         <DatePicker
-          label="¿Cuándo vuelves por ello? (opcional)"
+          label="¿Cuándo vuelves por ello?"
           value={returnOn}
           onChange={setReturnOn}
           placeholder="Elige la fecha"

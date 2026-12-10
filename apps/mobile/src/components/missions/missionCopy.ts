@@ -38,9 +38,9 @@ export const missionTypeTone: Record<MissionType, Tone> = {
 
 /** Dato mínimo por tipo (mission_details.py): solo lo que hace falta para empezar. */
 export const missionField: Record<MissionType, { label: string; placeholder: string; key: string; required: boolean }> = {
-    medical_appointment: { label: "Especialidad (opcional)", placeholder: "Ej: Ortopedia", key: "specialty", required: false },
+    medical_appointment: { label: "Especialidad", placeholder: "Ej: Ortopedia", key: "specialty", required: false },
     medical_exam: { label: "¿Qué examen?", placeholder: "Ej: Resonancia magnética de rodilla", key: "exam_name", required: true },
-    medication: { label: "¿Qué medicamento? (opcional)", placeholder: "Ej: Metformina 850 mg", key: "medication_name", required: false },
+    medication: { label: "¿Qué medicamento?", placeholder: "Ej: Metformina 850 mg", key: "medication_name", required: false },
     therapy: { label: "¿Qué terapia?", placeholder: "Ej: Fisioterapia", key: "therapy_type", required: true },
 };
 

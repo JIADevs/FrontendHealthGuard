@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ChevronRight } from "lucide-react-native";
-import { PressableScale, Skeleton, formatClock, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { PressableScale, Skeleton, elevation, formatClock, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import type { DailyCheckIn } from "@helu/api";
-import { MOOD_CONFIG } from "./moodConfig";
-import { MoodFace } from "./MoodFace";
+import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
+import { HeluMood } from "../brand/HeluMood";
 
 interface DailyCheckInListItemProps {
     checkIn: DailyCheckIn;
@@ -13,7 +13,7 @@ interface DailyCheckInListItemProps {
 }
 
 /**
- * Check-in row (mockup Bienestar · `checkItem`): a card with the drawn face, the mood and the time.
+ * Check-in row (mockup Bienestar · `checkItem`): a card with Helu in the mood's pose and flag, the mood and the time.
  * The day is the section title, so the row only shows the time. Tapping the card edits it.
  */
 export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemProps) {
@@ -25,7 +25,7 @@ export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemPr
 
     const body = (
         <View style={styles.card}>
-            <MoodFace mood={checkIn.mood} size={40} />
+            <HeluMood mood={MOOD_ORDER.indexOf(checkIn.mood)} height={44} />
             <View style={styles.body}>
                 <Text style={styles.moodLabel}>{label}</Text>
                 <Text style={styles.meta} numberOfLines={2}>
@@ -60,32 +60,32 @@ export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemPr
 function makeStyles(t: ThemeContextValue) {
     return StyleSheet.create({
         wrap: { paddingHorizontal: spacing[4] },
-        // MASTER «Tarjeta» compacta: radio 18, padding 12, borde 1 px + canto de 3 px
+        // A + C card (tight): radius, hairline and soft shadow from the kit
         card: {
             flexDirection: "row",
             alignItems: "center",
             gap: spacing[3],
             padding: spacing[3],
             minHeight: 64,
-            borderRadius: 18,
+            borderRadius: radii.cardTight,
             borderWidth: 1,
-            borderColor: t.border.default,
+            borderColor: elevation.cardBorder,
             backgroundColor: t.surface.bgCard,
-            boxShadow: `0 3px 0 ${t.border.default}`,
+            boxShadow: elevation.card,
         },
         body: { flex: 1, gap: 2 },
-        moodLabel: { fontSize: 15, fontFamily: nativeFont("heading", 800), color: t.text.primary },
-        meta: { fontSize: 13, fontFamily: nativeFont("body", 400), color: t.text.secondary },
+        moodLabel: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600), color: t.text.primary },
+        meta: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.muted },
     });
 }
 
-/** A check-in row while it loads (§6c): same compact card, the round 40 px mood face, two lines and «›». */
+/** A check-in row while it loads (§6c): same compact card, Helu's slot, two lines and «›». */
 export function DailyCheckInListItemSkeleton() {
     const t = useAppTheme();
     const styles = useMemo(() => makeStyles(t), [t]);
     return (
         <View style={styles.card}>
-            <Skeleton width={40} height={40} radius={20} />
+            <Skeleton width={49} height={44} radius={14} />
             <View style={[styles.body, { gap: 6 }]}>
                 <Skeleton width="30%" height={15} />
                 <Skeleton width="22%" height={13} />

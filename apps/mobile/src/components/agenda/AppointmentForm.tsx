@@ -123,7 +123,7 @@ function AppointmentFormEditor({ id, nav }: { id: string; nav: AppointmentFormNa
             </View>
             <SkeletonField label="Especialidad" />
             <SkeletonField label="Profesional de salud" />
-            <SkeletonField label="Nombre de la cita (opcional)" />
+            <SkeletonField label="Nombre de la cita" />
           </FormCard>
           <FormCard title="Modalidad y lugar">
             <Skeleton height={SEGMENTED_HEIGHT} radius={14} />
@@ -365,10 +365,10 @@ function AppointmentFormBody({
             <Text style={styles.cardTitle}>Fecha y hora</Text>
             <View style={styles.row}>
               <View style={styles.halfField}>
-                <DatePicker label="Fecha" value={form.date} onChange={form.setDate} placeholder="Elige la fecha" error={form.fieldErrors.date} />
+                <DatePicker label="Fecha" value={form.date} onChange={form.setDate} placeholder="Elige la fecha" required error={form.fieldErrors.date} />
               </View>
               <View style={styles.halfField}>
-                <TimePicker label="Hora" value={form.time} onChange={form.setTime} placeholder="Elige la hora" error={form.fieldErrors.time} />
+                <TimePicker label="Hora" value={form.time} onChange={form.setTime} placeholder="Elige la hora" required error={form.fieldErrors.time} />
               </View>
             </View>
             <TextField label="Duración" value={form.duration} onChange={form.setDuration} placeholder="30" keyboardType="number-pad" unit="min" />
@@ -402,7 +402,7 @@ function AppointmentFormBody({
               </Pressable>
             </View>
             <TextField
-              label="Nombre de la cita (opcional)"
+              label="Nombre de la cita"
               value={form.name}
               onChange={(value) => {
                 nameTouched.current = true;
@@ -429,7 +429,7 @@ function AppointmentFormBody({
                 placeholder="https://meet.google.com/..."
                 autoCapitalize="none"
                 leadingIcon={<Video size={18} color={t.text.muted} />}
-                error={form.fieldErrors.videoCallLink}
+                required error={form.fieldErrors.videoCallLink}
               />
             ) : (
               <TextField
@@ -439,10 +439,10 @@ function AppointmentFormBody({
                 placeholder="Ej: Calle 123, Bogotá"
                 autoCorrect={false}
                 leadingIcon={<MapPin size={18} color={t.text.muted} />}
-                error={form.fieldErrors.location}
+                required error={form.fieldErrors.location}
               />
             )}
-            <TextField label="Clínica / Hospital / IPS (opcional)" value={form.clinic} onChange={form.setClinic} placeholder="Ej: Hospital San José" autoCorrect={false} />
+            <TextField label="Clínica / Hospital / IPS" value={form.clinic} onChange={form.setClinic} placeholder="Ej: Hospital San José" autoCorrect={false} />
           </View>
 
           <View style={styles.card}>
@@ -477,7 +477,7 @@ function AppointmentFormBody({
             }}
           >
             <View style={styles.collapsibleCopy}>
-              <Text style={styles.moreTitle}>Más detalles (opcional)</Text>
+              <Text style={styles.moreTitle}>Más detalles</Text>
               <Text style={styles.collapsibleHint}>Documentos para llevar, tratamiento, notas y costo</Text>
             </View>
             {showAdditionalDetails
@@ -496,7 +496,7 @@ function AppointmentFormBody({
               {chipsFor(form.preBackpackIds as string[], bpItems, form.setPreBackpackIds)}
 
               <View style={{ gap: 6 }}>
-                <Text style={styles.label}>Tratamiento (opcional)</Text>
+                <Text style={styles.label}>Tratamiento</Text>
                 <Pressable style={styles.selectBox} onPress={() => setShowTreatmentPicker(true)} accessibilityRole="button">
                   <Text style={styles.selectPlaceholder}>Agregar tratamiento</Text>
                   <ChevronDown size={18} color={t.text.muted} />
@@ -504,16 +504,16 @@ function AppointmentFormBody({
                 {chipsFor(form.treatmentIds as string[], treatmentItems, form.setTreatmentIds)}
               </View>
 
-              <TextField label="Notas (opcional)" value={form.notes} onChange={form.setNotes} placeholder="Ej: Llevar los exámenes anteriores" multiline numberOfLines={4} />
-              <TextField label="Costo (opcional)" value={form.cost} onChange={form.setCost} placeholder="Ej: $ 45.000" keyboardType="number-pad" />
+              <TextField label="Notas" value={form.notes} onChange={form.setNotes} placeholder="Ej: Llevar los exámenes anteriores" multiline numberOfLines={4} />
+              <TextField label="Costo" value={form.cost} onChange={form.setCost} placeholder="Ej: $ 45.000" keyboardType="number-pad" />
 
               {/* Campos que el mockup no muestra pero la cita ya guarda: se conservan al final. */}
               <SelectField
-                label="Servicio (opcional)" value={form.service} placeholder="Seleccionar servicio"
+                label="Servicio" value={form.service} placeholder="Seleccionar servicio"
                 options={services} onChange={form.setService}
               />
               <SelectField
-                label="Tipo de atención (opcional)" value={form.consultationType} placeholder="Seleccionar tipo de atención"
+                label="Tipo de atención" value={form.consultationType} placeholder="Seleccionar tipo de atención"
                 options={consultationTypes} onChange={form.setConsultationType}
               />
               <Text style={styles.label}>Obtenidos después de la cita</Text>
@@ -634,7 +634,8 @@ const makeStyles = (t: ThemeContextValue) =>
     cardTitle: { fontSize: fontSize.md, fontFamily: nativeFont("heading", 800), color: t.text.primary },
     labelWithIcon: { flexDirection: "row", alignItems: "center", gap: spacing[1], marginBottom: spacing[2] },
     // formularios.md §2: etiqueta Nunito 800 13
-    label: { fontSize: fontSize.sm, fontFamily: nativeFont("heading", 800), color: t.text.primary },
+    // Same as the kit `FieldLabel` (A + C): 13 Inter 500, label color
+    label: { fontSize: fontSize.sm, lineHeight: 18, fontFamily: nativeFont("body", 500), color: t.text.label },
     labelStandalone: { marginBottom: spacing[2] },
     // MASTER §5: eyebrow Nunito 900 11, mayúsculas, .08em
     sectionSubtitle: {

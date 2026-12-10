@@ -13,12 +13,14 @@ import { SkeletonCard, SkeletonGroup, contentEntering, useSkeletonVisible } from
 import { PullRefreshIndicator, usePullRefresh } from "../../motion/PullRefresh.native";
 import { fontSize, nativeFont, spacing } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
-import { DayEventList, type AgendaEventSwipe } from "./DayEventList";
+import { DayPlanList, type AgendaEventSwipe } from "./DayEventList";
+import { FocusBar } from "./FocusBar";
+import { planDay } from "./dayPlan";
 import { SwipeRowGroup } from "../../containers/SwipeRow/SwipeRowGroup.native";
 import type { SwipeHaptic, SwipeRowGroupHandle } from "../../containers/SwipeRow/SwipeRow.types";
-import { WeekStrip, CALENDAR_TYPE_ICONS, calendarTypeColor, type CalendarTypeKind } from "./WeekStrip";
+import { CALENDAR_TYPE_ICONS, calendarTypeColor, type CalendarTypeKind } from "./WeekStrip";
 import { useHeluAgendaCalendar } from "./useHeluAgendaCalendar";
-import { addMonths, buildMonthGrid, buildWeekDates, endOfMonth, startOfMonth, startOfWeek, todayLocalDateKey } from "./calendarDateUtils";
+import { addLocalDays, addMonths, buildMonthGrid, endOfMonth, startOfMonth, todayLocalDateKey } from "./calendarDateUtils";
 import { eventKey, filterEventsForDates, type AgendaEvent } from "./mapCalendarApiToEvents";
 
 export interface HeluAgendaCalendarProps {
@@ -41,6 +43,11 @@ export interface HeluAgendaCalendarProps {
     dayListHeader?: ReactNode;
     /** The selected day's events once loaded (e.g. to know whether any row swipes) */
     onDayEventsChange?: (events: AgendaEvent[]) => void;
+    /** Today's check-in is missing: the row or the bar opens the check-in sheet */
+    onCheckIn?: () => void;
+    /** «Ir a una fecha» opened from the screen header's calendar icon (A + C) */
+    monthSheetOpen?: boolean;
+    onMonthSheetClose?: () => void;
 }
 
 export function HeluAgendaCalendar({
@@ -58,15 +65,21 @@ export function HeluAgendaCalendar({
     onSwipeRowOpen,
     dayListHeader,
     onDayEventsChange,
+    onCheckIn,
+    monthSheetOpen = false,
+    onMonthSheetClose,
 }: HeluAgendaCalendarProps) {
     const rows = useRef<SwipeRowGroupHandle>(null);
     const calendar = useHeluAgendaCalendar(initialDate);
     const t = useAppTheme();
-    const weekDates = buildWeekDates(calendar.selectedDate);
+    const today = todayLocalDateKey();
+    const isToday = calendar.selectedDate === today;
     const dayEvents = filterEventsForDates(calendar.events, [calendar.selectedDate]);
+    const plan = planDay(dayEvents, { isToday });
+    const todayPlan = isToday ? plan : calendar.todayEvents ? planDay(calendar.todayEvents, { isToday: true }) : null;
+    const [barHeight, setBarHeight] = useState(0);
     // Never say «nada agendado» before knowing: skeleton until the selected day is loaded (§6c).
     const showSkeleton = useSkeletonVisible(calendar.isLoading || calendar.isDayLoading);
-    const [monthSheetOpen, setMonthSheetOpen] = useState(false);
     const pull = usePullRefresh(calendar.refetch, calendar.updatedAt);
 
     const dayEventsRef = useRef(onDayEventsChange);
@@ -87,41 +100,26 @@ export function HeluAgendaCalendar({
 
     return (
         <View style={styles.root}>
-            <WeekHeader
+            <DateRow
                 selectedDate={calendar.selectedDate}
-                onPrevious={calendar.goPrevious}
-                onNext={calendar.goNext}
-                onGoToday={calendar.goToToday}
-                onOpenMonth={() => setMonthSheetOpen(true)}
+                onPrevious={() => calendar.selectDate(addLocalDays(calendar.selectedDate, -1))}
+                onNext={() => calendar.selectDate(addLocalDays(calendar.selectedDate, 1))}
             />
-
-            <WeekStrip
-                dates={weekDates}
-                selectedDate={calendar.selectedDate}
-                events={calendar.events}
-                onSelectDate={calendar.selectDate}
-            />
-
-            <CalendarLegend />
-
-            <Text style={[styles.dayTitle, { color: t.text.primary }]} accessibilityRole="header">
-                {dayTitle(calendar.selectedDate)}
-            </Text>
 
             {showSkeleton ? (
                 // §6c «Agenda · Calendario»: 3 filas con el borde de color en gris y el bloque del botón.
                 <SkeletonGroup label="Cargando la agenda del día" style={styles.skeleton}>
-                    <SkeletonCard tile={false} edge action />
-                    <SkeletonCard tile={false} edge />
-                    <SkeletonCard tile={false} edge />
+                    <SkeletonCard />
+                    <SkeletonCard />
+                    <SkeletonCard />
                 </SkeletonGroup>
             ) : calendar.isError ? (
                 // m7 «Error al cargar»: what failed, the likely cause and «Reintentar», in place of the day.
                 <View style={[styles.center, styles.errorBox]}>
-                    <Text style={[styles.errorTitle, { color: t.text.primary }]} accessibilityRole="header">
+                    <Text style={[styles.errorTitle, { color: t.status.errorFg }]} accessibilityRole="header">
                         No se pudo cargar tu agenda
                     </Text>
-                    <Text style={[styles.errorText, { color: t.text.secondary }]}>Revisa tu conexión e intenta de nuevo.</Text>
+                    <Text style={[styles.errorText, { color: t.text.icon }]}>Revisa tu conexión e intenta de nuevo.</Text>
                     <Button
                         icon={<RefreshCw size={17} strokeWidth={2.4} color={t.text.onSolid} />}
                         onPress={() => void calendar.refetch()}
@@ -133,13 +131,13 @@ export function HeluAgendaCalendar({
                 <Animated.View entering={contentEntering} style={styles.list}>
                     <ScrollView
                         style={styles.list}
-                        contentContainerStyle={styles.listContent}
+                        contentContainerStyle={[styles.listContent, { paddingBottom: barHeight + spacing[4] }]}
                         onScroll={pull.onScroll}
                         onScrollBeginDrag={() => rows.current?.closeAll()}
                         scrollEventThrottle={16}
                         refreshControl={pull.refreshControl}
                     >
-                        {dayEvents.length === 0 ? (
+                        {dayEvents.length === 0 && !plan.checkInRow ? (
                             renderEmptyDay ? (
                                 renderEmptyDay(calendar.selectedDate)
                             ) : (
@@ -148,12 +146,11 @@ export function HeluAgendaCalendar({
                         ) : (
                             <SwipeRowGroup ref={rows} onRowOpen={onSwipeRowOpen}>
                                 {dayListHeader}
-                                <DayEventList
-                                    events={dayEvents}
+                                <DayPlanList
+                                    plan={plan}
+                                    isToday={isToday}
                                     onEventPress={openEvent}
-                                    onMedicationTake={onMedicationTake}
-                                    onTaskComplete={onTaskComplete}
-                                    takingCycleId={takingCycleId}
+                                    onCheckIn={onCheckIn}
                                     eventSwipe={eventSwipe}
                                     onSwipeHaptic={onSwipeHaptic}
                                 />
@@ -164,11 +161,27 @@ export function HeluAgendaCalendar({
                 </Animated.View>
             )}
 
+            {!showSkeleton && !calendar.isError ? (
+                <FocusBar
+                    isToday={isToday}
+                    todayPlan={todayPlan}
+                    todayLabel={dayTitle(today).toUpperCase()}
+                    takingCycleId={takingCycleId}
+                    onTake={(doses) => doses.forEach((dose) => onMedicationTake?.(dose))}
+                    onMore={openEvent}
+                    onOpen={openEvent}
+                    onCompleteTask={(event) => onTaskComplete?.(event)}
+                    onCheckIn={() => onCheckIn?.()}
+                    onGoToday={calendar.goToToday}
+                    onHeight={setBarHeight}
+                />
+            ) : null}
+
             {monthSheetOpen ? (
                 <MonthSheet
                     selectedDate={calendar.selectedDate}
                     onPick={(date) => calendar.selectDate(date)}
-                    onClose={() => setMonthSheetOpen(false)}
+                    onClose={() => onMonthSheetClose?.()}
                 />
             ) : null}
         </View>
@@ -182,61 +195,27 @@ function capitalize(value: string): string {
     return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** Mockup: «Hoy, martes 3»; otro día: «Jueves 5 de noviembre». */
+/** «Hoy, martes 3», «Ayer, lunes 2», «Mañana, miércoles 4»; otro día «Jueves 5» (y el mes si no es el actual). */
 function dayTitle(isoDate: string): string {
     const d = new Date(`${isoDate}T12:00:00`);
-    if (isoDate === todayLocalDateKey()) return `Hoy, ${WEEKDAYS[d.getDay()]} ${d.getDate()}`;
-    return capitalize(`${WEEKDAYS[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`);
+    const today = todayLocalDateKey();
+    const base = `${WEEKDAYS[d.getDay()]} ${d.getDate()}`;
+    if (isoDate === today) return `Hoy, ${base}`;
+    if (isoDate === addLocalDays(today, -1)) return `Ayer, ${base}`;
+    if (isoDate === addLocalDays(today, 1)) return `Mañana, ${base}`;
+    return capitalize(isoDate.slice(0, 7) === today.slice(0, 7) ? base : `${base} de ${MONTHS[d.getMonth()]}`);
 }
 
-/** Mockup: mes y año a la izquierda (H3) y dos botones redondos de 44 px; «Hoy» solo fuera de la semana actual. */
-function WeekHeader({
-    selectedDate,
-    onPrevious,
-    onNext,
-    onGoToday,
-    onOpenMonth,
-}: {
-    selectedDate: string;
-    onPrevious: () => void;
-    onNext: () => void;
-    onGoToday: () => void;
-    onOpenMonth: () => void;
-}) {
+/** A + C (m12): la fecha del día con dos flechas que cambian de día; el mes completo se abre desde la cabecera. */
+function DateRow({ selectedDate, onPrevious, onNext }: { selectedDate: string; onPrevious: () => void; onNext: () => void }) {
     const t = useAppTheme();
-    const d = new Date(`${selectedDate}T12:00:00`);
-    const label = capitalize(`${MONTHS[d.getMonth()]} ${d.getFullYear()}`);
-    const inCurrentWeek = startOfWeek(selectedDate) === startOfWeek(todayLocalDateKey());
     return (
         <View style={styles.weekHeader}>
-            {/* v2.10 · «Noviembre 2026 ⌄» abre la hoja «Ir a una fecha» (inicio-agenda.md · Calendario). */}
-            <View style={styles.monthLabelWrap}>
-                <Pressable
-                    onPress={onOpenMonth}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${label}, ir a una fecha`}
-                    hitSlop={8}
-                    style={({ pressed }) => [styles.monthLabelButton, pressed && { opacity: 0.6 }]}
-                >
-                    <Text style={[styles.monthLabel, { color: t.text.primary }]}>{label}</Text>
-                    <ChevronDown size={16} strokeWidth={2.6} color={t.text.secondary} />
-                </Pressable>
-            </View>
-            {!inCurrentWeek ? (
-                <Pressable onPress={onGoToday} accessibilityRole="button" style={styles.todayLink}>
-                    <Text style={[styles.todayText, { color: t.brand.text }]}>Hoy</Text>
-                </Pressable>
-            ) : null}
-            <IconButton
-                icon={<ChevronLeft size={16} color={t.text.primary} />}
-                accessibilityLabel="Semana anterior"
-                onPress={onPrevious}
-            />
-            <IconButton
-                icon={<ChevronRight size={16} color={t.text.primary} />}
-                accessibilityLabel="Semana siguiente"
-                onPress={onNext}
-            />
+            <Text style={[styles.dayTitle, styles.grow, { color: t.text.primary }]} accessibilityRole="header" accessibilityLiveRegion="polite">
+                {dayTitle(selectedDate)}
+            </Text>
+            <IconButton icon={<ChevronLeft size={16} color={t.text.primary} />} accessibilityLabel="Día anterior" onPress={onPrevious} />
+            <IconButton icon={<ChevronRight size={16} color={t.text.primary} />} accessibilityLabel="Día siguiente" onPress={onNext} />
         </View>
     );
 }
@@ -345,7 +324,7 @@ function MonthSheet({ selectedDate, onPick, onClose }: { selectedDate: string; o
                 <Button variant="secondary" fullWidth icon={<CalendarDays size={16} color={t.brand.text} />} onPress={() => pick(todayLocalDateKey())}>
                     Volver a hoy
                 </Button>
-                <Text style={[styles.sheetHint, { color: t.text.secondary }]}>Toca un día para ir a esa semana.</Text>
+                <Text style={[styles.sheetHint, { color: t.text.secondary }]}>Toca un día para verlo.</Text>
             </View>
         </BottomSheet>
     );
@@ -407,7 +386,8 @@ const styles = StyleSheet.create({
     },
     errorTitle: {
         fontSize: 18,
-        fontFamily: nativeFont("heading", 900),
+        lineHeight: 22,
+        fontFamily: nativeFont("body", 600),
         textAlign: "center",
     },
     errorText: {
@@ -437,6 +417,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: spacing[2],
         paddingHorizontal: spacing[4],
+        paddingTop: spacing[2],
+        paddingBottom: spacing[3],
     },
     monthLabelWrap: {
         flex: 1,
@@ -486,7 +468,6 @@ const styles = StyleSheet.create({
         height: 44,
         borderRadius: 12,
         borderWidth: 1,
-        borderBottomWidth: 2,
         alignItems: "center",
         justifyContent: "center",
         gap: 3,
@@ -519,10 +500,9 @@ const styles = StyleSheet.create({
         fontFamily: nativeFont("heading", 800),
     },
     dayTitle: {
-        fontSize: fontSize.md,
-        fontFamily: nativeFont("heading", 800),
-        paddingHorizontal: spacing[4],
-        paddingTop: spacing[4],
-        paddingBottom: spacing[3],
+        fontSize: 21,
+        lineHeight: 26,
+        letterSpacing: -0.42,
+        fontFamily: nativeFont("display", 600),
     },
 });

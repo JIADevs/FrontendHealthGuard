@@ -7,6 +7,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { TabTitle } from "../TabTitle";
 import Animated from "react-native-reanimated";
+import { CalendarDays } from "lucide-react-native";
 
 import { useMedicationIntakeIntent } from "../../hooks/useMedicationIntakeIntent";
 import { useDailyCheckInIntent } from "../../hooks/useDailyCheckInIntent";
@@ -31,6 +32,7 @@ import {
   SkeletonCard,
   useSkeletonVisible,
   HeluAgendaCalendar,
+  IconButton,
   SegmentedControl,
   useFadeThrough,
   resolveCycleForDay,
@@ -81,6 +83,7 @@ export function Agenda({ params }: AgendaProps) {
   const [view, setView] = useState<AgendaView>("calendar");
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [checkInFormOpen, setCheckInFormOpen] = useState(false);
+  const [monthSheetOpen, setMonthSheetOpen] = useState(false);
   const [intentIntakeEvent, setIntentIntakeEvent] = useState<
     Extract<AgendaEvent, { type: "medication" }> | null
   >(null);
@@ -149,7 +152,20 @@ export function Agenda({ params }: AgendaProps) {
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Mockup «Agenda»: título H1 y las 4 pestañas siempre visibles (control segmentado). */}
       <View style={styles.header}>
-        <TabTitle title="Agenda" onAdd={() => setAddSheetOpen(true)} addLabel="Agregar a la agenda" />
+        <TabTitle
+          title="Agenda"
+          onAdd={() => setAddSheetOpen(true)}
+          addLabel="Agregar a la agenda"
+          actions={
+            view === "calendar" ? (
+              <IconButton
+                icon={<CalendarDays size={19} strokeWidth={2.2} color={t.text.icon} />}
+                accessibilityLabel="Ir a una fecha"
+                onPress={() => setMonthSheetOpen(true)}
+              />
+            ) : null
+          }
+        />
         <SegmentedControl
           accessibilityLabel="Vista de la agenda"
           options={AGENDA_TABS}
@@ -165,15 +181,18 @@ export function Agenda({ params }: AgendaProps) {
       {intentLoading ? (
         // Abriendo desde una notificación: esqueleto de la lista del día mientras se prepara la hoja.
         <SkeletonGroup label="Abriendo la toma" style={styles.skeletonList}>
-          <SkeletonCard tile={false} edge action />
-          <SkeletonCard tile={false} edge />
-          <SkeletonCard tile={false} edge />
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
         </SkeletonGroup>
       ) : tabFade.shown === "calendar" ? (
         <CalendarTab
           intentIntakeEvent={intentIntakeEvent}
           onIntentIntakeConsumed={() => setIntentIntakeEvent(null)}
           onAdd={() => setAddSheetOpen(true)}
+          onCheckIn={() => setCheckInFormOpen(true)}
+          monthSheetOpen={monthSheetOpen}
+          onMonthSheetClose={() => setMonthSheetOpen(false)}
         />
       ) : tabFade.shown === "appointments" ? (
         <AppointmentsTab />
@@ -214,7 +233,13 @@ function CalendarTab({
   intentIntakeEvent,
   onIntentIntakeConsumed,
   onAdd,
+  onCheckIn,
+  monthSheetOpen,
+  onMonthSheetClose,
 }: {
+  onCheckIn: () => void;
+  monthSheetOpen: boolean;
+  onMonthSheetClose: () => void;
   intentIntakeEvent: Extract<AgendaEvent, { type: "medication" }> | null;
   onIntentIntakeConsumed: () => void;
   /** Opens «¿Qué quieres agregar?» from an empty day */
@@ -275,6 +300,9 @@ function CalendarTab({
         onSwipeHaptic={swipeHaptic}
         onSwipeRowOpen={discovery.dismiss}
         dayListHeader={discovery.hint ? <View style={styles.hint}>{discovery.hint}</View> : null}
+        onCheckIn={onCheckIn}
+        monthSheetOpen={monthSheetOpen}
+        onMonthSheetClose={onMonthSheetClose}
       />
       {swipe.overlays}
 

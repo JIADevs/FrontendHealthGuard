@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View, Text } from "react-native";
 import { Camera, Share2, Upload } from "lucide-react-native";
-import { IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 
 interface QuickActionsProps {
   onUpload: () => void;
@@ -39,8 +39,8 @@ function Action({ label, icon, onPress }: { label: string; icon: ReactNode; onPr
         backgroundColor: t.surface.bgCard,
         borderRadius: radii.card,
         borderWidth: 1,
-        borderBottomWidth: 4,
-        borderColor: t.border.default,
+        boxShadow: elevation.card,
+        borderColor: elevation.cardBorder,
       }}
     >
       <IconTile tone="brand" icon={icon} />

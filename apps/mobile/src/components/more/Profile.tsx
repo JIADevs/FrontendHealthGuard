@@ -21,6 +21,7 @@ import {
   spacing,
   useAppTheme,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { FormCard, FormLabel } from "../agenda/FormCard";
@@ -245,10 +246,10 @@ function makeStyles(t: ThemeContextValue) {
     content: { padding: spacing[4], paddingTop: spacing[2], gap: spacing[4] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
     },
     profileRow: { flexDirection: "row", alignItems: "center", gap: spacing[4] },

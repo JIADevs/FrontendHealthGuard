@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { Plus, QrCode } from "lucide-react-native";
-import { Chip, motion, nativeFont, spacing, useAppTheme, useHighlight } from "@helu/ui";
+import { Chip, motion, nativeFont, spacing, useAppTheme, useHighlight, elevation } from "@helu/ui";
 import { BackpackDocumentLine } from "../backpacks/BackpackDocumentLine";
 import { MissionLink } from "./MissionLink";
 import type { MissionDocumentView } from "./missionDocuments";
@@ -37,7 +37,7 @@ export function MissionDocumentsCard({ documents, onAttach, onShare, onOpen, onR
   return (
     <Animated.View
       layout={LinearTransition.duration(motion.base)}
-      style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+      style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
     >
       <View style={styles.head}>
         <Text style={[styles.title, { color: t.text.primary }]} accessibilityRole="header">
@@ -99,7 +99,7 @@ function DocumentRow({
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing[2], paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: spacing[2], paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   head: { flexDirection: "row", alignItems: "center", gap: spacing[2] },
   title: { flex: 1, fontSize: 17, fontFamily: nativeFont("heading", 800) },
   empty: { fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400) },

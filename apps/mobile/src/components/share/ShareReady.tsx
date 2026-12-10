@@ -5,7 +5,7 @@ import * as Clipboard from "expo-clipboard";
 import { Check, Clock, Copy, Eye, Link2, Share2, X } from "lucide-react-native";
 import type { ShareResourceType } from "@helu/api";
 import { useRevokeShareMutation, useShareHistoryQuery } from "@helu/api/hooks";
-import { Button, Chip, ConfirmModal, DangerLink, fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue } from "@helu/ui";
+import { Button, Chip, ConfirmModal, DangerLink, fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { documentCountLabel } from "../backpacks/backpackCopy";
 import { notify } from "../../lib/notify";
@@ -173,10 +173,10 @@ function makeStyles(t: ThemeContextValue) {
     content: { padding: spacing[4], paddingTop: spacing[6], gap: spacing[4], paddingBottom: spacing[10] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[4],
     },

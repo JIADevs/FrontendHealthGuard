@@ -26,6 +26,7 @@ import {
   fontSize,
   radii,
   nativeFont,
+  elevation,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import type { AppointmentMissionLink } from "@helu/api/hooks";
@@ -625,8 +626,8 @@ const makeStyles = (t: ThemeContextValue) =>
       padding: spacing[4],
       gap: spacing[3],
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
     },
     cardHeader: { flexDirection: "row", alignItems: "center", gap: spacing[2] },
     // MASTER §5: título de tarjeta (H3) Nunito 800 16

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { Star } from "lucide-react-native";
-import { IconTile, motionEasing, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { IconTile, motionEasing, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 import type { UserLevel } from "@helu/api";
 
 /** Points inside the current level, as «Llevas 26 de 30» (Motivación §4, copy in positive). */
@@ -22,7 +22,7 @@ export function LevelCard({ points, level, managedName }: { points: number; leve
   const { done, span, ratio } = levelProgress(points, level);
   const sub = managedName ? "Suman sus check-in, tomas, pasos y misiones" : "Suman tus check-in, tomas, pasos y misiones";
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.row}>
         <IconTile tone="warning" icon={<Star size={22} strokeWidth={2.2} color={t.motivation.level} fill={t.motivation.level} />} />
         <View style={{ flex: 1 }}>
@@ -64,7 +64,7 @@ export function LevelBar({ ratio }: { ratio: number }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radii.card, borderWidth: 1, borderBottomWidth: 4, padding: spacing[4], gap: 10 },
+  card: { borderRadius: radii.card, borderWidth: 1, boxShadow: elevation.card, padding: spacing[4], gap: 10 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   title: { fontSize: 15, fontFamily: nativeFont("heading", 800) },
   sub: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400) },

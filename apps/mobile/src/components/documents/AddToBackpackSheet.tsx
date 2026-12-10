@@ -12,6 +12,7 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  elevation,
 } from "@helu/ui";
 import { notify } from "../../lib/notify";
 
@@ -76,7 +77,7 @@ export function AddToBackpackSheet({ documentId, onClose }: { documentId: string
                 accessibilityRole="button"
                 accessibilityLabel={`Agregar a ${b.name}`}
                 accessibilityState={{ disabled: done }}
-                style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+                style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
               >
                 <IconTile tone="backpack" icon={<Backpack size={19} strokeWidth={2.2} color={t.accent.backpackFg} />} />
                 <View style={styles.copy}>
@@ -105,7 +106,7 @@ export function AddToBackpackSheet({ documentId, onClose }: { documentId: string
 
 const styles = StyleSheet.create({
   list: { gap: spacing[3] },
-  card: { flexDirection: "row", alignItems: "center", gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { flexDirection: "row", alignItems: "center", gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },
   subtitle: { fontSize: 13, fontFamily: nativeFont("body", 400) },

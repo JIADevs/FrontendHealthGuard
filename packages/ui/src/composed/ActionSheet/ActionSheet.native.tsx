@@ -6,7 +6,7 @@ import type { BottomSheetHandle } from '../../containers/BottomSheet/BottomSheet
 import { IconTile } from '../../primitives/IconTile/IconTile.native';
 import { ListRow } from '../ListRow/ListRow.native';
 import { toneColors } from '../../tokens/tones';
-import { radii, spacing } from '../../tokens/tokens';
+import { elevation, radii, spacing } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { ActionSheetItem, ActionSheetProps } from './ActionSheet.types';
 
@@ -39,9 +39,9 @@ export function ActionSheet({ title, eyebrow, icon, tone = 'brand', actions, des
               <ListRow
                 title={a.label}
                 meta={a.meta}
-                icon={paint(a.icon, t.text.secondary, 19)}
+                icon={paint(a.icon, t.text.icon, 19)}
                 tone="neutral"
-                trailing={<ChevronRight size={18} color={t.text.muted} />}
+                trailing={<ChevronRight size={18} color={t.text.secondary} />}
                 onPress={() => run(a)}
               />
             </View>
@@ -69,6 +69,6 @@ export function ActionSheet({ title, eyebrow, icon, tone = 'brand', actions, des
 
 const styles = StyleSheet.create({
   body: { gap: spacing[3] },
-  group: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: radii.card, borderWidth: 1, borderBottomWidth: 4 },
+  group: { paddingHorizontal: 14, paddingVertical: 4, borderRadius: radii.card, borderWidth: 1, boxShadow: elevation.card },
   row: { paddingVertical: 6 },
 });

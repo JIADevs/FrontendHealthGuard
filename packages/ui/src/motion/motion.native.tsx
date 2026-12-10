@@ -6,6 +6,7 @@ import Animated, {
   cancelAnimation,
   interpolate,
   runOnJS,
+  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -14,11 +15,12 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { motion } from '../tokens/tokens';
+import Svg, { Path } from 'react-native-svg';
+import { elevation, motion, radii } from '../tokens/tokens';
 import { useAppTheme } from '../tokens/ThemeProvider';
 
 /**
- * Movimiento v2 en native (movimiento-interacciones.md). Todo corre con Reanimated en el hilo
+ * Movimiento A + C en native (MASTER §10, DS_MOTION de la página). Todo corre con Reanimated en el hilo
  * de UI, es interrumpible y respeta el movimiento reducido del sistema.
  */
 
@@ -114,18 +116,16 @@ type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> & {
 };
 
 /**
- * Tarjeta o fila tocable (§5): escala 0,98 + fondo de tinte en 100 ms, vuelve en 150 ms.
- * Con movimiento reducido solo cambia el tinte.
+ * Tarjeta tocable (A + C, DS_MOTION «Tocar una tarjeta»): escala 0,98 en 100 ms, vuelve en 150 ms.
+ * Con movimiento reducido no se mueve.
  */
 export function PressableScale({ style, children, onPressIn, onPressOut, ...rest }: PressableScaleProps) {
-  const t = useAppTheme();
   const reduced = useReducedMotion();
   const pressed = useSharedValue(0);
 
   const animated = useAnimatedStyle(() => ({
-    transform: [{ scale: reduced ? 1 : interpolate(pressed.value, [0, 1], [1, 0.98]) }],
+    transform: [{ scale: reduced ? 1 : interpolate(pressed.value, [0, 1], [1, motion.cardPressScale]) }],
   }));
-  const tint = useAnimatedStyle(() => ({ opacity: pressed.value * 0.6 }));
 
   return (
     <Pressable
@@ -139,41 +139,42 @@ export function PressableScale({ style, children, onPressIn, onPressOut, ...rest
         onPressOut?.(e);
       }}
     >
-      <Animated.View style={[style, animated]}>
-        {children}
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 18, backgroundColor: t.brand.tint },
-            tint,
-          ]}
-        />
-      </Animated.View>
+      <Animated.View style={[style, animated]}>{children}</Animated.View>
     </Pressable>
   );
 }
 
-// ─── Rebote corto de confirmación ────────────────────────────────────────────
+// ─── ✓ dibujado ──────────────────────────────────────────────────────────────
 
-/** Rebote 0,95 → 1,04 → 1 en 250 ms (`ease-spring`) cuando `trigger` pasa a true (§5, chip de opción). */
-export function useConfirmBounce(trigger: boolean) {
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const CHECK_LENGTH = 15;
+
+/**
+ * ✓ que se dibuja de un trazo en 180 ms (A + C: chip de opción, casilla). Reemplaza al rebote de la v2.
+ * Con movimiento reducido aparece entero.
+ */
+export function DrawnCheck({ size = 14, color, strokeWidth = 3 }: { size?: number; color: string; strokeWidth?: number }) {
   const reduced = useReducedMotion();
-  const scale = useSharedValue(1);
-  const first = useRef(true);
+  const drawn = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    if (!trigger || reduced) return;
-    scale.value = withSequence(
-      withTiming(0.95, { duration: 60, easing: motionEasing.out }),
-      withTiming(1.04, { duration: 110, easing: motionEasing.spring }),
-      withTiming(1, { duration: 80, easing: motionEasing.out }),
-    );
+    if (!reduced) drawn.value = withTiming(1, { duration: motion.check, easing: motionEasing.out });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trigger]);
-  return useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  }, []);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: CHECK_LENGTH * (1 - drawn.value) }));
+  return (
+    <Svg width={size} height={size} viewBox="0 0 16 16" accessibilityElementsHidden importantForAccessibility="no">
+      <AnimatedPath
+        d="M3 8.5l3.2 3.2L13 4.8"
+        fill="none"
+        stroke={color}
+        strokeWidth={strokeWidth * (16 / size)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeDasharray={CHECK_LENGTH}
+        animatedProps={props}
+      />
+    </Svg>
+  );
 }
 
 // ─── Resaltado «esto es nuevo» ───────────────────────────────────────────────
@@ -208,7 +209,7 @@ const ShimmerContext = createContext<SharedValue<number> | null>(null);
 
 /**
  * Contenedor de esqueletos de una pantalla (§6c): un solo brillo para todos los bloques
- * (1,4 s, lineal, en bucle); quieto con movimiento reducido. Anuncia la carga.
+ * (pulso suave de 1,6 s, en bucle); quieto con movimiento reducido. Anuncia la carga.
  */
 export function SkeletonGroup({
   label,
@@ -287,7 +288,7 @@ export function useSkeletonVisible(loading: boolean, minimumMs = 300) {
   return visible;
 }
 
-/** Tarjeta de esqueleto del kit (radio 18, canto inferior) con líneas de 70 % y 45 %. */
+/** Tarjeta de esqueleto (radio 18, superficie de tarjeta A + C) con líneas de 70 % y 45 %. */
 export function SkeletonCard({
   tile = true,
   lines = 2,
@@ -312,17 +313,17 @@ export function SkeletonCard({
           alignItems: 'center',
           gap: 12,
           padding: 14,
-          borderRadius: 18,
+          borderRadius: radii.cardTight,
           borderWidth: 1,
-          borderBottomWidth: 4,
           borderLeftWidth: edge ? 6 : 1,
-          borderColor: t.border.default,
+          borderColor: elevation.cardBorder,
+          boxShadow: elevation.card,
           backgroundColor: t.surface.bgCard,
         },
         style,
       ]}
     >
-      {tile ? <Skeleton width={40} height={40} radius={13} /> : null}
+      {tile ? <Skeleton width={40} height={40} radius={12} /> : null}
       <View style={{ flex: 1, gap: 8 }}>
         {Array.from({ length: lines }).map((_, i) => (
           <Skeleton key={i} width={i === 0 ? '70%' : '45%'} height={i === 0 ? 14 : 12} />

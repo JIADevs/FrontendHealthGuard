@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { colors, fontSize, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { colors, fontSize, nativeFont, spacing, useAppTheme, elevation } from "@helu/ui";
 
 /** «JP» from «Juan Pérez», «JU» from «juan@…». */
 export function initialsOf(nameOrEmail: string): string {
@@ -37,7 +37,7 @@ export function PersonCard({
 }) {
   const t = useAppTheme();
   return (
-    <View style={[styles.card, { borderColor: t.border.default, backgroundColor: t.surface.bgCard }]}>
+    <View style={[styles.card, { borderColor: elevation.cardBorder, backgroundColor: t.surface.bgCard }]}>
       <View style={styles.row}>
         <PersonAvatar label={name} color={color} />
         <View style={styles.copy}>
@@ -56,7 +56,7 @@ export function PersonCard({
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   name: { fontSize: 15, lineHeight: 20, fontFamily: nativeFont("heading", 800) },

@@ -22,6 +22,7 @@ import {
   usePullRefresh,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { isDocPendingRemoval, useBackpackDeleteWithUndo, useBackpackDocRemoveWithUndo } from "../../hooks/useBackpackUndo";
@@ -272,10 +273,10 @@ function makeStyles(t: ThemeContextValue) {
     centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing[3], padding: spacing[6] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },
@@ -288,7 +289,7 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
     },
     headRow: { flexDirection: "row", alignItems: "center", gap: spacing[4] },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

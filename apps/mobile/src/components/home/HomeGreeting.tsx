@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import Animated, { LinearTransition } from "react-native-reanimated";
-import { FadeThrough, Skeleton, SkeletonGroup, motion, motionEasing, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { FadeThrough, Skeleton, SkeletonGroup, motion, motionEasing, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 import { Mascot, type MascotPose } from "../brand";
 
 interface HomeGreetingProps {
@@ -36,8 +36,8 @@ export function HomeGreeting({ pose, title, message, loading = false }: HomeGree
           backgroundColor: t.surface.bgCard,
           borderRadius: radii.card,
           borderWidth: 1,
-          borderBottomWidth: 4,
-          borderColor: t.border.default,
+          boxShadow: elevation.card,
+          borderColor: elevation.cardBorder,
           paddingVertical: spacing[3],
           paddingHorizontal: spacing[4],
           gap: 2,

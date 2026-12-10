@@ -13,7 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { Check, ChevronRight, FilePlus, FileText, Heart, Minus, Pause } from "lucide-react-native";
 import type { Mission, MissionStep } from "@helu/api";
-import { PressableScale, motion, motionEasing, nativeFont, spacing, useAppTheme, useReducedMotion } from "@helu/ui";
+import { PressableScale, motion, motionEasing, nativeFont, spacing, useAppTheme, useReducedMotion, elevation } from "@helu/ui";
 import { sessionMessage, sessionsTitle, shortDate, stepHint, stepTitle } from "./missionCopy";
 
 const DONE = new Set(["completed", "skipped"]);
@@ -55,7 +55,7 @@ export function MissionTimeline({
   const total = steps.length;
 
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       {steps.map((step, i) => {
         const last = i === total - 1;
         const done = DONE.has(step.status);
@@ -342,7 +342,7 @@ function Node({ status, pulse }: { status: MissionStep["status"]; pulse: boolean
 }
 
 const styles = StyleSheet.create({
-  card: { paddingVertical: 20, paddingHorizontal: spacing[4], borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { paddingVertical: 20, paddingHorizontal: spacing[4], borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "stretch", gap: 14 },
   rail: { width: 40, alignItems: "center" },
   // Square ends: two rows meet edge to edge, and rounded caps would leave a notch at the seam.

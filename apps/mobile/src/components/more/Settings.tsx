@@ -5,7 +5,7 @@ import { Monitor, Moon, Sun } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPreference, isApiError, setPreference, useUpdateMotivationPreferencesMutation, useUserProgressQuery } from "@helu/api";
 import { useUiStore } from "@helu/stores";
-import { SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue } from "@helu/ui";
+import { SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { MascotHint } from "../brand/MascotHint";
 import { notify } from "../../lib/notify";
@@ -165,10 +165,10 @@ function makeStyles(t: ThemeContextValue) {
     content: { padding: spacing[4], paddingTop: spacing[2], gap: spacing[4], paddingBottom: spacing[10] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },

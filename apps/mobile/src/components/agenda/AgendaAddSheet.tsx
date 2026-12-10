@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { CalendarDays, CheckSquare, ChevronRight, Heart, Pill, Plus } from "lucide-react-native";
-import { BottomSheet, IconTile, PressableScale, nativeFont, spacing, useAppTheme, type BottomSheetHandle, type Tone } from "@helu/ui";
+import { BottomSheet, IconTile, PressableScale, nativeFont, spacing, useAppTheme, type BottomSheetHandle, type Tone, elevation } from "@helu/ui";
 
 export interface AgendaAddSheetProps {
   visible: boolean;
@@ -51,7 +51,7 @@ export function AgendaAddSheet({
             onPress={() => (sheetRef.current ? sheetRef.current.close(onPress) : (onClose(), onPress()))}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${subtitle}`}
-            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
           >
             <IconTile tone={tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColor(t, tone)} />} />
             <View style={styles.copy}>
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },

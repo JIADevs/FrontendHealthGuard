@@ -1,5 +1,6 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { radii, spacing, fontSize, nativeFont } from '../../tokens/tokens';
+import { View, Text, StyleSheet } from 'react-native';
+import { PressableScale } from '../../motion/motion.native';
+import { radii, spacing, fontSize, nativeFont, elevation } from '../../tokens/tokens';
 import { semanticDark, semanticLight } from '../../tokens/semantic';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { CardProps } from './Card.types';
@@ -7,7 +8,7 @@ import type { CardProps } from './Card.types';
 export function Card({ title, subtitle, icon, iconBackground, children, actions, footer, footerDivider = true, onPress, variant = 'default', tone }: CardProps) {
   const t = useAppTheme();
   const s = t.mode === 'dark' ? semanticDark : semanticLight;
-  // v2 (MASTER §6–7): radio 18, borde 1 px + canto inferior de 3 px del color del borde
+  // v3 (MASTER §6–7): radio 20 (compacta 18), borde 1 px al 6 % y sombra suave
   const toneColors = tone === 'streak'
     ? { bg: s['motivation-streak-bg'], border: s['motivation-streak-border'] }
     : tone === 'ai'
@@ -15,17 +16,16 @@ export function Card({ title, subtitle, icon, iconBackground, children, actions,
     : tone === 'success'
     ? { bg: s['success-bg'], border: s['success-fg'] }
     : null;
-  const borderColor = variant === 'selected' ? t.brand.solid : toneColors?.border ?? t.border.default;
+  const borderColor = variant === 'selected' ? t.brand.solid : toneColors?.border ?? elevation.cardBorder;
   const pad = variant === 'compact' ? spacing[3] : spacing[4];
 
   const styles = StyleSheet.create({
     container: {
       backgroundColor: toneColors?.bg ?? t.surface.bgCard,
-      borderRadius: radii.card,
+      borderRadius: variant === 'compact' ? radii.cardTight : radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
       borderColor,
-      overflow: 'hidden',
+      boxShadow: elevation.card,
     },
     main: {
       flexDirection: 'row',
@@ -36,7 +36,7 @@ export function Card({ title, subtitle, icon, iconBackground, children, actions,
     iconContainer: {
       width: 40,
       height: 40,
-      borderRadius: 13,
+      borderRadius: 12,
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
@@ -47,7 +47,9 @@ export function Card({ title, subtitle, icon, iconBackground, children, actions,
     },
     title: {
       fontSize: 16,
-      fontFamily: nativeFont('heading', 800),
+      lineHeight: 21,
+      letterSpacing: -0.16,
+      fontFamily: nativeFont('body', 600),
       color: t.text.primary,
       marginBottom: 2,
     },
@@ -99,9 +101,9 @@ export function Card({ title, subtitle, icon, iconBackground, children, actions,
 
   if (onPress) {
     return (
-      <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.75}>
+      <PressableScale style={styles.container} onPress={onPress} accessibilityRole="button">
         {inner}
-      </TouchableOpacity>
+      </PressableScale>
     );
   }
 

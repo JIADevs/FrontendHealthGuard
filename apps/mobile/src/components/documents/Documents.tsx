@@ -20,6 +20,7 @@ import {
   useSkeletonVisible,
   type SwipeRowGroupHandle,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { Fab } from "../Fab";
 import { useDocumentsList } from "../../hooks/useDocumentsList";
@@ -343,8 +344,8 @@ function DocumentRowSkeleton() {
         padding: 14,
         borderRadius: 18,
         borderWidth: 1,
-        borderBottomWidth: 4,
-        borderColor: t.border.default,
+        boxShadow: elevation.card,
+        borderColor: elevation.cardBorder,
         backgroundColor: t.surface.bgCard,
       }}
     >

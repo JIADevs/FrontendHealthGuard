@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Activity, CalendarDays, ChevronRight, Globe, Plus, Upload, Camera } from "lucide-react-native";
-import { Button, IconTile, PressableScale, fontSize, nativeFont, spacing, toneColors, useAppTheme, type ThemeContextValue, type Tone } from "@helu/ui";
+import { Button, IconTile, PressableScale, fontSize, nativeFont, spacing, toneColors, useAppTheme, type ThemeContextValue, type Tone, elevation } from "@helu/ui";
 import { EmptyHero } from "../states/EmptyHero";
 import { LoadError } from "../states/LoadError";
 
@@ -144,8 +144,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     copy: { flex: 1, minWidth: 0, gap: 2 },

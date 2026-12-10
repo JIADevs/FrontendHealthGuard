@@ -5,7 +5,7 @@ import { Button } from '../../primitives/Button/Button.native';
 import { IconTile } from '../../primitives/IconTile/IconTile.native';
 import { toneColors } from '../../tokens/tones';
 import type { Tone } from '../../tokens/tones';
-import { radii, spacing, nativeFont } from '../../tokens/tokens';
+import { elevation, radii, spacing, nativeFont } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { ThemeContextValue } from '../../tokens/ThemeProvider';
 import type { ConfirmModalIconTone, ConfirmModalProps } from './ConfirmModal.types';
@@ -91,8 +91,8 @@ function makeStyles(t: ThemeContextValue) {
       backgroundColor: t.surface.bgCard,
       borderRadius: radii.modal,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
+      boxShadow: elevation.toast,
       padding: spacing[6],
       alignItems: 'center',
       gap: spacing[4],

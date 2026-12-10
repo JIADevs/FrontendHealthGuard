@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut, LinearTransition } from "react-native-reanimated";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Backpack as BackpackIcon, Check } from "lucide-react-native";
+import { Backpack as BackpackIcon } from "lucide-react-native";
 import type { Backpack, Document } from "@helu/api";
 import { useBackpacksQuery } from "@helu/api/hooks";
 import {
+  DrawnCheck,
   BOTTOM_ACTION_BAR_HEIGHT,
   BottomActionBar,
   DiscardChangesDialog,
@@ -20,9 +21,9 @@ import {
   nativeFont,
   spacing,
   useAppTheme,
-  useConfirmBounce,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import type { SubscribeBeforeLeave } from "../agenda/AppointmentForm";
@@ -208,7 +209,6 @@ export function ShareChoose({ onContinue, onClose, subscribeBeforeLeave }: Share
 function SelectableBackpackRow({ backpack, selected, onSelect }: { backpack: Backpack; selected: boolean; onSelect: () => void }) {
   const t = useAppTheme();
   const styles = useMemo(() => makeStyles(t), [t]);
-  const bounce = useConfirmBounce(selected);
   const count = backpack.documentCount ?? 0;
   const empty = count === 0;
   return (
@@ -233,10 +233,9 @@ function SelectableBackpackRow({ backpack, selected, onSelect }: { backpack: Bac
         style={[
           styles.radio,
           selected ? { backgroundColor: t.brand.solid, borderColor: t.brand.solid } : { borderColor: t.border.medium },
-          bounce,
         ]}
       >
-        {selected ? <Check size={14} strokeWidth={3} color={t.text.onSolid} /> : null}
+        {selected ? <DrawnCheck size={14} color={t.text.onSolid} /> : null}
       </Animated.View>
     </PressableScale>
   );
@@ -263,8 +262,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     copy: { flex: 1, minWidth: 0, gap: 2 },

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CalendarDays, Check, ChevronRight, X } from "lucide-react-native";
 import type { MissionSessions } from "@helu/api";
-import { IconTile, nativeFont, spacing, useAppTheme, PressableScale } from "@helu/ui";
+import { IconTile, elevation, nativeFont, radii, spacing, useAppTheme, PressableScale } from "@helu/ui";
 import { capitalize, relativeDay, shortDate } from "./missionCopy";
 
 const RECENT = 3;
@@ -38,7 +38,7 @@ export function SessionsList({
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <Text style={[styles.title, { color: t.text.primary }]}>Tus sesiones</Text>
       {shown.map((i) => {
         const counts = i.counts || i.status === "PROGRAMADA";
@@ -89,7 +89,7 @@ function dayName(dateKey: string) {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing[2], padding: 14, borderRadius: 16, borderWidth: 1 },
+  card: { gap: spacing[2], padding: 14, borderRadius: radii.cardTight, borderWidth: 1, boxShadow: elevation.card },
   title: { fontSize: 15, fontFamily: nativeFont("heading", 800) },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3], paddingVertical: 6 },
   label: { fontSize: 15, fontFamily: nativeFont("body", 600) },

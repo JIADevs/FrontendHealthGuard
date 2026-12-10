@@ -10,11 +10,11 @@ export function ListRow({ title, meta, icon, tone = 'neutral', trailing, onPress
     <>
       {icon ? <IconTile icon={icon} tone={destructive ? 'danger' : tone} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, fontFamily: nativeFont('body', 600), color: destructive ? t.status.errorFg : t.text.primary }}>
+        <Text numberOfLines={2} style={{ fontSize: 16, lineHeight: 21, fontFamily: nativeFont('body', 500), color: destructive ? t.status.errorFg : t.text.primary }}>
           {title}
         </Text>
         {meta ? (
-          <Text numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont('body', 400), color: t.text.secondary, marginTop: 2 }}>
+          <Text numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont('body', 500), fontVariant: ['tabular-nums'], color: t.text.secondary, marginTop: 2 }}>
             {meta}
           </Text>
         ) : null}
@@ -29,7 +29,7 @@ export function ListRow({ title, meta, icon, tone = 'neutral', trailing, onPress
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? (meta ? `${title}, ${meta}` : title)}
-        style={({ pressed }) => [row, { opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed }) => [row, { borderRadius: 12, backgroundColor: pressed ? t.surface.muted : 'transparent' }]}
       >
         {body}
       </Pressable>

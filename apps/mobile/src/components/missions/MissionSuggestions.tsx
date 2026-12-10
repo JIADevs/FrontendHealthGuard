@@ -22,6 +22,7 @@ import {
   useAppTheme,
   usePullRefresh,
   useSkeletonVisible,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { Mascot } from "../brand/Mascot";
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
   content: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: spacing[12] },
   sub: { fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400) },
   eyebrow: { fontSize: 11, letterSpacing: 1.1, marginTop: spacing[2], fontFamily: nativeFont("heading", 900) },
-  card: { gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },
   title: { fontSize: 15, fontFamily: nativeFont("body", 700) },
   hint: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400) },

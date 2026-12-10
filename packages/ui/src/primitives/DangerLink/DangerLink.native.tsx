@@ -23,7 +23,7 @@ export function DangerLink({ label, icon, onPress, disabled = false }: DangerLin
       })}
     >
       {icon}
-      <Text style={{ color: t.status.errorFg, fontSize: 14, fontFamily: nativeFont('heading', 800) }}>{label}</Text>
+      <Text style={{ color: t.status.errorFg, fontSize: 15, fontFamily: nativeFont('body', 600) }}>{label}</Text>
     </Pressable>
   );
 }

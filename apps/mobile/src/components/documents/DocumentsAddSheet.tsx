@@ -11,6 +11,7 @@ import {
   useAppTheme,
   type BottomSheetHandle,
   type Tone,
+  elevation,
 } from "@helu/ui";
 
 export interface DocumentsAddSheetProps {
@@ -53,7 +54,7 @@ export function DocumentsAddSheet({ visible, onClose, onScan, onUpload, onPortal
             onPress={() => (sheetRef.current ? sheetRef.current.close(onPress) : (onClose(), onPress()))}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${subtitle}`}
-            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
           >
             <IconTile tone={tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tone, t.mode).fg} />} />
             <View style={styles.copy}>
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },

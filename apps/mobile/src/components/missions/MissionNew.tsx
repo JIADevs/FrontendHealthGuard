@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCreateMissionMutation, type Mission, type MissionType } from "@helu/api";
-import { BOTTOM_ACTION_BAR_HEIGHT, BottomActionBar, TextField, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { BOTTOM_ACTION_BAR_HEIGHT, BottomActionBar, TextField, nativeFont, spacing, useAppTheme, elevation } from "@helu/ui";
 import { notify } from "../../lib/notify";
 import { ScreenHeader } from "../ScreenHeader";
 import { useIsOnline } from "../states/OfflineBanner";
@@ -54,7 +54,7 @@ export function MissionNew({
       <ScreenHeader title="Nueva misión" onBack={onBack} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_ACTION_BAR_HEIGHT + spacing[8] }]} keyboardShouldPersistTaps="handled">
-          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             <Text style={[styles.h3, { color: t.text.primary }]}>¿Qué quieres conseguir?</Text>
             <MissionTypePicker
               selected={type}
@@ -65,7 +65,7 @@ export function MissionNew({
               }}
             />
           </View>
-          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             <TextField
               label={field.label}
               value={value}
@@ -86,6 +86,6 @@ export function MissionNew({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[2] },
-  card: { gap: spacing[3], padding: spacing[4], borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: spacing[3], padding: spacing[4], borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   h3: { fontSize: 16, fontFamily: nativeFont("heading", 800) },
 });

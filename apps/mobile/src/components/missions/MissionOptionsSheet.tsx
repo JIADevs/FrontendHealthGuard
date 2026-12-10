@@ -11,6 +11,7 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  elevation,
 } from "@helu/ui";
 
 export type MissionOption = "share" | "history" | "edit" | "pause" | "resume" | "cancel";
@@ -56,7 +57,7 @@ export function MissionOptionsSheet({
       onClose={onClose}
     >
       <View style={styles.body}>
-        <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+        <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
           {rows.map(({ key, icon: Icon, title, hint }) => (
             <PressableScale key={key} onPress={() => choose(key)} accessibilityRole="button" accessibilityLabel={title} style={styles.row}>
               <IconTile tone="neutral" icon={<Icon size={19} strokeWidth={2.2} color={t.text.secondary} />} />
@@ -78,7 +79,7 @@ export function MissionOptionsSheet({
 
 const styles = StyleSheet.create({
   body: { gap: spacing[3] },
-  card: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3], paddingVertical: 10, minHeight: 56 },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },

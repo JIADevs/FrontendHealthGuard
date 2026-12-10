@@ -24,6 +24,7 @@ import {
   useSkeletonVisible,
   type SwipeRowGroupHandle,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { EmptyHero } from "../states/EmptyHero";
@@ -247,8 +248,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     noMatch: { alignItems: "center", paddingTop: spacing[8] },

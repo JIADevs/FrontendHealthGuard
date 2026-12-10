@@ -34,6 +34,7 @@ import {
   usePullRefresh,
   useReducedMotion,
   useSkeletonVisible,
+  elevation,
 } from "@helu/ui";
 import { notify } from "../../lib/notify";
 import { haptics } from "../../lib/haptics";
@@ -590,7 +591,7 @@ function ProgressFill({ ratio, color }: { ratio: number; color: string }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: spacing[12] },
-  head: { gap: 8, padding: spacing[4], borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  head: { gap: 8, padding: spacing[4], borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   headTop: { flexDirection: "row", alignItems: "center", gap: spacing[2] },
   goal: { fontSize: 19, lineHeight: 24, fontFamily: nativeFont("heading", 900) },
   sub: { fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400) },

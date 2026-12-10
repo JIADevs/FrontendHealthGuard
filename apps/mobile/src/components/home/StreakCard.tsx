@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Check, CheckCircle2, Heart } from "lucide-react-native";
-import { Button, IconTile, motion, motionEasing, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { Button, IconTile, motion, motionEasing, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 import { LinearGradient } from "expo-linear-gradient";
 import { Flame } from "./Flame";
 import { useManagingSomeone } from "./useManagingSomeone";
@@ -242,8 +242,8 @@ function CheckInCard({ doneToday, onCheckIn }: { doneToday: boolean; onCheckIn: 
       style={{
         borderRadius: radii.card,
         borderWidth: 1,
-        borderBottomWidth: 4,
-        borderColor: t.border.default,
+        boxShadow: elevation.card,
+        borderColor: elevation.cardBorder,
         backgroundColor: t.surface.bgCard,
         padding: spacing[4],
         gap: spacing[4],

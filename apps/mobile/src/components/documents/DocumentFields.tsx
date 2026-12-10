@@ -14,6 +14,7 @@ import {
   spacing,
   useAppTheme,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { SelectField } from "../SelectField";
 import { TagPickerSheet } from "./TagPickerSheet";
@@ -279,10 +280,10 @@ function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[4],
     },

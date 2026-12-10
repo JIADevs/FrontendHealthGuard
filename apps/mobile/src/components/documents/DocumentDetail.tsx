@@ -24,6 +24,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { notify } from "../../lib/notify";
@@ -408,10 +409,10 @@ function makeStyles(t: ThemeContextValue) {
     // Kit `.card`: radius 18, 1 px border with the bottom edge, padding 16, gap 12
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },

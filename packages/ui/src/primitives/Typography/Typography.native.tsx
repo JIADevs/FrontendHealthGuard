@@ -5,27 +5,34 @@ import type { TypographyProps, TypographyVariant, TypographyColor } from './Typo
 
 // ─── Variant → style ─────────────────────────────────────────────────────────
 
-// v2 (MASTER §5): títulos, etiquetas y eyebrows en Nunito; cuerpo en Inter.
-// Con fuentes cargadas, el peso lo define la familia (Nunito_900Black…), no `fontWeight`:
-// Android no elige el archivo por `fontWeight` y iOS puede caer a la fuente del sistema.
-const heading = (w: number) => ({ fontFamily: nativeFont('heading', w) });
+// v3 (MASTER §5): una familia, Inter. Display 600 solo en títulos de pantalla, de hoja y números
+// grandes; el resto 600 / 500 / 400 en 11 · 13 · 15 · 16 · 18. El peso lo define la familia cargada.
+const display = { fontFamily: nativeFont('display', 600) };
 const body = (w: number) => ({ fontFamily: nativeFont('body', w) });
 
 const variantStyles = StyleSheet.create({
-  h1:      { ...heading(900), fontSize: fontSize['4xl'], lineHeight: 34 },
-  h2:      { ...heading(900), fontSize: fontSize['3xl'], lineHeight: 30 },
-  h3:      { ...heading(800), fontSize: fontSize.xl,    lineHeight: 26 },
-  h4:      { ...heading(800), fontSize: fontSize.lg,    lineHeight: 24 },
-  body:    { ...body(400),    fontSize: fontSize.base,  lineHeight: 22 },
-  bodyLg:  { ...body(400),    fontSize: fontSize.md,    lineHeight: 24 },
-  bodySm:  { ...body(400),    fontSize: fontSize.sm,    lineHeight: 20 },
-  caption: { ...body(400),    fontSize: fontSize.xs,    lineHeight: 16 },
-  label:   { ...heading(800), fontSize: fontSize.sm,    lineHeight: 20 },
-  overline:{ ...heading(900), fontSize: fontSize.xs,    lineHeight: 16, textTransform: 'uppercase', letterSpacing: 0.8 },
-  display: { ...heading(900), fontSize: 30,             lineHeight: 33 },
-  eyebrow: { ...heading(900), fontSize: fontSize.xs,    lineHeight: 14, textTransform: 'uppercase', letterSpacing: 0.9 },
-  data:    { ...body(600),    fontSize: 14,             lineHeight: 18 },
-  meta:    { ...body(400),    fontSize: fontSize.sm,    lineHeight: 18 },
+  /** Título de pantalla: Display 28 */
+  h1:      { ...display,   fontSize: 28, lineHeight: 31, letterSpacing: -0.56 },
+  /** Título de un detalle o de una hoja: Display 24 */
+  h2:      { ...display,   fontSize: 24, lineHeight: 28, letterSpacing: -0.48 },
+  /** Título de sección: 18/600 */
+  h3:      { ...body(600), fontSize: fontSize.lg,   lineHeight: 23, letterSpacing: -0.36 },
+  /** Título de tarjeta: 16/600 */
+  h4:      { ...body(600), fontSize: fontSize.md,   lineHeight: 21, letterSpacing: -0.16 },
+  body:    { ...body(400), fontSize: fontSize.base, lineHeight: 22 },
+  bodyLg:  { ...body(400), fontSize: fontSize.md,   lineHeight: 24 },
+  bodySm:  { ...body(400), fontSize: fontSize.sm,   lineHeight: 18 },
+  caption: { ...body(500), fontSize: fontSize.xs,   lineHeight: 14 },
+  /** Etiqueta de campo: 13/500 */
+  label:   { ...body(500), fontSize: fontSize.sm,   lineHeight: 18 },
+  overline:{ ...body(600), fontSize: fontSize.xs,   lineHeight: 14, textTransform: 'uppercase', letterSpacing: 0.77 },
+  /** Racha y números grandes: Display 32 */
+  display: { ...display,   fontSize: 32, lineHeight: 34, letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
+  eyebrow: { ...body(600), fontSize: fontSize.xs,   lineHeight: 14, textTransform: 'uppercase', letterSpacing: 0.77 },
+  /** Nombre de ítem: 16/500 */
+  data:    { ...body(500), fontSize: fontSize.md,   lineHeight: 21 },
+  /** Metadatos: 13/500 con cifras tabulares */
+  meta:    { ...body(500), fontSize: fontSize.sm,   lineHeight: 18, fontVariant: ['tabular-nums'] },
 });
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -40,7 +47,7 @@ export function Typography({
   const t = useAppTheme();
 
   const colorValue: Record<TypographyColor, string> = {
-    default:   t.text.primary,
+    default:   variant === 'label' ? t.text.label : t.text.primary,
     secondary: t.text.secondary,
     muted:     t.text.muted,
     error:     t.status.errorFg,

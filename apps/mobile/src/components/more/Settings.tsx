@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentProps } from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Monitor, Moon, Sun, Trash2 } from "lucide-react-native";
@@ -135,7 +135,7 @@ export function Settings() {
               {i > 0 ? <View style={styles.divider} /> : null}
               <View style={styles.toggleRow}>
                 <Text style={styles.label}>{item.label}</Text>
-                <Switch
+                <RowSwitch
                   value={isOn(item.types)}
                   onValueChange={(on) => toggle(item.types, on)}
                   disabled={prefs.isLoading}
@@ -156,7 +156,7 @@ export function Settings() {
               <Text style={styles.label}>Mostrar racha y nivel</Text>
               <Text style={styles.hint}>Puedes ocultarlos si prefieres una vista más simple</Text>
             </View>
-            <Switch
+            <RowSwitch
               value={progress.data?.showProgress ?? true}
               onValueChange={(on) => setMotivation({ showProgress: on })}
               disabled={!progress.data}
@@ -170,7 +170,7 @@ export function Settings() {
               <Text style={styles.label}>Celebraciones</Text>
               <Text style={styles.hint}>Animación al completar una misión</Text>
             </View>
-            <Switch
+            <RowSwitch
               value={progress.data?.celebrationsEnabled ?? true}
               onValueChange={(on) => setMotivation({ celebrationsEnabled: on })}
               disabled={!progress.data}
@@ -228,6 +228,19 @@ export function Settings() {
         </ConfirmModal>
       ) : null}
     </SafeAreaView>
+  );
+}
+
+/**
+ * iOS 26 draws the native switch at the top of the box React Native lays out for it, so in a
+ * 44 pt row it sat ~8 pt above the label (#169). A box of the switch's own height, centered by
+ * the row, puts it back in line with the text.
+ */
+function RowSwitch(props: ComponentProps<typeof Switch>) {
+  return (
+    <View style={{ height: 31, justifyContent: "center" }}>
+      <Switch {...props} />
+    </View>
   );
 }
 

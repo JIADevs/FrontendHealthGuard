@@ -8,6 +8,7 @@ import { useShareHistoryQuery } from "@helu/api/hooks";
 import {
   ActionSheet,
   Button,
+  IconButton,
   Chip,
   IconTile,
   PullRefreshIndicator,
@@ -85,9 +86,7 @@ export function SharedHistory({ onOpen, onNew, onShowQr }: SharedHistoryProps) {
         right={
           // m9 «Compartidos · vacío» has no «Nuevo»: «Compartir un documento» is the one action there.
           all.length > 0 ? (
-            <Button size="sm" icon={<Plus size={15} strokeWidth={2.6} color={t.text.onSolid} />} onPress={onNew}>
-              Nuevo
-            </Button>
+            <IconButton icon={<Plus size={20} strokeWidth={2.6} color={t.brand.solid} />} accessibilityLabel="Nuevo enlace" onPress={onNew} />
           ) : undefined
         }
       />

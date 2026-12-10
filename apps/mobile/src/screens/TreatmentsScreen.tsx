@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Activity, ChevronRight, Plus } from "lucide-react-native";
 import {
   Button,
+  IconButton,
   IconTile,
   PressableScale,
   SearchField,
@@ -68,9 +69,7 @@ export function TreatmentsScreen() {
     <ScreenHeader
       title="Tratamientos"
       right={
-        <Button size="sm" onPress={create} accessibilityLabel="Crear tratamiento" icon={<Plus size={15} strokeWidth={2.6} color={t.text.onSolid} />}>
-          Crear
-        </Button>
+        <IconButton icon={<Plus size={20} strokeWidth={2.6} color={t.brand.solid} />} accessibilityLabel="Crear tratamiento" onPress={create} />
       }
     />
   );

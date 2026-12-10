@@ -6,6 +6,7 @@ import { ChevronRight, Plus, Sparkles } from "lucide-react-native";
 import { useMissionsOverviewQuery, useMissionsQuery } from "@helu/api";
 import {
   Button,
+  IconButton,
   IconTile,
   PressableScale,
   PullRefreshIndicator,
@@ -76,9 +77,7 @@ export function Missions({ onOpen, onCreate, onOpenSuggestions, onBack }: Missio
         title="Misiones"
         onBack={onBack}
         right={
-          <Button variant="secondary" size="sm" onPress={onCreate} icon={<Plus size={15} strokeWidth={2.6} color={t.brand.solid} />}>
-            Nueva
-          </Button>
+          <IconButton icon={<Plus size={20} strokeWidth={2.6} color={t.brand.solid} />} accessibilityLabel="Nueva misión" onPress={onCreate} />
         }
       />
       {showSkeleton ? (

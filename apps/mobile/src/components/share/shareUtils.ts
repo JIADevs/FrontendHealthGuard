@@ -1,5 +1,5 @@
 import type { ShareExpiresIn, ShareResourceType } from "@helu/api";
-import { formatFileSize, formatShortDate } from "@helu/ui";
+import { formatClock, formatFileSize, formatShortDate } from "@helu/ui";
 
 /**
  * #61, decision 2: «1 hora · 24 horas · 7 días», default 24 horas. «Nunca» is gone (medical
@@ -100,7 +100,7 @@ export function expiresChipLabel(expiresAt: string | null | undefined): string {
 /** «Mañana, 9:40 a. m.», «Hoy, 3:00 p. m.» or «28 oct, 9:40 a. m.». */
 export function formatShareWhen(iso: string): string {
   const d = new Date(iso);
-  const time = d.toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+  const time = formatClock(d);
   const today = new Date();
   const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
   const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();

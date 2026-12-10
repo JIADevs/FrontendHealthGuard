@@ -4,9 +4,10 @@ import { Check, ChevronDown } from "lucide-react-native";
 import {
   BottomSheet,
   FieldError,
+  FieldLabel,
   IconTile,
   SearchField,
-  colors,
+  fieldBox,
   nativeFont,
   radii,
   spacing,
@@ -75,10 +76,9 @@ export function SelectField({ label, value, placeholder, options: rawOptions, on
 
   return (
     <View style={styles.container}>
-      {/* formularios.md §2: etiqueta visible siempre; «(opcional)» va en el texto de la etiqueta, sin asterisco. */}
-      <Text style={styles.label}>{label}</Text>
+      <FieldLabel t={t} label={label} />
       <Pressable
-        style={({ pressed }) => [styles.selector, error ? { borderColor: t.status.dangerSolid } : null, pressed && { opacity: 0.8 }]}
+        style={({ pressed }) => [fieldBox(t, { error: !!error, focused: open }), styles.selector, pressed && { backgroundColor: t.surface.muted }]}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
         accessibilityLabel={selectedLabel ? `${label}: ${selectedLabel}` : label}
@@ -150,19 +150,7 @@ export function SelectField({ label, value, placeholder, options: rawOptions, on
 function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { gap: 6 },
-    label: { fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.primary },
-    selector: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: 10,
-      minHeight: 48,
-      borderWidth: 1.5,
-      borderRadius: radii.input,
-      paddingHorizontal: 14,
-      backgroundColor: t.mode === "dark" ? t.surface.muted : colors.slate[50],
-      borderColor: t.border.default,
-    },
+    selector: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
     text: { flex: 1, fontSize: 15, fontFamily: nativeFont("body", 400) },
     body: { gap: spacing[3] },
     option: {

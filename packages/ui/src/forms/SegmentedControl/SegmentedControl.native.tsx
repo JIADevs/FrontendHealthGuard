@@ -9,7 +9,7 @@ import type { SegmentedControlProps } from './SegmentedControl.types';
 type Slot = { x: number; width: number };
 
 /**
- * Control segmentado (kit `.seg`). El indicador blanco se desliza a la opción elegida en 250 ms
+ * Control segmentado (A + C `.seg`). El indicador blanco se desliza a la opción elegida en 250 ms
  * con `ease-standard` (movimiento-interacciones.md §5); con movimiento reducido salta directo.
  * El indicador es absoluto: animar su ancho no mueve el resto del layout.
  */
@@ -45,7 +45,7 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel 
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: t.surface.muted }}
+      style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: t.surface.muted }}
     >
       <Animated.View
         pointerEvents="none"
@@ -55,10 +55,10 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel 
             top: 4,
             bottom: 4,
             left: 0,
-            borderRadius: 11,
+            borderRadius: 9,
             backgroundColor: t.surface.bgCard,
-            borderBottomWidth: 2,
-            borderBottomColor: t.border.default,
+            // A + C `.seg>.on`: sombra mínima en lugar del canto
+            boxShadow: '0 1px 2px rgba(16, 24, 40, 0.08)',
           },
           indicator,
         ]}
@@ -89,7 +89,7 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel 
               justifyContent: 'center',
               gap: 6,
               paddingHorizontal: 6,
-              borderRadius: 11,
+              borderRadius: 9,
             }}
           >
             {option.icon}
@@ -97,7 +97,7 @@ export function SegmentedControl({ options, value, onChange, accessibilityLabel 
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.85}
-              style={{ fontSize: 13, fontFamily: nativeFont('heading', 800), color: on ? t.brand.text : t.text.onMuted }}
+              style={{ fontSize: 13, fontFamily: nativeFont('body', 600), color: on ? t.brand.text : t.text.onMuted }}
             >
               {option.label}
             </Text>

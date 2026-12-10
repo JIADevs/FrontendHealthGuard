@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { View, Text, Pressable, Modal, Platform, StyleSheet } from 'react-native';
 import RNDateTimePicker from '@react-native-community/datetimepicker';
 import { CalendarDays } from 'lucide-react-native';
-import { colors, palette, spacing, fontSize, fontWeight, radii } from '../../tokens/tokens';
+import { palette, spacing, fontSize, fontWeight, radii } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { DateTimePickerProps } from './DateTimePicker.types';
+import { fieldBox, FieldErrorText, FieldLabel, fieldTextStyle } from '../fieldKit.native';
 import { toISOLocal } from './DateTimePicker.utils';
 
 function toDate(value: string): Date {
@@ -33,7 +34,6 @@ export function DateTimePicker({
   const [androidMode, setAndroidMode] = useState<'date' | 'time'>('date');
   const [tempDate, setTempDate] = useState<Date>(toDate(value));
 
-  const borderColor = error ? palette.status.error[500] : t.border.medium;
 
   function open() {
     if (disabled) return;
@@ -73,33 +73,21 @@ export function DateTimePicker({
 
   return (
     <View style={styles.container}>
-      {label && (
-        <Text style={[styles.label, { color: t.text.primary }]}>
-          {label}
-          {required ? <Text style={{ color: palette.status.error[700] }}> *</Text> : null}
-        </Text>
-      )}
+      {label ? <FieldLabel t={t} label={label} required={required} /> : null}
 
       <Pressable
         onPress={open}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={[
-          styles.field,
-          {
-            borderColor,
-            backgroundColor: disabled ? t.border.light : t.surface.bg,
-          },
-          disabled && styles.disabled,
-        ]}
+        style={[fieldBox(t, { error: !!error, disabled, focused: show }), styles.field]}
       >
-        <Text style={[styles.fieldText, { color: value ? t.text.primary : t.text.muted }]}>
+        <Text style={[fieldTextStyle(t, !!value), { flex: 1 }]}>
           {value ? formatDisplay(value) : (placeholder ?? 'Seleccionar fecha y hora')}
         </Text>
         <CalendarDays size={18} color={t.text.muted} />
       </Pressable>
 
-      {error && <Text style={styles.error}>{error}</Text>}
+      <FieldErrorText t={t} message={error} />
 
       {/* iOS — bottom sheet con spinner */}
       {show && Platform.OS === 'ios' && (
@@ -108,7 +96,7 @@ export function DateTimePicker({
             <View style={[styles.sheet, { backgroundColor: t.surface.bgCard }]}>
               <View style={styles.sheetHeader}>
                 <Pressable onPress={() => setShow(false)} hitSlop={8}>
-                  <Text style={[styles.sheetAction, { color: palette.status.error[700] }]}>Cancelar</Text>
+                  <Text style={[styles.sheetAction, { color: t.text.secondary }]}>Cancelar</Text>
                 </Pressable>
                 <Text style={[styles.sheetTitle, { color: t.text.primary }]}>Fecha y hora</Text>
                 <Pressable onPress={confirmIOS} hitSlop={8}>
@@ -151,33 +139,10 @@ const styles = StyleSheet.create({
   container: {
     gap: spacing[1],
   },
-  label: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
-  },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing[3],
-    paddingVertical: spacing[3],
-  },
-  fieldText: {
-    fontSize: fontSize.md,
-    flex: 1,
-  },
-  disabled: {
-    opacity: 0.6,
-  },
-  error: {
-    fontSize: fontSize.xs,
-    color: palette.status.error[700],
-    backgroundColor: palette.status.error[50],
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
-    borderRadius: radii.xs,
   },
   overlay: {
     flex: 1,
@@ -185,8 +150,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
-    borderTopLeftRadius: radii.xl,
-    borderTopRightRadius: radii.xl,
+    borderTopLeftRadius: radii.sheet,
+    borderTopRightRadius: radii.sheet,
     padding: spacing[4],
     paddingBottom: spacing[8],
   },

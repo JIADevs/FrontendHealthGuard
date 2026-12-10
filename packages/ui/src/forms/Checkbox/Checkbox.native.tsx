@@ -1,82 +1,68 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors, palette, spacing, fontSize, fontWeight, radii } from '../../tokens/tokens';
+import { Pressable, Text, View, StyleSheet } from 'react-native';
+import { nativeFont, spacing } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
+import { DrawnCheck } from '../../motion/motion.native';
 import type { CheckboxProps } from './Checkbox.types';
 
+/**
+ * Casilla A + C («Interruptor y casilla»): 22 px, radio 7, borde 1,5 px `#D0D5DD`. Marcada se
+ * llena de azul y el ✓ se dibuja de un trazo; al presionar se achica a 0,9.
+ */
 export function Checkbox({ checked, onChange, label, disabled }: CheckboxProps) {
   const t = useAppTheme();
 
-  const box = (
+  const box = (pressed: boolean) => (
     <View
       style={[
         styles.box,
-        { borderColor: checked ? t.brand.solid : t.border.medium },
-        checked && styles.boxChecked,
+        checked
+          ? { backgroundColor: t.brand.solid, borderColor: t.brand.solid }
+          : { backgroundColor: t.surface.bgCard, borderColor: t.border.input },
+        pressed && { transform: [{ scale: 0.9 }] },
         disabled && styles.disabled,
       ]}
     >
-      {checked && <View style={styles.checkmark} />}
+      {checked ? <DrawnCheck size={14} color={t.text.onSolid} /> : null}
     </View>
   );
 
-  const content = label ? (
-    <View style={styles.row}>
-      {box}
-      <Text style={[styles.label, { color: t.text.primary }]}>{label}</Text>
-    </View>
-  ) : box;
+  const content = (pressed: boolean) =>
+    label ? (
+      <View style={styles.row}>
+        {box(pressed)}
+        <Text style={[styles.label, { color: t.text.primary }]}>{label}</Text>
+      </View>
+    ) : (
+      box(pressed)
+    );
 
   // Visual-only — no touch handling, parent row controls interaction
-  if (!onChange) return content;
+  if (!onChange) return content(false);
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={() => onChange(!checked)}
       disabled={disabled}
-      activeOpacity={0.7}
-      accessible
       accessibilityRole="checkbox"
       accessibilityState={{ checked, disabled: !!disabled }}
       accessibilityLabel={label}
+      style={{ minHeight: 44, justifyContent: 'center' }}
     >
-      {content}
-    </TouchableOpacity>
+      {({ pressed }) => content(pressed)}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   box: {
-    width: 20,
-    height: 20,
-    minWidth: 20,
-    borderRadius: 5,
-    borderWidth: 2,
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxChecked: {
-    backgroundColor: palette.brand[600],
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  // CSS border-trick checkmark (L-shape rotated 45°)
-  checkmark: {
-    width: 5,
-    height: 9,
-    borderRightWidth: 2,
-    borderBottomWidth: 2,
-    borderColor: colors.white,
-    transform: [{ rotate: '45deg' }],
-    marginTop: -3,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[2],
-  },
-  label: {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-  },
+  disabled: { opacity: 0.5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing[3] },
+  label: { fontSize: 15, fontFamily: nativeFont('body', 500) },
 });

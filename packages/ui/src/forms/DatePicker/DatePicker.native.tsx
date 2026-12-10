@@ -60,7 +60,7 @@ export function DatePicker({
 
   return (
     <View style={{ gap: 6 }}>
-      {label ? <FieldLabel t={t} label={label} /> : null}
+      {label ? <FieldLabel t={t} label={label} required={required} /> : null}
 
       <Pressable
         onPress={open}
@@ -68,7 +68,7 @@ export function DatePicker({
         accessibilityLabel={label}
         accessibilityHint={error}
         style={[
-          fieldBox(t, { error: !!error, disabled }),
+          fieldBox(t, { error: !!error, disabled, focused: show }),
           { flexDirection: 'row', alignItems: 'center', gap: 10 },
         ]}
       >
@@ -87,7 +87,7 @@ export function DatePicker({
             <View style={[styles.sheet, { backgroundColor: t.surface.bgCard }]}>
               <View style={styles.sheetHeader}>
                 <Pressable onPress={() => setShow(false)} hitSlop={8}>
-                  <Text style={[styles.sheetAction, { color: palette.status.error[700] }]}>Cancelar</Text>
+                  <Text style={[styles.sheetAction, { color: t.text.secondary }]}>Cancelar</Text>
                 </Pressable>
                 <Text style={[styles.sheetTitle, { color: t.text.primary }]}>Fecha</Text>
                 <Pressable onPress={confirmIOS} hitSlop={8}>

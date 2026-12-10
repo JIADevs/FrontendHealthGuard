@@ -1,6 +1,6 @@
 # Sistema de diseño «Sereno preciso» (A + C)
 
-> **Exploración validada, todavía no vigente.** No cambia el sistema de diseño (`../../system/`) ni los mockups v2 (`../../mockups/`): los dos siguen en la v2 hasta que este sistema se pase a `MASTER.md`, a los tokens y a `@helu/ui`.
+> **Vigente desde el 2026-12-09 (v3).** Esta página es la referencia visual y de movimiento del sistema; `../../system/MASTER.md` y `tokens.css` ya están en A + C. Los mockups v2 (`../../mockups/`) quedan como historia. El paso a `@helu/ui` y a las apps se sigue en la épica JIADevs/FrontendHealthGuard#130.
 
 Pregunta que respondió: ¿cómo se ve Helu menos infantil y más profesional, limpia y «premium», **sin mover nada de lugar**? Se exploraron tres direcciones (A · Sereno, B · Editorial y C · Preciso) y el 2026-11-27 se eligió la mezcla **A + C, «Sereno preciso»**. El 2026-11-29 la página dejó de comparar direcciones: las opciones A, B y C, la referencia v2, las variantes de movimiento descartadas y las formas de mascota descartadas (Cápsula que se abre, Gota y el Latido con cuerpo) se borraron, con su código. La historia de cada decisión queda en el [`CHANGELOG`](../../CHANGELOG.md).
 
@@ -51,6 +51,6 @@ python3 -m http.server 5180 --directory .docs/design
 
 ## Siguiente paso
 
-1. Pasar el sistema a `../../system/MASTER.md` §3–§7, §9 y §10 y a `pages/movimiento-interacciones.md`.
-2. Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py` con los valores nuevos (incluidos los marcados «nuevo» en la página) y ajustar `mockups/kit.css` (ya sin `[style*]`).
-3. En `@helu/ui`: tokens, `Button` (sin canto, estado presionado y el Latido en lugar del `Spinner`), `Card`, el componente de título de pantalla con Inter Display, la barra de pestañas y `Mascot` con sus cuatro estados; probar primero Inicio y Agenda en el simulador.
+1. ~~Pasar el sistema a `MASTER.md` y `pages/movimiento-interacciones.md`.~~ Hecho (v3).
+2. ~~Regenerar `tokens.json` / `tokens.css` desde `build-tokens.py`.~~ Hecho; `mockups/kit.css` queda en la v2.
+3. `@helu/ui` y las apps: épica #130.

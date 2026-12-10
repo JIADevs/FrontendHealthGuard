@@ -2,7 +2,7 @@
 
 > **Fuente global de verdad visual de Helu.** Si existe un archivo en `pages/<pantalla>.md`, sus reglas mandan sobre este para esa pantalla. Los valores exactos están en [`tokens.json`](./tokens.json) (DTCG) y [`tokens.css`](./tokens.css). Vista previa: [`preview.html`](./preview.html).
 >
-> **Versión:** 2.9 · 2026-11-20, vigente (v1.0 del 2026-11-17 + auditoría UX del 2026-11-18 + auditoría web v2.8; cambios en [`../CHANGELOG.md`](../CHANGELOG.md)) · Basado en: código de `FrontendHealthGuard` (`packages/ui/src/tokens`), `.docs/` de frontend y backend (visión, personas, glosario, PRD de Misiones), el rediseño B («Equilibrada») en Figma y los mockups HTML de [`../mockups/`](../mockups/README.md), y la base de datos de la skill ui-ux-pro-max.
+> **Versión:** 3.0 · A + C «Sereno preciso» · 2026-12-09, vigente. Reemplaza a la v2 («Equilibrada»). Referencia visual y de movimiento: [`../exploration/premium/index.html`](../exploration/premium/index.html); historia en [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ---
 
@@ -33,108 +33,102 @@
 
 ---
 
-## 3. Estilo: «Equilibrado»
+## 3. Estilo: «Sereno preciso» (A + C)
 
-Mezcla de **Accesible y ético** + **Flat** con una sola concesión de profundidad: un **borde inferior más grueso** en tarjetas y botones que los hace sentir «presionables». Es la propuesta B elegida.
+Base **A · Sereno** (Inter, superficies blancas sobre gris frío, borde al 6 % y sombra suave en lugar del canto de 3 px) más las reglas de **C · Preciso** (tiles grises, color solo para estado y acción, cifras tabulares). Elegido el 2026-11-27; la página [`../exploration/premium/index.html`](../exploration/premium/index.html) es la referencia visual y de movimiento de cada pantalla.
 
 | Sí | No |
 |---|---|
-| Superficies blancas sobre fondo `#F6F8FC`, borde 1 px + borde inferior 3 px | Sombras 3D gruesas tipo Duolingo, neumorfismo, glassmorphism |
-| Esquinas redondeadas (14–18 px) | Esquinas de 4 px «corporativas» o píldoras en todo |
-| Color por módulo en íconos y tintes | Fondos saturados en bloques grandes |
-| Títulos en Nunito, cuerpo en Inter | Mayúsculas en botones, tipografías infantiles |
-| Íconos Lucide de trazo 2 px | Emojis como íconos, íconos rellenos mezclados |
+| Fondo `#F4F5F7`, tarjetas blancas con borde 1 px al 6 % y sombra suave | Canto inferior de 3 px en tarjetas y botones |
+| Un solo color de acción: azul `#1D4ED8` | Botón o interruptor verde (el verde es estado) |
+| Color de módulo solo en el trazo del ícono principal, sobre tile gris | Color de módulo en texto, fondos, tiles o chips |
+| Una familia: Inter, con Inter Display en títulos y números grandes | Nunito, Inter 700, tamaños fuera de la escala |
+| Íconos Lucide de trazo 2 | Emojis como íconos, confeti, rebotes de juguete |
 
 ---
 
 ## 4. Color
 
-### 4.1 Marca y neutros
+Valores en [`tokens.css`](./tokens.css) (generado por `build-tokens.py`). Los contrastes se miden en la página A + C a partir del mismo hex.
 
-| Token semántico | Claro | Oscuro | Uso |
-|---|---|---|---|
-| `color.brand.solid` | `#2563EB` (blue-600) | `#2563EB` | Relleno del botón primario y del FAB (en oscuro se mantiene, §4.5: `#3B82F6` daba 3,68:1 con texto blanco). Para íconos y la navegación activa en oscuro, usar `brand.focus` (`#60A5FA`) |
-| `color.brand.edge` | `#1E40AF` | `#1D4ED8` | Borde inferior del botón primario |
-| `color.brand.tint` | `#EFF6FF` | `rgba(59,130,246,.14)` | Fondos de chips, ítems activos |
-| `color.brand.text` | `#1D4ED8` | `#93C5FD` | Texto sobre tinte, enlaces |
-| `color.bg` | `#F6F8FC` | `#0C1222` | Fondo de pantalla |
-| `color.surface` | `#FFFFFF` | `#1E293B` | Tarjetas, hojas, modales |
-| `color.border` | `#E2E8F0` | `#334155` | Bordes y divisores |
-| `color.text.primary` | `#0F172A` | `#F8FAFC` | Títulos y datos |
-| `color.text.secondary` | `#6B7280` | `#94A3B8` | Subtítulos, metadatos |
-| `color.text.on-muted` | `#475569` | `#CBD5E1` | Texto sobre `surface-muted`, el segmentado y los tintes de marca: chips grises, opciones inactivas (v2.8; con `text.secondary` daba 4,30–4,44:1) |
-| `color.text.muted` | `#64748B` | `#94A3B8` | Placeholders (no usar `#94A3B8` sobre blanco: 2,56:1) |
+### 4.1 Neutros, marca y acción
 
-> **Cambio respecto al código:** hoy `lightTheme.brand.solid = brand[500]` (`#3B82F6`). Texto blanco sobre él da **3,68:1** y no pasa AA. Pasa a `brand[600]`, que da 5,17:1.
->
-> **v2:** `#94A3B8` tampoco se usa en íconos funcionales sobre fondo claro (pestaña inactiva, mostrar contraseña, limpiar búsqueda, «⋯»): no llega a 3:1. Usar `#64748B`. Lo mismo para textos de 11–12 px sobre tintes: el día seleccionado del calendario va en blanco, y los días de la racha en `#C2410C` (hechos) y `#6B7280` (futuros).
-
-### 4.2 Estados
-
-| Estado | Fondo | Texto/ícono | Sólido (con texto blanco) |
-|---|---|---|---|
-| Éxito / completado / tomado | `#F0FDF4` | `#15803D` | `#15803D` (5,02:1), borde `#166534` |
-| Advertencia / pendiente | `#FFFBEB` | `#B45309` | — |
-| Error / no tomado / eliminar | `#FEF2F2` | `#B91C1C` | `#DC2626` (4,83:1), borde `#991B1B` |
-| Información | `#F0F9FF` | `#0369A1` | — |
-
-### 4.3 Acentos por módulo
-
-| Módulo | Escala | Tinte | Ícono/texto | Cambio vs. código |
-|---|---|---|---|---|
-| Misiones | brand + success | `#EFF6FF` | `#2563EB` | Nuevo |
-| Medicamentos | amber | `#FFFBEB` | `#B45309` | Igual |
-| Citas / calendario | pink | `#FDF2F8` | `#BE185D` | Igual |
-| Documentos | sky | `#F0F9FF` | `#0369A1` | **green → sky.** El verde queda reservado para «completado». |
-| Mochilas | teal | `#F0FDFA` | `#0F766E` | **orange → teal.** El naranja queda reservado para la racha. |
-| IA | violet | `#F5F3FF` | `#6D28D9` | Igual. Solo en chips y avisos «Clasificado por IA». |
-| Bienestar / check-in | emerald | `#ECFDF5` | `#047857` | Antes `notification` |
-| Notificaciones | brand | `#EFF6FF` | `#1D4ED8` | Antes emerald |
-| Tratamientos | violet | `#F5F3FF` | `#6D28D9` | Nuevo (comparte escala con IA; el ícono diferencia) |
-
-**Regla:** nunca comunicar un estado solo con color. Siempre ícono + texto (por ejemplo ✓ «Tomado», no un punto verde).
-
-**Reglas v2:**
-- **Un color, un significado.** El verde es solo «completado / éxito»; el violeta, IA y tratamientos; el naranja, la racha; el rojo, error o eliminar. Los atributos (presencial, virtual, programada) van en chip gris o azul.
-- **El progreso siempre es verde** (misiones, meta semanal, ciclos, configuración inicial). El color del módulo queda para el ícono.
-- **Tipos de documento:** un solo tinte (sky) y se distinguen por ícono y texto (ver `pages/documentos-compartir-delegacion.md`).
-- **Puntos de color con leyenda:** el calendario y el gráfico de ánimo llevan su leyenda visible.
-- **Color con medida (v2.1):** el color de módulo va solo en el ícono del objeto principal de una fila (un medicamento, una cita, un documento) y en los selectores donde el módulo es la opción («Agregar a agenda»). Menús, metadatos, atributos, encabezados de sección y pasos de configuración usan gris o el azul de marca. Como máximo, un chip de color por tarjeta.
-
-### 4.4 Color de motivación
-
-| Elemento | Color | Nota |
+| Token | Valor | Uso |
 |---|---|---|
-| Racha (llama) | `#F97316` / `#FCD34D` | Solo en la llama y la tarjeta de racha |
-| Botón de check-in | `#C2410C`, borde `#9A3412` | **No usar `#EA580C`** con texto blanco (3,56:1) |
-| Progreso de misión | `#22C55E` en barras y anillos | Elemento gráfico, no texto |
-| Nivel e insignias | `#F59E0B`, borde `#B45309` | — |
+| `color.bg` | `#F4F5F7` | Fondo de pantalla |
+| `color.surface` | `#FFFFFF` | Tarjeta, hoja, campo y barra de pestañas |
+| `color.surface-muted` | `#F2F4F7` | Tiles, chips y segmentado |
+| `color.border` | `#E4E7EC` | Bordes, divisores, días futuros de la racha |
+| `color.border-input` | `#D0D5DD` | Borde del campo |
+| `color.border-button` | `#858D9D` | Borde del botón blanco (secundario y de texto) |
+| `color.text.primary` | `#101828` | Títulos y texto |
+| `color.text.label` | `#344054` | Etiquetas de campo y texto del botón secundario |
+| `color.text.on-muted` · `color.text.icon` | `#475467` | Íconos sin módulo y texto de chips sobre `#F2F4F7` |
+| `color.text.secondary` · `muted` | `#667085` | Subtítulos, metadatos y pestañas inactivas |
+| `color.brand.solid` · `text` · `focus` | `#1D4ED8` | **Único color de acción:** botón primario (también «Tomar»), enlaces, pestaña activa, nodo actual, interruptor encendido y foco |
+| `color.brand.tint` | `#EEF3FF` | Fondo de selección y de pista |
+| `color.brand.helu` | `#2A55C4` | Logo «Helu», cuerpo de Helu y corazón de la racha (volumen `#6C93E6 → #2A55C4 → #18378C`) |
+
+### 4.2 Estado
+
+Rojo solo para error, eliminar y el `*` de un campo obligatorio; ámbar solo para «atrasado»; naranja en ningún lado. Todo estado va con un ícono o un texto.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `color.success.solid` | `#079455` | Días hechos de la racha y gráficos de éxito con ✓ blanco |
+| `color.success.fg` / `bg` | `#067647` / `#ECFDF3` | «✓ Tomado», «Hecho» |
+| `color.success.graphic` | `#17B26A` | Anillo de la misión y barra de progreso |
+| `color.warning.fg` / `bg` | `#B54708` / `#FFFAEB` | Atrasado |
+| `color.danger.fg` | `#B91C1C` | Texto de error, «Eliminar», `*` obligatorio |
+| `color.danger.solid` | `#DC2626` | Borde de un campo con error, botón de confirmar un borrado |
+| `color.feature.ai.fg` / `bg` | `#5925DC` / `#F4F3FF` | Solo el chip «IA» |
+
+### 4.3 Color de módulo (trazo del ícono principal)
+
+Desde el 2026-12-01 en toda la app: el ícono principal de una fila o tarjeta lleva el color de su módulo en el trazo; el tile sigue gris (`color.feature.*.bg` = `#F2F4F7`). En el Calendario, el punto del día usa `color.feature.*.solid` (mismo valor).
+
+| Módulo | `color.feature.*.fg` |
+|---|---|
+| Medicamentos | `#B54708` |
+| Citas | `#C11574` |
+| Bienestar | `#067647` |
+| Misiones · notificaciones | `#1D4ED8` |
+| Documentos | `#026AA2` |
+| Mochilas | `#0E7090` |
+| Tratamientos | `#6941C6` |
+
+### 4.4 Escala de ánimo (excepción)
+
+Solo en el check-in y el Bienestar: `color.mood.1…5` = `#D92D20 · #F38744 · #FAC515 · #66C61C · #079455` (Muy mal → Excelente), en la banderita de Helu, las cajitas del gráfico y la leyenda. El valor también lo dicen la postura de Helu, la cantidad de cajitas y el texto.
 
 ### 4.5 Modo oscuro
 
-Superficies `#0C1222` (fondo) → `#1E293B` (tarjeta) → `#334155` (borde). Los tintes pasan a `rgba(color, .12–.16)` y los textos de acento suben a la escala 300/400. Los rellenos sólidos de botones se mantienen. Contrastes verificados: texto `#F8FAFC` / tarjeta 13,98:1; secundario `#94A3B8` 5,71:1; azul 400 5,75:1.
+A + C todavía no lo define: `tokens.css` conserva los valores oscuros de la v2 y no hay mockups. Pendiente.
 
 ---
 
 ## 5. Tipografía
 
-| Rol | Familia | Peso | Tamaño / interlineado |
-|---|---|---|---|
-| Display (celebración, número de racha) | Nunito | 900 | 28–32 / 1,1 |
-| Título de pantalla (H1) | Nunito | 900 | 24–26 / 1,15 |
-| Título de sección (H2) | Nunito | 900 | 19–20 / 1,2 |
-| Título de tarjeta (H3) | Nunito | 800 | 16 / 1,25 |
-| Botón, chip, pestaña, etiqueta | Nunito | 800 | 13–15 |
-| Eyebrow (PASO 4 · AHORA) | Nunito | 900, `letter-spacing: .08em`, mayúsculas | 11 |
-| Cuerpo | Inter | 400–500 | 15 / 1,5 (mín. 14) |
-| Dato en fila | Inter | 600 | 14 / 1,3 |
-| Subtítulo | Inter | 400 | 14 / 1,5 |
-| Metadato | Inter | 400 | 13 / 1,4 (mínimo absoluto; en v1 era 12) |
-| Etiqueta de la barra de pestañas | Inter | 500 (Inicio 700) | 11, igual al código (única excepción al mínimo de 13; queda pendiente revisarla con el texto del sistema al 130 %) |
+Una sola familia, **Inter**. **Inter Display** (tamaño óptico 32) solo en el título de pantalla, el título de una hoja y los números grandes. Todo lo demás en Inter 600 / 500 / 400, **sin 700**, en cinco tamaños por rol: 11 · 13 · 15 · 16 · 18.
 
-- Nunito aporta calidez y redondez; Inter, legibilidad clínica. Nunca Nunito en párrafos.
-- **Mayúsculas solo en eyebrows.** Botones en minúscula, por ejemplo «Hacer check-in de hoy».
-- **Cambio respecto al código:** `fontFamily` solo tiene Inter, y en mobile Inter no se está cargando. Hay que agregar `heading: 'Nunito'` y cargar ambas con `expo-font` y `next/font`.
+| Rol | Estilo |
+|---|---|
+| Racha y números grandes | Display 600 · 32 / 1,05 · −0,025 em |
+| Título de pantalla (pestaña) | Display 600 · 28 / 1,1 · −0,02 em |
+| Título de un detalle (nombre del objeto) y de una hoja | Display 600 · 24 / 1,15 · −0,02 em |
+| Fecha del día en la Agenda | Display 600 · 21 / 1,2 |
+| Título de sección y etiqueta de la cabecera | Inter 600 · 18 / 1,3 |
+| Título de tarjeta | Inter 600 · 16 / 1,3 |
+| Nombre de ítem (filas, pasos, «Ahora») | Inter 500 · 16 / 1,35 |
+| Cuerpo, subtítulos y campos | Inter 400 · 15 / 1,5 |
+| Botones y enlaces | Inter 600 · 15 |
+| Metadatos, chips, contadores (cifras tabulares) | Inter 500 · 13 / 1,4 |
+| Eyebrow (mayúsculas, +0,07 em) | Inter 600 · 11 |
+| Etiqueta de pestaña | Inter 500 · 11 |
+
+- Cifras tabulares en datos y horas.
+- **Mayúsculas solo en eyebrows.**
+- Logo: la palabra «Helu» con mayúscula, en `color.brand.helu`, sin la cruz.
 
 ---
 
@@ -144,44 +138,42 @@ Superficies `#0C1222` (fondo) → `#1E293B` (tarjeta) → `#334155` (borde). Los
 |---|---|
 | Espaciado (ritmo 4/8) | 4 · 8 · 12 · 16 · 20 · 24 · 32 · 48 |
 | Padding de pantalla | móvil 16 · web 32 |
-| Gap entre tarjetas | 16 (móvil) · 20 (web) |
-| Radios | chip 999 · chip de opción 12 (v2.9.2) · input 14 · botón 14 (sm 10) · tarjeta 18 · hoja 28 · modal 24 · teléfono 44 |
-| Elevación 1 (tarjeta) | borde 1 px `color.border` + «canto» inferior de 3 px (`box-shadow: 0 3px 0 color.border`, no `border-bottom`, para no cambiar el alto) |
-| Elevación 2 (botón) | canto inferior de 3 px del tono «edge» (`box-shadow: 0 3px 0 edge`). Al presionar: `translateY(3px)` y el canto pasa a 0. El alto no cambia, así que no hay salto de layout |
-| Elevación 3 (toast, menú) | sombra `0 14px 30px -12px rgba(15,23,42,.35)` |
-| Objetivo táctil | ≥ 44 × 44 px **visibles** en todo control: botones (`sm` incluido), chips de opción, segmentados, botones de ícono (44 px) y enlaces. Separación mínima de 8 px. **Rige también en web, aunque se use con mouse** (v2.8) |
-| Íconos | Lucide, trazo 2 (2,4 activo), 16 · 18 · 20 · 22 · 24 |
+| Radios | tarjeta 20 · tarjeta compacta 18 · hoja 24 (arriba) · modal 20 · FAB 18 · tile grande 16 · botón 14 · botón chico 12 · campo 12 · tile 12 · segmentado 12 · selector 10 · chip 999 |
+| Tarjeta | borde 1 px `rgba(16,24,40,.06)` + sombra `0 1px 2px rgba(16,24,40,.04), 0 12px 32px -22px rgba(16,24,40,.22)` |
+| Barra de acción fija | `0 -1px 0 #E4E7EC, 0 -16px 40px -24px rgba(16,24,40,.25)` |
+| Aviso (toast) | borde `#E4E7EC` + `0 10px 30px -12px rgba(16,24,40,.3)` |
+| FAB | la única sombra con color: `0 10px 24px -10px rgba(29,78,216,.6)` |
+| Objetivo táctil | ≥ 44 × 44 px visibles en todo control y 8 px de separación, también en web |
+| Íconos | Lucide, trazo 2. Tile de 40 px (radio 12), gris `#F2F4F7`; sin módulo, trazo `#475467` |
 
 ---
 
 ## 7. Componentes clave
 
-> Catálogo completo de lo que hay que construir, con su estado y prioridad: [`componentes.md`](./componentes.md). Reglas de formularios: [`pages/formularios.md`](./pages/formularios.md).
+> Anatomía y estados de cada pieza: sección **Sistema › Componentes** de la página A + C. Reglas de formularios: [`pages/formularios.md`](./pages/formularios.md) (los valores visuales de este archivo mandan).
 
 | Componente | Especificación |
 |---|---|
-| **Botón** | Variantes: primario, secundario (blanco con borde), éxito, racha, peligro y fantasma. Alto mín. 48 (sm 44). Si dos botones no entran lado a lado con su texto completo, se apilan: la acción principal arriba, de ancho completo, y la secundaria debajo como fantasma (v2.1). Estados: hover +7 % de brillo; presionado baja 3 px sin cambiar el alto; deshabilitado al 50 % sin borde inferior; cargando con spinner y texto («Guardando…»); foco con anillo de 3 px `#3B82F6` a 2 px de distancia. **Destructivos** (eliminar, revocar, cancelar cita, finalizar ciclo): nunca en la barra inferior ni junto a guardar o editar; van como enlace rojo con ícono al final del contenido. En la hoja «Más» de una tarjeta van como grupo aparte de filas rojas (ver «Acciones al deslizar»). |
-| **Tarjeta** | Superficie, radio 18, padding 16 (compacta 12), elevación 1. Seleccionada: borde `brand.solid`. |
-| **Fila de lista** | Ícono en cuadro de 40 px (radio 13, tinte del módulo) + título 14/600 + metadato 13 + acción a la derecha. Título y metadato ocupan hasta 2 líneas antes de cortarse (v2.1). |
-| **Chip** | Píldora con tinte y texto 700 del tono, Nunito 800 12,5, ícono opcional de 12 px. Los chips **de opción** (seleccionables) miden 44 px de alto y el seleccionado lleva ✓. *(v2.9.2: el chip de opción no es píldora: radio 12, borde de 1,5 px y canto inferior de 3 px, igual que `.pick` en `mockups/kit.css`.)* |
-| **Campo** | Etiqueta visible siempre (Nunito 800 13), caja `#F8FAFC` con borde 1,5 px y radio 14, mín. 48 de alto. En foco, borde azul y fondo blanco. Error bajo el campo en rojo con ícono. |
-| **Pestañas segmentadas** | Contenedor `#EEF2F7`; la activa es blanca con texto `brand.text`. |
-| **Barra de pestañas (móvil)** | Igual a `apps/mobile/src/navigation/TabNavigator.tsx` (v2.4): Documentos (`FileText`), Agenda (`CalendarDays`), **Inicio al centro** (botón circular de 52 px elevado 20 px, ícono `LayoutDashboard` blanco; sólido `brand.solid` si está activo y `text.muted` si no), Mochilas (`Folder`) y Más (`Menu`). Íconos de 24 px; la pestaña activa solo cambia de color a `brand.solid`, sin pastilla. Etiquetas Inter 500 de 11 px (Inicio en 700). Barra de 60 px + área segura, esquinas superiores de 20 px, sombra hacia arriba y sin borde. En modo gestión, el botón central muestra las iniciales del dependiente con un anillo de 3 px de su color de contexto. |
-| **Barra de acción inferior** (v2) | Fija abajo en formularios de pantalla completa y en flujos de pasos. Un botón primario de ancho completo con verbo + objeto («Guardar cita», «Continuar con 2 documentos»). Respeta el área segura; el contenido no queda oculto debajo. |
-| **Diálogo de confirmación** (v2) | Solo para lo irreversible o lo que afecta a otra persona (revocar, eliminar cuenta, cancelar cita). Título en pregunta + consecuencia. Primero la opción segura con nombre propio («Mantener cita»), después la acción con el verbo exacto. **Estilo móvil (v2.33)**, igual a `dlg()` en `mockups/m7-estados.js`: fondo `rgba(15,23,42,.5)`; tarjeta centrada de 350 px (margen mín. 20 a los lados), `color.surface`, padding 24, radio 24, borde 1 px `color.border` con canto inferior de 4 px, contenido centrado con 16 de separación. **Siempre con ícono** (salvo «¿Descartar los cambios?», que va sin ícono): círculo de 52 px con el tinte del estado y el ícono de 24 px (trazo 2,2) en su color: rojo (`danger.bg` / `danger.fg`) para eliminar, cancelar o revocar; ámbar o gris para lo no destructivo (finalizar ciclo, cerrar sesión). Título Nunito 900 19 `text.primary`; mensaje 14 `text.secondary`, interlineado 1,5. **Botones siempre apilados** a ancho completo con 10 de separación, sin importar el largo del texto: arriba la opción segura (secundario), abajo la acción (peligro: `danger.solid` + canto `danger.edge`; primario si no es destructiva). La acción muestra el spinner mientras el servidor confirma y el diálogo no se cierra hasta entonces. Sin «×», sin mascota y sin animación de celebración; se cierra con la opción segura o con el botón atrás del sistema. **Web:** diálogo de 440 px, padding 28, ícono a la izquierda del título y botones en fila alineados a la derecha (`wdlg()`). |
-| **Leyenda** (v2) | Fila de puntos o caras con su etiqueta. Obligatoria junto al calendario y al gráfico de ánimo. |
-| **Barra lateral (web)** | Blanca, 248 px. Activa: `brand.tint` + texto 900. Mini tarjeta de racha al pie. Cabecera, menú de cuenta, lista + detalle, modales y anchos de pantalla: [`pages/web.md`](./pages/web.md) (v2.8). |
-| **Hoja inferior / modal** | Hoja: radio 28 arriba, asa, encabezado con ícono circular + eyebrow + título + cerrar. Modal web de 560 px. Fondo `rgba(15,23,42,.5)`. |
-| **Acciones al deslizar** (v2.34, v2.35) | Las tarjetas de lista en móvil (cita, medicamento, documento, mochila), las filas del día del Calendario (cita, toma, tarea) y los enlaces activos de Compartidos no llevan «⋮». Una fila con una sola acción (check-in, paso de misión, enlace vencido) no se desliza. Al deslizar a la izquierda aparecen paneles sólidos a toda la altura, pegados al borde, como la lista de chats de iOS: «Más» (`slate-500`, «⋯») y en el extremo la acción principal (`brand.solid`), 96 px cada uno, ícono de 22 px sobre la etiqueta en Nunito 800 12,5 blanca. A la derecha, solo una acción positiva clara («Tomar», «Asistí») en `success.solid`. «Más» abre una hoja inferior con todas las acciones; lo destructivo va aparte, en su propia tarjeta debajo de la lista: filas con el ícono en cuadro rojo, el texto en `danger.fg` y un subtítulo que dice qué pasa («Queda en tu historial como cancelada», «Se borra de tu agenda»), sin chevrón. **Nunca** en un panel. Si se sigue deslizando hasta el 60 % de la tarjeta, se aplica la acción del extremo. Umbrales, háptica y animación: [`pages/movimiento-interacciones.md`](./pages/movimiento-interacciones.md) §4b. Web conserva el «⋮». |
-| **Toast** | Arriba, 320 px, ícono en cuadro, Nunito 800 14. Visible 4 s; con «Deshacer», 5 s. Sin acciones destructivas dentro. **v2:** borrar algo recuperable (documento, quitar de una mochila) se confirma con este toast y «Deshacer», no con un modal. |
-| **Anillo de progreso** | Trazo de 8 px, `#E2E8F0` de fondo, texto «3/8» en Nunito 900 en el centro. |
-| **Línea de tiempo de misión** | Riel de 3 px con 6 px de aire alrededor de cada nodo; 26 px entre pasos. Nodo hecho: verde con ✓. Actual: azul de 40 px con halo de 5 px, **centrado con una tarjeta tocable** («PASO n DE N · AHORA», título, «Toca para continuar» + ›) que abre la hoja del paso; la línea de tiempo no lleva botones (v2.16). Pendiente: blanco con borde y texto gris. No aplica: gris con «–». Siempre con texto de estado. |
-| **Tarjeta de racha** | Degradado `#FFF7ED → #FFF`, llama de 34 px, número en Nunito 900, semana L–D, botón de check-in y la nota de pausas. |
-| **Insignia (medalla)** | Círculo de 28/46 px con borde inferior de 3 px; bloqueada en gris con candado. |
-| **Aviso de modo gestión** | Color del dependiente, avatar y «Gestionando a {nombre} · Todo lo que hagas queda en su cuenta». **v2.19:** no es fijo; entra desde arriba al cambiar de cuenta y se va a 1 s (se puede tocar para cerrarlo). La señal permanente es la pestaña Inicio con las iniciales y el anillo de color del dependiente. Decisión de producto del 2026-11-23, ya en la app (`ManagementBanner.tsx`). |
-| **Estado vacío** | Mascota de 110 px + título H2 + una frase + una o dos acciones. |
-| **Esqueleto** | Bloques `--color-border` (brillo más claro en `--color-surface-muted`) con la forma del contenido; nunca un spinner de pantalla completa. Sin esqueleto si hay datos guardados. Reglas completas: `pages/movimiento-interacciones.md` §6c. |
-| **Tirar para actualizar** | v2.12 (móvil): píldora del kit en lugar del spinner nativo, con la última actualización, «Actualizando…» (`Spinner` sm) y «Actualizado ahora». `usePullRefresh` + `PullRefreshIndicator` de `@helu/ui`. Reglas: `pages/movimiento-interacciones.md` §6c |
+| **Botón** | Inter 600 15, radio 14 (chico 12), alto 52 (chico 44), sin canto. Primario azul; secundario blanco con borde `#858D9D` y texto `#344054`; peligro solo para confirmar un borrado en un diálogo. No hay botón verde ni de racha. Presionar: escala 0,97 y −8 % de brillo. Esperando al servidor: el Latido late y se dobla en ✓, el ancho no cambia y el contenido queda centrado. Si dos botones no entran lado a lado, se apilan. |
+| **Destructivos** | Todo lo que borra, cancela, revoca o termina va en el color de peligro: enlace rojo al final del contenido; en «Más», fila roja sin «›» en la tarjeta de abajo; botón suelto con borde y texto rojos; confirmación con relleno rojo. En un diálogo, la opción segura («Seguir editando», «Mantener…») es la secundaria. |
+| **Tarjeta** | Superficie, radio 20 (compacta 18), padding 16, elevación de tarjeta. Tocable: escala 0,98. |
+| **Fila** | Tile de 40 px (gris, trazo del color del módulo) + nombre Inter 500 16 + metadato 13 + «›» si abre un detalle. Al tocar solo cambia el fondo. |
+| **Chip** | Píldora Inter 600 12–13 sobre `#F2F4F7` con texto `#475467`; estado en sus colores (éxito, atrasado, IA). De opción: 44 px de alto; al elegirlo el ícono se vuelve ✓ dibujado y pasa a azul sin cambiar de ancho. |
+| **Campo** | Etiqueta visible `#344054` 13/500, caja blanca con borde `#D0D5DD`, radio 12, alto 48. Foco: borde azul y halo de 4 px. Error: borde `#DC2626` y mensaje rojo que abre su lugar, sin sacudida. Obligatorio con `*` rojo; nunca «(opcional)». |
+| **Segmentado** | Contenedor `#F2F4F7` radio 12; la activa blanca con sombra mínima, texto Inter 600 13; el indicador se desliza. |
+| **Selector** | Radio 10, borde `#D0D5DD`; elegido con borde azul. |
+| **Interruptor · casilla** | Azul encendido; la perilla se estira al apoyar. La casilla se llena de azul y el ✓ se dibuja. |
+| **Barra de pestañas (móvil)** | Blanca con borde superior `#E4E7EC`, sin sombra ni esquinas. Etiquetas Inter 500 11; inactiva `#667085`, activa azul. Inicio al centro: círculo gris `#667085`, azul cuando está activo. En modo gestión, Inicio muestra las iniciales con el borde violeta del dependiente (sin tarjeta «Gestionando a…»). |
+| **Cabecera** | Título Display 28. Agregar es el «+» redondo de la cabecera (sin FAB ni «+ Nueva»). |
+| **Barra de acción inferior** | Un primario de ancho completo con verbo + objeto, elevación de barra fija. |
+| **Hoja inferior** | Radio 24 arriba, título Display 24, resorte sin rebote (§10). |
+| **Diálogo** | Título en pregunta + consecuencia; botones apilados: la opción segura secundaria, la acción abajo (roja si destruye). |
+| **Aviso (toast)** | Arriba, uno a la vez, 4 s (5 s con «Deshacer»). Error de red: el mismo aviso pasa a éxito al reintentar. |
+| **Estado vacío** | Cinco tipos (módulo sin nada, sin resultados, al día, sin permiso, sección vacía): Helu de 104 px solo donde tiene algo que decir, título 18/600, texto 15 gris centrado, un solo primario. «Aún no tienes…». |
+| **Esqueleto** | Forma gris del contenido con un pulso único para toda la pantalla; solo si la espera pasa de 200 ms y dura al menos 400 ms. Con datos guardados no hay esqueleto. |
+| **Racha** | Corazón con la paleta de Helu, número Display 32; días hechos en `#079455` con ✓, hoy con aro azul hasta marcarlo. |
+| **Línea de tiempo de misión** | Nodo actual azul con halo; hecho verde con ✓; no aplica gris con guion; bloqueado hace el gesto «todavía no». |
+| **Acciones al deslizar** | Como la v2 (paneles a toda la altura, «Más» y la acción del extremo), con el movimiento de §10. |
 
 ---
 
@@ -202,7 +194,7 @@ Superficies `#0C1222` (fondo) → `#1E293B` (tarjeta) → `#334155` (borde). Los
 - Celebrar algo que el servidor no confirmó.
 
 **Reglas:**
-- La celebración grande (confeti) solo aparece al completar una misión. Lo demás se celebra con un toast.
+- Misión completada: Helu celebra con un salto y el ✓ verde, sin confeti. Hito de racha (7, 30 días o récord): la animación completa del corazón. Lo demás se celebra con un aviso.
 - Nada motivacional tapa datos clínicos.
 - En Configuración se puede **ocultar la racha y el nivel**, y apagar las celebraciones.
   - **v2.18 · Un solo interruptor** («Mostrar racha y nivel»). Apagado, se ocultan: la tarjeta de racha de Inicio (queda «Check-in de hoy» con su botón, sin conteo), el chip de racha del encabezado de misión, los cuadros de racha y nivel de la celebración (quedan los pasos) y, en Perfil, el chip de nivel, el cuadro de racha y la tarjeta «Nivel 4 · Constancia» con su barra (v2.21). Las insignias **no** se ocultan.
@@ -212,37 +204,42 @@ Superficies `#0C1222` (fondo) → `#1E293B` (tarjeta) → `#334155` (borde). Los
 
 ## 9. Mascota
 
-Personaje en forma de cápsula azul con degradado (`#60A5FA → #2563EB`), barriga blanca **lisa (sin cruz)**, mejillas rosadas y brazos azul `#1D4ED8`.
+Concepto completo: [`../exploration/premium/mascota-concepto.md`](../exploration/premium/mascota-concepto.md).
 
-| Pose | Cuándo |
-|---|---|
-| Saluda | Inicio, bienvenida, primer uso |
-| Señala | Consejos (hint), paso actual de la misión |
-| Feliz | Estados vacíos, confirmaciones tranquilas |
-| Celebra | Misión completada (**con animación de celebración**: 3 saltos, brazos arriba y destellos, ≈ 1,2 s, una vez; ver `pages/movimiento-interacciones.md` §6b) · subir de nivel (estática) |
-| Pensativa | Errores, sin resultados, «no encontrado» |
-
-**Tamaños:** 30–40 (hint) · 60–80 (saludo) · 100–130 (vacío, celebración, acceso). Una mascota por pantalla, como máximo. Nunca en datos clínicos, confirmaciones de borrado ni en el banner de modo gestión.
+- **Helu** (`KINDS.prem`): la mascota sobria con acabado premium, en `color.brand.helu`. Es la cara de los mensajes. Estados: reposo, mensaje, pensando (bucle de 2,4 s) y celebra (misión completada). Una por pantalla; nunca en datos clínicos, borrados ni errores de formulario.
+- **El Latido** (`KINDS.line`, solo la línea): reemplaza al spinner dentro de los botones que esperan al servidor y en «Tirar para actualizar»; late mientras carga y se dobla en ✓.
+- **Corazón de la racha** (`KINDS.heart`): late una vez en la racha diaria; animación completa en los hitos.
+- Tamaños: 30–40 (consejo) · 60–80 (saludo) · 104 (estado vacío) · 100–130 (acceso, celebración).
 
 ---
 
 ## 10. Movimiento
 
-> Sistema completo de transiciones e interacciones: [`pages/movimiento-interacciones.md`](./pages/movimiento-interacciones.md) · demo: [`movimiento.html`](./movimiento.html).
+> Tabla completa (qué, cuánto, qué pregunta responde): **Movimiento** en la página A + C (`DS_MOTION`) y [`pages/movimiento-interacciones.md`](./pages/movimiento-interacciones.md). Tokens `--motion-*` en `tokens.css`.
 
-| Duración | Uso | Curva |
+| Interacción | Movimiento | Tiempo |
 |---|---|---|
-| 150 ms | Presionar botón, cambio de toggle | `ease-out` |
-| 250 ms | Chips, pestañas, entrada de toast | `cubic-bezier(0.34, 1.56, 0.64, 1)` (rebote corto, solo confirmaciones) |
-| 350 ms (salida 220) | Pantallas, hojas, modales | `cubic-bezier(0.2, 0, 0, 1)` al entrar · `cubic-bezier(0.4, 0, 1, 1)` al salir |
-| ≤ 1,2 s | Celebración, llama al sumar racha | Una sola vez, sin bucles |
+| Presionar botón | escala 0,97 y −8 % de brillo | 100 ms al bajar · 150 al soltar |
+| Tarjeta · botón de ícono | escala 0,98 · 0,94 | 100 / 150 ms |
+| Chip de opción, casilla | ✓ dibujado | 150 ms · ✓ 180 ms |
+| Interruptor | perilla que se estira y desliza | 200 ms |
+| Campo: foco · error | halo de 4 px · mensaje con fundido, sin sacudida | 150 ms (sale en 100) |
+| Entrar a un detalle · volver | fundido y sube 10 px · lo inverso | 280 ms · 180 ms |
+| Hoja inferior | resorte amortiguado sin rebote, `cubic-bezier(.18,.9,.25,1)` | 380 ms |
+| Formulario de creación | sube desde abajo y cubre | 350 ms · cierra en 250 |
+| Cambiar de pestaña | fundido puro | 150 ms |
+| Segmentado | indicador desliza; contenido con fundido y sube 4 px | 250 ms |
+| Lista al cargar | por grupos | 280 ms + 90 ms por grupo |
+| Esqueleto → contenido | pulso único de 1,6 s · fundido cruzado | 150 ms |
+| Aviso | entra desde arriba y frena sin rebote | 300 ms · 4–5 s · sale en 180 |
+| Guardado en su lista | abre su lugar y entra resaltado en azul claro | 250 ms · resalte 1,2 s |
+| Quitar con «Deshacer» | se desvanece y su lugar se cierra | 150 + 200 ms |
+| Anillos y barras | crecen desde 0 la primera vez | 600 ms |
+| Misión completada | Helu salta y el ✓ verde, sin confeti | ≈ 0,8 s |
 
-- Animar solo `transform` y `opacity`.
-- Salir más rápido que entrar.
-- Con `prefers-reduced-motion` o la opción «Celebraciones» apagada: sin confeti ni rebotes, solo un fundido de 150 ms.
-- Animaciones en bucle permitidas: solo el halo del paso actual (pulso suave de 1,8 s) y el destello de «La IA está leyendo…», y se detienen con movimiento reducido.
-- **v2.5:** un movimiento, un significado (diccionario en `pages/movimiento-interacciones.md` §1b); el feedback principal ocurre donde se tocó y el toast lo completa; se anima el contenedor, no sus partes.
-- **v2.5:** las acciones de bajo riesgo (toma, chip, check-in, paso de misión) cambian al tocar y se guardan en segundo plano; si fallan, vuelven atrás y avisan. Borrar, compartir y lo que sale de la app esperan al servidor. Las celebraciones de misión y nivel esperan al servidor; la racha del check-in responde al tocar y se revierte si falla (v2.15).
+- Animar solo `transform` y `opacity`. Salir más rápido que entrar. **Sin rebotes.**
+- Con «Reducir movimiento» todo cambia al instante: Helu y el Latido quedan quietos y la racha cambia sin giro.
+- Acciones de bajo riesgo (toma, chip, check-in, paso de misión) son optimistas y vuelven atrás si fallan; borrar, compartir y lo que sale de la app esperan al servidor.
 
 ---
 
@@ -269,9 +266,9 @@ Personaje en forma de cápsula azul con degradado (`#60A5FA → #2563EB`), barri
 
 ## 12. Accesibilidad (obligatorio)
 
-- [ ] Texto normal ≥ 4,5:1; texto grande y componentes ≥ 3:1. Botón primario 5,17:1; éxito 5,02:1; racha 5,18:1.
+- [ ] Texto normal ≥ 4,5:1; texto grande (≥ 24 px, o ≥ 19 px en 600), íconos y gráficos ≥ 3:1. Medidos en la página A + C.
 - [ ] Objetivos táctiles ≥ 44 px y separados al menos 8 px, en móvil y en web (también con mouse).
-- [ ] Foco visible: anillo de 3 px en web; `accessibilityRole`, `accessibilityLabel` y `accessibilityState` en móvil.
+- [ ] Foco visible: anillo de 4 px en el azul de acción; `accessibilityRole`, `accessibilityLabel` y `accessibilityState` en móvil.
 - [ ] Botones de solo ícono con etiqueta accesible: campana, más, cerrar, filtros.
 - [ ] El estado nunca va solo por color (línea de tiempo, tomas, enlaces compartidos).
 - [ ] Soporta tamaño de texto del sistema (Dynamic Type / escala de fuente de Android) hasta 130 % sin cortar contenido.
@@ -285,34 +282,26 @@ Personaje en forma de cápsula azul con degradado (`#60A5FA → #2563EB`), barri
 
 ## 13. Cómo llevarlo al código (`@helu/ui`)
 
-| Paso | Archivo | Cambio |
-|---|---|---|
-| 1 | `tokens/tokens.ts` | Agregar la escala `teal`; `fontFamily.heading = 'Nunito'`; `radii` 14 / 18 / 28; `elevation.edge = 3` |
-| 2 | `tokens/tokens.ts` → `palette.accent` | `document: sky`, `backpack: teal`, `wellbeing: emerald`, `notification: primary`, `mission: primary`, `treatment: violet`; nuevo `palette.motivation` (streak, level, progress) |
-| 3 | `tokens/theme.ts` | `brand.solid: brand[600]`, `brand.edge: brand[800]`; `status.successSolid: green[700]`; `motivation.streakSolid: orange[700]` |
-| 4 | `tokens/cssVariables.ts` | Emitir las variables de [`tokens.css`](./tokens.css) (`--color-*`, `--radius-*`, `--font-heading`) |
-| 5 | `primitives/Button` | Variantes `success`, `streak`, `danger`, borde inferior y estado presionado |
-| 6 | `primitives` nuevos | `ProgressRing`, `Medal`, `Mascot` (SVG con poses), `StreakCard` (composed), `MissionTimeline` (composed) |
-| 7 | Apps | Cargar Nunito + Inter; reemplazar el voseo («tenés», «creá», «ingresá», «elegí») por tuteo |
+Plan y avance: épica JIADevs/FrontendHealthGuard#130.
 
-Usar `validate-tokens.cjs` de la skill `design-system` para encontrar hex escritos a mano en `apps/`.
+1. `build-tokens.py` → `tokens.json` / `tokens.css` → `packages/ui/src/tokens/semantic.ts` (lo compara `pnpm --filter @helu/ui check:tokens`).
+2. Fuentes: solo Inter (400, 500, 600) e Inter Display 600, con `expo-font` y `next/font`.
+3. Componentes de `@helu/ui` sin canto, con el estado presionado y el Latido en lugar del `Spinner`.
+4. Pantallas módulo por módulo contra la página A + C.
 
 ---
 
 ## 14. Anti-patrones
 
-- Botones naranja o verde con texto blanco en los tonos 500/600, porque no pasan contraste. Usar 700.
-- Gris `#94A3B8` como texto sobre blanco.
-- Confeti, sonidos o mascota en pantallas de error, borrado o datos clínicos.
-- Más de una acción primaria por tarjeta.
-- Degradados morados o rosados «de IA» en bloques grandes; la IA se señala con un chip violeta.
-- Ocultar el contexto del paciente cuando un cuidador opera como otra persona.
-- Placeholders como única etiqueta de un campo.
-- *(v2)* Dos botones primarios en la misma pantalla.
-- *(v2)* Guardar solo en la cabecera de un formulario largo.
-- *(v2)* «Eliminar» al lado de «Editar» o «Guardar», o en la barra inferior.
-- *(v2)* Un modal «no se puede deshacer» para algo que tiene «Deshacer».
-- *(v2)* Un enlace o botón que no lleva a ningún lado («¿Olvidaste tu contraseña?» sin flujo, «Próximamente»).
-- *(v2.1)* Botones lado a lado que recortan su texto.
-- *(v2.1)* Un chip de color por cada atributo; menús o secciones con un color distinto por fila.
-- *(v2.1)* Colores escritos a mano en los mockups: se usan las variables de `tokens.css`.
+Lista completa: **Qué no se hace** en la página A + C (`DS_DONT`). Las principales:
+
+- Inter 700 o Nunito; Inter Display fuera de títulos, hojas y números grandes; tamaños fuera de la escala.
+- Canto inferior de 3 px; color de módulo fuera del trazo del ícono principal.
+- Rojo fuera de error, eliminar o el `*`; ámbar fuera de «atrasado»; naranja en cualquier lado (salvo la escala de ánimo).
+- Botón o interruptor verde; dos botones primarios en una pantalla.
+- Confeti, rebotes de juguete o sonidos al celebrar.
+- FAB o «+ Nueva» en la cabecera; una fila que abre un detalle sin «›»; «(opcional)» en una etiqueta.
+- Una tarjeta «Gestionando a…» para el modo gestión.
+- En un vacío: «No tienes … registrados», «Sin X» o «Todavía…», dos primarios, o Helu en una sección vacía.
+- «Eliminar» al lado de «Editar» o «Guardar», o en la barra inferior; un modal «no se puede deshacer» para algo con «Deshacer».
+- Placeholders como única etiqueta; enlaces que no llevan a ningún lado.

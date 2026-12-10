@@ -4,6 +4,17 @@ Cambios de la v2 respecto a la v1 (2026-11-17). Hasta la sección 13 la v2 viví
 
 Las pantallas cambiadas llevan una nota que empieza por **«v2 ·»** en el lienzo de mockups.
 
+
+## v3 · A + C «Sereno preciso» vigente (2026-12-09)
+
+| Cambio | Dónde |
+|---|---|
+| La página A + C pasa a ser el sistema vigente (antes, exploración) | `exploration/premium/README.md`, `README.md` |
+| `MASTER.md` 3.0: estilo, color, tipografía (Inter + Inter Display), forma y elevación, componentes, mascota, movimiento y anti-patrones de A + C | `system/MASTER.md` §3–§7, §9, §10, §13, §14 |
+| Tokens A + C: neutros fríos, `#1D4ED8` único color de acción, sin cantos (`*-edge`), color de módulo solo en el trazo (tiles grises), escala de ánimo, radios 20/18/24/14/12/10, sombras, Inter + Inter Display, tiempos de `DS_MOTION`. `build-tokens.py` escribe también `tokens.css` | `system/build-tokens.py`, `tokens.json`, `tokens.css` |
+| `movimiento-interacciones.md` apunta a la v3 donde difiere | `system/pages/movimiento-interacciones.md` |
+| Los mockups v2 (`mockups/`) quedan como historia: cargan los tokens nuevos sin su CSS de A + C, así que se ven a medio camino | — |
+
 ## 1. Sistema (kit y MASTER)
 
 | Cambio | Ítems | Dónde |

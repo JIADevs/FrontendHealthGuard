@@ -58,8 +58,9 @@ export function AppointmentCard({
   }, [justSaved]);
 
   const dateLabel = appointmentDateLabel(a);
-  const who = [a.doctor, a.specialty].filter(Boolean).join(" · ");
   const title = appointmentTitle(a);
+  // The title falls back to the specialty: don't repeat it on the second line (#169).
+  const who = [a.doctor, a.specialty].filter((part) => part && part !== title).join(" · ");
 
   return (
     <>

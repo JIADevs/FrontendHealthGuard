@@ -11,15 +11,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Toast from "react-native-toast-message";
-import { ArrowLeft, Activity } from "lucide-react-native";
 import {
   Button,
   DatePicker,
-  Spinner,
+  FieldLabel,
+  SegmentedControl,
+  SkeletonCard,
+  SkeletonGroup,
   TextField,
-  Typography,
-  fontSize,
-  fontWeight,
+  elevation,
+  nativeFont,
   radii,
   spacing,
   useAppTheme,
@@ -30,6 +31,8 @@ import {
   useTreatmentFormCore,
   type TreatmentStatus,
 } from "@helu/api/hooks";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { LoadError } from "../components/states/LoadError";
 
 const STATUS_OPTIONS: Array<{ value: TreatmentStatus; label: string }> = [
   { value: "ACTIVE", label: "Activo" },
@@ -48,7 +51,6 @@ export function TreatmentFormScreen() {
 }
 
 function EditGate({ id }: { id: string }) {
-  const navigation = useNavigation();
   const t = useAppTheme();
   const styles = useMemo(() => makeStyles(t), [t]);
   const query = useTreatmentByIdQuery(id);
@@ -56,16 +58,14 @@ function EditGate({ id }: { id: string }) {
   if (query.isLoading || !query.data) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-            <ArrowLeft size={22} color={t.text.primary} />
-          </TouchableOpacity>
-          <Typography variant="h3" style={styles.headerTitle}>Editar tratamiento</Typography>
-          <View style={styles.backBtn} />
-        </View>
-        <View style={styles.center}>
-          {query.isLoading ? <Spinner size="lg" /> : <Text style={{ color: t.text.secondary }}>Tratamiento no encontrado.</Text>}
-        </View>
+        <ScreenHeader title="Editar tratamiento" />
+        {query.isLoading ? (
+          <SkeletonGroup label="Cargando el tratamiento" style={styles.content}>
+            <SkeletonCard />
+          </SkeletonGroup>
+        ) : (
+          <LoadError title="No se pudo cargar el tratamiento" onRetry={() => void query.refetch()} retrying={query.isFetching} />
+        )}
       </SafeAreaView>
     );
   }
@@ -86,96 +86,71 @@ function TreatmentFormContent({ initial }: { initial?: any }) {
     },
   });
 
+  // The core reports one message; field rules go under their field (A + C forms), the rest in the box.
+  const nameError = form.error === "El nombre es obligatorio." ? form.error : undefined;
+  const endError = form.error?.startsWith("La fecha de fin") ? form.error : undefined;
+  const boxError = form.error && !nameError && !endError ? form.error : null;
+
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={22} color={t.text.primary} />
-        </TouchableOpacity>
-        <Typography variant="h3" style={styles.headerTitle}>
-          {initial ? "Editar tratamiento" : "Nuevo tratamiento"}
-        </Typography>
-        <View style={styles.backBtn} />
-      </View>
+      <ScreenHeader title={initial ? "Editar tratamiento" : "Nuevo tratamiento"} />
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View style={[styles.sectionIcon, { backgroundColor: t.brand.tint }]}>
-                <Activity size={16} color={t.brand.fg} />
-              </View>
-              <Text style={styles.sectionTitle}>Informacion general</Text>
-            </View>
-
             <TextField
               label="Nombre"
               value={form.name}
-              onChange={form.setName}
-              placeholder="Ej: Migrana, Alopecia, Dolor lumbar"
+              onChange={(v) => {
+                form.setName(v);
+                if (nameError) form.clearError();
+              }}
+              placeholder="Ej: Migraña, Alopecia, Dolor lumbar"
               required
+              error={nameError}
             />
             <TextField
-              label="Descripcion (opcional)"
+              label="Descripción"
               value={form.description}
               onChange={form.setDescription}
-              placeholder="Notas generales del proceso"
+              placeholder="Ej: Dolor al subir escaleras"
               multiline
             />
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Estado</Text>
-            <View style={styles.chipRow}>
-              {STATUS_OPTIONS.map((option) => {
-                const selected = form.status === option.value;
-                return (
-                  <TouchableOpacity
-                    key={option.value}
-                    style={[
-                      styles.chip,
-                      { borderColor: selected ? t.brand.fg : t.border.medium },
-                      selected && { backgroundColor: t.brand.tint },
-                    ]}
-                    onPress={() => form.setStatus(option.value)}
-                  >
-                    <Text style={[styles.chipText, { color: selected ? t.brand.fg : t.text.secondary }]}>
-                      {option.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+            <View style={styles.field}>
+              <FieldLabel t={t} label="Estado" />
+              <SegmentedControl
+                accessibilityLabel="Estado"
+                options={STATUS_OPTIONS}
+                value={form.status}
+                onChange={(v) => form.setStatus(v as TreatmentStatus)}
+              />
             </View>
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Periodo</Text>
-            <DatePicker
-              label="Fecha de inicio (opcional)"
-              value={form.startDate}
-              onChange={form.setStartDate}
-            />
+            <DatePicker label="Inicio" value={form.startDate} onChange={form.setStartDate} />
             {form.startDate ? (
-              <TouchableOpacity onPress={() => form.setStartDate("")}>
+              <TouchableOpacity onPress={() => form.setStartDate("")} accessibilityRole="button" hitSlop={8}>
                 <Text style={styles.clearDate}>Quitar fecha de inicio</Text>
               </TouchableOpacity>
             ) : null}
             <DatePicker
-              label="Fecha de fin (opcional)"
+              label="Fin"
               value={form.endDate}
-              onChange={form.setEndDate}
+              onChange={(v) => {
+                form.setEndDate(v);
+                if (endError) form.clearError();
+              }}
               minDate={form.startDate || undefined}
+              error={endError}
             />
             {form.endDate ? (
-              <TouchableOpacity onPress={() => form.setEndDate("")}>
+              <TouchableOpacity onPress={() => form.setEndDate("")} accessibilityRole="button" hitSlop={8}>
                 <Text style={styles.clearDate}>Quitar fecha de fin</Text>
               </TouchableOpacity>
             ) : null}
           </View>
 
-          {form.error && (
+          {boxError && (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{form.error}</Text>
+              <Text style={styles.errorText}>{boxError}</Text>
             </View>
           )}
         </ScrollView>
@@ -188,7 +163,7 @@ function TreatmentFormContent({ initial }: { initial?: any }) {
           </View>
           <View style={styles.footerBtn}>
             <Button onPress={form.handleSave} disabled={form.saving} loading={form.saving} fullWidth>
-              Guardar
+              {initial ? "Guardar" : "Crear tratamiento"}
             </Button>
           </View>
         </View>
@@ -201,72 +176,26 @@ function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: t.surface.bg },
     flex: { flex: 1 },
-    center: { flex: 1, alignItems: "center", justifyContent: "center" },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: spacing[4],
-      paddingVertical: spacing[3],
-      backgroundColor: t.surface.bgCard,
-      borderBottomWidth: 1,
-      borderBottomColor: t.border.medium,
-    },
-    headerTitle: { flex: 1, textAlign: "center" },
-    backBtn: { width: 40, alignItems: "center" },
-    content: { padding: spacing[4], gap: spacing[4], paddingBottom: spacing[8] },
+    content: { paddingHorizontal: spacing[4], paddingTop: spacing[1], gap: spacing[3], paddingBottom: spacing[8] },
     section: {
-      gap: spacing[3],
+      gap: spacing[4],
+      padding: 16,
       backgroundColor: t.surface.bgCard,
-      borderRadius: radii.lg,
-      padding: spacing[4],
+      borderRadius: radii.cardTight,
       borderWidth: 1,
-      borderColor: t.border.light,
+      borderColor: elevation.cardBorder,
+      boxShadow: elevation.card,
     },
-    sectionHeader: { flexDirection: "row", alignItems: "center", gap: spacing[2] },
-    sectionIcon: {
-      width: 28,
-      height: 28,
-      borderRadius: radii.full,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    sectionTitle: {
-      color: t.text.primary,
-      fontSize: fontSize.base,
-      fontWeight: fontWeight.semibold,
-    },
-    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing[2] },
-    chip: {
-      paddingHorizontal: spacing[3],
-      paddingVertical: spacing[2],
-      borderRadius: radii.full,
-      borderWidth: 1,
-    },
-    chipText: {
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
-    },
-    clearDate: {
-      color: t.brand.fg,
-      fontSize: fontSize.sm,
-      fontWeight: fontWeight.medium,
-    },
-    errorBox: {
-      padding: spacing[3],
-      borderRadius: radii.sm,
-      backgroundColor: t.status.errorBg,
-    },
-    errorText: {
-      color: t.status.errorFg,
-      fontSize: fontSize.sm,
-    },
+    field: { gap: 6 },
+    clearDate: { color: t.brand.fg, fontSize: 14, marginTop: -spacing[2], fontFamily: nativeFont("body", 600) },
+    errorBox: { padding: spacing[3], borderRadius: radii.cardTight, backgroundColor: t.status.errorBg },
+    errorText: { color: t.status.errorFg, fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 500) },
     footer: {
       flexDirection: "row",
       gap: spacing[3],
       padding: spacing[4],
       borderTopWidth: 1,
-      borderTopColor: t.border.medium,
+      borderTopColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     footerBtn: { flex: 1 },

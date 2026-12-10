@@ -137,6 +137,7 @@ export function SuggestionAcceptSheet({
         </View>
         <TextField
           label={field.label}
+          required={field.required}
           value={value}
           onChange={setValue}
           placeholder={field.placeholder}

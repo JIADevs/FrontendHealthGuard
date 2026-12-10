@@ -181,9 +181,9 @@ export function Agenda({ params }: AgendaProps) {
       {intentLoading ? (
         // Abriendo desde una notificación: esqueleto de la lista del día mientras se prepara la hoja.
         <SkeletonGroup label="Abriendo la toma" style={styles.skeletonList}>
-          <SkeletonCard tile={false} edge action />
-          <SkeletonCard tile={false} edge />
-          <SkeletonCard tile={false} edge />
+          <SkeletonCard />
+          <SkeletonCard />
+          <SkeletonCard />
         </SkeletonGroup>
       ) : tabFade.shown === "calendar" ? (
         <CalendarTab

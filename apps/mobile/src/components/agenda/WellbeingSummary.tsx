@@ -1,19 +1,23 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
-import type { DailyCheckIn, MoodEnum } from "@helu/api";
+import type { DailyCheckIn } from "@helu/api";
 import { useDailyCheckInsQuery } from "@helu/api/hooks";
-import { Skeleton, SkeletonGroup, nativeFont, spacing, useAppTheme, useSkeletonVisible } from "@helu/ui";
+import { LinearGradient } from "expo-linear-gradient";
+import { Skeleton, SkeletonGroup, elevation, nativeFont, radii, spacing, useAppTheme, useSkeletonVisible } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
-import { MoodFace, useMoodColor } from "./MoodFace";
+import { HeluMood, MOOD_COLORS } from "../brand/HeluMood";
 
 const WEEKDAY_INITIALS = ["D", "L", "M", "M", "J", "V", "S"];
-const BAR_UNIT = 16; // px per mood point (mockup: 1–5 → 16–80 px)
+/** A + C chart: always 118 px tall; one bar per day whose height is the number of check-ins (18 px each at most). */
+const CHART_H = 118;
+const MIN_BAR = 16;
 
 interface MoodDay {
     key: string;
     label: string;
-    mood: MoodEnum | null;
+    /** Every check-in of the day, as an index into MOOD_ORDER, worst first (the best ends on top). */
+    moods: number[];
 }
 
 function localKey(d: Date): string {
@@ -34,17 +38,17 @@ function useMoodWeek() {
     const query = useDailyCheckInsQuery({ page: 1, limit: 50, startDate: range.startDate, endDate: range.endDate });
 
     const days = useMemo<MoodDay[]>(() => {
-        const latestByDay = new Map<string, DailyCheckIn>();
+        const byDay = new Map<string, number[]>();
         for (const checkIn of query.data?.items ?? []) {
             const key = localKey(new Date(checkIn.recordedAt));
-            const kept = latestByDay.get(key);
-            if (!kept || kept.recordedAt < checkIn.recordedAt) latestByDay.set(key, checkIn);
+            byDay.set(key, [...(byDay.get(key) ?? []), MOOD_ORDER.indexOf(checkIn.mood)]);
         }
         return Array.from({ length: 7 }, (_, i) => {
             const day = new Date(range.start);
             day.setDate(day.getDate() + i);
             const key = localKey(day);
-            return { key, label: i === 6 ? "Hoy" : WEEKDAY_INITIALS[day.getDay()], mood: latestByDay.get(key)?.mood ?? null };
+            const moods = (byDay.get(key) ?? []).sort((a, b) => a - b);
+            return { key, label: i === 6 ? "Hoy" : WEEKDAY_INITIALS[day.getDay()], moods };
         });
     }, [query.data, range.start]);
 
@@ -57,15 +61,18 @@ function useMoodWeek() {
 }
 
 /**
- * «TU BIENESTAR · Cómo te sentiste últimamente» (mockup Bienestar): latest mood, the five-face
- * legend and one bar per day for the last week. Each bar carries its face (inicio-agenda.md ·
- * Bienestar v2). The title and legend are local, so only the bars are a skeleton while loading.
+ * «TU BIENESTAR · Cómo te sentiste últimamente» (A + C Bienestar): Helu in the latest mood, a color legend and
+ * one bar per day for the last week. The bar's height is the number of check-ins and its color goes from the
+ * day's worst mood (bottom) to its best (top); the value is also in the label, never only in color.
+ * The title and legend are local, so only the bars are a skeleton while loading.
  */
 export function WellbeingSummary() {
     const t = useAppTheme();
     const styles = useMemo(() => makeStyles(t), [t]);
     const { days, latest, isLoading } = useMoodWeek();
     const showSkeleton = useSkeletonVisible(isLoading);
+    // One scale for the whole week: the busiest day fits the chart exactly.
+    const unit = Math.min(18, CHART_H / Math.max(1, ...days.map((d) => d.moods.length)));
 
     return (
         <View style={styles.card}>
@@ -76,16 +83,16 @@ export function WellbeingSummary() {
                 </View>
                 {latest ? (
                     <View style={styles.latest} accessible accessibilityLabel={`Último registro: ${MOOD_CONFIG[latest.mood].label}`}>
-                        <MoodFace mood={latest.mood} size={36} />
+                        <HeluMood mood={MOOD_ORDER.indexOf(latest.mood)} height={40} />
                         <Text style={styles.latestLabel}>{MOOD_CONFIG[latest.mood].label}</Text>
                     </View>
                 ) : null}
             </View>
 
             <View style={styles.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                {MOOD_ORDER.map((mood) => (
+                {MOOD_ORDER.map((mood, i) => (
                     <View key={mood} style={styles.legendItem}>
-                        <MoodFace mood={mood} size={14} />
+                        <View style={[styles.swatch, { backgroundColor: MOOD_COLORS[i] }]} />
                         <Text style={styles.legendText}>{MOOD_CONFIG[mood].label}</Text>
                     </View>
                 ))}
@@ -95,14 +102,14 @@ export function WellbeingSummary() {
                 <SkeletonGroup label="Cargando tu semana" style={styles.bars}>
                     {days.map((day) => (
                         <View key={day.key} style={styles.barCol}>
-                            <Skeleton width="100%" height={BAR_UNIT * 3} />
+                            <Skeleton width={16} height={MIN_BAR * 3} />
                         </View>
                     ))}
                 </SkeletonGroup>
             ) : (
                 <View style={styles.bars}>
                     {days.map((day) => (
-                        <MoodBar key={day.key} day={day} styles={styles} />
+                        <MoodBar key={day.key} day={day} unit={unit} styles={styles} />
                     ))}
                 </View>
             )}
@@ -115,67 +122,72 @@ export function WellbeingSummary() {
     );
 }
 
-function MoodBar({ day, styles }: { day: MoodDay; styles: ReturnType<typeof makeStyles> }) {
-    if (!day.mood) {
+function MoodBar({ day, unit, styles }: { day: MoodDay; unit: number; styles: ReturnType<typeof makeStyles> }) {
+    if (day.moods.length === 0) {
         return (
             <View style={styles.barCol} accessible accessibilityLabel={`${day.label}: sin registro`}>
                 <View style={styles.barEmpty} />
             </View>
         );
     }
-    return <FilledBar day={day} mood={day.mood} styles={styles} />;
-}
-
-function FilledBar({ day, mood, styles }: { day: MoodDay; mood: MoodEnum; styles: ReturnType<typeof makeStyles> }) {
-    const color = useMoodColor(mood);
-    const { label, score } = MOOD_CONFIG[mood];
+    const counts = MOOD_ORDER.map((mood, i) => ({ label: MOOD_CONFIG[mood].label, n: day.moods.filter((m) => m === i).length }))
+        .filter((c) => c.n > 0)
+        .reverse();
+    const label = `${day.label}: ${counts.map((c) => `${c.n} ${c.label.toLowerCase()}`).join(", ")}`;
+    const height = Math.max(MIN_BAR, Math.round(day.moods.length * unit));
+    const colors = day.moods.map((m) => MOOD_COLORS[m]!);
     return (
-        <View style={styles.barCol} accessible accessibilityLabel={`${day.label}: ${label}`}>
-            <MoodFace mood={mood} size={20} />
-            <View style={[styles.bar, { height: score * BAR_UNIT, backgroundColor: color }]} />
+        <View style={styles.barCol} accessible accessibilityRole="image" accessibilityLabel={label}>
+            {new Set(day.moods).size === 1 ? (
+                <View style={[styles.bar, { height, backgroundColor: colors[0] }]} />
+            ) : (
+                <LinearGradient
+                    colors={colors as [string, string, ...string[]]}
+                    locations={colors.map((_, i) => (i + 0.5) / colors.length) as [number, number, ...number[]]}
+                    start={{ x: 0, y: 1 }}
+                    end={{ x: 0, y: 0 }}
+                    style={[styles.bar, { height }]}
+                />
+            )}
         </View>
     );
 }
 
 function makeStyles(t: ThemeContextValue) {
     return StyleSheet.create({
-        // MASTER «Tarjeta»: radio 18, padding 16, borde 1 px + canto de 3 px
+        // A + C card: radius 20, hairline and soft shadow from the kit
         card: {
             marginHorizontal: spacing[4],
             marginTop: spacing[3],
             padding: spacing[4],
             gap: spacing[3],
-            borderRadius: 18,
+            borderRadius: radii.card,
             borderWidth: 1,
-            borderColor: t.border.default,
+            borderColor: elevation.cardBorder,
             backgroundColor: t.surface.bgCard,
-            boxShadow: `0 3px 0 ${t.border.default}`,
+            boxShadow: elevation.card,
         },
         headRow: { flexDirection: "row", alignItems: "center", gap: spacing[3] },
         headText: { flex: 1, gap: 2 },
-        eyebrow: {
-            fontSize: 11,
-            letterSpacing: 0.9,
-            fontFamily: nativeFont("heading", 900),
-            color: t.accent.wellbeingFg,
-        },
-        title: { fontSize: 17, fontFamily: nativeFont("heading", 800), color: t.text.primary },
+        eyebrow: { fontSize: 11, letterSpacing: 0.77, fontFamily: nativeFont("body", 600), color: t.text.muted },
+        title: { fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontFamily: nativeFont("body", 600), color: t.text.primary },
         latest: { alignItems: "center", gap: 4 },
-        latestLabel: { fontSize: 12, fontFamily: nativeFont("body", 400), color: t.text.secondary },
+        latestLabel: { fontSize: 13, fontFamily: nativeFont("body", 600), color: t.text.label },
         legend: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing[3], rowGap: spacing[1] },
         legendItem: { flexDirection: "row", alignItems: "center", gap: 4 },
-        legendText: { fontSize: 12, fontFamily: nativeFont("body", 400), color: t.text.secondary },
-        bars: { flexDirection: "row", alignItems: "flex-end", gap: spacing[2], height: 118 },
-        barCol: { flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end", gap: 4 },
-        bar: { width: "100%", borderTopLeftRadius: 10, borderTopRightRadius: 10, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
-        barEmpty: { width: "100%", height: 8, borderRadius: 4, backgroundColor: t.border.default },
+        legendText: { fontSize: 13, fontFamily: nativeFont("body", 500), color: t.text.muted },
+        swatch: { width: 10, height: 10, borderRadius: 3 },
+        bars: { flexDirection: "row", alignItems: "flex-end", gap: spacing[2], height: CHART_H },
+        barCol: { flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end" },
+        bar: { width: 16, borderRadius: 5 },
+        barEmpty: { width: 16, height: 6, borderRadius: 3, backgroundColor: t.border.default },
         dayRow: { flexDirection: "row", gap: spacing[2] },
         dayLabel: {
             flex: 1,
             textAlign: "center",
             fontSize: 12,
-            fontFamily: nativeFont("heading", 800),
-            color: t.text.secondary,
+            fontFamily: nativeFont("body", 600),
+            color: t.text.muted,
         },
     });
 }

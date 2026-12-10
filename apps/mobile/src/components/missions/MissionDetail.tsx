@@ -330,7 +330,7 @@ export function MissionDetail({
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[1] }}>
               {streakDays > 0 ? (
                 <View accessible accessibilityLabel={`${streakDays} ${streakDays === 1 ? "día" : "días"} de racha`}>
-                  <Chip label={String(streakDays)} tone="streak" icon={<StreakHeart size={15} />} />
+                  <Chip label={String(streakDays)} tone="neutral" icon={<StreakHeart size={15} />} />
                 </View>
               ) : null}
               <IconButton

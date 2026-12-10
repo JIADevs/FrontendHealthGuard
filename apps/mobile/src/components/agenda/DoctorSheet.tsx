@@ -85,7 +85,7 @@ export function DoctorSheet({ onSaved, onClose }: DoctorSheetProps) {
           leadingIcon={<User size={18} color={t.text.secondary} />}
           autoCapitalize="words"
           autoFocus
-          error={nameError}
+          required error={nameError}
         />
         <SelectField
           label="Especialidad"
@@ -95,14 +95,14 @@ export function DoctorSheet({ onSaved, onClose }: DoctorSheetProps) {
           onChange={form.setSpecialty}
         />
         <TextField
-          label="Clínica / Hospital / IPS (opcional)"
+          label="Clínica / Hospital / IPS"
           value={form.clinic}
           onChange={form.setClinic}
           placeholder="Ej: Clínica del Country"
           autoCorrect={false}
         />
         <TextField
-          label="Teléfono (opcional)"
+          label="Teléfono"
           value={form.phone}
           onChange={form.setPhone}
           placeholder="Ej: +57 300 123 4567"
@@ -110,7 +110,7 @@ export function DoctorSheet({ onSaved, onClose }: DoctorSheetProps) {
           leadingIcon={<Phone size={18} color={t.text.secondary} />}
         />
         <TextField
-          label="Notas (opcional)"
+          label="Notas"
           value={form.notes}
           onChange={form.setNotes}
           placeholder="Ej: Atiende martes y jueves"

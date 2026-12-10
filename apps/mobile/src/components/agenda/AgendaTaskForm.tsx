@@ -65,13 +65,13 @@ function EditGate({ id, ...rest }: AgendaTaskFormProps & { id: string }) {
             <SkeletonGroup label="Cargando la tarea" style={{ flex: 1, overflow: "hidden", padding: spacing[4], gap: spacing[4] }}>
               <FormCard title="Tarea">
                 <SkeletonField label="Título" />
-                <SkeletonField label="Descripción (opcional)" height={84} />
+                <SkeletonField label="Descripción" height={84} />
                 <Skeleton height={76} radius={radii.input} />
               </FormCard>
               <FormCard title="Avisarme antes">
                 <SkeletonChips widths={[84, 72, 92]} />
               </FormCard>
-              <FormCard title="Para llevar" hint="(opcional)">
+              <FormCard title="Para llevar">
                 {/* Fixed rows, not server data: real from the start. */}
                 <AddRow tone="document" icon={FileText} label="Agregar documentos" onPress={() => undefined} />
                 <AddRow tone="backpack" icon={Backpack} label="Agregar mochilas" onPress={() => undefined} />
@@ -205,12 +205,12 @@ function AgendaTaskFormBody({ task, onClose, subscribeBeforeLeave }: Omit<Agenda
               value={form.title}
               onChange={form.setTitle}
               placeholder="Ej: Recoger resultados de laboratorio"
-              error={errors.title}
+              required error={errors.title}
               inputRef={titleRef}
               autoFocus={!isEdit}
             />
             <TextField
-              label="Descripción (opcional)"
+              label="Descripción"
               value={form.description}
               onChange={form.setDescription}
               placeholder="Ej: Llevar carné y orden médica"
@@ -226,10 +226,10 @@ function AgendaTaskFormBody({ task, onClose, subscribeBeforeLeave }: Omit<Agenda
             ) : (
               <View style={styles.row}>
                 <View style={styles.half}>
-                  <DatePicker label="Fecha" value={form.date} onChange={form.setDate} placeholder="Elige la fecha" error={errors.date} />
+                  <DatePicker label="Fecha" value={form.date} onChange={form.setDate} placeholder="Elige la fecha" required error={errors.date} />
                 </View>
                 <View style={styles.half}>
-                  <TimePicker label="Hora" value={form.time} onChange={form.setTime} placeholder="Elige la hora" error={errors.time} />
+                  <TimePicker label="Hora" value={form.time} onChange={form.setTime} placeholder="Elige la hora" required error={errors.time} />
                 </View>
               </View>
             )}
@@ -239,7 +239,7 @@ function AgendaTaskFormBody({ task, onClose, subscribeBeforeLeave }: Omit<Agenda
             <ChoiceChips options={reminderOptions} value={reminderValue} onChange={(v) => form.setReminderOffsets([Number(v)])} />
           </FormCard>
 
-          <FormCard title="Para llevar" hint="(opcional)">
+          <FormCard title="Para llevar">
             <AddRow tone="document" icon={FileText} label="Agregar documentos" onPress={() => setPicker("docs")} />
             {form.documentIds.length > 0 ? (
               <View style={styles.chips}>

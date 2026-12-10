@@ -109,17 +109,17 @@ export function HeluAgendaCalendar({
             {showSkeleton ? (
                 // §6c «Agenda · Calendario»: 3 filas con el borde de color en gris y el bloque del botón.
                 <SkeletonGroup label="Cargando la agenda del día" style={styles.skeleton}>
-                    <SkeletonCard tile={false} edge action />
-                    <SkeletonCard tile={false} edge />
-                    <SkeletonCard tile={false} edge />
+                    <SkeletonCard />
+                    <SkeletonCard />
+                    <SkeletonCard />
                 </SkeletonGroup>
             ) : calendar.isError ? (
                 // m7 «Error al cargar»: what failed, the likely cause and «Reintentar», in place of the day.
                 <View style={[styles.center, styles.errorBox]}>
-                    <Text style={[styles.errorTitle, { color: t.text.primary }]} accessibilityRole="header">
+                    <Text style={[styles.errorTitle, { color: t.status.errorFg }]} accessibilityRole="header">
                         No se pudo cargar tu agenda
                     </Text>
-                    <Text style={[styles.errorText, { color: t.text.secondary }]}>Revisa tu conexión e intenta de nuevo.</Text>
+                    <Text style={[styles.errorText, { color: t.text.icon }]}>Revisa tu conexión e intenta de nuevo.</Text>
                     <Button
                         icon={<RefreshCw size={17} strokeWidth={2.4} color={t.text.onSolid} />}
                         onPress={() => void calendar.refetch()}
@@ -386,7 +386,8 @@ const styles = StyleSheet.create({
     },
     errorTitle: {
         fontSize: 18,
-        fontFamily: nativeFont("heading", 900),
+        lineHeight: 22,
+        fontFamily: nativeFont("body", 600),
         textAlign: "center",
     },
     errorText: {
@@ -467,7 +468,6 @@ const styles = StyleSheet.create({
         height: 44,
         borderRadius: 12,
         borderWidth: 1,
-        borderBottomWidth: 2,
         alignItems: "center",
         justifyContent: "center",
         gap: 3,

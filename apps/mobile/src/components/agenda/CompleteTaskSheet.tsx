@@ -90,7 +90,7 @@ export function CompleteTaskSheet({ taskId, taskTitle, onClose }: CompleteTaskSh
         <Text style={styles.intro}>{taskTitle}</Text>
 
         <TextField
-          label="Comentario (opcional)"
+          label="Comentario"
           value={comment}
           onChange={setComment}
           placeholder="Ej: Me entregaron la fórmula completa"
@@ -100,14 +100,14 @@ export function CompleteTaskSheet({ taskId, taskTitle, onClose }: CompleteTaskSh
 
         {docOptions.length > 0 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Documentos obtenidos (opcional)</Text>
+            <Text style={styles.label}>Documentos obtenidos</Text>
             <ChoiceChips multiple options={docOptions} value={documentIds} onChange={setDocumentIds} />
           </View>
         ) : null}
 
         {backpackOptions.length > 0 ? (
           <View style={styles.group}>
-            <Text style={styles.label}>Mochilas (opcional)</Text>
+            <Text style={styles.label}>Mochilas</Text>
             <ChoiceChips multiple options={backpackOptions} value={backpackIds} onChange={setBackpackIds} />
           </View>
         ) : null}
@@ -134,7 +134,7 @@ function makeStyles(t: ThemeContextValue) {
     group: { gap: spacing[2] },
     intro: { fontSize: 15, fontFamily: nativeFont("body", 400), color: t.text.secondary },
     // MASTER «Campo»: etiqueta visible, Nunito 800 13
-    label: { fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.primary },
+    label: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 500), color: t.text.label },
     actions: { marginTop: spacing[5] },
   });
 }

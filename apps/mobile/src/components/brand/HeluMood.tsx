@@ -5,7 +5,7 @@ import Svg, { Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Circle } from 
  * (0 = Muy mal … 4 = Excelente) y una banderita del color del ánimo. El valor nunca va solo en el color.
  */
 const INK = "#0F1B3D";
-const FLAG_COLORS = ["#D92D20", "#F38744", "#FAC515", "#66C61C", "#079455"];
+export const MOOD_COLORS = ["#D92D20", "#F38744", "#FAC515", "#66C61C", "#079455"];
 const ARMS = [
   ["M30 82Q25 98 29 112", "M90 82Q97 96 93 110"],
   ["M30 80Q20 92 24 106", "M90 80Q101 90 98 104"],
@@ -70,7 +70,7 @@ export function HeluMood({ mood, height = 44 }: { mood: number; height?: number 
         <Ellipse cx={43} cy={28} rx={6.5} ry={3} fill="#fff" opacity={0.26} transform="rotate(-20 43 28)" />
         <Face m={m} />
         <Path d={`M${hx} ${hy}L${tx} ${ty}`} stroke="#475467" strokeWidth={3.5} strokeLinecap="round" />
-        <Path d={`M${tx} ${ty}L${tipX.toFixed(2)} ${tipY.toFixed(2)}L${tx} ${ty + 20}Z`} fill={FLAG_COLORS[m]} stroke="#101828" strokeOpacity={0.18} strokeWidth={1} strokeLinejoin="round" />
+        <Path d={`M${tx} ${ty}L${tipX.toFixed(2)} ${tipY.toFixed(2)}L${tx} ${ty + 20}Z`} fill={MOOD_COLORS[m]} stroke="#101828" strokeOpacity={0.18} strokeWidth={1} strokeLinejoin="round" />
         <Path d={ARMS[m][1]} stroke="#2A55C4" strokeWidth={8} strokeLinecap="round" fill="none" />
       </G>
     </Svg>

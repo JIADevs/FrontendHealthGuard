@@ -173,7 +173,7 @@ function EditGate(props: MedicationFormProps & { cycleId: string; medicationId: 
               <FormLabel>Forma farmacéutica</FormLabel>
               <SkeletonChips widths={[88, 84, 76, 92]} />
             </View>
-            <SkeletonField label="Concentración (opcional)" />
+            <SkeletonField label="Concentración" />
           </FormCard>
           <FormCard title="Prescripción">
             <SkeletonField label="Dosis por toma" />
@@ -184,7 +184,7 @@ function EditGate(props: MedicationFormProps & { cycleId: string; medicationId: 
           </FormCard>
           <FormCard title="Periodo del ciclo">
             <Skeleton height={76} radius={radii.input} />
-            <SkeletonField label="Fin (opcional)" />
+            <SkeletonField label="Fin" />
           </FormCard>
         </SkeletonGroup>
         <BottomActionBar primary={{ label: "Guardar cambios", onPress: () => undefined, disabled: true }} />
@@ -529,7 +529,7 @@ function MedicationFormBody({
                   placeholder="Ej: Metformina"
                   leadingIcon={<Pill size={18} color={t.text.secondary} />}
                   autoCapitalize="words"
-                  error={errors.name}
+                  required error={errors.name}
                   inputRef={nameRef}
                 />
                 {form.selectedMedicationId ? (
@@ -593,7 +593,7 @@ function MedicationFormBody({
             </View>
 
             <TextField
-              label="Concentración (opcional)"
+              label="Concentración"
               value={form.concentration}
               onChange={form.setConcentration}
               placeholder="Ej: 850 mg"
@@ -610,7 +610,7 @@ function MedicationFormBody({
               keyboardType="numbers-and-punctuation"
               unit={unitInfo?.trail}
               helper={unitInfo ? undefined : "La unidad sale de la forma farmacéutica."}
-              error={errors.dose}
+              required error={errors.dose}
               inputRef={doseRef}
             />
             <View style={styles.group}>
@@ -620,7 +620,7 @@ function MedicationFormBody({
                 onChange={form.setFrequency}
                 placeholder="Ej: 12"
                 keyboardType="number-pad"
-                error={errors.frequency}
+                required error={errors.frequency}
                 inputRef={frequencyRef}
               />
               <ChoiceChips
@@ -646,12 +646,12 @@ function MedicationFormBody({
                       value={form.startDate}
                       onChange={(v) => form.setStartDate?.(v)}
                       placeholder="Elige la fecha"
-                      error={errors.startDate}
+                      required error={errors.startDate}
                     />
                   </View>
                   <View style={styles.half}>
                     <DatePicker
-                      label="Fin (opcional)"
+                      label="Fin"
                       value={form.endDate}
                       onChange={form.setEndDate}
                       placeholder="Ej: 3 dic"
@@ -664,7 +664,7 @@ function MedicationFormBody({
                   value={form.firstIntakeTime}
                   onChange={(v) => form.setFirstIntakeTime?.(v)}
                   placeholder="Elige la hora"
-                  error={errors.time}
+                  required error={errors.time}
                 />
               </>
             ) : (
@@ -678,7 +678,7 @@ function MedicationFormBody({
                   <Text style={styles.readonlyHint}>Para cambiar el inicio, crea un ciclo nuevo.</Text>
                 </View>
                 <DatePicker
-                  label="Fin (opcional)"
+                  label="Fin"
                   value={form.endDate}
                   onChange={form.setEndDate}
                   placeholder="Ej: 3 dic"
@@ -706,7 +706,7 @@ function MedicationFormBody({
 
           <FormCard title="Tratamiento">
             <SelectField
-              label="Tratamiento (opcional)"
+              label="Tratamiento"
               value={treatmentName}
               placeholder="Agregar tratamiento"
               options={[NO_TREATMENT, ...treatments.map((tr) => tr.name)]}
@@ -718,7 +718,7 @@ function MedicationFormBody({
           </FormCard>
 
           <MoreDetailsToggle
-            title="Más detalles (opcional)"
+            title="Más detalles"
             hint="Razón, notas y precio"
             open={moreOpen}
             onToggle={() => {
@@ -730,13 +730,13 @@ function MedicationFormBody({
           {moreOpen ? (
             <FormCard title="Más detalles">
               <TextField
-                label="Razón / indicación (opcional)"
+                label="Razón / indicación"
                 value={form.reason}
                 onChange={form.setReason}
                 placeholder="Ej: Diabetes tipo 2"
               />
               <TextField
-                label="Notas (opcional)"
+                label="Notas"
                 value={form.notes}
                 onChange={form.setNotes}
                 placeholder="Ej: Tomar con comida"
@@ -744,7 +744,7 @@ function MedicationFormBody({
                 numberOfLines={3}
               />
               <TextField
-                label="Precio (opcional)"
+                label="Precio"
                 value={form.price}
                 onChange={(v) => form.setPrice(v.replace(/[^\d]/g, ""))}
                 placeholder="Ej: 25000"

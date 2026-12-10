@@ -214,7 +214,7 @@ export function MedicationIntakeModal({ event, onClose, initialStep }: Medicatio
                         }}
                     />
                     <TextField
-                        label="Detalles (opcional)"
+                        label="Detalles"
                         value={notes}
                         onChange={setNotes}
                         placeholder="Ej: Se me acabaron las pastillas"

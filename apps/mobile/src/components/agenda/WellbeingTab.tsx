@@ -54,7 +54,7 @@ export function WellbeingTab() {
         <Text style={styles.listTitle} accessibilityRole="header">Check-ins</Text>
         {streak > 0 ? (
           <View accessible accessibilityLabel={`${streak} ${streak === 1 ? "día" : "días"} de racha`}>
-            <Chip label={String(streak)} tone="streak" icon={<StreakHeart size={15} />} />
+            <Chip label={String(streak)} tone="neutral" icon={<StreakHeart size={15} />} />
           </View>
         ) : null}
       </View>

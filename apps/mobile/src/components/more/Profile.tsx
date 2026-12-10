@@ -150,25 +150,25 @@ export function Profile() {
             </View>
 
             <FormCard title="Información personal">
-              <TextField label="Nombre completo (opcional)" value={form.name} onChange={form.setName} placeholder="Ej: Alejandra Gómez" autoCapitalize="words" textContentType="name" />
-              <DatePicker label="Fecha de nacimiento (opcional)" value={form.birthDate} onChange={form.setBirthDate} />
+              <TextField label="Nombre completo" value={form.name} onChange={form.setName} placeholder="Ej: Alejandra Gómez" autoCapitalize="words" textContentType="name" />
+              <DatePicker label="Fecha de nacimiento" value={form.birthDate} onChange={form.setBirthDate} />
               <View style={styles.group}>
-                <FormLabel>Género (opcional)</FormLabel>
+                <FormLabel>Género</FormLabel>
                 <ChoiceChips options={GENDERS} value={form.gender} onChange={form.setGender} />
               </View>
-              <TextField label="Documento de identidad (opcional)" value={form.documentId} onChange={form.setDocumentId} placeholder="Ej: CC 1.020.456.789" autoCapitalize="characters" />
+              <TextField label="Documento de identidad" value={form.documentId} onChange={form.setDocumentId} placeholder="Ej: CC 1.020.456.789" autoCapitalize="characters" />
             </FormCard>
 
             <FormCard title="Información médica">
               <View style={styles.group}>
-                <FormLabel>Tipo de sangre (opcional)</FormLabel>
+                <FormLabel>Tipo de sangre</FormLabel>
                 <ChoiceChips options={BLOOD_TYPES} value={form.bloodType || null} onChange={form.setBloodType} />
               </View>
             </FormCard>
 
             <FormCard title="Contacto">
               <TextField
-                label="Teléfono (opcional)"
+                label="Teléfono"
                 value={form.phone}
                 onChange={form.setPhone}
                 placeholder="Ej: +57 300 123 4567"
@@ -177,7 +177,7 @@ export function Profile() {
                 leadingIcon={<Phone size={18} color={t.text.muted} />}
               />
               <TextField
-                label="Dirección (opcional)"
+                label="Dirección"
                 value={form.address}
                 onChange={form.setAddress}
                 placeholder="Ej: Bogotá, Calle 93 #15-20"
@@ -187,9 +187,9 @@ export function Profile() {
             </FormCard>
 
             <FormCard title="Contacto de emergencia">
-              <TextField label="Nombre (opcional)" value={form.emergencyContactName} onChange={form.setEmergencyContactName} placeholder="Ej: Carlos Rincón" autoCapitalize="words" />
+              <TextField label="Nombre" value={form.emergencyContactName} onChange={form.setEmergencyContactName} placeholder="Ej: Carlos Rincón" autoCapitalize="words" />
               <TextField
-                label="Teléfono (opcional)"
+                label="Teléfono"
                 value={form.emergencyContactPhone}
                 onChange={form.setEmergencyContactPhone}
                 placeholder="Ej: +57 310 555 0101"

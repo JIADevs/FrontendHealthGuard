@@ -170,7 +170,7 @@ function EditGate(props: MedicationFormProps & { cycleId: string; medicationId: 
           <FormCard title="Medicamento">
             <SkeletonField label="Nombre" />
             <View style={{ gap: spacing[2] }}>
-              <FormLabel>Forma farmacéutica</FormLabel>
+              <FormLabel required>Forma farmacéutica</FormLabel>
               <SkeletonChips widths={[88, 84, 76, 92]} />
             </View>
             <SkeletonField label="Concentración" />
@@ -579,7 +579,7 @@ function MedicationFormBody({
             )}
 
             <View style={styles.group}>
-              <FormLabel>Forma farmacéutica</FormLabel>
+              <FormLabel required>Forma farmacéutica</FormLabel>
               <ChoiceChips
                 options={formOptions}
                 value={form.pharmaceuticalForm || null}

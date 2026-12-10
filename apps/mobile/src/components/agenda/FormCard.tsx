@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
-import { fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
+import { FieldLabel, fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 
 /**
  * Section card of the agenda forms (mockups «Nueva cita», «Nuevo medicamento», «Nueva tarea»):
@@ -33,11 +33,10 @@ export function FormCard({
 }
 
 /** Standalone field label (formularios.md §2: Nunito 800 13), for chips and other non-input fields. */
-export function FormLabel({ children }: { children: string }) {
+/** Label for a control that is not a text field (chips, segmented): same look as the kit's field label. */
+export function FormLabel({ children, required }: { children: string; required?: boolean }) {
   const t = useAppTheme();
-  return (
-    <Text style={{ fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.primary }}>{children}</Text>
-  );
+  return <FieldLabel t={t} label={children} required={required} />;
 }
 
 /** Kit `.more`: dashed row that folds the optional fields («Más detalles (opcional)»). */

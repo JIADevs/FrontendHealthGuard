@@ -519,6 +519,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .dir-ac [style*="solid var(--primitive-color-slate-300)"]{border-color:#D0D5DD!important}
 .dir-ac .tog{background:#D0D5DD}
 .dir-ac .tog.on{background:var(--color-success-graphic)}
+.dir-ac{--primitive-color-slate-600:#475467} /* #169: tokens.css no la define y los trazos de íconos (stroke=) quedaban en blanco */
 .dir-ac [style*="color:var(--primitive-color-slate-600)"]{color:#475467!important}
 .dir-ac [style*="color:#334155"]{color:#344054!important}
 .dir-ac [style*="color:#0F172A"]{color:var(--tx)!important}

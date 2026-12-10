@@ -99,6 +99,16 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
     );
 }
 
+/**
+ * L13: «7:00 a. m. · Toma» when done (the «✓ Hecho» on the right already says it, so no «Tomado» or
+ * «Completada»; «Tomado tarde» stays), and «Bien · 8:12 a. m.» for the mood.
+ */
+function rowMeta(event: AgendaEvent, resolved: boolean): string {
+    const detail = eventDetailLine(event);
+    if (event.type === "checkin") return [detail.replace(/^Bienestar( · )?/, ""), eventTimeLabel(event)].filter(Boolean).join(" · ");
+    return `${eventTimeLabel(event)} · ${resolved ? detail.replace(/ · (Tomado|Completada)$/, "") : detail}`;
+}
+
 function doneSummary(done: AgendaEvent[]): string {
     if (done.length === 1) return `${eventLabel(done[0]!)} · ${eventTimeLabel(done[0]!)}`;
     return done.map((e) => eventLabel(e).split(" ")[0]).join(" · ");
@@ -157,6 +167,7 @@ function PlainRow({
     meta,
     trailing,
     done,
+    status,
     nested,
     onPress,
     onMore,
@@ -168,6 +179,8 @@ function PlainRow({
     meta: string;
     trailing?: ReactNode;
     done?: boolean;
+    /** Read after the meta: «hecho» left the visible meta for the «✓ Hecho» tag, VoiceOver still says it */
+    status?: string;
     onPress?: () => void;
     /** «›» as its own button that opens the «Más» sheet (#169); without it the «›» only says the row opens */
     onMore?: () => void;
@@ -178,7 +191,7 @@ function PlainRow({
             onPress={onPress}
             accessible={!nested}
             accessibilityRole="button"
-            accessibilityLabel={`${title}, ${meta}`}
+            accessibilityLabel={[title, meta, status].filter(Boolean).join(", ")}
             style={[styles.card, styles.row, { backgroundColor: t.surface.bgCard }]}
         >
             <ModuleTile kind={icon} />
@@ -218,7 +231,8 @@ function EventRow({
     const t = useAppTheme();
     const resolved = isResolved(event);
     const missed = event.type === "medication" && event.intake?.status === "NOT_TAKEN";
-    const meta = `${eventTimeLabel(event)} · ${eventDetailLine(event)}`;
+    const meta = rowMeta(event, resolved);
+    const status = resolved && !missed ? "hecho" : undefined;
     // Estado en texto e ícono, nunca solo color (#117): «✓ Hecho» o el ✕ de «No tomada» (el motivo va en el metadato).
     const trailing = missed ? (
         <View accessibilityLabel="No tomada" style={[styles.missed, { backgroundColor: t.status.errorBg }]}>
@@ -241,6 +255,7 @@ function EventRow({
             meta={meta}
             trailing={trailing}
             done={resolved}
+            status={status}
             onPress={onPress}
             onMore={onMore}
         />
@@ -249,7 +264,7 @@ function EventRow({
     return (
         <SwipeRow
             id={eventKey(event, index)}
-            accessibilityLabel={`${eventLabel(event)}, ${meta}`}
+            accessibilityLabel={[eventLabel(event), meta, status].filter(Boolean).join(", ")}
             onPress={onPress}
             endActions={swipe.endActions}
             startAction={swipe.startAction}

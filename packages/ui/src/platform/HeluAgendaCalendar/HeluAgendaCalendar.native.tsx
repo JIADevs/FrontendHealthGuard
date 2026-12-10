@@ -15,7 +15,7 @@ import { fontSize, nativeFont, spacing } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
 import { DayPlanList, type AgendaEventSwipe } from "./DayEventList";
 import { FocusBar } from "./FocusBar";
-import { planDay } from "./dayPlan";
+import { eventMs, planDay } from "./dayPlan";
 import { SwipeRowGroup } from "../../containers/SwipeRow/SwipeRowGroup.native";
 import type { SwipeHaptic, SwipeRowGroupHandle } from "../../containers/SwipeRow/SwipeRow.types";
 import { CALENDAR_TYPE_ICONS, calendarTypeColor, type CalendarTypeKind } from "./WeekStrip";
@@ -79,6 +79,12 @@ export function HeluAgendaCalendar({
     const dayEvents = filterEventsForDates(calendar.events, [calendar.selectedDate]);
     const plan = planDay(dayEvents, { isToday });
     const todayPlan = isToday ? plan : calendar.todayEvents ? planDay(calendar.todayEvents, { isToday: true }) : null;
+    // «¡Todo al día!» says what comes tomorrow (L13); tomorrow is in the loaded range unless it starts a new one.
+    const tomorrowFirst = isToday
+        ? filterEventsForDates(calendar.events, [addLocalDays(today, 1)])
+              .filter((e) => e.type !== "checkin")
+              .sort((a, b) => (eventMs(a) ?? Infinity) - (eventMs(b) ?? Infinity))[0]
+        : undefined;
     const [barHeight, setBarHeight] = useState(0);
     // Never say «nada agendado» before knowing: skeleton until the selected day is loaded (§6c).
     const showSkeleton = useSkeletonVisible(calendar.isLoading || calendar.isDayLoading);
@@ -169,6 +175,7 @@ export function HeluAgendaCalendar({
                     isToday={isToday}
                     todayPlan={todayPlan}
                     todayLabel={dayTitle(today).toUpperCase()}
+                    tomorrowFirst={tomorrowFirst}
                     takingCycleId={takingCycleId}
                     onTake={(doses) => doses.forEach((dose) => onMedicationTake?.(dose))}
                     onMore={openEvent}

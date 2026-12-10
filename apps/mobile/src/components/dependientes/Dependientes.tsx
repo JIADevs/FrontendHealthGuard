@@ -176,6 +176,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
             <Section title="Personas que gestiono">
               {dependents.map((d, i) => {
                 const patientId = d.dependentUserId ?? d.id;
+                // The picker needs a starting color; the avatar only shows one the user chose.
                 const color = resolveDelegationRingColor(contextColors, patientId, i);
                 const name = d.linkedUserName ?? d.linkedUserEmail;
                 return (
@@ -183,7 +184,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
                     <PersonCard
                       name={name}
                       detail={managingId === patientId ? "Gestionando ahora" : `Dependiente · ${since(d.createdAt)}`}
-                      color={color}
+                      color={contextColors[patientId]}
                       right={
                         <View style={styles.actions}>
                           {managingId === patientId ? (
@@ -210,14 +211,13 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
 
           {carers.length > 0 ? (
             <Section title="Quién gestiona mi cuenta">
-              {carers.map((m, i) => {
+              {carers.map((m) => {
                 const name = m.linkedUserName ?? m.linkedUserEmail;
                 return (
                   <Animated.View key={m.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.base)} layout={LinearTransition.duration(motion.base)}>
                     <PersonCard
                       name={name}
                       detail="Cuidador activo · recibe tus recordatorios"
-                      color={resolveDelegationRingColor(contextColors, m.managerUserId, i + 3)}
                       right={
                         <Pressable onPress={() => setToRevoke({ id: m.id, name, kind: "carer" })} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Quitar acceso a ${name}`}>
                           <Text style={styles.redLink}>Quitar acceso</Text>
@@ -232,7 +232,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
 
           {pending.length > 0 ? (
             <Section title="Solicitudes pendientes">
-              {inbound.map((d, i) => {
+              {inbound.map((d) => {
                 const name = d.linkedUserName ?? d.linkedUserEmail;
                 const theyManageMe = managerIds.has(d.id);
                 return (
@@ -240,7 +240,6 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
                     <PersonCard
                       name={name}
                       detail={theyManageMe ? "Quiere gestionar tu cuenta" : "Quiere que gestiones su cuenta"}
-                      color={resolveDelegationRingColor(contextColors, d.id, i + 5)}
                       footer={
                         <View style={styles.answer}>
                           <View style={{ flex: 1 }}>
@@ -259,14 +258,13 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
                   </Animated.View>
                 );
               })}
-              {outbound.map((d, i) => {
+              {outbound.map((d) => {
                 const name = d.inviteeEmail || d.linkedUserEmail;
                 return (
                   <Animated.View key={d.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.base)} layout={LinearTransition.duration(motion.base)}>
                     <PersonCard
                       name={name}
                       detail="Invitación enviada · esperando respuesta"
-                      color={resolveDelegationRingColor(contextColors, d.id, i + 7)}
                       right={
                         <Pressable onPress={() => setToRevoke({ id: d.id, name, kind: "invite" })} hitSlop={12} accessibilityRole="button" accessibilityLabel={`Cancelar la invitación a ${name}`}>
                           <Text style={styles.redLink}>Cancelar</Text>

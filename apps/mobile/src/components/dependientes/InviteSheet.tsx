@@ -72,7 +72,7 @@ export function InviteSheet({ onClose }: { onClose: () => void }) {
       ref={sheetRef}
       eyebrow="DEPENDIENTES"
       title="¿A quién quieres invitar?"
-      icon={<IconTile tone="mission" size="lg" round icon={<UserPlus size={24} strokeWidth={2.4} color={t.brand.solid} />} />}
+      icon={<IconTile tone="neutral" size="lg" round icon={<UserPlus size={24} strokeWidth={2.4} color={t.brand.solid} />} />}
       // Nothing to discard once it is on its way.
       dirty={value.length > 0 && !create.isPending}
       onClose={onClose}
@@ -91,7 +91,7 @@ export function InviteSheet({ onClose }: { onClose: () => void }) {
                 accessibilityLabel={`${o.title}. ${o.sub}`}
                 style={[styles.option, on && { borderColor: t.brand.focus, backgroundColor: t.brand.tint }]}
               >
-                <IconTile tone={o.tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(o.tone, t.mode).fg} />} />
+                <IconTile tone="neutral" icon={<Icon size={19} strokeWidth={2.2} color={toneColors(o.tone, t.mode).fg} />} />
                 <View style={styles.copy}>
                   <Text style={styles.title}>{o.title}</Text>
                   <Text style={styles.meta}>{o.sub}</Text>
@@ -105,6 +105,7 @@ export function InviteSheet({ onClose }: { onClose: () => void }) {
         </View>
         <TextField
           label={carer ? "Correo del cuidador" : "Correo del dependiente"}
+          required
           value={email}
           onChange={setEmail}
           placeholder="Ej: nombre@ejemplo.com"

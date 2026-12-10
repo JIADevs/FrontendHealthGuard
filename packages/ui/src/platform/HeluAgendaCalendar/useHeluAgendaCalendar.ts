@@ -167,11 +167,18 @@ export function useHeluAgendaCalendar(initialDate?: string) {
         [calendarQuery.data],
     );
 
+    const mapped = useMemo(() => (calendarQuery.data ? mapCalendarApiToEvents(calendarQuery.data) : null), [calendarQuery.data]);
     const events: AgendaEvent[] = useMemo(() => {
-        if (!calendarQuery.data || viewMode === "month") return [];
-        const mapped = mapCalendarApiToEvents(calendarQuery.data);
+        if (!mapped || viewMode === "month") return [];
         return filterEventsForDates(mapped, gridDates);
-    }, [calendarQuery.data, gridDates, viewMode]);
+    }, [mapped, gridDates, viewMode]);
+    // Today's events wherever the user looks (the A + C bar reminds what's left today). The range only grows
+    // from today, so today is in it; `null` until the data arrives.
+    const today = todayLocalDateKey();
+    const todayEvents = useMemo(
+        () => (mapped && today >= fetchRange.start && today <= fetchRange.end ? filterEventsForDates(mapped, [today]) : null),
+        [mapped, today, fetchRange.start, fetchRange.end],
+    );
 
     const headerLabel = useMemo(() => {
         if (viewMode === "day" || viewMode === "month") return formatMonthYear(selectedDate);
@@ -243,6 +250,7 @@ export function useHeluAgendaCalendar(initialDate?: string) {
         viewMode,
         gridDates,
         events,
+        todayEvents,
         dayActivity,
         headerLabel,
         isLoading: isInitialLoading,

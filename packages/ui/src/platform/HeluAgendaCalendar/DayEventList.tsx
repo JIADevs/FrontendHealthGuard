@@ -1,14 +1,11 @@
-import { View, Text, StyleSheet } from "react-native";
-import { FadeThrough, PressableScale } from "../../motion/motion.native";
-import { Check } from "lucide-react-native";
-import { Button } from "../../primitives/Button/Button.native";
-import { Chip } from "../../primitives/Chip/Chip.native";
-import { elevation, radii, spacing, fontSize, nativeFont } from "../../tokens/tokens";
-import { semanticDark, semanticLight } from "../../tokens/semantic";
+import { useState, type ReactNode } from "react";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Heart, Pill, Route, X } from "lucide-react-native";
+import { PressableScale } from "../../motion/motion.native";
+import { elevation, radii, spacing, nativeFont } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
-import type { ThemeContextValue } from "../../tokens/ThemeProvider";
-import { NOT_TAKEN_REASON_LABELS_ES } from "./medicationIntakeUtils";
 import { eventDetailLine, eventKey, eventLabel, eventTimeLabel, type AgendaEvent } from "./mapCalendarApiToEvents";
+import { groupLabel, isResolved, type DayPlan } from "./dayPlan";
 import { SwipeRow } from "../../containers/SwipeRow/SwipeRow.native";
 import type { SwipeAction, SwipeHaptic } from "../../containers/SwipeRow/SwipeRow.types";
 
@@ -25,215 +22,247 @@ export interface AgendaEventSwipe {
     peek?: boolean;
 }
 
-interface DayEventListProps {
-    events: AgendaEvent[];
+interface DayPlanListProps {
+    plan: DayPlan;
+    isToday: boolean;
     onEventPress?: (event: AgendaEvent) => void;
-    onMedicationTake?: (event: Extract<AgendaEvent, { type: "medication" }>) => void;
-    onTaskComplete?: (event: Extract<AgendaEvent, { type: "task" }>) => void;
-    takingCycleId?: string;
+    /** The pending check-in row («¿Cómo te sientes hoy?») */
+    onCheckIn?: () => void;
     eventSwipe?: (event: AgendaEvent) => AgendaEventSwipe | null;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
 }
 
 /**
- * Lista del día (mockup «Calendario», helper `ev`): cada evento es una tarjeta compacta con un
- * borde izquierdo de 6 px del color del módulo, título Inter 600 14, metadato «hora · tipo · detalle»
- * y a la derecha el estado o una acción `sm`. Solo la toma más urgente va en éxito (inicio-agenda.md).
+ * Lista del día A + C (mockup m12 «lo importante primero»): grupos con nombre (#41) en tarjetas, filas neutras con
+ * el ícono del módulo en un tile gris (#117) y enteras tocables (#13); lo hecho plegado al final (#45).
  */
-export function DayEventList({
-    events,
-    onEventPress,
-    onMedicationTake,
-    onTaskComplete,
-    takingCycleId,
-    eventSwipe,
-    onSwipeHaptic,
-}: DayEventListProps) {
+export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe, onSwipeHaptic }: DayPlanListProps) {
     const t = useAppTheme();
-    if (events.length === 0) return null;
+    const nothingLeft = plan.groups.length === 0;
+    // Con todo hecho, lo hecho queda abierto: ya no hay otra cosa que mostrar (L13).
+    const [doneOpen, setDoneOpen] = useState(false);
+    const open = doneOpen || nothingLeft;
 
-    const urgentIndex = mostUrgentTakeIndex(events);
-
-    const renderTrailing = (kind: TrailingKind, event: AgendaEvent) => {
-        if (kind === "taken" || kind === "done") {
-            return (
-                <Chip
-                    label={kind === "taken" ? "Tomado" : "Hecha"}
-                    tone="success"
-                    icon={<Check size={12} strokeWidth={3} color={t.status.successFg} />}
-                />
-            );
-        }
-        if (kind === "missed" && event.type === "medication") {
-            const reason = event.intake?.notTakenReason;
-            return <Chip label={reason ? NOT_TAKEN_REASON_LABELS_ES[reason] : "No tomado"} tone="danger" />;
-        }
-        if ((kind === "take-urgent" || kind === "take") && event.type === "medication" && onMedicationTake) {
-            const taking = takingCycleId === event.cycleId;
-            const urgent = kind === "take-urgent";
-            return (
-                <Button
-                    size="sm"
-                    variant={urgent ? "success" : "secondary"}
-                    icon={urgent ? <Check size={14} strokeWidth={3} color={t.text.onSolid} /> : undefined}
-                    onPress={() => onMedicationTake(event)}
-                    disabled={taking}
-                    loading={taking}
-                    loadingLabel="Guardando…"
-                >
-                    Tomar
-                </Button>
-            );
-        }
-        if (kind === "complete" && event.type === "task" && onTaskComplete) {
-            return (
-                <Button size="sm" variant="secondary" onPress={() => onTaskComplete(event)}>
-                    Completar
-                </Button>
-            );
-        }
-        return null;
-    };
+    const row = (event: AgendaEvent, index: number) => (
+        <EventRow
+            key={eventKey(event, index)}
+            event={event}
+            first={index === 0}
+            onPress={() => onEventPress?.(event)}
+            swipe={eventSwipe?.(event) ?? null}
+            onSwipeHaptic={onSwipeHaptic}
+        />
+    );
 
     return (
         <View style={styles.list}>
-            {events.map((event, index) => {
-                const label = `${eventLabel(event)}, ${eventTimeLabel(event)}, ${eventDetailLine(event)}`;
-                const swipe = eventSwipe?.(event);
-                const swipes = !!swipe && ((swipe.endActions?.length ?? 0) > 0 || !!swipe.startAction);
-                const row = (
-                    <PressableScale
-                        key={`${event.type}-${index}`}
-                        onPress={() => onEventPress?.(event)}
-                        accessible={!swipes}
-                        accessibilityRole="button"
-                        accessibilityLabel={label}
-                        style={[
-                            styles.card,
-                            { backgroundColor: t.surface.bgCard, borderColor: t.border.default, borderLeftColor: accentFor(t, event) },
-                        ]}
-                    >
-                        <View style={styles.copy}>
-                            <Text style={[styles.title, { color: t.text.primary }]} numberOfLines={2}>
-                                {eventLabel(event)}
-                            </Text>
-                            <Text style={[styles.detail, { color: t.text.secondary }]} numberOfLines={2}>
-                                {eventTimeLabel(event)} · {eventDetailLine(event)}
-                            </Text>
-                        </View>
-
-                        {/* El estado de la fila cambia con fade through (§2): «Tomar» → «✓ Tomado». */}
-                        <FadeThrough value={trailingKind(event, index === urgentIndex)}>
-                            {(kind) => renderTrailing(kind, event)}
-                        </FadeThrough>
-                    </PressableScale>
-                );
-                if (!swipes || !swipe) return row;
+            {plan.groups.map((group) => {
+                const withCheckIn = group.key === "anytime" && plan.checkInRow;
                 return (
-                    <SwipeRow
-                        key={`${event.type}-${index}`}
-                        id={eventKey(event, index)}
-                        accessibilityLabel={label}
-                        onPress={() => onEventPress?.(event)}
-                        endActions={swipe.endActions}
-                        startAction={swipe.startAction}
-                        onLongPress={swipe.onLongPress}
-                        onHaptic={onSwipeHaptic}
-                        peek={swipe.peek}
-                    >
-                        {row}
-                    </SwipeRow>
+                    <Group key={group.key} label={groupLabel(group.key, isToday)}>
+                        {withCheckIn ? (
+                            <PlainRow first icon="checkin" title="¿Cómo te sientes hoy?" meta="Bienestar · 1 minuto" onPress={onCheckIn} />
+                        ) : null}
+                        {group.events.map((event, i) => row(event, i + (withCheckIn ? 1 : 0)))}
+                    </Group>
                 );
             })}
+
+            {plan.done.length > 0 ? (
+                open ? (
+                    <Group label={`HECHO HOY · ${plan.done.length}`} onLabelPress={nothingLeft ? undefined : () => setDoneOpen(false)}>
+                        {plan.done.map(row)}
+                    </Group>
+                ) : (
+                    <PressableScale
+                        onPress={() => setDoneOpen(true)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Hecho hoy, ${plan.done.length}. Ver lo hecho`}
+                        style={[styles.card, styles.doneLine, { backgroundColor: t.surface.bgCard }]}
+                    >
+                        <Check size={20} strokeWidth={3} color={t.status.successFg} />
+                        <View style={styles.copy}>
+                            <Text style={[styles.title, { color: t.text.primary }]}>Hecho hoy · {plan.done.length}</Text>
+                            <Text style={[styles.meta, { color: t.text.muted }]} numberOfLines={1}>
+                                {doneSummary(plan.done)}
+                            </Text>
+                        </View>
+                        <ChevronDown size={18} strokeWidth={2.4} color={t.text.muted} />
+                    </PressableScale>
+                )
+            ) : null}
         </View>
     );
 }
 
-/** Color del borde izquierdo por tipo (mockup: tomas en ámbar, check-in esmeralda, tareas azul, citas rosa). */
-function accentFor(t: ThemeContextValue, event: AgendaEvent): string {
-    const s = t.mode === "dark" ? semanticDark : semanticLight;
-    if (event.type === "medication") return s["motivation-level"];
-    if (event.type === "checkin") return s["feature-wellbeing-solid"];
-    if (event.type === "task") return t.brand.solid;
-    return s["feature-appointment-solid"];
+function doneSummary(done: AgendaEvent[]): string {
+    if (done.length === 1) return `${eventLabel(done[0]!)} · ${eventTimeLabel(done[0]!)}`;
+    return done.map((e) => eventLabel(e).split(" ")[0]).join(" · ");
 }
 
-type TrailingKind = "taken" | "missed" | "take-urgent" | "take" | "complete" | "done" | "none";
-
-function trailingKind(event: AgendaEvent, urgent: boolean): TrailingKind {
-    if (event.type === "medication") {
-        if (event.intake?.status === "TAKEN") return "taken";
-        if (event.intake?.status === "NOT_TAKEN") return "missed";
-        return actionFor(event) === "take" ? (urgent ? "take-urgent" : "take") : "none";
-    }
-    if (event.type === "task") return event.data.status === "completed" ? "done" : "complete";
-    return "none";
+function Group({ label, children, onLabelPress }: { label: string; children: ReactNode; onLabelPress?: () => void }) {
+    const t = useAppTheme();
+    const eyebrow = (
+        <Text style={[styles.eyebrow, { color: t.text.muted }]} accessibilityRole="header">
+            {label}
+        </Text>
+    );
+    return (
+        <View style={styles.group}>
+            {onLabelPress ? (
+                <Pressable onPress={onLabelPress} accessibilityRole="button" hitSlop={8}>
+                    {eyebrow}
+                </Pressable>
+            ) : (
+                eyebrow
+            )}
+            <View style={[styles.card, styles.groupCard, { backgroundColor: t.surface.bgCard }]}>{children}</View>
+        </View>
+    );
 }
 
-function slotMs(event: Extract<AgendaEvent, { type: "medication" }>): number {
-    const ms = new Date(`${event.dayKey}T${event.intakeTime}`).getTime();
-    return Number.isFinite(ms) ? ms : Number.POSITIVE_INFINITY;
+export type ModuleKind = "medication" | "appointment" | "checkin" | "task";
+
+export function moduleKind(event: AgendaEvent): ModuleKind {
+    return event.type === "exam" ? "appointment" : event.type;
 }
 
-function mostUrgentTakeIndex(events: AgendaEvent[]): number {
-    let best = -1;
-    let bestMs = Number.POSITIVE_INFINITY;
-    events.forEach((event, index) => {
-        if (event.type !== "medication" || actionFor(event) !== "take") return;
-        const ms = slotMs(event);
-        if (best === -1 || ms < bestMs) {
-            best = index;
-            bestMs = ms;
-        }
-    });
-    return best;
+/** Tile gris con el ícono en el color de su módulo: el Calendario es la vista que mezcla módulos. */
+export function ModuleTile({ kind }: { kind: ModuleKind }) {
+    const t = useAppTheme();
+    const icon = { size: 19, strokeWidth: 2.2 };
+    return (
+        <View style={[styles.tile, { backgroundColor: t.surface.muted }]}>
+            {kind === "medication" ? (
+                <Pill {...icon} color={t.accent.medFg} />
+            ) : kind === "appointment" ? (
+                <CalendarDays {...icon} color={t.accent.calFg} />
+            ) : kind === "checkin" ? (
+                <Heart {...icon} color={t.accent.wellbeingFg} />
+            ) : (
+                <Route {...icon} color={t.accent.missionFg} />
+            )}
+        </View>
+    );
 }
 
-/** A dose whose time came and has no answer yet: the row shows «Tomar» (and swipes to it). */
+function PlainRow({
+    first,
+    icon,
+    title,
+    meta,
+    trailing,
+    done,
+    onPress,
+}: {
+    first: boolean;
+    icon: ModuleKind;
+    title: string;
+    meta: string;
+    trailing?: ReactNode;
+    done?: boolean;
+    onPress?: () => void;
+}) {
+    const t = useAppTheme();
+    return (
+        <PressableScale
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={`${title}, ${meta}`}
+            style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: t.border.default }]}
+        >
+            <ModuleTile kind={icon} />
+            <View style={styles.copy}>
+                <Text style={[styles.title, { color: done ? t.text.secondary : t.text.primary }]} numberOfLines={2}>
+                    {title}
+                </Text>
+                <Text style={[styles.meta, { color: t.text.muted }]} numberOfLines={2}>
+                    {meta}
+                </Text>
+            </View>
+            {trailing ?? <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />}
+        </PressableScale>
+    );
+}
+
+function EventRow({
+    event,
+    first,
+    onPress,
+    swipe,
+    onSwipeHaptic,
+}: {
+    event: AgendaEvent;
+    first: boolean;
+    onPress: () => void;
+    swipe: AgendaEventSwipe | null;
+    onSwipeHaptic?: (kind: SwipeHaptic) => void;
+}) {
+    const t = useAppTheme();
+    const resolved = isResolved(event);
+    const missed = event.type === "medication" && event.intake?.status === "NOT_TAKEN";
+    const meta = `${eventTimeLabel(event)} · ${eventDetailLine(event)}`;
+    // Estado en texto e ícono, nunca solo color (#117): «✓ Hecho» o el ✕ de «No tomada» (el motivo va en el metadato).
+    const trailing = missed ? (
+        <View accessibilityLabel="No tomada" style={[styles.missed, { backgroundColor: t.status.errorBg }]}>
+            <X size={15} strokeWidth={3} color={t.status.errorFg} />
+        </View>
+    ) : resolved ? (
+        <View style={styles.doneTag}>
+            <Check size={15} strokeWidth={3} color={t.status.successFg} />
+            <Text style={[styles.doneText, { color: t.status.successFg }]}>Hecho</Text>
+        </View>
+    ) : undefined;
+    const content = (
+        <PlainRow first={first} icon={moduleKind(event)} title={eventLabel(event)} meta={meta} trailing={trailing} done={resolved} onPress={onPress} />
+    );
+    const swipes = !!swipe && ((swipe.endActions?.length ?? 0) > 0 || !!swipe.startAction);
+    if (!swipes || !swipe) return content;
+    return (
+        <SwipeRow
+            id={eventKey(event, 0)}
+            accessibilityLabel={`${eventLabel(event)}, ${meta}`}
+            onPress={onPress}
+            endActions={swipe.endActions}
+            startAction={swipe.startAction}
+            onLongPress={swipe.onLongPress}
+            onHaptic={onSwipeHaptic}
+            peek={swipe.peek}
+        >
+            {content}
+        </SwipeRow>
+    );
+}
+
+/** A dose whose time came and has no answer yet: the row swipes to «Tomar». */
 export function isDosePending(event: AgendaEvent): boolean {
-    return event.type === "medication" && actionFor(event) === "take";
-}
-
-function actionFor(event: AgendaEvent): "take" | "complete" | null {
-    if (event.type === "medication") {
-        if (event.intake?.status === "TAKEN" || event.intake?.status === "NOT_TAKEN") return null;
-        const slot = new Date(`${event.dayKey}T${event.intakeTime}`);
-        if (Number.isFinite(slot.getTime()) && slot.getTime() > Date.now()) return null;
-        return "take";
-    }
-    if (event.type === "task" && event.data.status !== "completed") return "complete";
-    return null;
+    if (event.type !== "medication" || isResolved(event)) return false;
+    const slot = new Date(`${event.dayKey}T${event.intakeTime}`).getTime();
+    return !(Number.isFinite(slot) && slot > Date.now());
 }
 
 const styles = StyleSheet.create({
     list: {
-        gap: spacing[3],
+        gap: spacing[4],
         paddingHorizontal: spacing[4],
         paddingBottom: spacing[3],
     },
-    // Kit `.card.tight` + `border-left: 6px`
+    group: { gap: 6 },
+    eyebrow: { fontSize: 11, letterSpacing: 0.77, fontFamily: nativeFont("body", 600) },
     card: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: spacing[3],
-        padding: 14,
         borderRadius: radii.cardTight,
         borderWidth: 1,
-        borderLeftWidth: 6,
+        borderColor: elevation.cardBorder,
         boxShadow: elevation.card,
     },
-    copy: {
-        flex: 1,
-        gap: 2,
-    },
-    title: {
-        fontSize: 14,
-        lineHeight: 18,
-        fontFamily: nativeFont("body", 600),
-    },
-    detail: {
-        fontSize: fontSize.sm,
-        lineHeight: 18,
-        fontFamily: nativeFont("body", 400),
-    },
+    groupCard: { paddingVertical: 2, paddingHorizontal: 14 },
+    doneLine: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
+    row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingVertical: 10 },
+    tile: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+    copy: { flex: 1, gap: 2 },
+    title: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600) },
+    meta: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400) },
+    doneTag: { flexDirection: "row", alignItems: "center", gap: 4 },
+    doneText: { fontSize: 14, fontFamily: nativeFont("body", 600) },
+    missed: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
 });

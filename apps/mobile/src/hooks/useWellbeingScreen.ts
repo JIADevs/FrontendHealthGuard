@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { DailyCheckIn } from "@helu/api";
-import { formatShortDay } from "@helu/ui";
+import { formatShortDay, localDateKey, localDateKeyFromISO, todayLocalDateKey } from "@helu/ui";
 import {
     flattenDailyCheckInPages,
     useInfiniteDailyCheckIns,
@@ -12,22 +12,10 @@ export interface WellbeingDaySection {
     data: DailyCheckIn[];
 }
 
-function localDateKey(iso: string): string {
-    const d = new Date(iso);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-}
-
-function todayLocalDateKey(): string {
-    return localDateKey(new Date().toISOString());
-}
-
 function yesterdayLocalDateKey(): string {
     const d = new Date();
     d.setDate(d.getDate() - 1);
-    return localDateKey(d.toISOString());
+    return localDateKey(d);
 }
 
 function formatDayHeader(dateKey: string): string {
@@ -46,7 +34,7 @@ export function groupCheckInsByDay(items: DailyCheckIn[]): WellbeingDaySection[]
     const map = new Map<string, DailyCheckIn[]>();
 
     for (const item of items) {
-        const key = localDateKey(item.recordedAt);
+        const key = localDateKeyFromISO(item.recordedAt);
         if (!map.has(key)) {
             map.set(key, []);
             order.push(key);

@@ -8,7 +8,7 @@ import {
   useNotificationsQuery,
   useProfileQuery,
 } from "@helu/api/hooks";
-import { filterEventsForDates, formatClock, formatShortDay, mapCalendarApiToEvents, todayLocalDateKey } from "@helu/ui";
+import { filterEventsForDates, formatClock, formatShortDay, localDateKey, mapCalendarApiToEvents, todayLocalDateKey } from "@helu/ui";
 import type { AgendaEvent } from "@helu/ui";
 import type { MascotPose } from "../brand";
 import { doseStateForEvent } from "../agenda/doseRowState";
@@ -19,10 +19,6 @@ import { useSetupHidden } from "./useSetupHidden";
 type MedicationEvent = Extract<AgendaEvent, { type: "medication" }>;
 
 const WEEK_INITIALS = ["L", "M", "M", "J", "V", "S", "D"];
-
-function localKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 /** «a la 1:00 p. m.», «a las 9:00 p. m.»: el artículo sigue a la hora en reloj de 12 horas. */
 function atClock(hhmm: string): string {
@@ -63,7 +59,7 @@ export function useHomeData() {
     const sunday = new Date(monday);
     sunday.setDate(monday.getDate() + 6);
     sunday.setHours(23, 59, 59, 999);
-    return { todayKey: todayLocalDateKey(), tomorrowKey: localKey(tomorrow), monday, sunday };
+    return { todayKey: todayLocalDateKey(), tomorrowKey: localDateKey(tomorrow), monday, sunday };
   }, []);
 
   const calendar = useCalendarEventsQuery(days.todayKey, days.tomorrowKey);
@@ -92,11 +88,11 @@ export function useHomeData() {
   }, [meds.today]);
 
   const week = useMemo<StreakDay[]>(() => {
-    const done = new Set((checkIns.data?.items ?? []).map((c) => localKey(new Date(c.recordedAt))));
+    const done = new Set((checkIns.data?.items ?? []).map((c) => localDateKey(new Date(c.recordedAt))));
     return WEEK_INITIALS.map((initial, i) => {
       const d = new Date(days.monday);
       d.setDate(days.monday.getDate() + i);
-      const key = localKey(d);
+      const key = localDateKey(d);
       return { key, initial, done: done.has(key), isToday: key === days.todayKey };
     });
   }, [checkIns.data, days]);

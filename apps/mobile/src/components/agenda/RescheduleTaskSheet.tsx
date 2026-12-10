@@ -14,6 +14,7 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  localDateKey,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { notify } from "../../lib/notify";
@@ -30,7 +31,7 @@ function splitLocal(iso: string): { dateKey: string; timeKey: string } {
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
   return {
-    dateKey: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+    dateKey: localDateKey(d),
     timeKey: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
   };
 }

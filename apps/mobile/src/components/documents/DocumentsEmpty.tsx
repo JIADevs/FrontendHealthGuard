@@ -162,7 +162,7 @@ export function DocumentsSearchEmpty({
           accessibilityLabel={`¿Quisiste decir ${suggestion.word}? ${suggestion.count} documentos`}
           style={[styles.card, styles.suggest]}
         >
-          <IconTile tone="brand" icon={<Search size={18} strokeWidth={2.2} color={t.brand.text} />} />
+          <IconTile tone="neutral" icon={<Search size={18} strokeWidth={2.2} color={t.brand.text} />} />
           <View style={styles.copy}>
             <Text style={styles.rowTitle}>
               ¿Quisiste decir <Text style={styles.bold}>{suggestion.word}</Text>?
@@ -178,7 +178,7 @@ export function DocumentsSearchEmpty({
           <Text style={styles.eyebrow}>Relacionados</Text>
           {related.map((r) => (
             <Pressable key={r.key} onPress={r.onPress} accessibilityRole="button" style={styles.relRow}>
-              <IconTile tone={r.key in CATEGORY_META ? "document" : "ai"} icon={r.icon} />
+              <IconTile tone="neutral" icon={r.icon} />
               <View style={styles.copy}>
                 <Text style={styles.rowTitle}>{r.title}</Text>
                 <Text style={styles.meta}>{r.count === 1 ? "1 documento" : `${r.count} documentos`}</Text>

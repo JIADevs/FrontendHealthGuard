@@ -46,7 +46,7 @@ function fold(s: string): string {
  * options, the chosen one with a check. Before, the list unfolded inside the form and was hidden by
  * the fixed bottom bar.
  */
-export function SelectField({ label, value, placeholder, options: rawOptions, onChange, error, sheetTitle }: SelectFieldProps) {
+export function SelectField({ label, value, placeholder, options: rawOptions, onChange, required, error, sheetTitle }: SelectFieldProps) {
   const t = useAppTheme();
   const options = useMemo(
     () =>
@@ -76,7 +76,7 @@ export function SelectField({ label, value, placeholder, options: rawOptions, on
 
   return (
     <View style={styles.container}>
-      <FieldLabel t={t} label={label} />
+      <FieldLabel t={t} label={label} required={required} />
       <Pressable
         style={({ pressed }) => [fieldBox(t, { error: !!error, focused: open }), styles.selector, pressed && { backgroundColor: t.surface.muted }]}
         onPress={() => setOpen(true)}

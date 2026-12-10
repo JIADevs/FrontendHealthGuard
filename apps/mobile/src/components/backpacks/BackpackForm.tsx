@@ -186,6 +186,7 @@ export function BackpackForm({ id, preset, onClose, onDeleted, onAddDocuments, o
     <View style={styles.card}>
       <TextField
         label="Nombre"
+        required
         value={name}
         onChange={setName}
         placeholder="Ej: Chequeo anual"
@@ -196,7 +197,7 @@ export function BackpackForm({ id, preset, onClose, onDeleted, onAddDocuments, o
         inputRef={nameRef}
       />
       <TextField
-        label="Descripción (opcional)"
+        label="Descripción"
         value={description}
         onChange={setDescription}
         placeholder="Ej: Para cita con especialista"
@@ -220,7 +221,7 @@ export function BackpackForm({ id, preset, onClose, onDeleted, onAddDocuments, o
             <SkeletonGroup label="Cargando la mochila" style={[styles.content, { flex: 1 }]}>
               <View style={styles.card}>
                 <SkeletonField label="Nombre" />
-                <SkeletonField label="Descripción (opcional)" height={84} />
+                <SkeletonField label="Descripción" height={84} />
               </View>
               <Skeleton width={110} height={17} />
               <Skeleton height={180} radius={18} />

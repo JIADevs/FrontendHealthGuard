@@ -68,7 +68,7 @@ export function BackpacksEmpty({ onCreate }: { onCreate: (preset?: BackpackTempl
               accessibilityLabel={`${tpl.title}. ${tpl.sub}`}
               style={styles.tpl}
             >
-              <IconTile tone={tpl.tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tpl.tone, t.mode).fg} />} />
+              <IconTile tone="neutral" icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tpl.tone, t.mode).fg} />} />
               <View style={styles.copy}>
                 <Text style={styles.title}>{tpl.title}</Text>
                 <Text style={styles.meta}>{tpl.sub}</Text>

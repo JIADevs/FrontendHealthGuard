@@ -35,6 +35,8 @@ export interface ConfirmModalProps {
   icon?: ReactNode;
   /** Tone of the icon tile: `danger` for delete, cancel or revoke; `warning` / `neutral` otherwise. Defaults to 'danger'. */
   iconTone?: ConfirmModalIconTone;
+  /** Mobile only: content between the message and the actions, e.g. the password field of «¿Eliminar tu cuenta?». */
+  children?: ReactNode;
   /** Web only: side-by-side (default) or stacked buttons. On mobile the buttons are always stacked (v2.33). */
   actionsLayout?: 'row' | 'stacked';
 }

@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement } from 'react';
 import type { ReactElement } from 'react';
-import { Modal as RNModal, View, Text, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Modal as RNModal, Platform, View, Text, StyleSheet } from 'react-native';
 import { Button } from '../../primitives/Button/Button.native';
 import { IconTile } from '../../primitives/IconTile/IconTile.native';
 import { toneColors } from '../../tokens/tones';
@@ -36,6 +36,7 @@ export function ConfirmModal({
   onCancel,
   icon,
   iconTone = 'danger',
+  children,
 }: ConfirmModalProps) {
   const t = useAppTheme();
   const styles = makeStyles(t);
@@ -57,11 +58,13 @@ export function ConfirmModal({
       statusBarTranslucent
       onRequestClose={loading ? () => {} : onCancel}
     >
-      <View style={styles.backdrop}>
+      {/* A field in `children` opens the keyboard: lift the card so the actions stay visible. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal accessibilityRole="alert">
           {toneIcon ? <IconTile icon={toneIcon} tone={tone} size="lg" round /> : null}
           <Text style={styles.title} accessibilityRole="header">{title}</Text>
           <Text style={styles.message}>{message}</Text>
+          {children ? <View style={styles.extra}>{children}</View> : null}
           <View style={styles.actions}>
             <Button variant={keepVariant} fullWidth onPress={onCancel} disabled={loading}>
               {keepLabel}
@@ -71,7 +74,7 @@ export function ConfirmModal({
             </Button>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   );
 }
@@ -113,6 +116,7 @@ function makeStyles(t: ThemeContextValue) {
       color: t.text.secondary,
       textAlign: 'center',
     },
+    extra: { width: '100%' },
     actions: {
       width: '100%',
       gap: 10,

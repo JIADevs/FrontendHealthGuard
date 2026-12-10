@@ -12,13 +12,13 @@ export function AuthFooterLink({ text, linkText, onPress }: AuthFooterLinkProps)
   const t = useAppTheme();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4, flexWrap: "wrap" }}>
-      <Text style={{ fontSize: 14, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>{text}</Text>
+      <Text style={{ fontSize: 15, fontFamily: nativeFont("body", 400), color: t.text.muted }}>{text}</Text>
       <Pressable
         onPress={onPress}
         accessibilityRole="link"
         style={({ pressed }) => ({ minHeight: 44, justifyContent: "center", opacity: pressed ? 0.6 : 1 })}
       >
-        <Text style={{ fontSize: 14, fontFamily: nativeFont("heading", 800), color: t.brand.text }}>{linkText}</Text>
+        <Text style={{ fontSize: 15, fontFamily: nativeFont("body", 600), color: t.brand.solid }}>{linkText}</Text>
       </Pressable>
     </View>
   );

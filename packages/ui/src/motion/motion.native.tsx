@@ -56,7 +56,12 @@ export function useFadeThrough<T>(value: T, { fullView = false }: { fullView?: b
   const swap = () => setShown(latest.current);
 
   useEffect(() => {
-    if (Object.is(value, shown)) return;
+    if (Object.is(value, shown)) {
+      // A → B → A before the fade-out ended: nothing will swap, so bring the current content back
+      // (it was left at opacity 0, e.g. a button with no label after a very short load).
+      if (mounted.current) opacity.value = withTiming(1, { duration: motion.fast, easing: motionEasing.standard });
+      return;
+    }
     if (reduced) {
       setShown(value);
       return;

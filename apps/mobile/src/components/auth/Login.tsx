@@ -12,8 +12,9 @@ import { AuthBanner, type AuthBannerProps } from "./AuthBanner";
 import { AuthFooterLink } from "./AuthFooterLink";
 import { useAuthForm } from "./useAuthForm";
 
-const CREDENTIALS = "Correo o contraseña incorrectos. Revisa e intenta de nuevo.";
-const NETWORK = "No pudimos conectar. Revisa tu conexión e intenta de nuevo.";
+const CREDENTIALS: AuthBannerProps = { title: "No pudimos iniciar sesión", message: "Correo o contraseña incorrectos. Revisa e intenta de nuevo." };
+// Same object on every network error: the main button reads «Reintentar» while it is shown (A + C errors).
+const NETWORK: AuthBannerProps = { title: "No pudimos conectar", message: "Revisa tu conexión e intenta de nuevo." };
 
 /**
  * Inicio de sesión (m1 · «Inicio de sesión», «Error de inicio de sesión»).
@@ -44,14 +45,14 @@ export function Login({ onSignup }: { onSignup: () => void }) {
     } catch (err) {
       haptics.error();
       if (!isApiError(err) || err.isNetworkError || err.isServerError) {
-        setBanner({ message: NETWORK, action: { label: "Reintentar", onPress: () => void submit() } });
+        setBanner(NETWORK);
       } else if (err.isForbidden) {
-        setBanner({ message: "Tu cuenta necesita una suscripción activa para iniciar sesión." });
+        setBanner({ title: "No pudimos iniciar sesión", message: "Tu cuenta necesita una suscripción activa para iniciar sesión." });
       } else if (err.isValidation && err.fieldErrors?.email) {
         form.setFieldError("email", "Revisa el correo: debe tener la forma nombre@ejemplo.com.");
       } else {
         // 400/401: no se dice cuál de los dos falló (formularios.md §6). El correo se conserva.
-        setBanner({ message: CREDENTIALS });
+        setBanner(CREDENTIALS);
       }
     } finally {
       setSubmitting(false);
@@ -69,6 +70,7 @@ export function Login({ onSignup }: { onSignup: () => void }) {
       >
         <TextField
           label="Correo electrónico"
+          required
           value={form.email}
           onChange={form.setEmail}
           onBlur={form.blurEmail}
@@ -86,6 +88,7 @@ export function Login({ onSignup }: { onSignup: () => void }) {
         <PasswordField
           mode="login"
           label="Contraseña"
+          required
           value={form.password}
           onChange={form.setPassword}
           onBlur={form.blurPassword}
@@ -95,7 +98,7 @@ export function Login({ onSignup }: { onSignup: () => void }) {
           inputRef={form.passwordRef}
         />
         <Button fullWidth loading={submitting} loadingLabel="Iniciando sesión…" disabled={submitting} onPress={() => void submit()}>
-          Iniciar sesión
+          {banner === NETWORK ? "Reintentar" : "Iniciar sesión"}
         </Button>
       </AuthFormCard>
 

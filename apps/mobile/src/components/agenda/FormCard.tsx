@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { ChevronDown, ChevronUp } from "lucide-react-native";
-import { fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue } from "@helu/ui";
+import { fontSize, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 
 /**
  * Section card of the agenda forms (mockups «Nueva cita», «Nuevo medicamento», «Nueva tarea»):
@@ -79,8 +79,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: spacing[4],
       gap: spacing[3],
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
     },
     title: { fontSize: fontSize.md, fontFamily: nativeFont("heading", 800), color: t.text.primary },
     hint: { fontSize: 13, fontFamily: nativeFont("body", 400), color: t.text.secondary },

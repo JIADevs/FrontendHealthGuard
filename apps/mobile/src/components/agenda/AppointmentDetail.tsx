@@ -20,6 +20,7 @@ import {
   formatShortDay,
   type ThemeContextValue,
   type Tone,
+  elevation,
 } from "@helu/ui";
 import { useCreateMissionMutation, useMissionQuery, type Appointment } from "@helu/api";
 import { useQueryClient } from "@tanstack/react-query";
@@ -537,14 +538,14 @@ export function AppointmentDetail({ id, onEdit, onAddDocument, onOpenMission }: 
   );
 }
 
-const cardColors = (t: ThemeContextValue) => ({ backgroundColor: t.surface.bgCard, borderColor: t.border.default });
+const cardColors = (t: ThemeContextValue) => ({ backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder });
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   centered: { flex: 1, justifyContent: "center", alignItems: "center", padding: spacing[6] },
   content: { padding: spacing[4], gap: spacing[4], paddingBottom: spacing[8] },
   // Kit `.card`: radio 18, borde 1 px + canto de 3 px, padding 16 y separación 12
-  card: { borderRadius: 18, borderWidth: 1, borderBottomWidth: 4, padding: spacing[4], gap: spacing[3] },
+  card: { borderRadius: 18, borderWidth: 1, boxShadow: elevation.card, padding: spacing[4], gap: spacing[3] },
   summaryRow: { flexDirection: "row", alignItems: "center", gap: spacing[4] },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },
   rowCopy: { flex: 1, minWidth: 0, gap: 2 },

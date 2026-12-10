@@ -9,11 +9,12 @@ export function EmptyState({ icon, message, description, action }: EmptyStatePro
   return (
     <View style={styles.container}>
       {icon && <View style={styles.icon}>{icon}</View>}
-      <Typography variant="body" color="secondary" align="center">
+      {/* A + C (estados vacíos): título 18/600 y texto 15 gris centrado */}
+      <Typography variant="h3" align="center">
         {message}
       </Typography>
       {description && (
-        <Typography variant="bodySm" color="secondary" align="center">
+        <Typography variant="body" color="secondary" align="center">
           {description}
         </Typography>
       )}

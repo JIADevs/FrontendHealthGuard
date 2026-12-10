@@ -11,6 +11,7 @@ import {
   useAppTheme,
   type BottomSheetHandle,
   type Tone,
+  elevation,
 } from "@helu/ui";
 
 export type AttachMode = "scan" | "upload" | "pick";
@@ -68,7 +69,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },

@@ -29,6 +29,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { SkeletonField } from "../SkeletonPieces";
@@ -426,19 +427,19 @@ function makeStyles(t: ThemeContextValue) {
     emptyLine: { textAlign: "center", paddingVertical: spacing[4] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[4],
     },
     tightCard: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       paddingHorizontal: 14,
       paddingVertical: 8,
     },

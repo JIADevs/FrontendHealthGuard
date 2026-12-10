@@ -20,6 +20,7 @@ import {
   useSkeletonVisible,
   type ThemeContextValue,
   type Tone,
+  elevation,
 } from "@helu/ui";
 import { useAgendaTaskByIdQuery, useBackpacksByIdsQuery, useDocumentsByIdsQuery } from "@helu/api/hooks";
 import { ScreenHeader } from "../ScreenHeader";
@@ -235,10 +236,10 @@ function makeStyles(t: ThemeContextValue) {
     centered: { flex: 1, justifyContent: "center", alignItems: "center", gap: spacing[3], padding: spacing[6] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },

@@ -12,14 +12,14 @@ export interface BadgeCopy {
   /** Third person, for a manager (DA-13). */
   earnedTextOther: string;
   icon: LucideIcon;
-  /** Fill and bottom edge of the medal (MASTER §4.4: level and badges in amber; mockup colors). */
-  colors: (t: ThemeContextValue) => { bg: string; edge: string };
+  /** Fill of the medal. */
+  colors: (t: ThemeContextValue) => { bg: string };
 }
 
-const level = (t: ThemeContextValue) => ({ bg: t.motivation.level, edge: t.status.warningFg });
-const brand = (t: ThemeContextValue) => ({ bg: t.brand.focus, edge: t.brand.text });
-const streak = (t: ThemeContextValue) => ({ bg: t.motivation.streak, edge: t.motivation.streakSolid });
-const success = (t: ThemeContextValue) => ({ bg: t.status.successGraphic, edge: t.status.successFg });
+const level = (t: ThemeContextValue) => ({ bg: t.motivation.level });
+const brand = (t: ThemeContextValue) => ({ bg: t.brand.focus });
+const streak = (t: ThemeContextValue) => ({ bg: t.motivation.streak });
+const success = (t: ThemeContextValue) => ({ bg: t.status.successGraphic });
 
 export const BADGE_CATALOG: Record<string, BadgeCopy> = {
   first_mission: {

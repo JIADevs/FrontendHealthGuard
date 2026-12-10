@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { Chip, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { Chip, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 import type { UserBadge } from "@helu/api";
 import { Medal } from "./Medal";
 import { badgeCopy } from "./badgeCatalog";
@@ -42,7 +42,7 @@ export function BadgesCard({ badges, earned, total }: { badges: UserBadge[]; ear
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radii.card, borderWidth: 1, borderBottomWidth: 4, padding: spacing[4], gap: spacing[4] },
+  card: { borderRadius: radii.card, borderWidth: 1, boxShadow: elevation.card, padding: spacing[4], gap: spacing[4] },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { fontSize: 17, fontFamily: nativeFont("heading", 800) },
   grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 14 },

@@ -2,7 +2,8 @@ import type { Tone } from '../../tokens/tones';
 import type { ChipColor } from './Chip.types';
 
 export const toneFromColor: Record<ChipColor, Tone> = {
-  default: 'brand',
+  // A + C: el chip de atributo es gris; el color queda para el estado
+  default: 'neutral',
   green: 'success',
   amber: 'medication',
 };

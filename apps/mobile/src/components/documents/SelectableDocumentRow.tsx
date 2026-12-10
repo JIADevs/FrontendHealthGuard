@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { Check } from "lucide-react-native";
 import type { Document } from "@helu/api";
-import { Chip, IconTile, PressableScale, fontSize, nativeFont, spacing, useAppTheme, useConfirmBounce, type ThemeContextValue } from "@helu/ui";
+import { Chip, DrawnCheck, IconTile, PressableScale, fontSize, nativeFont, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { CATEGORY_META, categoryOf } from "./documentCategories";
 import { documentDateLabel } from "./utils/groupDocumentsByDate";
 
@@ -30,8 +29,6 @@ export function SelectableDocumentRow({
   const category = CATEGORY_META[categoryOf(document)];
   const Icon = category.icon;
   const date = documentDateLabel(document);
-  // §5: selecting bounces the check.
-  const bounce = useConfirmBounce(selected);
   const locked = !!lockedLabel;
 
   return (
@@ -59,10 +56,9 @@ export function SelectableDocumentRow({
           style={[
             styles.box,
             selected ? { backgroundColor: t.brand.solid, borderColor: t.brand.solid } : { borderColor: t.border.medium },
-            bounce,
           ]}
         >
-          {selected ? <Check size={14} strokeWidth={3} color={t.text.onSolid} /> : null}
+          {selected ? <DrawnCheck size={14} color={t.text.onSolid} /> : null}
         </Animated.View>
       )}
     </PressableScale>
@@ -79,8 +75,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     copy: { flex: 1, minWidth: 0, gap: 2 },

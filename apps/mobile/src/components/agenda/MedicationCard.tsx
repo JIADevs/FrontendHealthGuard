@@ -16,6 +16,7 @@ import {
   fontSize,
   nativeFont,
   useAppTheme,
+  elevation,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { swipeHaptic } from "../../lib/haptics";
@@ -222,8 +223,8 @@ export function MedicationCardSkeleton({ active = true }: { active?: boolean }) 
         backgroundColor: t.surface.bgCard,
         borderRadius: radii.card,
         borderWidth: 1,
-        borderBottomWidth: 4,
-        borderColor: t.border.default,
+        boxShadow: elevation.card,
+        borderColor: elevation.cardBorder,
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing[3], padding: spacing[4] }}>

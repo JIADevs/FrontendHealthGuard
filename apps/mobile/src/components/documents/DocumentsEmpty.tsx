@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Activity, Camera, ChevronRight, Search, Sparkles, Tag } from "lucide-react-native";
 import type { Document } from "@helu/api";
-import { Button, Chip, IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue } from "@helu/ui";
+import { Button, Chip, IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { AgendaEmpty } from "../agenda/AgendaEmpty";
 import { Mascot } from "../brand";
 import { CATEGORY_META, categoryOf, type DocumentCategory } from "./documentCategories";
@@ -407,8 +407,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     suggest: { flexDirection: "row", alignItems: "center", backgroundColor: t.brand.tint, borderColor: t.brand.tintBorder },

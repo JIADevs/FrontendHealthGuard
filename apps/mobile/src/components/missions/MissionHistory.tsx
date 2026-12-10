@@ -14,6 +14,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type Tone,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { LoadError } from "../states/LoadError";
@@ -129,7 +130,7 @@ export function MissionHistory({ missionId, onBack }: { missionId: string; onBac
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[2], paddingBottom: spacing[12] },
-  card: { paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   eyebrow: { fontSize: 11, letterSpacing: 1, fontFamily: nativeFont("heading", 900) },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3], paddingVertical: 6 },
   copy: { flex: 1, gap: 2 },

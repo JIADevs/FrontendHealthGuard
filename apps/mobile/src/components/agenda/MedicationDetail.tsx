@@ -21,6 +21,7 @@ import {
   useSkeletonVisible,
   type BottomSheetHandle,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { useMedicationByIdQuery, useUpdateMedicationMutation } from "@helu/api/hooks";
 import type { Medication, MedicationCycle } from "@helu/api";
@@ -277,10 +278,10 @@ function makeStyles(t: ThemeContextValue) {
     // Kit `.card`: radio 18, borde 1 px + canto inferior, padding 16 y separación 12
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },

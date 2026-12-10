@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { MissionNextStep } from "@helu/api";
-import { Button, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { Button, nativeFont, spacing, useAppTheme, elevation } from "@helu/ui";
 import { ProgressRing } from "../home/ProgressRing";
 import { missionTypeShort } from "./missionCopy";
 
@@ -39,7 +39,7 @@ export function HomeMissionCard({ step, onContinue }: { step: MissionNextStep; o
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 14, padding: spacing[4], borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: 14, padding: spacing[4], borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[4] },
   ring: { fontSize: 17, fontFamily: nativeFont("heading", 900) },
   eyebrow: { fontSize: 11, letterSpacing: 1, fontFamily: nativeFont("heading", 900) },

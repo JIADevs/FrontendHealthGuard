@@ -11,6 +11,7 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  elevation,
 } from "@helu/ui";
 
 export type MissionOption = "share" | "history" | "edit" | "pause" | "resume" | "cancel";
@@ -78,7 +79,7 @@ export function MissionOptionsSheet({
 
 const styles = StyleSheet.create({
   body: { gap: spacing[3] },
-  card: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   row: { flexDirection: "row", alignItems: "center", gap: spacing[3], paddingVertical: 10, minHeight: 56 },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },

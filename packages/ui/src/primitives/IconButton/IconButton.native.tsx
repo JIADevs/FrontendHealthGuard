@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
-import { nativeFont } from '../../tokens/tokens';
+import { motion, nativeFont } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { IconButtonProps } from './IconButton.types';
 
@@ -21,9 +21,11 @@ export function IconButton({ icon, accessibilityLabel, tone = 'neutral', badge, 
         borderRadius: SIZE / 2,
         alignItems: 'center',
         justifyContent: 'center',
+        // A + C: blanco con borde; al presionar, escala 0,94 con fondo gris
         backgroundColor: tone === 'tint' || pressed ? t.surface.muted : t.surface.bgCard,
-        borderWidth: tone === 'neutral' ? 1.5 : 0,
+        borderWidth: tone === 'neutral' ? 1 : 0,
         borderColor: t.border.default,
+        transform: [{ scale: pressed ? motion.iconPressScale : 1 }],
         opacity: disabled ? 0.5 : 1,
       })}
     >
@@ -46,7 +48,7 @@ export function IconButton({ icon, accessibilityLabel, tone = 'neutral', badge, 
           }}
         >
           {typeof badge === 'number' ? (
-            <Text style={{ color: t.text.onSolid, fontSize: 10, fontFamily: nativeFont('heading', 900) }}>
+            <Text style={{ color: t.text.onSolid, fontSize: 10, fontFamily: nativeFont('body', 600), fontVariant: ['tabular-nums'] }}>
               {badge > 9 ? '9+' : badge}
             </Text>
           ) : null}

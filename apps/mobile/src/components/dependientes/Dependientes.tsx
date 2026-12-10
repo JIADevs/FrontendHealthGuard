@@ -27,6 +27,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { AgendaRowActionsMenu, measureAgendaRowActionsMenuLeft } from "../agenda/AgendaRowActionsMenu";
@@ -389,8 +390,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
   });

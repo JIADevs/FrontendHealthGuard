@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CalendarDays, ChevronRight, FileUp, Pill } from "lucide-react-native";
-import { Button, IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { Button, IconTile, PressableScale, nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 import { Mascot } from "../brand";
 import { AuthScreenLayout } from "./AuthScreenLayout";
 
@@ -85,8 +85,8 @@ function StepCard({ icon, title, meta, onPress }: { icon: ReactNode; title: stri
         backgroundColor: t.surface.bgCard,
         borderRadius: radii.card,
         borderWidth: 1,
-        borderBottomWidth: 4,
-        borderColor: t.border.default,
+        boxShadow: elevation.card,
+        borderColor: elevation.cardBorder,
       }}
     >
       <IconTile icon={icon} tone="brand" />

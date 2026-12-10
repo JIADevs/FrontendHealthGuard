@@ -25,6 +25,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { CATEGORY_META, categoryOf } from "../documents/documentCategories";
@@ -268,10 +269,10 @@ function makeStyles(t: ThemeContextValue) {
     centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: spacing[3], padding: spacing[6] },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[3],
     },

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Backpack, Copy, Ellipsis, Link2 } from "lucide-react-native";
 import type { ShareLink } from "@helu/api";
-import { Chip, IconTile, PressableScale, SwipeRow, fontSize, nativeFont, spacing, useAppTheme, type ThemeContextValue } from "@helu/ui";
+import { Chip, IconTile, PressableScale, SwipeRow, fontSize, nativeFont, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { swipeHaptic } from "../../lib/haptics";
 import { shareLinkMeta } from "./shareUtils";
 
@@ -88,8 +88,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     copy: { flex: 1, minWidth: 0, gap: 2 },

@@ -1,12 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { useConfirmBounce } from '../../motion/motion.native';
-import { Check } from 'lucide-react-native';
+import { DrawnCheck } from '../../motion/motion.native';
 import { radii, nativeFont } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import { toneColors } from '../../tokens/tones';
 import type { ChipProps } from './Chip.types';
 import { toneFromColor, OPTION_HEIGHT } from './chipStyle';
+
+const CHECK_SLOT = 19;
 
 export function Chip({
   label,
@@ -20,38 +20,37 @@ export function Chip({
   onPress,
 }: ChipProps) {
   const t = useAppTheme();
-  // Chip de opción: al marcarse, rebote corto 0,95 → 1,04 → 1 (movimiento-interacciones.md §5).
-  const bounce = useConfirmBounce(variant === 'option' && selected);
   const c = toneColors(tone ?? toneFromColor[color], t.mode);
   const isOption = variant === 'option';
   const compact = size === 'compact' && !isOption;
 
   const container = isOption
     ? {
-        // Kit `.pick` (mockups): radio 12, borde de 1,5 px y canto inferior de 3 px.
+        // A + C `.pick`: radio 10, borde 1 px `#D0D5DD`; elegido con borde azul y fondo de selección.
         minHeight: OPTION_HEIGHT,
-        paddingHorizontal: 14,
-        borderRadius: 12,
-        borderWidth: 1.5,
-        borderBottomWidth: 4.5,
-        borderColor: selected ? t.brand.focus : t.border.default,
+        // Mismo ancho elegido o no: sin ícono, el lugar del ✓ (14 + 5 de separación) va repartido a los lados
+        paddingHorizontal: selected || icon ? 14 : 14 + CHECK_SLOT / 2,
+        borderRadius: radii.selector,
+        borderWidth: 1,
+        borderColor: selected ? t.brand.solid : t.border.input,
         backgroundColor: selected ? t.brand.tint : t.surface.bgCard,
       }
     : {
         minHeight: compact ? 28 : undefined,
-        paddingHorizontal: 10,
+        paddingHorizontal: 9,
         paddingVertical: compact ? 0 : 5,
         borderRadius: radii.full,
         // Seleccionado (filtros v1): relleno con el color del tono y texto blanco
         backgroundColor: selected ? c.fg : c.bg,
       };
 
-  const fg = isOption ? (selected ? t.brand.text : t.text.secondary) : selected ? t.text.onSolid : c.fg;
+  const fg = isOption ? (selected ? t.brand.text : t.text.label) : selected ? t.text.onSolid : c.fg;
 
   const content = (
     <>
-      {isOption && selected ? <Check size={14} strokeWidth={3} color={fg} /> : icon}
-      <Text style={{ color: fg, fontSize: isOption ? 13 : 12.5, fontFamily: nativeFont('heading', 800) }}>{label}</Text>
+      {/* A + C: el ícono se vuelve ✓ dibujado y pasa a azul, sin rebote */}
+      {isOption && selected ? <DrawnCheck size={14} color={fg} /> : icon}
+      <Text style={{ color: fg, fontSize: isOption ? 13 : 12, fontFamily: nativeFont('body', isOption ? 500 : 600), fontVariant: ['tabular-nums'] }}>{label}</Text>
     </>
   );
 
@@ -59,16 +58,16 @@ export function Chip({
 
   if (onPress) {
     return (
-      <Animated.View style={[{ alignSelf: 'flex-start' }, bounce]}>
+      <View style={{ alignSelf: 'flex-start' }}>
         <Pressable
-          style={({ pressed }) => [base, { opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [base, pressed && { transform: [{ scale: 0.97 }] }]}
           onPress={onPress}
           accessibilityRole={isOption ? (selectionMode === 'single' ? 'radio' : 'checkbox') : 'button'}
           accessibilityState={isOption ? { checked: selected } : { selected }}
         >
           {content}
         </Pressable>
-      </Animated.View>
+      </View>
     );
   }
   return <View style={base}>{content}</View>;

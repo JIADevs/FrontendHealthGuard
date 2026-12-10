@@ -19,6 +19,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { SkeletonField } from "../SkeletonPieces";
@@ -369,10 +370,10 @@ function makeStyles(t: ThemeContextValue) {
     lbl: { fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.primary },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
       gap: spacing[4],
     },

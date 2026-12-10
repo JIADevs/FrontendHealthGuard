@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { ChevronRight, Pause } from "lucide-react-native";
 import type { MissionSummary } from "@helu/api";
-import { Chip, nativeFont, spacing, useAppTheme, PressableScale } from "@helu/ui";
+import { Chip, nativeFont, spacing, useAppTheme, PressableScale, elevation } from "@helu/ui";
 import { ProgressRing } from "../home/ProgressRing";
 import { MissionTypeIcon } from "./MissionTypeIcon";
 import { missionTypeShort, nextActionLabel, relativeDay, shortDate } from "./missionCopy";
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   ring: { fontSize: 14, fontFamily: nativeFont("heading", 900) },
   copy: { flex: 1, gap: 4 },

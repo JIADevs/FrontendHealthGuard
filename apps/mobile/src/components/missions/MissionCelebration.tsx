@@ -13,7 +13,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { Route, Star } from "lucide-react-native";
-import { Button, motion, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { Button, motion, nativeFont, spacing, useAppTheme, elevation } from "@helu/ui";
 import type { Mission, UserProgress } from "@helu/api";
 import { Mascot } from "../brand/Mascot";
 import { haptics } from "../../lib/haptics";
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     padding: spacing[3],
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   statValue: { fontSize: 18, fontFamily: nativeFont("heading", 900) },
   statLabel: { fontSize: 13, lineHeight: 17, fontFamily: nativeFont("body", 400) },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     padding: spacing[4],
     borderRadius: 18,
     borderWidth: 1,
-    borderBottomWidth: 4,
+    boxShadow: elevation.card,
   },
   badgeEyebrow: { fontSize: 12, letterSpacing: 1.2, fontFamily: nativeFont("heading", 900) },
   badgeTitle: { fontSize: 16, fontFamily: nativeFont("heading", 800) },

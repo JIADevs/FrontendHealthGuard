@@ -27,6 +27,7 @@ import {
   spacing,
   useAppTheme,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { Mascot } from "../brand";
@@ -732,11 +733,11 @@ function makeReviewStyles(t: ThemeContextValue) {
       padding: 10,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
-    image: { height: 220, borderRadius: 10, borderWidth: 1, borderColor: t.border.default, backgroundColor: t.surface.muted },
+    image: { height: 220, borderRadius: 10, borderWidth: 1, borderColor: elevation.cardBorder, backgroundColor: t.surface.muted },
     cardRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     cardTitle: { fontSize: 14, fontFamily: nativeFont("body", 600), color: t.text.primary, paddingLeft: 4 },
     menuButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginVertical: -8 },

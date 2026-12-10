@@ -12,6 +12,7 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  elevation,
 } from "@helu/ui";
 import { notify } from "../../lib/notify";
 
@@ -105,7 +106,7 @@ export function AddToBackpackSheet({ documentId, onClose }: { documentId: string
 
 const styles = StyleSheet.create({
   list: { gap: spacing[3] },
-  card: { flexDirection: "row", alignItems: "center", gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { flexDirection: "row", alignItems: "center", gap: spacing[3], padding: 14, borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   copy: { flex: 1, minWidth: 0, gap: 2 },
   title: { fontSize: 14, fontFamily: nativeFont("body", 600) },
   subtitle: { fontSize: 13, fontFamily: nativeFont("body", 400) },

@@ -15,6 +15,7 @@ import {
   useAppTheme,
   useHighlight,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { useRecentlySaved } from "../../lib/recentlySaved";
 import { swipeHaptic } from "../../lib/haptics";
@@ -145,8 +146,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },

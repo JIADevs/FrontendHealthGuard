@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCreateMissionMutation, type Mission, type MissionType } from "@helu/api";
-import { BOTTOM_ACTION_BAR_HEIGHT, BottomActionBar, TextField, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { BOTTOM_ACTION_BAR_HEIGHT, BottomActionBar, TextField, nativeFont, spacing, useAppTheme, elevation } from "@helu/ui";
 import { notify } from "../../lib/notify";
 import { ScreenHeader } from "../ScreenHeader";
 import { useIsOnline } from "../states/OfflineBanner";
@@ -86,6 +86,6 @@ export function MissionNew({
 const styles = StyleSheet.create({
   container: { flex: 1 },
   content: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[2] },
-  card: { gap: spacing[3], padding: spacing[4], borderRadius: 18, borderWidth: 1, borderBottomWidth: 4 },
+  card: { gap: spacing[3], padding: spacing[4], borderRadius: 18, borderWidth: 1, boxShadow: elevation.card },
   h3: { fontSize: 16, fontFamily: nativeFont("heading", 800) },
 });

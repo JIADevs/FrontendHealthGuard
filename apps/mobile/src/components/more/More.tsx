@@ -24,6 +24,7 @@ import {
   spacing,
   useAppTheme,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { initialsOf } from "../dependientes/PersonCard";
 import { unregisterDevicePushToken } from "../../services/pushTokenRegistration";
@@ -216,18 +217,18 @@ function makeStyles(t: ThemeContextValue) {
     title: { fontSize: 26, lineHeight: 30, fontFamily: nativeFont("heading", 900), color: t.text.primary },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: radii.card,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       padding: spacing[4],
     },
     tightCard: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       paddingHorizontal: 14,
       paddingVertical: 6,
     },

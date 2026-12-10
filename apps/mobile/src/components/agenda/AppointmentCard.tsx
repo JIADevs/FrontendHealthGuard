@@ -14,6 +14,7 @@ import {
   fontSize,
   nativeFont,
   useAppTheme,
+  elevation,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { MODALITIES } from "../../constants/appointments";
@@ -124,8 +125,8 @@ function makeStyles(t: ThemeContextValue) {
       padding: 14,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
-      borderColor: t.border.default,
+      boxShadow: elevation.card,
+      borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
     row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },

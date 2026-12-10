@@ -3,7 +3,7 @@ import { FadeThrough, PressableScale } from "../../motion/motion.native";
 import { Check } from "lucide-react-native";
 import { Button } from "../../primitives/Button/Button.native";
 import { Chip } from "../../primitives/Chip/Chip.native";
-import { spacing, fontSize, nativeFont } from "../../tokens/tokens";
+import { elevation, radii, spacing, fontSize, nativeFont } from "../../tokens/tokens";
 import { semanticDark, semanticLight } from "../../tokens/semantic";
 import { useAppTheme } from "../../tokens/ThemeProvider";
 import type { ThemeContextValue } from "../../tokens/ThemeProvider";
@@ -217,10 +217,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
         gap: spacing[3],
         padding: 14,
-        borderRadius: 18,
+        borderRadius: radii.cardTight,
         borderWidth: 1,
-        borderBottomWidth: 4,
         borderLeftWidth: 6,
+        boxShadow: elevation.card,
     },
     copy: {
         flex: 1,

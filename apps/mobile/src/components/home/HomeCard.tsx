@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View, Text, type StyleProp, type ViewStyle } from "react-native";
-import { nativeFont, radii, spacing, useAppTheme } from "@helu/ui";
+import { nativeFont, radii, spacing, useAppTheme, elevation } from "@helu/ui";
 
 interface HomeCardProps {
   title?: string;
@@ -20,8 +20,8 @@ export function HomeCard({ title, right, children, style }: HomeCardProps) {
           backgroundColor: t.surface.bgCard,
           borderRadius: radii.card,
           borderWidth: 1,
-          borderBottomWidth: 4,
-          borderColor: t.border.default,
+          boxShadow: elevation.card,
+          borderColor: elevation.cardBorder,
           padding: spacing[4],
           gap: spacing[3],
         },

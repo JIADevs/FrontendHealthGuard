@@ -17,6 +17,7 @@ import {
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
+  elevation,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { EmptyHero } from "../states/EmptyHero";
@@ -284,22 +285,22 @@ function makeStyles(t: ThemeContextValue) {
     linkText: { fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.brand.fg },
     card: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderRadius: 18,
       borderWidth: 1,
-      borderBottomWidth: 4,
+      boxShadow: elevation.card,
       paddingHorizontal: 14,
     },
     cardSlice: {
       backgroundColor: t.surface.bgCard,
-      borderColor: t.border.default,
+      borderColor: elevation.cardBorder,
       borderLeftWidth: 1,
       borderRightWidth: 1,
       paddingHorizontal: 14,
       paddingVertical: 6,
     },
     cardTop: { borderTopWidth: 1, borderTopLeftRadius: 18, borderTopRightRadius: 18, paddingTop: 14 },
-    cardBottom: { borderBottomWidth: 4, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingBottom: 14 },
+    cardBottom: { boxShadow: elevation.card, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingBottom: 14 },
     allRead: { alignItems: "center", gap: 4, paddingVertical: spacing[6] },
     eyebrow: {
       fontSize: fontSize.xs,

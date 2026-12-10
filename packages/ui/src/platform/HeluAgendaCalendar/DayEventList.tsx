@@ -47,7 +47,7 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
         <EventRow
             key={eventKey(event, index)}
             event={event}
-            first={index === 0}
+            index={index}
             onPress={() => onEventPress?.(event)}
             swipe={eventSwipe?.(event) ?? null}
             onSwipeHaptic={onSwipeHaptic}
@@ -153,9 +153,12 @@ function PlainRow({
     meta,
     trailing,
     done,
+    nested,
     onPress,
 }: {
     first: boolean;
+    /** Inside a SwipeRow, which carries the label: keep VoiceOver from reading the row twice */
+    nested?: boolean;
     icon: ModuleKind;
     title: string;
     meta: string;
@@ -167,6 +170,7 @@ function PlainRow({
     return (
         <PressableScale
             onPress={onPress}
+            accessible={!nested}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${meta}`}
             style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: t.border.default }]}
@@ -187,13 +191,13 @@ function PlainRow({
 
 function EventRow({
     event,
-    first,
+    index,
     onPress,
     swipe,
     onSwipeHaptic,
 }: {
     event: AgendaEvent;
-    first: boolean;
+    index: number;
     onPress: () => void;
     swipe: AgendaEventSwipe | null;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
@@ -212,15 +216,26 @@ function EventRow({
             <Check size={15} strokeWidth={3} color={t.status.successFg} />
             <Text style={[styles.doneText, { color: t.status.successFg }]}>Hecho</Text>
         </View>
+    ) : isDosePending(event) ? (
+        <Text style={[styles.pendingText, { color: t.text.muted }]}>Sin registro</Text>
     ) : undefined;
-    const content = (
-        <PlainRow first={first} icon={moduleKind(event)} title={eventLabel(event)} meta={meta} trailing={trailing} done={resolved} onPress={onPress} />
-    );
     const swipes = !!swipe && ((swipe.endActions?.length ?? 0) > 0 || !!swipe.startAction);
+    const content = (
+        <PlainRow
+            first={index === 0}
+            nested={swipes}
+            icon={moduleKind(event)}
+            title={eventLabel(event)}
+            meta={meta}
+            trailing={trailing}
+            done={resolved}
+            onPress={onPress}
+        />
+    );
     if (!swipes || !swipe) return content;
     return (
         <SwipeRow
-            id={eventKey(event, 0)}
+            id={eventKey(event, index)}
             accessibilityLabel={`${eventLabel(event)}, ${meta}`}
             onPress={onPress}
             endActions={swipe.endActions}
@@ -263,6 +278,7 @@ const styles = StyleSheet.create({
     title: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600) },
     meta: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400) },
     doneTag: { flexDirection: "row", alignItems: "center", gap: 4 },
+    pendingText: { fontSize: 13, fontFamily: nativeFont("body", 600) },
     doneText: { fontSize: 14, fontFamily: nativeFont("body", 600) },
     missed: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
 });

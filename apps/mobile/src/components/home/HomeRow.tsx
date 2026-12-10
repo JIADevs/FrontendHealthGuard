@@ -19,7 +19,7 @@ export function HomeRow({ tone, icon, title, meta, right, onPress }: HomeRowProp
     <>
       <IconTile tone={tone} icon={icon} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={2} style={{ fontSize: 14, lineHeight: 18, fontFamily: nativeFont("body", 600), color: t.text.primary }}>
+        <Text numberOfLines={2} style={{ fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 500), color: t.text.primary }}>
           {title}
         </Text>
         {meta ? (

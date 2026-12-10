@@ -18,7 +18,7 @@ import { useWellbeingScreen } from "../../hooks/useWellbeingScreen";
 import { DailyCheckInForm } from "./DailyCheckInForm";
 import { DailyCheckInListItem, DailyCheckInListItemSkeleton } from "./DailyCheckInListItem";
 import { AgendaEmpty } from "./AgendaEmpty";
-import { Flame } from "../home/Flame";
+import { StreakHeart } from "../home/StreakHeart";
 import { useProfileQuery } from "@helu/api/hooks";
 import { WellbeingSummary } from "./WellbeingSummary";
 import { LoadError } from "../states/LoadError";
@@ -54,7 +54,7 @@ export function WellbeingTab() {
         <Text style={styles.listTitle} accessibilityRole="header">Check-ins</Text>
         {streak > 0 ? (
           <View accessible accessibilityLabel={`${streak} ${streak === 1 ? "día" : "días"} de racha`}>
-            <Chip label={String(streak)} tone="streak" icon={<Flame size={15} />} />
+            <Chip label={String(streak)} tone="streak" icon={<StreakHeart size={15} />} />
           </View>
         ) : null}
       </View>

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { Route, Star } from "lucide-react-native";
 import { Chip, Skeleton, nativeFont, spacing, useAppTheme } from "@helu/ui";
 import type { UserProgress } from "@helu/api";
-import { Flame } from "../home/Flame";
+import { StreakHeart } from "../home/StreakHeart";
 
 /** «Nivel 4» chip of the profile card (mockup m6 `profileCard`). Hidden with «Mostrar racha y nivel» off. */
 export function LevelChip({ progress }: { progress: UserProgress | undefined }) {
@@ -38,7 +38,7 @@ export function ProfileStats({ progress }: { progress: UserProgress | undefined 
   const days = progress.streak.current;
   const stats = [
     ...(progress.showProgress
-      ? [{ key: "streak", icon: <Flame size={18} />, value: days === 1 ? "1 día" : `${days} días`, label: "Racha" }]
+      ? [{ key: "streak", icon: <StreakHeart size={18} />, value: days === 1 ? "1 día" : `${days} días`, label: "Racha" }]
       : []),
     {
       key: "missions",

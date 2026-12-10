@@ -54,7 +54,7 @@ import { StepTaskSheet } from "./StepTaskSheet";
 import { MissionLink } from "./MissionLink";
 import { MissionTimeline } from "./MissionTimeline";
 import { MissionTypeIcon } from "./MissionTypeIcon";
-import { Flame } from "../home/Flame";
+import { StreakHeart } from "../home/StreakHeart";
 import { documentOriginPhrase, missionGoal, missionTypeLabel, missionTypeTone, nextActionLabel, originPhrase } from "./missionCopy";
 
 export interface MissionDetailProps {
@@ -330,7 +330,7 @@ export function MissionDetail({
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing[1] }}>
               {streakDays > 0 ? (
                 <View accessible accessibilityLabel={`${streakDays} ${streakDays === 1 ? "día" : "días"} de racha`}>
-                  <Chip label={String(streakDays)} tone="streak" icon={<Flame size={15} />} />
+                  <Chip label={String(streakDays)} tone="streak" icon={<StreakHeart size={15} />} />
                 </View>
               ) : null}
               <IconButton

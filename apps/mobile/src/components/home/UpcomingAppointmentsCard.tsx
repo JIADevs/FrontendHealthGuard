@@ -29,7 +29,7 @@ export function UpcomingAppointmentsCard({
   return (
     <HomeCard title="Próximas citas" right={<SeeAllLink label="Ver todas" onPress={onSeeAll} />}>
       {appointments.length === 0 ? (
-        <Text style={{ fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+        <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
           {other ? "No tiene citas próximas." : "No tienes citas próximas."}
         </Text>
       ) : (

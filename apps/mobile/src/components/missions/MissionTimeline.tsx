@@ -55,7 +55,7 @@ export function MissionTimeline({
   const total = steps.length;
 
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       {steps.map((step, i) => {
         const last = i === total - 1;
         const done = DONE.has(step.status);
@@ -335,7 +335,7 @@ function Node({ status, pulse }: { status: MissionStep["status"]; pulse: boolean
     );
   }
   return (
-    <View style={[styles.node, { backgroundColor: t.surface.bgCard, borderWidth: 1.5, borderColor: elevation.cardBorder }]}>
+    <View style={[styles.node, { backgroundColor: t.surface.bgCard, borderWidth: 1.5, borderColor: t.border.default }]}>
       <FilePlus size={14} strokeWidth={2.2} color={t.text.muted} />
     </View>
   );

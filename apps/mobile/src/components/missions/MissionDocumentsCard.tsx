@@ -37,7 +37,7 @@ export function MissionDocumentsCard({ documents, onAttach, onShare, onOpen, onR
   return (
     <Animated.View
       layout={LinearTransition.duration(motion.base)}
-      style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+      style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
     >
       <View style={styles.head}>
         <Text style={[styles.title, { color: t.text.primary }]} accessibilityRole="header">

@@ -77,7 +77,7 @@ export function AddToBackpackSheet({ documentId, onClose }: { documentId: string
                 accessibilityRole="button"
                 accessibilityLabel={`Agregar a ${b.name}`}
                 accessibilityState={{ disabled: done }}
-                style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+                style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
               >
                 <IconTile tone="backpack" icon={<Backpack size={19} strokeWidth={2.2} color={t.accent.backpackFg} />} />
                 <View style={styles.copy}>

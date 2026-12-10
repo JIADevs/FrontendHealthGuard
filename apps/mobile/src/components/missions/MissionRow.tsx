@@ -35,7 +35,7 @@ export function MissionRow({ mission, onPress }: { mission: MissionSummary; onPr
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${mission.title}. ${detail}${due && !paused && !completed ? `, ${relativeDay(due)}` : ""}`}
-      style={[styles.card, { borderColor: t.border.default, backgroundColor: t.surface.bgCard }]}
+      style={[styles.card, { borderColor: elevation.cardBorder, backgroundColor: t.surface.bgCard }]}
     >
       <ProgressRing size={52} progress={paused ? 0 : ratio}>
         <Text style={[styles.ring, { color: paused || pendingTotal ? t.text.muted : t.text.primary }]}>

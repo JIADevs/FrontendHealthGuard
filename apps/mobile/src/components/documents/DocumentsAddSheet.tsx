@@ -54,7 +54,7 @@ export function DocumentsAddSheet({ visible, onClose, onScan, onUpload, onPortal
             onPress={() => (sheetRef.current ? sheetRef.current.close(onPress) : (onClose(), onPress()))}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${subtitle}`}
-            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
           >
             <IconTile tone={tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tone, t.mode).fg} />} />
             <View style={styles.copy}>

@@ -45,7 +45,7 @@ export function MissionAttachSheet({ onClose, onChoose }: { onClose: () => void;
             onPress={() => sheetRef.current?.close(() => onChoose(mode))}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${subtitle}`}
-            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}
+            style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
           >
             <IconTile tone={tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tone, t.mode).fg} />} />
             <View style={styles.copy}>

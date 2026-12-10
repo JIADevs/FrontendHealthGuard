@@ -6,6 +6,7 @@ import { toneColors } from '../../tokens/tones';
 import type { ChipProps } from './Chip.types';
 import { toneFromColor, OPTION_HEIGHT } from './chipStyle';
 
+// Ancho del ✓ (14) + el `gap: 5` de `base`: si cambia uno, cambia el otro.
 const CHECK_SLOT = 19;
 
 export function Chip({

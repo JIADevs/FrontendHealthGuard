@@ -737,7 +737,7 @@ function makeReviewStyles(t: ThemeContextValue) {
       borderColor: elevation.cardBorder,
       backgroundColor: t.surface.bgCard,
     },
-    image: { height: 220, borderRadius: 10, borderWidth: 1, borderColor: elevation.cardBorder, backgroundColor: t.surface.muted },
+    image: { height: 220, borderRadius: 10, borderWidth: 1, borderColor: t.border.default, backgroundColor: t.surface.muted },
     cardRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
     cardTitle: { fontSize: 14, fontFamily: nativeFont("body", 600), color: t.text.primary, paddingLeft: 4 },
     menuButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginVertical: -8 },

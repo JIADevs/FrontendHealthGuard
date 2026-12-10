@@ -99,7 +99,7 @@ export function MissionHistory({ missionId, onBack }: { missionId: string; onBac
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          <Animated.View entering={contentEntering} style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+          <Animated.View entering={contentEntering} style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             {groups.map((g, gi) => (
               <View key={g.heading} style={{ gap: spacing[1], paddingTop: gi === 0 ? 0 : spacing[2] }}>
                 <Text style={[styles.eyebrow, { color: t.text.secondary }]}>{g.heading}</Text>

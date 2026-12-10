@@ -54,7 +54,7 @@ export function MissionNew({
       <ScreenHeader title="Nueva misión" onBack={onBack} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_ACTION_BAR_HEIGHT + spacing[8] }]} keyboardShouldPersistTaps="handled">
-          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             <Text style={[styles.h3, { color: t.text.primary }]}>¿Qué quieres conseguir?</Text>
             <MissionTypePicker
               selected={type}
@@ -65,7 +65,7 @@ export function MissionNew({
               }}
             />
           </View>
-          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+          <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
             <TextField
               label={field.label}
               value={value}

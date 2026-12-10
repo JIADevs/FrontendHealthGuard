@@ -3,7 +3,7 @@ import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { CheckCircle2, XCircle, AlertTriangle, Info, Heart, Trophy } from "lucide-react-native";
 import Toast, { type ToastConfig } from "react-native-toast-message";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, useAppTheme, toneColors, nativeFont, spacing, type Tone } from "@helu/ui";
+import { elevation, useAppTheme, toneColors, nativeFont, spacing, type Tone } from "@helu/ui";
 import { Mascot } from "./brand/Mascot";
 
 // ─── v2 (MASTER §7, «Toast») ────────────────────────────────────────────────
@@ -56,7 +56,7 @@ function ToastItem({ text1, text2, type, action }: ToastItemProps) {
       accessibilityLiveRegion="polite"
       style={[
         styles.container,
-        { backgroundColor: t.surface.bgCard, borderColor: t.border.default, opacity, transform: [{ translateY }] },
+        { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder, opacity, transform: [{ translateY }] },
       ]}
     >
       <View style={[styles.iconWrap, { backgroundColor: tone.bg }]}>
@@ -116,12 +116,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderBottomWidth: 3,
-    shadowColor: colors.slate[900],
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
+    boxShadow: elevation.toast,
   },
   iconWrap: {
     width: 34,

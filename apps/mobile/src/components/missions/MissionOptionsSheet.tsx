@@ -57,7 +57,7 @@ export function MissionOptionsSheet({
       onClose={onClose}
     >
       <View style={styles.body}>
-        <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+        <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
           {rows.map(({ key, icon: Icon, title, hint }) => (
             <PressableScale key={key} onPress={() => choose(key)} accessibilityRole="button" accessibilityLabel={title} style={styles.row}>
               <IconTile tone="neutral" icon={<Icon size={19} strokeWidth={2.2} color={t.text.secondary} />} />

@@ -37,7 +37,7 @@ export function PersonCard({
 }) {
   const t = useAppTheme();
   return (
-    <View style={[styles.card, { borderColor: t.border.default, backgroundColor: t.surface.bgCard }]}>
+    <View style={[styles.card, { borderColor: elevation.cardBorder, backgroundColor: t.surface.bgCard }]}>
       <View style={styles.row}>
         <PersonAvatar label={name} color={color} />
         <View style={styles.copy}>

@@ -14,7 +14,7 @@ export function HomeMissionCard({ step, onContinue }: { step: MissionNextStep; o
   const done = Math.max(step.position - 1, 0);
   const ratio = step.total ? done / step.total : 0;
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.row}>
         <ProgressRing size={64} progress={ratio}>
           <Text style={[styles.ring, { color: t.text.primary }]}>{`${done}/${step.total}`}</Text>

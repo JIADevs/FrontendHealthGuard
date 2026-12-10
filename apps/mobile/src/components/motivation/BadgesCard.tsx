@@ -11,7 +11,7 @@ import { badgeCopy } from "./badgeCatalog";
 export function BadgesCard({ badges, earned, total }: { badges: UserBadge[]; earned: number; total: number }) {
   const t = useAppTheme();
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.head}>
         <Text style={[styles.title, { color: t.text.primary }]} accessibilityRole="header">
           Insignias

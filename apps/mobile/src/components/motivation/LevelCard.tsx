@@ -22,7 +22,7 @@ export function LevelCard({ points, level, managedName }: { points: number; leve
   const { done, span, ratio } = levelProgress(points, level);
   const sub = managedName ? "Suman sus check-in, tomas, pasos y misiones" : "Suman tus check-in, tomas, pasos y misiones";
   return (
-    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: t.border.default }]}>
+    <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.row}>
         <IconTile tone="warning" icon={<Star size={22} strokeWidth={2.2} color={t.motivation.level} fill={t.motivation.level} />} />
         <View style={{ flex: 1 }}>

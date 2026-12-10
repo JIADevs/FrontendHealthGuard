@@ -10,7 +10,6 @@ import { useAuthStore, useUnreadCount } from "@helu/stores";
 import { isDelegationInbound, useUserProgressQuery } from "@helu/api";
 import { useManagedUsersQuery, useManagersQuery, useProfileQuery } from "@helu/api/hooks";
 import {
-  Button,
   Chip,
   ConfirmModal,
   IconTile,
@@ -144,16 +143,23 @@ export function More(props: MoreProps) {
           <MenuRow icon={<SettingsIcon size={18} color={t.text.onMuted} />} label="Configuración" onPress={props.onSettings} />
         </Group>
 
-        <Button
-          variant="ghost"
-          fullWidth
-          icon={<LogOut size={18} color={t.text.secondary} />}
-          onPress={() => setConfirmLogout(true)}
-          loading={loggingOut}
-          loadingLabel="Cerrando sesión…"
-        >
-          Cerrar sesión
-        </Button>
+        {/* Mockup «Más»: a red row in its own card, with what it does underneath (#169). */}
+        <View style={styles.tightCard}>
+          <Pressable
+            onPress={() => setConfirmLogout(true)}
+            disabled={loggingOut}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sesión"
+            accessibilityState={{ busy: loggingOut }}
+          >
+            <IconTile tone="danger" icon={<LogOut size={18} color={t.status.errorFg} />} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.rowLabel, { color: t.status.errorFg }]}>Cerrar sesión</Text>
+              <Text style={styles.rowSub}>{loggingOut ? "Cerrando sesión…" : "Sales de Helu en este teléfono"}</Text>
+            </View>
+          </Pressable>
+        </View>
       </ScrollView>
 
       {confirmLogout ? (
@@ -245,5 +251,6 @@ function makeStyles(t: ThemeContextValue) {
     row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 52, paddingVertical: 4 },
     trailing: { alignSelf: "center", flexDirection: "row", alignItems: "center" },
     rowLabel: { flex: 1, fontSize: 15, fontFamily: nativeFont("body", 600), color: t.text.primary },
+    rowSub: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.secondary },
   });
 }

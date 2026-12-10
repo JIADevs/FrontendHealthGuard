@@ -29,6 +29,7 @@ import {
   radii,
   spacing,
   useAppTheme,
+  appointmentStatusLabel,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import {
@@ -190,7 +191,7 @@ export function TreatmentDetailScreen() {
                   key={appointment.id}
                   icon={<CalendarDays size={18} color={t.accent.calFg} />}
                   title={appointment.name || (appointment.type === "EXAM" ? "Examen" : "Cita médica")}
-                  subtitle={[formatDate(appointment.date), appointment.status].filter(Boolean).join(" · ")}
+                  subtitle={[formatDate(appointment.date), appointment.status && appointmentStatusLabel(appointment.status)].filter(Boolean).join(" · ")}
                   onPress={() => navigation.navigate("AppointmentDetail", { id: appointment.id })}
                 />
               ))}

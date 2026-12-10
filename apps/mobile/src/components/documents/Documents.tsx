@@ -22,7 +22,7 @@ import {
   type ThemeContextValue,
   elevation,
 } from "@helu/ui";
-import { Fab } from "../Fab";
+import { TabTitle } from "../TabTitle";
 import { useDocumentsList } from "../../hooks/useDocumentsList";
 import { LoadError } from "../states/LoadError";
 import { CATEGORY_FILTER_OPTIONS, type DocumentCategory } from "./documentCategories";
@@ -121,9 +121,14 @@ export function Documents(props: DocumentsProps) {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Documentos
-        </Text>
+        <TabTitle
+          title="Documentos"
+          addLabel="Agregar documento"
+          onAdd={() => {
+            Keyboard.dismiss();
+            setAddOpen(true);
+          }}
+        />
         <View style={styles.toolbar}>
           <View style={styles.searchWrap}>
             <SearchField
@@ -262,16 +267,6 @@ export function Documents(props: DocumentsProps) {
         </Animated.View>
       )}
 
-      {/* One primary action (MASTER §2): the empty state already offers «Subir documento». */}
-      {list.settled && !list.isError && list.items.length === 0 && !searching && !list.hasActiveFilter ? null : (
-        <Fab
-          onPress={() => {
-            Keyboard.dismiss();
-            setAddOpen(true);
-          }}
-          accessibilityLabel="Agregar documento"
-        />
-      )}
 
       <DocumentsAddSheet
         visible={addOpen}
@@ -300,7 +295,6 @@ function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: t.surface.bg },
     header: { paddingHorizontal: spacing[4], paddingTop: spacing[3], gap: spacing[3], backgroundColor: t.surface.bg },
-    title: { fontSize: 26, lineHeight: 30, fontFamily: nativeFont("heading", 900), color: t.text.primary },
     toolbar: { flexDirection: "row", alignItems: "center", gap: spacing[2] },
     searchWrap: { flex: 1 },
     // Mockup: 46 × 46, radio 14 (MASTER §6: mínimo 44)

@@ -10,7 +10,6 @@ import {
   SkeletonGroup,
   SwipeRowGroup,
   motion,
-  nativeFont,
   spacing,
   useAppTheme,
   usePullRefresh,
@@ -19,7 +18,7 @@ import {
   type ThemeContextValue,
   elevation,
 } from "@helu/ui";
-import { Fab } from "../Fab";
+import { TabTitle } from "../TabTitle";
 import { MascotHint } from "../brand/MascotHint";
 import { useBackpacksList } from "../../hooks/useBackpacksList";
 import { useBackpackDeleteWithUndo } from "../../hooks/useBackpackUndo";
@@ -75,9 +74,7 @@ export function Backpacks(props: BackpacksProps) {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Mochilas
-        </Text>
+        <TabTitle title="Mochilas" onAdd={() => onCreate()} addLabel="Nueva mochila" />
         <SearchField
           value={list.search}
           onChange={list.setSearch}
@@ -165,10 +162,6 @@ export function Backpacks(props: BackpacksProps) {
         </Animated.View>
       )}
 
-      {/* m9 «Mochilas · vacío» has no «+»: «Crear mochila» is the one primary action there. */}
-      {list.items.length > 0 || searching || showSkeleton || list.isError ? (
-        <Fab onPress={() => onCreate()} accessibilityLabel="Nueva mochila" />
-      ) : null}
 
       {toDelete ? (
         <BackpackDeleteConfirm
@@ -188,7 +181,6 @@ function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: t.surface.bg },
     header: { paddingHorizontal: spacing[4], paddingTop: spacing[3], paddingBottom: spacing[3], gap: spacing[3] },
-    title: { fontSize: 26, lineHeight: 30, fontFamily: nativeFont("heading", 900), color: t.text.primary },
     content: { paddingHorizontal: spacing[4], paddingTop: spacing[1], paddingBottom: spacing[12] + 58 },
     emptyContent: { flexGrow: 1, paddingHorizontal: spacing[4], paddingBottom: spacing[12] + 58 },
     rowWrap: { marginBottom: spacing[3] },

@@ -16,7 +16,7 @@ interface ScreenHeaderProps {
 
 /**
  * Cabecera de pantallas de detalle y formulario (kit `mback` de los mockups v2):
- * botón redondo de 44 px para volver, título H3 de 18 px a la izquierda y una acción opcional.
+ * botón redondo de 44 px para volver, título 18/600 a la izquierda y una acción opcional.
  */
 export function ScreenHeader({ title, subtitle, right, onBack }: ScreenHeaderProps) {
   const t = useAppTheme();
@@ -52,6 +52,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
   },
   titles: { flex: 1 },
-  title: { fontSize: 18, fontFamily: nativeFont("heading", 800) },
-  subtitle: { fontSize: 13, fontFamily: nativeFont("body", 400) },
+  title: { fontSize: 18, lineHeight: 23, fontFamily: nativeFont("body", 600) },
+  subtitle: { fontSize: 13, lineHeight: 17, fontFamily: nativeFont("body", 500) },
 });

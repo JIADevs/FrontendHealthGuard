@@ -5,7 +5,6 @@ export { DailyCheckInListItem } from "./DailyCheckInListItem";
 export { WellbeingSummary } from "./WellbeingSummary";
 export { WellbeingTab } from "./WellbeingTab";
 export { MoodFace } from "./MoodFace";
-export { AgendaFAB } from "./AgendaFAB";
 export { AgendaAddSheet } from "./AgendaAddSheet";
 export { AppointmentCard } from "./AppointmentCard";
 export { AppointmentsTab } from "./AppointmentsTab";

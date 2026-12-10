@@ -177,6 +177,56 @@ export function DrawnCheck({ size = 14, color, strokeWidth = 3 }: { size?: numbe
   );
 }
 
+// ─── Latido ──────────────────────────────────────────────────────────────────
+
+/** One QRS beat at u (A + C `KINDS.line`): small bump, deep spike, rebound, tail. */
+function qrs(u: number) {
+  'worklet';
+  if (u < -0.45 || u > 1.2) return 0;
+  if (u < -0.2) return (2 * (u + 0.45)) / 0.25;
+  if (u < 0) return 2 - (12 * (u + 0.2)) / 0.2;
+  if (u < 0.25) return -10 + (14 * u) / 0.25;
+  if (u < 0.45) return 4 - (4 * (u - 0.25)) / 0.2;
+  if (u < 0.8) return 0;
+  return -2 * Math.sin(((u - 0.8) / 0.4) * Math.PI);
+}
+const LATIDO_POINTS = 41;
+const LATIDO_PASS_MS = 1450; // the page scans 44 units at ~30 units/s
+
+/**
+ * El Latido (MASTER «Mascota»): the heartbeat line that replaces the spinner while a control waits
+ * for the server. Two beats run along the line; with «Reducir movimiento» it stays still.
+ */
+export function Latido({ height = 14, color }: { height?: number; color: string }) {
+  const reduced = useReducedMotion();
+  const scan = useSharedValue(reduced ? 0 : -22);
+  const amp = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    if (reduced) return;
+    amp.value = withTiming(1, { duration: 200, easing: motionEasing.out });
+    scan.value = withRepeat(withTiming(22, { duration: LATIDO_PASS_MS, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(scan);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced]);
+  const props = useAnimatedProps(() => {
+    const c = scan.value;
+    const c2 = c < 0 ? c + 22 : c - 22;
+    const a = 0.8 * amp.value;
+    let d = '';
+    for (let i = 0; i < LATIDO_POINTS; i++) {
+      const x = -14 + (28 * i) / (LATIDO_POINTS - 1);
+      const y = Math.max(-9, Math.min(7, a * (qrs((x - c) / 4.5) + qrs((x - c2) / 4.5))));
+      d += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    return { d };
+  });
+  return (
+    <Svg width={(height * 32) / 20} height={height} viewBox="-16 -10 32 20" accessibilityElementsHidden importantForAccessibility="no">
+      <AnimatedPath animatedProps={props} fill="none" stroke={color} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
 // ─── Resaltado «esto es nuevo» ───────────────────────────────────────────────
 
 /** Borde azul que se desvanece en 1,2 s (§1b diccionario, §6 «Acción guardada»). */

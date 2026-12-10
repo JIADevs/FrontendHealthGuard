@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { motion, radii, spacing, fontSize, nativeFont } from '../../tokens/tokens';
 import { useAppTheme, type ThemeContextValue } from '../../tokens/ThemeProvider';
-import { FadeThrough, motionEasing, useReducedMotion } from '../../motion/motion.native';
+import { FadeThrough, Latido, motionEasing, useReducedMotion } from '../../motion/motion.native';
 import type { ButtonProps, ButtonVariant, ButtonSize } from './Button.types';
 
 const minHeightBySize: Record<ButtonSize, number> = { sm: 44, md: 48, lg: 52 };
@@ -75,7 +75,7 @@ export function Button({
       );
     return (
       <View style={styles.row}>
-        {isLoading ? <ActivityIndicator size="small" color={c.fg} /> : iconPosition === 'start' ? icon : null}
+        {isLoading ? <Latido color={c.fg} /> : iconPosition === 'start' ? icon : null}
         {text}
         {!isLoading && iconPosition === 'end' ? icon : null}
       </View>

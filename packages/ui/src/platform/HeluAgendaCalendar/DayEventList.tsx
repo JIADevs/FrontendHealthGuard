@@ -7,6 +7,7 @@ import { useAppTheme } from "../../tokens/ThemeProvider";
 import { eventDetailLine, eventKey, eventLabel, eventTimeLabel, type AgendaEvent } from "./mapCalendarApiToEvents";
 import { groupLabel, isResolved, type DayPlan } from "./dayPlan";
 import { SwipeRow } from "../../containers/SwipeRow/SwipeRow.native";
+import { CardOptionsButton } from "../../primitives/IconButton/IconButton.native";
 import type { SwipeAction, SwipeHaptic } from "../../containers/SwipeRow/SwipeRow.types";
 
 /**
@@ -29,6 +30,8 @@ interface DayPlanListProps {
     /** The pending check-in row («¿Cómo te sientes hoy?») */
     onCheckIn?: () => void;
     eventSwipe?: (event: AgendaEvent) => AgendaEventSwipe | null;
+    /** Opens the row's «Más» sheet from its «›» button (#169); `undefined` = the row has no sheet */
+    eventMore?: (event: AgendaEvent) => (() => void) | undefined;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
 }
 
@@ -36,7 +39,7 @@ interface DayPlanListProps {
  * Lista del día A + C (mockup m12 «lo importante primero»): grupos con nombre (#41) en tarjetas, filas neutras con
  * el ícono del módulo en un tile gris (#117) y enteras tocables (#13); lo hecho plegado al final (#45).
  */
-export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe, onSwipeHaptic }: DayPlanListProps) {
+export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe, eventMore, onSwipeHaptic }: DayPlanListProps) {
     const t = useAppTheme();
     const nothingLeft = plan.groups.length === 0;
     // Con todo hecho, lo hecho queda abierto: ya no hay otra cosa que mostrar (L13).
@@ -50,6 +53,7 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
             index={index}
             onPress={() => onEventPress?.(event)}
             swipe={eventSwipe?.(event) ?? null}
+            onMore={eventMore?.(event)}
             onSwipeHaptic={onSwipeHaptic}
         />
     );
@@ -155,6 +159,7 @@ function PlainRow({
     done,
     nested,
     onPress,
+    onMore,
 }: {
     /** Inside a SwipeRow, which carries the label: keep VoiceOver from reading the row twice */
     nested?: boolean;
@@ -164,6 +169,8 @@ function PlainRow({
     trailing?: ReactNode;
     done?: boolean;
     onPress?: () => void;
+    /** «›» as its own button that opens the «Más» sheet (#169); without it the «›» only says the row opens */
+    onMore?: () => void;
 }) {
     const t = useAppTheme();
     return (
@@ -183,7 +190,12 @@ function PlainRow({
                     {meta}
                 </Text>
             </View>
-            {trailing ?? <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />}
+            {trailing}
+            {onMore ? (
+                <CardOptionsButton accessibilityLabel={`Opciones de ${title}`} onPress={onMore} />
+            ) : (
+                <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />
+            )}
         </PressableScale>
     );
 }
@@ -192,12 +204,14 @@ function EventRow({
     event,
     index,
     onPress,
+    onMore,
     swipe,
     onSwipeHaptic,
 }: {
     event: AgendaEvent;
     index: number;
     onPress: () => void;
+    onMore?: () => void;
     swipe: AgendaEventSwipe | null;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
 }) {
@@ -228,6 +242,7 @@ function EventRow({
             trailing={trailing}
             done={resolved}
             onPress={onPress}
+            onMore={onMore}
         />
     );
     if (!swipes || !swipe) return content;

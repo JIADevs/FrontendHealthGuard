@@ -36,6 +36,7 @@ export interface HeluAgendaCalendarProps {
     renderEmptyDay?: (dateKey: string) => ReactNode;
     /** Swipe actions of each day row (module 14, v2.35); `null` = the row does not swipe */
     eventSwipe?: (event: AgendaEvent) => AgendaEventSwipe | null;
+    eventMore?: (event: AgendaEvent) => (() => void) | undefined;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
     /** A row opened by swiping (e.g. hides the first-time hint) */
     onSwipeRowOpen?: () => void;
@@ -61,6 +62,7 @@ export function HeluAgendaCalendar({
     renderEmptyDay,
     takingCycleId,
     eventSwipe,
+    eventMore,
     onSwipeHaptic,
     onSwipeRowOpen,
     dayListHeader,
@@ -152,6 +154,7 @@ export function HeluAgendaCalendar({
                                     onEventPress={openEvent}
                                     onCheckIn={onCheckIn}
                                     eventSwipe={eventSwipe}
+                                    eventMore={eventMore}
                                     onSwipeHaptic={onSwipeHaptic}
                                 />
                             </SwipeRowGroup>

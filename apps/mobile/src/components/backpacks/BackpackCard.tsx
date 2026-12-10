@@ -4,6 +4,7 @@ import Animated from "react-native-reanimated";
 import { Backpack as BackpackIcon, Clock, Ellipsis, Eye, FileText, Pencil, Plus, QrCode, Share2, Trash2 } from "lucide-react-native";
 import type { Backpack } from "@helu/api";
 import {
+  CardOptionsButton,
   ActionSheet,
   Chip,
   IconTile,
@@ -100,6 +101,7 @@ export function BackpackCard({
                 </Text>
               ) : null}
             </View>
+            <CardOptionsButton accessibilityLabel="Opciones de la mochila" onPress={openSheet} />
           </View>
           <View style={styles.chips}>
             <Chip label={documentCountLabel(count)} tone="neutral" icon={<FileText size={12} color={t.text.onMuted} />} />

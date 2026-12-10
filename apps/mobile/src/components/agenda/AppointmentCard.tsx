@@ -5,6 +5,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { CalendarDays, Check, Clock } from "lucide-react-native";
 import type { Appointment } from "@helu/api";
 import {
+  CardOptionsButton,
   Chip,
   SwipeRow,
   IconTile,
@@ -86,6 +87,7 @@ export function AppointmentCard({
               <Text style={styles.title} numberOfLines={2}>{title}</Text>
               {who ? <Text style={styles.sub} numberOfLines={2}>{who}</Text> : null}
             </View>
+            <CardOptionsButton accessibilityLabel="Opciones de la cita" onPress={() => setSheet(true)} />
           </View>
           <View style={styles.chips}>
             <Chip label={dateLabel} tone="neutral" icon={<Clock size={12} color={t.text.onMuted} />} />

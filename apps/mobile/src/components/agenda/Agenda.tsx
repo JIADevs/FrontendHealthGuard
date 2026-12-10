@@ -297,6 +297,7 @@ function CalendarTab({
           const first = events.find((e) => swipe.eventSwipe(e));
           setFirstSwipeKey(first ? swipeKey(first) : null);
         }}
+        eventMore={swipe.eventMore}
         onSwipeHaptic={swipeHaptic}
         onSwipeRowOpen={discovery.dismiss}
         dayListHeader={discovery.hint ? <View style={styles.hint}>{discovery.hint}</View> : null}

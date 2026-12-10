@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { motion, nativeFont } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { IconButtonProps } from './IconButton.types';
@@ -22,7 +23,7 @@ export function IconButton({ icon, accessibilityLabel, tone = 'neutral', badge, 
         alignItems: 'center',
         justifyContent: 'center',
         // A + C: blanco con borde; al presionar, escala 0,94 con fondo gris
-        backgroundColor: tone === 'tint' || pressed ? t.surface.muted : t.surface.bgCard,
+        backgroundColor: tone === 'tint' || pressed ? t.surface.muted : tone === 'ghost' ? 'transparent' : t.surface.bgCard,
         borderWidth: tone === 'neutral' ? 1 : 0,
         borderColor: t.border.default,
         transform: [{ scale: pressed ? motion.iconPressScale : 1 }],
@@ -55,5 +56,18 @@ export function IconButton({ icon, accessibilityLabel, tone = 'neutral', badge, 
         </View>
       ) : null}
     </Pressable>
+  );
+}
+
+/**
+ * «›» at the end of a card that has a «Más» sheet (#169): its own 44 px button that opens the sheet; a tap on the rest
+ * of the card still opens the detail. Negative margins keep the card's height and the glyph where a plain «›» sits.
+ */
+export function CardOptionsButton({ accessibilityLabel, onPress }: { accessibilityLabel: string; onPress: () => void }) {
+  const t = useAppTheme();
+  return (
+    <View style={{ marginHorizontal: -13, marginVertical: -10 }}>
+      <IconButton tone="ghost" accessibilityLabel={accessibilityLabel} onPress={onPress} icon={<ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />} />
+    </View>
   );
 }

@@ -80,6 +80,12 @@ export function useCalendarSwipe({ onTake, onIntake }: Options) {
     [appt.markAttended, apptSwipe, nav, onIntake, onTake, t.text.onSolid],
   );
 
+  /** The row's «›» button opens the same «Más» sheet (#169); a check-in has none. */
+  const eventMore = useCallback(
+    (event: AgendaEvent) => (event.type === "checkin" ? undefined : () => setMore(event)),
+    [],
+  );
+
   const close = () => setMore(null);
   let sheet: ReactNode = null;
   if (more?.type === "medication") {
@@ -143,6 +149,7 @@ export function useCalendarSwipe({ onTake, onIntake }: Options) {
 
   return {
     eventSwipe,
+    eventMore,
     overlays: (
       <>
         {sheet}

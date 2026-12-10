@@ -1,11 +1,11 @@
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Monitor, Moon, Sun } from "lucide-react-native";
+import { Monitor, Moon, Sun, Trash2 } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getPreference, isApiError, setPreference, useUpdateMotivationPreferencesMutation, useUserProgressQuery } from "@helu/api";
-import { useUiStore } from "@helu/stores";
-import { SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
+import { deleteMe, getPreference, isApiError, setPreference, useUpdateMotivationPreferencesMutation, useUserProgressQuery } from "@helu/api";
+import { useAuthStore, useUiStore } from "@helu/stores";
+import { ConfirmModal, IconTile, PasswordField, SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { MascotHint } from "../brand/MascotHint";
 import { notify } from "../../lib/notify";
@@ -70,6 +70,33 @@ export function Settings() {
     motivation.mutate(payload, {
       onError: () => notify({ tone: "error", message: "No se pudo guardar", description: "Revisa tu conexión e intenta de nuevo." }),
     });
+
+  const logout = useAuthStore((s) => s.logout);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string>();
+  const remove = useMutation({
+    mutationFn: deleteMe,
+    onSuccess: () => {
+      // The account is gone on the server (sessions and push tokens with it): drop everything here.
+      qc.clear();
+      logout();
+      notify({ tone: "success", message: "Tu cuenta se eliminó" });
+    },
+    onError: (err) => {
+      if (isApiError(err) && err.status === 403) setPasswordError("La contraseña no es correcta.");
+      else notify({ tone: "error", message: "No se pudo eliminar tu cuenta", description: "Revisa tu conexión e intenta de nuevo." });
+    },
+  });
+  const confirmDelete = () => {
+    if (!password) return setPasswordError("Escribe tu contraseña.");
+    remove.mutate(password);
+  };
+  const closeDelete = () => {
+    setDeleteOpen(false);
+    setPassword("");
+    setPasswordError(undefined);
+  };
 
   const current = prefs.data ?? {};
   const isOn = (types: string[]) => types.every((type) => current[type] !== false);
@@ -153,8 +180,53 @@ export function Settings() {
           </View>
         </View>
 
+        {/* Mockup «Configuración» · Cuenta. «Mi plan» and «Descargar mis datos» wait for the backend (#169). */}
+        <View style={styles.card}>
+          <Text style={styles.h3} accessibilityRole="header">
+            Cuenta
+          </Text>
+          <Pressable
+            onPress={() => setDeleteOpen(true)}
+            style={({ pressed }) => [styles.toggleRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Eliminar mi cuenta"
+          >
+            <IconTile tone="danger" icon={<Trash2 size={18} color={t.status.errorFg} />} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.label, { color: t.status.errorFg }]}>Eliminar mi cuenta</Text>
+              <Text style={styles.hint}>Se borran tu cuenta y tus datos</Text>
+            </View>
+          </Pressable>
+        </View>
+
         <MascotHint pose="happy" text="Los cambios se guardan al instante." />
       </ScrollView>
+
+      {deleteOpen ? (
+        <ConfirmModal
+          title="¿Eliminar tu cuenta?"
+          message="Se borran tus documentos, tu agenda y tus enlaces compartidos. No se puede deshacer. Si tienes un plan activo, se cancela sin nuevos cobros."
+          keepLabel="Conservar mi cuenta"
+          confirmLabel="Eliminar mi cuenta"
+          icon={<Trash2 />}
+          loading={remove.isPending}
+          onConfirm={confirmDelete}
+          onCancel={closeDelete}
+        >
+          <PasswordField
+            mode="login"
+            label="Escribe tu contraseña para confirmar"
+            value={password}
+            onChange={(v) => {
+              setPassword(v);
+              setPasswordError(undefined);
+            }}
+            error={passwordError}
+            returnKeyType="go"
+            onSubmitEditing={confirmDelete}
+          />
+        </ConfirmModal>
+      ) : null}
     </SafeAreaView>
   );
 }

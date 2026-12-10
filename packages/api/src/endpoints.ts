@@ -93,6 +93,11 @@ export async function getMe() {
     return UserProfileSchema.parse(data);
 }
 
+/** «Eliminar mi cuenta»: deletes the account and its data for good (403 if the password is wrong). */
+export async function deleteMe(password: string) {
+    await apiClient.delete("/users/me", { data: { password } });
+}
+
 export async function updateMe(userData: UserUpdate) {
     const { data } = await apiClient.patch("/users/me", userData);
     return UserProfileSchema.parse(data);

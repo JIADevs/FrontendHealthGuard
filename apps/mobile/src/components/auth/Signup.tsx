@@ -13,7 +13,8 @@ import { AuthBanner, type AuthBannerProps } from "./AuthBanner";
 import { AuthFooterLink } from "./AuthFooterLink";
 import { useAuthForm } from "./useAuthForm";
 
-const NETWORK = "No pudimos conectar. Revisa tu conexión e intenta de nuevo.";
+// Same object on every network error: the main button reads «Reintentar» while it is shown (A + C errors).
+const NETWORK: AuthBannerProps = { title: "No pudimos conectar", message: "Revisa tu conexión e intenta de nuevo." };
 
 export interface SignupProps {
   onLogin: () => void;
@@ -49,7 +50,7 @@ export function Signup({ onLogin, onSignedUp }: SignupProps) {
     } catch (err) {
       haptics.error();
       if (!isApiError(err) || err.isNetworkError || err.isServerError) {
-        setBanner({ message: NETWORK, action: { label: "Reintentar", onPress: () => void submit() } });
+        setBanner(NETWORK);
       } else if (err.status === 400 || err.isConflict) {
         // El backend responde 400 «already exists» cuando el correo ya tiene cuenta.
         form.setFieldError("email", "Ya existe una cuenta con este correo. Inicia sesión.");
@@ -58,7 +59,7 @@ export function Signup({ onLogin, onSignedUp }: SignupProps) {
       } else if (err.isValidation && err.fieldErrors?.email) {
         form.setFieldError("email", "Revisa el correo: debe tener la forma nombre@ejemplo.com.");
       } else {
-        setBanner({ message: "No pudimos crear tu cuenta. Intenta de nuevo." });
+        setBanner({ title: "No pudimos crear tu cuenta", message: "Intenta de nuevo en un momento." });
       }
     } finally {
       setSubmitting(false);
@@ -76,6 +77,7 @@ export function Signup({ onLogin, onSignedUp }: SignupProps) {
       >
         <TextField
           label="Correo electrónico"
+          required
           value={form.email}
           onChange={form.setEmail}
           onBlur={form.blurEmail}
@@ -94,6 +96,7 @@ export function Signup({ onLogin, onSignedUp }: SignupProps) {
           <PasswordField
             mode="new"
             label="Contraseña"
+          required
             value={form.password}
             onChange={form.setPassword}
             onBlur={form.blurPassword}
@@ -113,7 +116,7 @@ export function Signup({ onLogin, onSignedUp }: SignupProps) {
           )}
         </View>
         <Button fullWidth loading={submitting} loadingLabel="Creando cuenta…" disabled={submitting} onPress={() => void submit()}>
-          Crear cuenta
+          {banner === NETWORK ? "Reintentar" : "Crear cuenta"}
         </Button>
       </AuthFormCard>
 

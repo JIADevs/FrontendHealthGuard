@@ -43,16 +43,16 @@ export function Welcome({ onAddMedication, onAddAppointment, onUploadDocument, o
     <AuthScreenLayout bottomBar={bar}>
       <View style={{ alignItems: "center", gap: 10, paddingTop: spacing[2] }}>
         <Mascot pose="wave" size={96} />
-        <Text style={{ fontSize: 11, letterSpacing: 0.9, fontFamily: nativeFont("heading", 900), color: t.status.successFg }}>
+        <Text style={{ fontSize: 11, letterSpacing: 0.77, fontFamily: nativeFont("body", 600), color: t.status.successFg }}>
           CUENTA CREADA
         </Text>
         <Text
           accessibilityRole="header"
-          style={{ fontSize: 24, lineHeight: 32, fontFamily: nativeFont("heading", 900), color: t.text.primary, textAlign: "center" }}
+          style={{ fontSize: 24, lineHeight: 27, letterSpacing: -0.6, fontFamily: nativeFont("display", 600), color: t.text.primary, textAlign: "center" }}
         >
           ¡Te damos la bienvenida!
         </Text>
-        <Text style={{ fontSize: 14, lineHeight: 21, fontFamily: nativeFont("body", 400), color: t.text.secondary, textAlign: "center" }}>
+        <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted, textAlign: "center" }}>
           Tu salud, paso a paso. ¿Qué te gustaría hacer primero?
         </Text>
       </View>
@@ -63,7 +63,7 @@ export function Welcome({ onAddMedication, onAddAppointment, onUploadDocument, o
         <StepCard icon={<FileUp size={20} color={t.brand.text} />} title="Sube un documento" meta="Una orden, fórmula o resultado · 30 s" onPress={onUploadDocument} />
       </View>
 
-      <Text style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.secondary, textAlign: "center" }}>
+      <Text style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.muted, textAlign: "center" }}>
         Ninguna es obligatoria. Puedes hacerlas después desde Inicio.
       </Text>
     </AuthScreenLayout>
@@ -83,16 +83,16 @@ function StepCard({ icon, title, meta, onPress }: { icon: ReactNode; title: stri
         gap: spacing[3],
         padding: 14,
         backgroundColor: t.surface.bgCard,
-        borderRadius: radii.card,
+        borderRadius: radii.cardTight,
         borderWidth: 1,
         boxShadow: elevation.card,
         borderColor: elevation.cardBorder,
       }}
     >
-      <IconTile icon={icon} tone="brand" />
+      <IconTile icon={icon} tone="neutral" />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ fontSize: 15, fontFamily: nativeFont("heading", 800), color: t.text.primary }}>{title}</Text>
-        <Text style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.secondary, marginTop: 2 }}>{meta}</Text>
+        <Text style={{ fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 500), color: t.text.primary }}>{title}</Text>
+        <Text style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.muted, marginTop: 2 }}>{meta}</Text>
       </View>
       <ChevronRight size={18} color={t.text.secondary} />
     </PressableScale>

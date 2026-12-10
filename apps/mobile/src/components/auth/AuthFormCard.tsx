@@ -10,7 +10,7 @@ interface AuthFormCardProps {
   children: ReactNode;
 }
 
-/** Tarjeta del formulario de acceso: superficie v2 (radio 18, canto inferior), padding 20, gap 14. */
+/** Tarjeta del formulario de acceso (A + C): superficie de tarjeta, padding 20, gap 14. */
 export function AuthFormCard({ title, subtitle, banner, children }: AuthFormCardProps) {
   const t = useAppTheme();
   return (
@@ -26,11 +26,11 @@ export function AuthFormCard({ title, subtitle, banner, children }: AuthFormCard
       }}
     >
       <View style={{ gap: 4 }}>
-        <Text accessibilityRole="header" style={{ fontSize: 18, fontFamily: nativeFont("heading", 900), color: t.text.primary }}>
+        <Text accessibilityRole="header" style={{ fontSize: 18, lineHeight: 22, letterSpacing: -0.36, fontFamily: nativeFont("body", 600), color: t.text.primary }}>
           {title}
         </Text>
         {subtitle ? (
-          <Text style={{ fontSize: 14, lineHeight: 21, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+          <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
             {subtitle}
           </Text>
         ) : null}

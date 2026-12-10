@@ -18,11 +18,11 @@ export function AuthHeader({ title, pose }: AuthHeaderProps) {
       <FadeThrough value={pose}>{(p) => <Mascot pose={p} size={100} />}</FadeThrough>
       <Text
         accessibilityRole="header"
-        style={{ fontSize: 26, lineHeight: 34, fontFamily: nativeFont("heading", 900), color: t.text.primary, textAlign: "center" }}
+        style={{ fontSize: 28, lineHeight: 31, letterSpacing: -0.7, fontFamily: nativeFont("display", 600), color: t.text.primary, textAlign: "center" }}
       >
         {title}
       </Text>
-      <Text style={{ fontSize: 14, fontFamily: nativeFont("body", 400), color: t.text.secondary }}>
+      <Text style={{ fontSize: 15, lineHeight: 22, fontFamily: nativeFont("body", 400), color: t.text.muted }}>
         Tu salud, en un solo lugar
       </Text>
     </View>

@@ -1,18 +1,18 @@
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { Info } from "lucide-react-native";
-import { motion, nativeFont, spacing, useAppTheme } from "@helu/ui";
+import { AlertCircle } from "lucide-react-native";
+import { motion, nativeFont, useAppTheme } from "@helu/ui";
 
 export interface AuthBannerProps {
+  title: string;
   message: string;
-  action?: { label: string; onPress: () => void };
 }
 
 /**
- * Banner de error del formulario (kit `.banner` sobre `danger-bg`): entra con fundido de 150 ms,
- * se anuncia al lector de pantalla y no dice cuál campo falló cuando son credenciales.
+ * Aviso de error del formulario (A + C `errBox`): «!» rojo, título rojo y cuerpo gris oscuro, sin
+ * acción adentro (el botón principal pasa a «Reintentar»). Entra con fundido de 150 ms y se anuncia.
  */
-export function AuthBanner({ message, action }: AuthBannerProps) {
+export function AuthBanner({ title, message }: AuthBannerProps) {
   const t = useAppTheme();
   return (
     <Animated.View
@@ -21,7 +21,7 @@ export function AuthBanner({ message, action }: AuthBannerProps) {
       accessibilityLiveRegion="assertive"
       style={{
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "flex-start",
         gap: 12,
         borderRadius: 16,
         paddingVertical: 12,
@@ -29,18 +29,10 @@ export function AuthBanner({ message, action }: AuthBannerProps) {
         backgroundColor: t.status.errorBg,
       }}
     >
-      <Info size={18} color={t.status.dangerSolid} />
-      <View style={{ flex: 1, gap: spacing[1] }}>
-        <Text style={{ fontSize: 14, lineHeight: 20, fontFamily: nativeFont("body", 500), color: t.status.errorFg }}>
-          {message}
-        </Text>
-        {action ? (
-          <Pressable onPress={action.onPress} hitSlop={10} accessibilityRole="button" style={{ alignSelf: "flex-start" }}>
-            <Text style={{ fontSize: 14, fontFamily: nativeFont("heading", 800), color: t.status.errorFg, textDecorationLine: "underline" }}>
-              {action.label}
-            </Text>
-          </Pressable>
-        ) : null}
+      <AlertCircle size={20} strokeWidth={2.2} color={t.status.dangerSolid} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontSize: 15, lineHeight: 20, fontFamily: nativeFont("body", 600), color: t.status.errorFg }}>{title}</Text>
+        <Text style={{ fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.icon }}>{message}</Text>
       </View>
     </Animated.View>
   );

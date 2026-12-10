@@ -1,28 +1,24 @@
-import { View, Text } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { Plus } from "lucide-react-native";
-import { colors, nativeFont, useAppTheme } from "@helu/ui";
+import { Text } from "react-native";
+import { nativeFont, useAppTheme } from "@helu/ui";
 
-/** Logo del kit (`logo()`): cuadro con «+» en degradado de marca y la palabra «helu». */
+/** Mascot blue (A + C): the logo is the word «Helu» in the character's blue, no box. */
+const HELU_BLUE = "#2A55C4";
+
+/** Logo A + C: «Helu» in Inter 600, in the mascot's blue. */
 export function HeluWordmark({ size = 26 }: { size?: number }) {
   const t = useAppTheme();
-  const box = size + 6;
   return (
-    <View
-      style={{ flexDirection: "row", alignItems: "center", gap: 7 }}
-      accessible
+    <Text
       accessibilityRole="image"
       accessibilityLabel="Helu"
+      style={{
+        fontSize: size,
+        letterSpacing: -0.01 * size,
+        fontFamily: nativeFont("body", 600),
+        color: t.mode === "dark" ? t.text.primary : HELU_BLUE,
+      }}
     >
-      <LinearGradient
-        colors={[colors.primary[400], colors.primary[700]]}
-        style={{ width: box, height: box, borderRadius: Math.round(box * 0.32), alignItems: "center", justifyContent: "center" }}
-      >
-        <Plus size={Math.round(size * 0.7)} color={colors.white} strokeWidth={4} />
-      </LinearGradient>
-      <Text style={{ fontSize: size, fontFamily: nativeFont("heading", 900), color: t.mode === "dark" ? t.text.primary : colors.primary[700] }}>
-        helu
-      </Text>
-    </View>
+      Helu
+    </Text>
   );
 }

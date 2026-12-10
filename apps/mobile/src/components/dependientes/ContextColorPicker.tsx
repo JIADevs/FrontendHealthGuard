@@ -53,7 +53,7 @@ export function ContextColorPicker({ name, currentColor, onClose, onSelectColor 
       ref={sheetRef}
       eyebrow="DEPENDIENTES"
       title={`Color de ${name}`}
-      icon={<IconTile tone="mission" size="lg" round icon={<Palette size={24} strokeWidth={2.4} color={t.brand.solid} />} />}
+      icon={<IconTile tone="neutral" size="lg" round icon={<Palette size={24} strokeWidth={2.4} color={t.brand.solid} />} />}
       onClose={onClose}
     >
       <Text style={styles.sub}>Lo ves en Inicio mientras gestionas su cuenta, para saber siempre en cuál estás.</Text>

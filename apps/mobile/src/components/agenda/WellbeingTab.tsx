@@ -89,11 +89,9 @@ export function WellbeingTab() {
         <SectionList
           sections={screen.sections}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <DailyCheckInListItem checkIn={item} onEdit={(checkIn) => setFormTarget(checkIn)} />
-          )}
-          renderSectionHeader={({ section }) => (
-            <Text style={styles.sectionTitle} accessibilityRole="header">{section.title}</Text>
+          // Mockup «Bienestar»: one list, the day on each row («Hoy · 8:12 a. m.»), no day headers (#169).
+          renderItem={({ item, section }) => (
+            <DailyCheckInListItem checkIn={item} day={section.title} onEdit={(checkIn) => setFormTarget(checkIn)} />
           )}
           stickySectionHeadersEnabled={false}
           ListHeaderComponent={listHeader}
@@ -119,6 +117,8 @@ export function WellbeingTab() {
           onEndReachedThreshold={0.3}
           contentContainerStyle={styles.listContent}
           ItemSeparatorComponent={() => <View style={styles.itemGap} />}
+          // Without day headers, the same gap between the last row of a day and the next one.
+          renderSectionFooter={() => <View style={styles.itemGap} />}
           ListFooterComponent={
             screen.isFetchingNextPage ? (
               // §6c «Página siguiente»: 2 filas de esqueleto al final.
@@ -159,22 +159,12 @@ function makeStyles(t: ThemeContextValue) {
       justifyContent: "space-between",
       paddingHorizontal: spacing[4],
       marginTop: spacing[5],
+      marginBottom: spacing[3],
     },
     listTitle: {
       fontSize: 17,
       fontFamily: nativeFont("heading", 800),
       color: t.text.primary,
-    },
-    // Mismo eyebrow que «PRÓXIMAS» / «ACTIVOS» (Nunito 900 11, mayúsculas, .08em)
-    sectionTitle: {
-      fontSize: 11,
-      fontFamily: nativeFont("heading", 900),
-      letterSpacing: 0.9,
-      textTransform: "uppercase",
-      color: t.text.secondary,
-      paddingHorizontal: spacing[4],
-      marginTop: spacing[4],
-      marginBottom: spacing[2],
     },
     itemGap: { height: spacing[2] },
     skeletonList: { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[3] },

@@ -9,19 +9,21 @@ import { HeluMood } from "../brand/HeluMood";
 
 interface DailyCheckInListItemProps {
     checkIn: DailyCheckIn;
+    /** «Hoy», «Ayer», «Sáb 31 oct»: shown before the time */
+    day?: string;
     onEdit?: (checkIn: DailyCheckIn) => void;
 }
 
 /**
  * Check-in row (mockup Bienestar · `checkItem`): a card with Helu in the mood's pose and flag, the mood and the time.
- * The day is the section title, so the row only shows the time. Tapping the card edits it.
+ * The meta is «Hoy · 8:12 a. m.» (day, time, then the note). Tapping the card edits it.
  */
-export function DailyCheckInListItem({ checkIn, onEdit }: DailyCheckInListItemProps) {
+export function DailyCheckInListItem({ checkIn, day, onEdit }: DailyCheckInListItemProps) {
     const t = useAppTheme();
     const styles = useMemo(() => makeStyles(t), [t]);
 
     const { label } = MOOD_CONFIG[checkIn.mood];
-    const time = formatClock(new Date(checkIn.recordedAt));
+    const time = [day, formatClock(new Date(checkIn.recordedAt))].filter(Boolean).join(" · ");
 
     const body = (
         <View style={styles.card}>

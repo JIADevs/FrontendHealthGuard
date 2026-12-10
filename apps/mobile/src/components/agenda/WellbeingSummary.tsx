@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import type { DailyCheckIn } from "@helu/api";
 import { useDailyCheckInsQuery } from "@helu/api/hooks";
 import { LinearGradient } from "expo-linear-gradient";
+import Svg, { Polygon } from "react-native-svg";
 import { Skeleton, SkeletonGroup, elevation, localDateKey, nativeFont, radii, spacing, useAppTheme, useSkeletonVisible } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
@@ -88,7 +89,10 @@ export function WellbeingSummary() {
             <View style={styles.legend} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {MOOD_ORDER.map((mood, i) => (
                     <View key={mood} style={styles.legendItem}>
-                        <View style={[styles.swatch, { backgroundColor: MOOD_COLORS[i] }]} />
+                        {/* A + C legend: a small pennant per mood (`.mood-sw`, 11×12), not a square (#169). */}
+                        <Svg width={11} height={12}>
+                            <Polygon points="0,0 11,6 0,12" fill={MOOD_COLORS[i]} />
+                        </Svg>
                         <Text style={styles.legendText}>{MOOD_CONFIG[mood].label}</Text>
                     </View>
                 ))}
@@ -172,7 +176,6 @@ function makeStyles(t: ThemeContextValue) {
         legend: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing[3], rowGap: spacing[1] },
         legendItem: { flexDirection: "row", alignItems: "center", gap: 4 },
         legendText: { fontSize: 13, fontFamily: nativeFont("body", 500), color: t.text.muted },
-        swatch: { width: 10, height: 10, borderRadius: 3 },
         bars: { flexDirection: "row", alignItems: "flex-end", gap: spacing[2], height: CHART_H },
         barCol: { flex: 1, height: "100%", alignItems: "center", justifyContent: "flex-end" },
         bar: { width: 16, borderRadius: 5 },

@@ -22,11 +22,8 @@ export * from './utils/documentTypes';
 export * from './utils/constants';
 
 // ─── Primitives ──────────────────────────────────────────────────────────────
-export * from './primitives/DocumentTypeIcon/DocumentTypeIcon.native';
 export * from './primitives/Spinner/Spinner.types';
 export * from './primitives/Spinner/Spinner.native';
-export * from './primitives/ActionButton/ActionButton.types';
-export * from './primitives/ActionButton/ActionButton.native';
 export * from './primitives/Button/Button.types';
 export * from './primitives/Button/Button.native';
 export * from './primitives/IconTile/IconTile.types';
@@ -46,8 +43,6 @@ export * from './primitives/CardGrid/CardGrid.types';
 export * from './primitives/CardGrid/CardGrid.native';
 export * from './primitives/Typography/Typography.types';
 export * from './primitives/Typography/Typography.native';
-export * from './primitives/EmptyState/EmptyState.types';
-export * from './primitives/EmptyState/EmptyState.native';
 
 // ─── Forms ───────────────────────────────────────────────────────────────────
 export { FieldError, FieldLabel, fieldBox } from './forms/fieldKit.native';
@@ -55,10 +50,6 @@ export * from './forms/TextField/TextField.types';
 export * from './forms/TextField/TextField.native';
 export * from './forms/PasswordField/PasswordField.types';
 export * from './forms/PasswordField/PasswordField.native';
-export * from './forms/Select/Select.types';
-export * from './forms/Select/Select.native';
-export * from './forms/Checkbox/Checkbox.types';
-export * from './forms/Checkbox/Checkbox.native';
 export * from './forms/SearchField/SearchField.types';
 export * from './forms/SearchField/SearchField.native';
 export * from './forms/DateTimePicker/DateTimePicker.types';

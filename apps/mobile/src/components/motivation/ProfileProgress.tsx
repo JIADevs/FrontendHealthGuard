@@ -4,7 +4,7 @@ import { Chip, Skeleton, nativeFont, spacing, useAppTheme } from "@helu/ui";
 import type { UserProgress } from "@helu/api";
 import { StreakHeart } from "../home/StreakHeart";
 
-/** «Nivel 4» chip of the profile card (mockup m6 `profileCard`). Hidden with «Mostrar racha y nivel» off. */
+/** «Nivel 4» chip of the profile card (mockup m6 `profileCard`; gray in A + C, #169). Hidden with «Mostrar racha y nivel» off. */
 export function LevelChip({ progress }: { progress: UserProgress | undefined }) {
   const t = useAppTheme();
   if (!progress?.showProgress) return null;
@@ -13,8 +13,8 @@ export function LevelChip({ progress }: { progress: UserProgress | undefined }) 
     <View style={{ justifyContent: "center" }}>
       <Chip
         label={`Nivel ${progress.level.number}`}
-        tone="warning"
-        icon={<Star size={13} strokeWidth={2.4} color={t.motivation.level} fill={t.motivation.level} />}
+        tone="neutral"
+        icon={<Star size={13} strokeWidth={2.4} color={t.text.onMuted} fill={t.text.onMuted} />}
       />
     </View>
   );
@@ -48,7 +48,7 @@ export function ProfileStats({ progress }: { progress: UserProgress | undefined 
     },
     {
       key: "badges",
-      icon: <Star size={17} strokeWidth={2.4} color={t.motivation.level} fill={t.motivation.level} />,
+      icon: <Star size={17} strokeWidth={2.4} color={t.text.onMuted} fill={t.text.onMuted} />,
       value: `${progress.badgesEarned} de ${progress.badgesTotal}`,
       label: "Insignias",
     },

@@ -122,15 +122,15 @@ export function More(props: MoreProps) {
         )}
 
         <Group title={managingSomeone ? "Su salud" : "Tu salud"}>
-          <MenuRow icon={<Route size={18} color={t.text.onMuted} />} label="Misiones" onPress={props.onMissions} />
+          <MenuRow icon={<Route size={18} color={t.accent.missionFg} />} label="Misiones" onPress={props.onMissions} />
           <MenuRow icon={<Activity size={18} color={t.text.onMuted} />} label="Tratamientos" onPress={props.onTreatments} />
-          <MenuRow icon={<Pill size={18} color={t.text.onMuted} />} label="Medicamentos" onPress={props.onMedications} />
+          <MenuRow icon={<Pill size={18} color={t.accent.medFg} />} label="Medicamentos" onPress={props.onMedications} />
           <MenuRow icon={<Share2 size={18} color={t.text.onMuted} />} label="Compartidos" onPress={props.onShared} />
           <MenuRow
             icon={<Users size={18} color={t.text.onMuted} />}
             label="Dependientes"
             onPress={props.onDependents}
-            trailing={pendingRequests > 0 ? <Chip label={pendingRequests === 1 ? "1 solicitud" : `${pendingRequests} solicitudes`} tone="danger" /> : undefined}
+            trailing={pendingRequests > 0 ? <Chip label={pendingRequests === 1 ? "1 solicitud" : `${pendingRequests} solicitudes`} tone="neutral" /> : undefined}
           />
         </Group>
 
@@ -139,7 +139,7 @@ export function More(props: MoreProps) {
             icon={<Bell size={18} color={t.text.onMuted} />}
             label="Notificaciones"
             onPress={props.onNotifications}
-            trailing={unread > 0 ? <Chip label={unread === 1 ? "1 nueva" : `${unread} nuevas`} tone="danger" /> : undefined}
+            trailing={unread > 0 ? <Chip label={unread === 1 ? "1 nueva" : `${unread} nuevas`} tone="neutral" /> : undefined}
           />
           <MenuRow icon={<SettingsIcon size={18} color={t.text.onMuted} />} label="Configuración" onPress={props.onSettings} />
         </Group>

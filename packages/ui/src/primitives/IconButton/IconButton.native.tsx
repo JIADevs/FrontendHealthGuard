@@ -41,7 +41,7 @@ export function IconButton({ icon, accessibilityLabel, tone = 'neutral', badge, 
             height: typeof badge === 'number' ? 18 : 10,
             paddingHorizontal: typeof badge === 'number' ? 4 : 0,
             borderRadius: 9,
-            backgroundColor: t.status.dangerSolid,
+            backgroundColor: t.brand.solid, // unread is blue; red is for errors (#169)
             borderWidth: 2,
             borderColor: t.surface.bgCard,
             alignItems: 'center',

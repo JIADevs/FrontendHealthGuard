@@ -1,5 +1,7 @@
 # Override · Movimiento, transiciones e interacciones
 
+> **v3 (A + C, 2026-12-09):** los valores de movimiento los define la página A + C (sección Movimiento, `DS_MOTION`, y el laboratorio) y su resumen en `MASTER.md` §10. Donde este archivo diga otra cosa (canto que baja 3 px, rebote corto, confeti, entrada desde la derecha), manda la v3. Este archivo queda como contexto de reglas que la v3 no cambió (optimismo, umbrales de los gestos, háptica).
+>
 > Manda sobre `MASTER.md` §10 para todo lo que se mueve o responde al usuario: transiciones entre pantallas, hojas y modales, botones, controles, feedback de acciones y momentos de motivación. Vista previa interactiva: [`../movimiento.html`](../movimiento.html).
 
 ## 1. Para qué se mueve algo en Helu

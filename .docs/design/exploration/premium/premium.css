@@ -1,0 +1,956 @@
+/* Helu · Sistema de diseño «Sereno preciso» (A + C) sobre la misma estructura de pantallas.
+   Reutiliza ../../mockups/kit.css y lo sobrescribe con el wrapper .dir-a.dir-ac: .dir-a es la base (superficie, tipografía,
+   radios, azul de acción) y .dir-ac suma las reglas de C (íconos monocromos, color solo para estado, cifras tabulares) y los ajustes.
+   Los selectores [style*="…"] pisan estilos en línea de los mockups: es un atajo de exploración, no un patrón para el código. */
+
+/* ───────── página ───────── */
+body{width:auto;min-width:0;background:#EEF0F4;color:#0F172A}
+/* índice lateral fijo + contenido (2026-11-29): secciones, subsecciones y grupos; en pantallas angostas pasa a una barra arriba */
+:root{--toc-off:0px}
+html{scroll-behavior:smooth;overflow-y:scroll}
+/* barra de scroll de la página siempre visible y fácil de agarrar, para recorrer el documento arrastrándola
+   (en macOS la del sistema se oculta hasta que se mueve la rueda); mismos colores que la del índice */
+html::-webkit-scrollbar{width:14px}
+html::-webkit-scrollbar-track{background:#E4E7EC;border-left:1px solid #DDE1E8}
+html::-webkit-scrollbar-thumb{background:#98A2B3;border-radius:8px;border:3px solid #E4E7EC;min-height:48px}
+html::-webkit-scrollbar-thumb:hover{background:#667085}
+html::-webkit-scrollbar-thumb:active{background:#475467}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.page{max-width:1720px;margin:0 auto;padding:0 24px 120px;display:grid;grid-template-columns:236px minmax(0,1fr);gap:36px}
+.main{min-width:0;padding-top:28px}
+.toc{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:14px;padding:24px 0 20px;min-width:0}
+.toc-brand{font:600 17px Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#2A55C4;text-decoration:none;padding:0 10px}
+/* la lista vive dentro de <nav>: el nav es el que ocupa el alto que queda, así la lista se corta y muestra su barra */
+.toc>nav{flex:1;min-height:0;display:flex;flex-direction:column}
+#toc-list{flex:1;min-height:0;overflow-y:scroll;list-style:none;padding:0 6px 0 0;margin:0;overscroll-behavior:contain}
+/* barra de scroll siempre visible (en macOS la del sistema se oculta hasta que se mueve la rueda) */
+#toc-list::-webkit-scrollbar{width:8px;height:8px}
+#toc-list::-webkit-scrollbar-track{background:#E4E7EC;border-radius:8px}
+#toc-list::-webkit-scrollbar-thumb{background:#98A2B3;border-radius:8px;border:2px solid #E4E7EC}
+#toc-list::-webkit-scrollbar-thumb:hover{background:#667085}
+#toc-list ul{list-style:none;margin:0;padding:0}
+#toc-list .ti{display:flex;align-items:center;gap:2px}
+#toc-list a{flex:1;min-width:0;display:flex;align-items:center;min-height:32px;padding:5px 10px;border-radius:9px;text-decoration:none;color:#475467;font:500 13px/1.3 Inter;border-left:2px solid transparent}
+#toc-list a:hover{background:#fff;color:#101828}
+#toc-list a:focus-visible,#toc-list .tg:focus-visible{outline:2px solid #1D4ED8;outline-offset:1px}
+/* interruptor de las subsecciones: chevron a la derecha, gira 90° al abrir */
+#toc-list .tg{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;color:#667085;border-radius:8px;cursor:pointer;padding:0}
+#toc-list .tg:hover{background:#fff;color:#101828}
+#toc-list .tg svg{transition:transform .15s cubic-bezier(.2,0,0,1);transform:rotate(90deg)}
+#toc-list li.closed>.ti>.tg svg{transform:none}
+#toc-list li.closed>ul{display:none}
+@media (prefers-reduced-motion:reduce){#toc-list .tg svg{transition:none}}
+#toc-list .l1{margin-top:10px}
+#toc-list .l1:first-child{margin-top:0}
+#toc-list .l1>.ti>a{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#667085;min-height:30px}
+#toc-list .l2>.ti>a{padding-left:12px}
+#toc-list .l3>.ti>a{padding-left:26px;font-size:12.5px;min-height:30px;color:#667085}
+/* camino activo en tinta; el enlace actual (el más profundo que se ve) resaltado en azul */
+#toc-list a.on{color:#101828}
+#toc-list .l2>.ti>a.cur,#toc-list .l3>.ti>a.cur{background:#fff;color:#1D4ED8;font-weight:600;border-left-color:#1D4ED8}
+.toc-zoom{display:flex;flex-direction:column;gap:6px;padding:0 10px}
+.toc-zoom>span{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#667085}
+.toc .ctl{display:flex;gap:2px;background:#fff;border:1px solid #DDE1E8;border-radius:10px;padding:3px;align-self:flex-start}
+.toc .ctl button{font:600 12px Inter;border:0;background:transparent;color:#475569;padding:6px 8px;border-radius:7px;cursor:pointer;min-height:30px}
+.toc .ctl button.on{background:#0F172A;color:#fff}
+.psec,[data-sub],[data-sub3]{scroll-margin-top:calc(var(--toc-off) + 16px)}
+@media (max-width:999px){
+ :root{--toc-off:112px}
+ .page{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 96px}
+ .toc{height:auto;top:0;z-index:50;margin:0 -16px;padding:10px 16px 8px;gap:6px;background:rgba(238,240,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid #DDE1E8}
+ .toc-brand{display:none}
+ .toc>nav{flex:none;display:block}
+ #toc-list{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:2px;padding:0 0 6px}
+ #toc-list .l1,#toc-list .ti,#toc-list .l1>ul,#toc-list .l2{display:contents}
+ #toc-list .l1.closed>ul{display:contents}
+ #toc-list .l3,#toc-list .l2>ul,#toc-list .tg{display:none!important}
+ #toc-list a{flex:none;white-space:nowrap;min-height:44px}
+ #toc-list .l1>.ti>a{margin-left:8px}
+ #toc-list .l2>.ti>a.cur{border-left-color:transparent;box-shadow:inset 0 -2px 0 #1D4ED8}
+ .toc-zoom{flex-direction:row;align-items:center;gap:8px;padding:0}
+ .main{padding-top:16px}
+}
+.psec{margin-top:40px} /* no «.sec»: choca con el botón secundario del kit (.btn.sec) */
+.psec>h2{font:600 24px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;margin-bottom:6px}
+.psec>.lead{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin-bottom:18px}
+
+/* bloque de pantallas A + C */
+.dirblock{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:22px 22px 26px;margin-bottom:22px;display:flex;flex-direction:column;gap:18px}
+
+/* fila de teléfonos escalados */
+.phones{display:flex;gap:var(--gap,20px);align-items:flex-start;overflow-x:auto;padding:6px 2px 10px}
+.pv{flex:none;position:relative}
+.pv>.phone,.pv>:first-child{position:absolute;left:0;top:0;transform-origin:0 0} /* también las tarjetas de 900 px (mapas de acciones) */
+.pv .cap{position:absolute;left:0;right:0;top:100%;margin-top:8px;font:600 12px Inter;color:#64748B;text-align:center;white-space:nowrap}
+
+/* ───────── tipografías ───────── */
+.dir-a,.dir-a .phone{font-family:Inter,system-ui,sans-serif}
+
+/* ═══════════════════════════ base A · Sereno ═══════════════════════════ */
+.dir-a{
+ --color-bg:#F4F5F7;--color-surface:#FFFFFF;--color-surface-muted:#F2F4F7;--color-border:#E4E7EC;
+ --color-text-primary:#101828;--color-text-secondary:#667085;--color-text-muted:#667085;--color-text-on-muted:#475467;
+ --color-brand-solid:#1D4ED8;--color-brand-edge:#1D4ED8;--color-brand-tint:#EEF3FF;--color-brand-tint-border:#D5E0FB;--color-brand-text:#1D4ED8;--color-brand-focus:#1D4ED8;
+ --color-success-bg:#ECFDF3;--color-success-fg:#067647;--color-success-solid:#079455;--color-success-edge:#079455;--color-success-graphic:#17B26A;
+ --color-warning-bg:#FFFAEB;--color-warning-fg:#B54708;
+ --color-feature-mission-bg:#F2F4F7;--color-feature-medication-bg:#F2F4F7;--color-feature-appointment-bg:#F2F4F7;--color-feature-document-bg:#F2F4F7;--color-feature-backpack-bg:#F2F4F7;--color-feature-ai-bg:#F2F4F7;--color-feature-wellbeing-bg:#F2F4F7;
+ --color-feature-medication-fg:#B54708;--color-feature-appointment-fg:#C11574;--color-feature-document-fg:#026AA2;--color-feature-wellbeing-fg:#067647;--color-feature-ai-fg:#6941C6;--color-feature-mission-fg:#1D4ED8;
+ --color-motivation-streak-bg:#FFFFFF;--color-motivation-streak-border:#E4E7EC;--color-motivation-streak-text:#B93815;--color-motivation-streak-edge:#667085;--color-motivation-streak:#EF6820;--color-motivation-streak-solid:#B93815;--color-motivation-level:#F79009;
+ --b:#1D4ED8;--b5:#1D4ED8;--b7:#1D4ED8;--b8:#1D4ED8;--b50:#EEF3FF;--b100:#D5E0FB;--line:#E4E7EC;--bg:#F4F5F7;--tx:#101828;--tx2:#667085;--tx3:#667085;
+ --card-bg:#FFFFFF;--input-bg:#FFFFFF;--button-success-bg:#079455;--button-success-edge:#079455;--button-streak-bg:#B93815;--button-streak-edge:#B93815;
+}
+.dir-a .phone{background:var(--bg)!important;color:var(--tx);box-shadow:0 0 0 8px #0B1020,0 30px 60px -20px rgba(15,23,42,.35)}
+.dir-a .mascot{display:none}
+.dir-a .h1,.dir-a .h2,.dir-a .h3{font-family:Inter;letter-spacing:-.02em}
+.dir-a .h1{font-weight:600;font-size:24px}
+.dir-a .h2{font-weight:600;font-size:18px}
+.dir-a .h3{font-weight:600;font-size:15.5px;letter-spacing:-.01em}
+.dir-a [style*="Nunito"]{font-family:Inter!important;font-weight:600!important;letter-spacing:-.01em}
+.dir-a .ey{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2)}
+.dir-a .lbl{font:500 13px Inter;color:#344054}
+.dir-a .link{font:600 14px Inter;color:var(--b7)}
+.dir-a .t{font-weight:500}
+.dir-a .card{border:1px solid rgba(16,24,40,.06);box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -22px rgba(16,24,40,.22);border-radius:20px}
+.dir-a .card.tight{border-radius:18px}
+.dir-a .tile{border-radius:12px;background:var(--color-surface-muted)}
+.dir-a .tile.lg{border-radius:16px}
+.dir-a .chip{font:600 12px Inter;padding:5px 9px;background:var(--color-surface-muted);color:var(--color-text-on-muted)}
+.dir-a .chip.c-gr{background:var(--color-success-bg);color:var(--color-success-fg)}
+.dir-a .chip.c-vi{background:#F4F3FF;color:#5925DC}
+.dir-a .chip.c-white{background:#fff;color:var(--tx2);border:1px solid var(--line)}
+.dir-a .chip.c-or{background:#FFF4ED;color:#B93815}
+.dir-a .btn{font:600 15px Inter;box-shadow:none;border-radius:14px;--edge:transparent}
+.dir-a .btn.sec{background:#fff;color:#344054;border:1px solid #D0D5DD}
+.dir-a .btn.sm{box-shadow:none;border-radius:12px}
+.dir-a .inp,.dir-a .search{background:#fff;border:1px solid #D0D5DD;border-radius:12px}
+.dir-a .inp.focus{border-color:var(--b5);box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.dir-a .seg{background:#F2F4F7;border-radius:12px}
+.dir-a .seg>div{font:600 13px Inter;border-radius:9px}
+.dir-a .seg>.on{box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.dir-a .pick{box-shadow:none;border:1px solid #D0D5DD;font:500 13px Inter;border-radius:10px}
+.dir-a .pick.on{box-shadow:none;border-color:var(--b5)}
+.dir-a .iconbtn{background:#fff;border:1px solid var(--line)}
+.dir-a .divider{background:var(--line)}
+.dir-a .tabbar{box-shadow:none;border-top:1px solid var(--line);border-radius:0}
+.dir-a .tab{font:500 11px Inter;color:#667085} /* 4,97:1 sobre blanco; #98A2B3 daba 2,58:1 */
+.dir-a .tab.on{color:var(--b)}
+.dir-a .tab.center .tw{background:#667085}
+.dir-a .tab.center.on .tw{background:var(--b);box-shadow:0 6px 14px -6px rgba(29,78,216,.5)}
+.dir-a .fab{border-bottom:0;border-radius:18px;box-shadow:0 10px 24px -10px rgba(29,78,216,.6)}
+.dir-a .sheet{border-radius:24px 24px 0 0}
+.dir-a .toast{border-bottom-width:1px;box-shadow:0 10px 30px -12px rgba(16,24,40,.3)}
+.dir-a .bar,.dir-a .bar>i{border-radius:99px}
+.dir-a [style*="#EA580C"]{color:var(--tx)!important}
+.dir-a [style*="linear-gradient(#60A5FA,#1D4ED8)"]{background:#1D4ED8!important}
+.dir-a [style*="bottom:94px"]{box-shadow:0 -1px 0 var(--line),0 -16px 40px -24px rgba(16,24,40,.25)!important}
+.dir-a .hint{background:var(--color-surface-muted);color:#344054}
+.dir-a .homeind{background:#101828}
+
+/* ───────── laboratorio de movimiento ───────── */
+.lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.demo{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.demo .hd{display:flex;align-items:flex-start;gap:10px}
+.demo .hd h3{font:600 17px/1.2 Inter,sans-serif;letter-spacing:-.015em;flex:1}
+.demo .hd .play{font:600 12px Inter;border:1px solid #DDE1E8;background:#fff;color:#0F172A;border-radius:9px;padding:7px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.demo .hd .play:hover{background:#F1F5F9}
+.demo .vars{display:flex;gap:6px;flex-wrap:wrap}
+.demo .vars button{font:500 12px Inter;border:1px solid #DDE1E8;background:#fff;color:#475569;border-radius:999px;padding:6px 11px;cursor:pointer;min-height:32px}
+.demo .vars button.on{background:#0F172A;color:#fff;border-color:#0F172A}
+.demo .vars button .tag{font-size:10px;opacity:.7;margin-left:4px}
+.demo .meta{font:400 12.5px/1.5 Inter;color:#64748B}
+.demo .meta b{color:#0F172A;font-weight:600}
+.stage{position:relative;height:330px;border-radius:16px;overflow:hidden;background:var(--bg,#F6F8FC);border:1px solid var(--line,#E2E8F0);padding:16px;display:flex;flex-direction:column;gap:12px;font-family:Inter,system-ui,sans-serif}
+.stage .layer{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--bg,#F6F8FC)}
+.stage .ov{position:absolute;inset:0;background:rgba(15,23,42,.5);opacity:0}
+.stage .sh{position:absolute;left:0;right:0;bottom:0;background:var(--card-bg,#fff);border-radius:24px 24px 0 0;padding:12px 16px 20px;display:flex;flex-direction:column;gap:10px;transform:translateY(105%)}
+.stage .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+.stage .fakebar{position:absolute;left:0;right:0;bottom:0;height:52px;background:var(--card-bg,#fff);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;padding:0 10px}
+.stage .fakebar span{width:22px;height:22px;border-radius:6px;background:var(--line)}
+.stage .fakebar span.on{background:var(--b)}
+
+/* reducido */
+@media (prefers-reduced-motion:reduce){.stage *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ─── variantes · presionar ─── */
+.stage .pressable{transition:transform 150ms var(--motion-ease-out),box-shadow 150ms,opacity 150ms,filter 150ms}
+[data-v="scale"] .pressable.pressing{transform:scale(.97);filter:brightness(.92);transition-duration:100ms}
+
+/* ─── variantes · entrar a un detalle ─── */
+.stage .detail{opacity:0;pointer-events:none}
+[data-v="rise"] .detail{transform:translateY(10px);transition:opacity 280ms var(--motion-ease-out),transform 280ms var(--motion-ease-out)}
+[data-v="rise"].open .detail{opacity:1;transform:none}
+[data-v="rise"].closing .detail{opacity:0;transform:translateY(6px);transition-duration:180ms}
+
+/* ─── variantes · hoja ─── */
+[data-v="damped"].open .ov{opacity:1;transition:opacity 250ms}
+.stage.closing .ov{opacity:0;transition:opacity 180ms}
+[data-v="damped"].open .sh{transform:translateY(0);transition:transform 380ms cubic-bezier(.18,.9,.25,1)}
+.stage.closing .sh{transform:translateY(105%)!important;animation:none!important;transition:transform 220ms var(--motion-ease-in)!important}
+
+/* ─── variantes · lista ─── */
+.stage .li{opacity:0;transform:translateY(8px)}
+[data-v="groups"].open .li{animation:liIn 280ms var(--motion-ease-out) both}
+[data-v="groups"].open .li.g2{animation-delay:90ms}
+@keyframes liIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes liFade{from{opacity:0}to{opacity:1}}
+
+/* ─── variantes · celebración ─── */
+.stage .cele{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;opacity:0}
+.open .cele{opacity:1;transition:opacity 250ms}
+
+/* ─── variantes · pestaña ─── */
+.stage .tabA,.stage .tabB{position:absolute;inset:16px 16px 68px;display:flex;flex-direction:column;gap:10px}
+.stage .tabB{opacity:0}
+.open .tabA{opacity:0;transition:opacity 1ms}
+[data-v="fade"].open .tabB{animation:liFade 150ms linear both}
+.foot{margin-top:40px;font:400 12.5px/1.5 Inter;color:#64748B}
+
+/* semana de racha: los días futuros llevan un borde naranja en línea (#FDE3CC); en la A + C va en el color de línea */
+.dir-a [style*="#FDE3CC"]{border-color:var(--line)!important}
+
+/* ═══════════════════════════ A + C · SERENO PRECISO (elegida 2026-11-27) ═══════════════════════════
+   Base A (superficie, tipografía, radios, azul de acción) + de C: íconos monocromos, color solo para estado, números tabulares. */
+.dir-ac{
+ --color-feature-medication-fg:#475467;--color-feature-appointment-fg:#475467;--color-feature-document-fg:#475467;--color-feature-wellbeing-fg:#475467;--color-feature-ai-fg:#475467;--color-feature-mission-fg:#475467;--color-feature-backpack-fg:#475467;--color-feature-treatment-fg:#475467;
+}
+.dir-ac .phone{font-variant-numeric:tabular-nums}
+.dir-ac .tile{background:var(--color-surface-muted);color:#475467!important}
+.dir-ac .tile.t-gr{background:var(--color-success-bg);color:var(--color-success-fg)!important}
+.dir-ac .tile.t-red{background:var(--color-danger-bg);color:var(--color-danger-fg)!important}
+.dir-ac .tile.t-b{color:var(--b)!important}
+.dir-ac .chip.c-pk,.dir-ac .chip.c-am,.dir-ac .chip.c-sky,.dir-ac .chip.c-teal,.dir-ac .chip.c-em{background:var(--color-surface-muted);color:var(--color-text-on-muted)}
+.dir-ac .chip{font-variant-numeric:tabular-nums}
+
+/* Excepción (2026-11-27): color de módulo solo donde conviven módulos. La Agenda mezcla tomas, citas, check-in, tareas y misiones
+   en una sola lista y en la hoja del mes, así que ahí el trazo del ícono recupera su color (valores de A). El tile sigue gris: sin bordes ni tintes. */
+.dir-ac .pv[data-mod="agendaux"]{--color-feature-medication-fg:#B54708;--color-feature-appointment-fg:#C11574;--color-feature-wellbeing-fg:#067647;--color-feature-mission-fg:#1D4ED8;--color-feature-document-fg:#026AA2;--color-feature-backpack-fg:#0E7090}
+
+/* Tipografía de A + C (decisión 2026-11-27): una sola familia, Inter. Inter Display (la misma Inter con el eje de tamaño óptico en 32)
+   va SOLO en el título de pantalla y en los números grandes; todo lo demás es Inter 600/500/400, sin 700.
+   Título de pantalla = el .h1 de una pestaña, o en un detalle el nombre del objeto (la misión, la cita, el documento), nunca la etiqueta
+   de la cabecera («Misión»), que es navegación y queda en Inter 600 18.
+   El título de una hoja inferior («Ir a una fecha») cuenta como título de pantalla: es el título de esa capa (en los mockups comparte el estilo .h2 de 19 px).
+   La fecha de la Agenda es exactamente «font:900 20px Nunito»; el logo comparte tamaño pero lleva color, así que no entra (el logo no cambia). */
+.page{font-optical-sizing:none} /* Inter variable: el cuerpo queda en el corte de texto (opsz 14), igual que la Inter estática */
+.dir-ac [style*="font:700"],.dir-ac [style*="font-weight:700"],.dir-ac [style*="font-weight: 700"]{font-weight:600!important}
+.dir-ac .h1,.dir-ac .h2[style="font-size:19px"],.dir-ac [style="font:900 20px Nunito"],.dir-ac [style*="28px/1.1 Nunito"]{font-family:Inter,system-ui,sans-serif!important;font-weight:600!important;font-variation-settings:'opsz' 32!important;letter-spacing:-.025em} /* !important: el atajo «font:» en línea de los mockups resetea la variación */
+.dir-ac .h1{font-size:28px;line-height:1.1}
+.dir-ac .h2[style="font-size:19px"]{font-size:24px!important;line-height:1.15}
+.dir-ac [style="font:900 20px Nunito"]{font-size:21px!important}
+.dir-ac [style*="28px/1.1 Nunito"]{font-size:32px!important;line-height:1.05}
+
+/* ───── A + C · ajustes del 2026-11-27 ───── */
+/* Racha sin naranja salvo la llama: días hechos en tinta con ✓, hoy con aro azul, futuros en gris (la línea ya era gris). */
+.dir-ac{--color-motivation-streak:#101828;--color-motivation-streak-solid:#101828}
+.dir-ac [style*="border:2.5px solid var(--color-motivation-streak)"]{border-color:var(--b)!important}
+.dir-ac .row.between>.col:nth-child(2)[style*="motivation-streak-solid"]{color:var(--b)!important}
+/* 2026-11-29: los días hechos de la racha van en el verde de éxito del sistema (hecho = verde), no en tinta; la letra sigue en tinta */
+.dir-ac [style$="background:var(--color-motivation-streak)"]{background:var(--color-success-solid)!important}
+.dir-ac [style*="text-align:center;color:var(--color-warning-fg)"]{color:var(--tx2)!important}
+.dir-ac .chip.c-or{background:var(--color-surface-muted);color:var(--tx)}
+
+/* Escala de texto: cinco tamaños por rol (los títulos Display aparte: 21 · 24 · 28 · 32).
+   11 eyebrows y etiquetas de pestaña · 13 metadatos, chips, contadores y etiquetas cortas · 15 cuerpo, subtítulos, campos, botones y enlaces
+   16 títulos de tarjeta y nombres de ítem (filas, pasos, la barra «Ahora») · 18 títulos de sección y etiqueta de la cabecera */
+.dir-ac .chip{font-size:13px}
+.dir-ac [style*="font:800 12.5px Nunito"],.dir-ac [style*="font:800 12px Nunito"]{font-size:13px!important}
+.dir-ac [style*="font:400 14px/1.4 Inter"],.dir-ac [style*="font:700 14px Inter"]{font-size:13px!important}
+.dir-ac .sub{font-size:15px!important}
+.dir-ac .search{font-size:15px}
+.dir-ac .link{font-size:15px}
+.dir-ac .t{font-size:16px!important}
+.dir-ac .h3{font-size:16px}
+.dir-ac [style*="font:700 17px/1.3 Inter"],.dir-ac [style*="font:900 17px Nunito"]{font-size:16px!important}
+.dirblock .rowlbl{font:600 13px Inter;color:#475569;margin:26px 0 6px} /* el marco negro del teléfono (sombra de 8 px) no toca la etiqueta */
+/* módulo Misiones en la A + C: grilla que envuelve (5 por fila en «Auto»), con espacio para el pie de cada teléfono */
+.acmod{border-top:1px solid #DDE1E8;padding-top:22px;margin-top:6px}
+.acmod:first-child{border-top:0;padding-top:0;margin-top:0}
+.acmod h4{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#0F172A}
+.acmod h4 span{font:500 13px Inter;color:#64748B;margin-left:8px;letter-spacing:0}
+.acmod>p{font:400 14px/1.55 Inter;color:#475569;max-width:860px;margin:6px 0 0}
+.phones.grid{flex-wrap:wrap;overflow:visible;row-gap:48px;padding-bottom:34px}
+.phones.grid .pv .cap{white-space:normal;line-height:1.3}
+/* pantallas web (2026-11-30): mismo pie que los teléfonos, dos por fila en «Auto» */
+.webs{display:flex;flex-wrap:wrap;gap:48px 24px;align-items:flex-start;padding:6px 2px 34px}
+.wv{flex:none;position:relative}
+.wv>:first-child{position:absolute;left:0;top:0;transform-origin:0 0}
+.wv .cap{position:absolute;left:0;right:0;top:100%;margin-top:8px;font:600 12px/1.3 Inter;color:#64748B;text-align:center}
+/* A + C celebra sin confeti: Helu hace el ✓ */
+.dir-ac .conf{display:none}
+/* A + C sin la cruz del logo: queda solo la palabra «Helu»; la forma la lleva la mascota */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]{display:none!important}
+/* 2026-11-29: la palabra del logo toma el azul de la mascota (cuerpo de KINDS.prem, #2A55C4; 6,6:1 sobre blanco) y va con mayúscula: «Helu» */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span[style*="color:#1D4ED8"]{color:#2A55C4!important;text-transform:capitalize}
+/* 2026-11-29: el aviso (toast) traía Nunito 800 de la clase .toast del kit, no de un estilo en línea, así que la regla [style*="Nunito"] no lo alcanzaba */
+.dir-ac .toast,.dir-ac .toast .act{font-family:Inter,system-ui,sans-serif;font-weight:600}
+/* ───── A + C · módulo Agenda completo (2026-11-29): restos del estilo v2 ───── */
+/* cantos de 3 px en línea (selector de días de «Agregar a agenda», día elegido del mes) y sombra-canto de los botones de ícono */
+.dir-ac [style*="border-bottom-width:3px"],.dir-ac [style*="border-bottom:3px solid"]{border-bottom-width:1px!important}
+.dir-ac .iconbtn[style*="box-shadow:0 3px 0"]{box-shadow:none!important}
+/* «Más detalles (opcional)» venía de la clase .more del kit en Nunito 800 */
+.dir-ac .more{font:600 15px Inter,system-ui,sans-serif;border-radius:12px}
+/* título del aviso «Sin conexión»: 14 → 15, la escala de cuerpo */
+.dir-ac [style="font:800 14px Nunito"]{font-size:15px!important}
+/* ───── A + C · módulo Misiones completo (2026-11-29): restos del estilo v2 que aparecían al sumar sus 68 pantallas ───── */
+/* insignia y nivel de la celebración: sin ámbar (el ámbar es «atrasado»); tile gris, ícono gris, tarjeta blanca */
+.dir-ac .card[style*="background:var(--color-warning-bg);border-color:var(--primitive-color-amber-200)"]{background:var(--card-bg)!important;border-color:rgba(16,24,40,.06)!important}
+.dir-ac [style*="background:var(--color-motivation-level);border-bottom:3px solid var(--color-warning-fg)"]{background:var(--color-surface-muted)!important;border-bottom:0!important}
+.dir-ac [style*="background:var(--color-motivation-level);border-bottom:3px solid var(--color-warning-fg)"] svg{stroke:#475467}
+.dir-ac .card[style*="--primitive-color-amber-200"] .ey[style*="--color-warning-fg"]{color:var(--tx2)!important}
+.dir-ac svg path[fill="#F59E0B"]{fill:#475467;stroke:#475467}
+/* «Misión completada» es un estado: verde de éxito, no ámbar */
+.dir-ac .ey[style*="color:var(--color-warning-fg);letter-spacing:.12em"]{color:var(--color-success-fg)!important}
+/* modales sin canto inferior de 4 px */
+.dir-ac .modal{border-bottom-width:1px;border-radius:20px}
+/* sin 700: los énfasis dentro del texto van en 600 */
+.dir-ac .phone b,.dir-ac .phone strong{font-weight:600}
+/* contador del anillo de la misión («4/10»): 14 → 13, la escala de contadores */
+.dir-ac [style*="font:900 14px Nunito"]{font-size:13px!important}
+/* barra de progreso: verde y riel de la A + C (antes #22C55E sobre #E2E8F0) */
+.dir-ac .bar[style*="#E2E8F0"]{background:var(--line)!important}
+.dir-ac .bar>i[style*="#22C55E"]{background:var(--color-success-graphic)!important}
+/* número grande del selector de sesiones: Inter Display, como los demás números grandes */
+.dir-ac [style*="font:900 44px Nunito"]{font-variation-settings:'opsz' 32!important;letter-spacing:-.025em}
+/* el chip del tipo «Terminar una terapia» es un atributo: gris como los otros tipos (el violeta queda para la IA) */
+.dir-ac .chip.c-vi:has(path[d^="M19 14c1.49"]){background:var(--color-surface-muted);color:var(--color-text-on-muted)}
+/* interruptor encendido: el verde de la A + C (antes #22C55E del kit) */
+.dir-ac .tog.on{background:var(--color-success-graphic)}
+/* el saludo de Inicio alineaba la mascota al pie; Helu va centrado con el mensaje */
+.dir-ac .row:has(> .lvw){align-items:center!important}
+/* demo «Mascota · Helu»: el mensaje entra solo cuando habla */
+.stage .mmsgcard{opacity:.35;transform:translateY(4px);transition:opacity .3s,transform .3s cubic-bezier(.2,0,0,1)}
+.stage .mmsgcard.on{opacity:1;transform:none}
+/* botón con Latido: la línea reemplaza al spinner; el ancho no cambia (lo fija playButton) */
+.lb{transition:transform .15s cubic-bezier(.2,0,0,1),background .2s}
+.lb.lb-press{transform:scale(.97)}
+.lb-slot{position:relative;display:inline-grid;place-items:center;width:20px;height:16px;flex:none;transition:width .15s}
+.lb-slot.empty{width:0}
+.lb-loading .lb-slot.empty,.lb-done .lb-slot.empty{width:20px}
+.lb-slot>*{grid-area:1/1;transition:opacity .15s}
+.lb-line{opacity:0}
+.lb-loading .lb-ic,.lb-done .lb-ic{opacity:0}
+.lb-loading .lb-line{opacity:1}
+.lb-done .lb-line{opacity:1}
+.lb-t{transition:opacity .1s linear}
+.lb-err{opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+.lb-err.on{opacity:1;transform:none}
+.lb-measure .lb-slot.empty{width:20px;transition:none}
+/* sin texto mientras carga: la línea queda centrada sola */
+.lb .lb-t:empty{display:none}
+/* en el botón chico el hueco de la línea mide lo mismo que el ícono */
+.btn.sm .lb-slot{width:16px}
+.btn.sm.lb-loading .lb-slot.empty,.btn.sm.lb-done .lb-slot.empty{width:16px}
+
+/* racha con corazón: el día de hoy se marca */
+/* día de la racha marcado: se rellena en su lugar (color, sin escala, nada se desplaza) y el ✓ entra en fundido;
+   la letra del día pasa de azul (hoy) a tinta, igual que los días ya hechos; el círculo, al verde de éxito */
+.wk-done{background:var(--color-success-solid)!important;border-color:var(--color-success-solid)!important;transition:background-color .18s ease-out,border-color .18s ease-out}
+.wk-done::after{content:'';width:9px;height:4.5px;border-left:2.6px solid #fff;border-bottom:2.6px solid #fff;transform:translate(0,-1px) rotate(-45deg);animation:wkck .18s ease-out .06s both}
+.col:has(> .wk-done){color:var(--tx)!important;transition:color .18s ease-out}
+@keyframes wkck{from{opacity:0}to{opacity:1}}
+/* día ya marcado al cargar (tarjetas «Check-in hecho»): estado fijo, sin fundido */
+.wk-done.wk-static,.wk-done.wk-static::after{transition:none;animation:none}
+/* en la A + C el aro azul de hoy y su letra azul (reglas del 2026-11-27) le ganaban a .wk-done: hoy marcado quedaba verde con aro y letra azules */
+.dir-ac .row.between>.col>.wk-done{border-color:var(--color-success-solid)!important}
+.dir-ac .row.between>.col[style]:nth-child(n):has(> .wk-done){color:var(--tx)!important}
+@media (prefers-reduced-motion:reduce){.wk-done,.wk-done::after,.rolln{animation:none;transition:none}}
+
+/* número de la racha con giro vertical (cuentakilómetros): dos números apilados en una ventana de una línea; suben juntos */
+.rolln{display:inline-block;height:1.1em;line-height:1.1;overflow:hidden;vertical-align:top}
+.rolln{transition:width .26s cubic-bezier(.2,0,0,1)}
+.rolln>.rcol{display:flex;flex-direction:column;align-items:flex-start}
+.rolln>.rcol>span{width:max-content}
+/* cifras tabulares en el número de la racha: todos los dígitos miden lo mismo, así 6 → 7 no cambia el ancho.
+   !important porque el atajo «font:» en línea resetea font-variant-numeric */
+.stk-n,.dir-ac [style*="28px/1.1 Nunito"]{font-variant-numeric:tabular-nums!important}
+.rolln>.rcol>span{display:block;height:1.1em;line-height:1.1;white-space:nowrap}
+.rolln>.rcol.up{animation:rollUp .26s cubic-bezier(.2,0,0,1) forwards}
+.rolln>.rcol.down{transform:translateY(-50%);animation:rollDown .26s cubic-bezier(.2,0,0,1) forwards}
+@keyframes rollUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes rollDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+
+/* ═══════════════════════════ sistema de diseño (2026-11-29) ═══════════════════════════ */
+.dsys{display:flex;flex-direction:column;gap:18px}
+.dss{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:22px}
+.dss>h3{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#101828;margin-bottom:4px}
+.dss h4{font:600 13px Inter;color:#101828;margin:18px 0 8px}
+.dss>h4:first-of-type{margin-top:14px}
+.dsl{font:400 14px/1.55 Inter;color:#475467;max-width:860px}
+.dsl code,.dss code{font:500 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#344054}
+.dsl a{color:#1D4ED8;font-weight:600}
+.dsprin{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+.dsprin div,.dsa11y div{background:#F4F5F7;border-radius:14px;padding:12px 14px;font:400 13px/1.5 Inter;color:#475467}
+.dsprin b,.dsa11y b{display:block;font:600 15px Inter;color:#101828;margin-bottom:2px}
+.dsgrp+.dsgrp{border-top:1px solid #E4E7EC;margin-top:18px}
+.dsgrp>h4{margin-top:18px}
+.dssws{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.dssw{display:flex;gap:12px;align-items:flex-start;border:1px solid #E4E7EC;border-radius:14px;padding:10px}
+.dssw .chipc{width:44px;height:44px;border-radius:12px;flex:none;box-shadow:inset 0 0 0 1px rgba(16,24,40,.08)}
+.dssw b{display:block;font:600 13px Inter;color:#101828}
+.dssw code{display:block;margin:1px 0 3px;color:#667085}
+.dssw p{font:400 12.5px/1.45 Inter;color:#475467}
+.dsm{display:inline-flex;align-items:baseline;gap:4px;margin-top:6px;font:600 12px Inter;font-variant-numeric:tabular-nums;border-radius:999px;padding:3px 8px}
+.dsm small{font:500 11px Inter;opacity:.8}
+.dsm.ok{background:#ECFDF3;color:#067647}
+.dsm.no{background:#FEF2F2;color:#B91C1C}
+.dstype{display:flex;flex-direction:column;margin-top:10px}
+.dstr{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid #E4E7EC;color:#101828}
+.dstr.display+.dstr.text{border-top:2px solid #D0D5DD}
+.dstr .smp{min-width:0;overflow-wrap:anywhere}
+.dstr .spec b{display:block;font:600 13px Inter;color:#101828;font-variant-numeric:tabular-nums}
+.dstr .spec span{font:400 12.5px/1.45 Inter;color:#667085}
+@media (max-width:720px){.dstr{grid-template-columns:1fr;gap:4px}}
+.dsspace{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.dsspace div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dsspace i{display:block;background:#D5E0FB;border-radius:3px}
+.dsspace span,.dsradii span,.dselev span{font:500 12px Inter;color:#667085}
+.dsradii{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.dsradii div{display:flex;flex-direction:column;gap:4px}
+.dsradii i{display:block;height:56px;background:#F2F4F7;border:1px solid #D0D5DD}
+.dsradii b,.dselev b{font:600 13px Inter;color:#101828;font-variant-numeric:tabular-nums}
+.dselev{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;background:#F4F5F7;border-radius:16px;padding:16px}
+.dselev div{display:flex;flex-direction:column;gap:4px}
+.dselev i{display:block;height:64px;border-radius:16px;background:#fff;margin-bottom:6px}
+.dselev code{font-size:11px;color:#667085}
+.dsicons{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
+.dsic{display:flex;flex-direction:column;gap:6px;background:#F4F5F7;border-radius:14px;padding:14px}
+.dsic.pv{position:relative;flex:initial}
+.dsic b{font:600 15px Inter;color:#101828;margin-top:4px}
+.dsic span{font:400 13px/1.5 Inter;color:#475467}
+.dscomp{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:10px}
+.dsc{background:#F4F5F7;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.dsc>h4{margin:0}
+.dsc>p{font:400 13px/1.5 Inter;color:#475467}
+.dstoast{position:relative;height:60px}
+.dstoast .toast{position:relative;left:auto;top:auto;margin:0;width:100%}
+.dstab{position:relative;height:94px;border-radius:14px;overflow:hidden;background:#F4F5F7}
+.dsmot{display:flex;flex-direction:column;margin-top:10px;font:400 13px/1.45 Inter;color:#475467}
+.dsmr{display:grid;grid-template-columns:1.1fr 2fr 1.2fr .8fr;gap:12px;padding:10px 0;border-top:1px solid #E4E7EC}
+.dsmr span:first-child{font-weight:600;color:#101828}
+.dsmr span:nth-child(3){font-variant-numeric:tabular-nums}
+.dsmr.hd{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#667085;border-top:0}
+.dsmr.hd span{color:#667085}
+@media (max-width:720px){.dsmr{grid-template-columns:1fr 1fr}.dsmr.hd{display:none}}
+.dsa11y{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.dsdont{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 16px;margin-top:10px}
+.dsdont li{position:relative;padding-left:22px;font:400 13px/1.5 Inter;color:#475467}
+.dsdont li::before{content:'';position:absolute;left:4px;top:7px;width:10px;height:2px;background:#B91C1C;transform:rotate(45deg)}
+.dsdont li::after{content:'';position:absolute;left:4px;top:7px;width:10px;height:2px;background:#B91C1C;transform:rotate(-45deg)}
+/* laboratorio por subsecciones */
+.labgrps{display:flex;flex-direction:column;gap:28px}
+.labgrp>h3{font:600 20px/1.2 Inter,sans-serif;letter-spacing:-.02em;font-variation-settings:'opsz' 32;color:#101828}
+.labgrp>p{font:400 14px/1.55 Inter;color:#475467;margin:4px 0 14px;max-width:860px}
+/* ───── A + C · módulos Acceso, Inicio y Documentos completos (2026-11-29): restos del estilo v2 ───── */
+/* «Guardar check-in» venía en el botón de racha (rojo anaranjado #B93815): es la acción primaria de la hoja, en azul (sin naranja en la A + C) */
+.dir-ac .btn.fire{background:var(--b)}
+/* ánimo elegido en la hoja de check-in: el azul de la A + C, no el azul v2 #3B82F6 sobre #EFF6FF */
+.dir-ac [style*="background:#EFF6FF;border:2px solid #3B82F6"]{background:var(--b50)!important;border-color:var(--b)!important}
+/* píldora de «Tirar para actualizar»: sin canto de 2 px y en la escala de 13 */
+.dir-ac [style*="border-bottom-width:2px;font:700 12.5px Nunito"]{border-bottom-width:1px!important;font-size:13px!important}
+/* avisos y el banner «Check-in hecho»: 14 → 15, la escala de cuerpo */
+.dir-ac .toast{font-size:15px}
+.dir-ac .banner[style*="14px Nunito"]{font-size:15px!important}
+
+/* la cámara del escáner es oscura: la regla de fondo de la A + C (.dir-a .phone) la pintaba gris y dejaba el título, el contador y el obturador blancos sobre gris */
+/* (se engancha en el visor de la cámara: al escalar el teléfono, el navegador reescribe su atributo style y #0B1020 pasa a rgb()) */
+.dir-a .phone:has(> div[style*="linear-gradient(160deg"]){background:#0B1020!important}
+/* escala de ánimo (2026-11-29): muestra de color en la leyenda del Bienestar; Helu no se reduce dentro de su celda */
+.mood-sw{display:inline-block;width:11px;height:12px;flex:none;clip-path:polygon(0 0,100% 50%,0 100%)} /* banderín, como el que sostiene Helu */
+.helu-mood{flex:none;display:block}
+/* selector del check-in: cinco Helu con banderita entran en 350 px (antes 74 px por opción desbordaban «Excelente») */
+.dir-ac .row.between:has(> .col > .helu-mood){gap:4px}
+.dir-ac .row.between > .col:has(> .helu-mood){padding:4px 2px!important}
+/* cajitas del gráfico del Bienestar: una por check-in, del color de su ánimo; filo oscuro suave para que el amarillo se vea sobre blanco */
+.mood-cube{display:flex;flex-wrap:wrap-reverse;align-content:flex-start} /* barra de cuadrados: un cuadrado de ancho, se llena desde abajo */
+.mood-box{display:block;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);flex:none} /* cuadrado de 12 px (8 al escalar), radio 3 */
+
+
+/* ═══════════ A + C · el resto de los mockups v2 (2026-11-30): pantallas móviles y web de todos los módulos ═══════════
+   Restos del estilo v2 que aparecieron al sumar Mochilas, Compartir, Dependientes, Cuenta, Estados, Carga, Vacíos,
+   Selectores, Deslizar y las pantallas web. Se corrigen para toda la A + C. */
+/* web: el marco hereda la tinta del sistema (antes tomaba #0F172A del cuerpo de la página) */
+.dir-ac .web{color:var(--tx)}
+/* barra lateral web: Inter, sin 700/900; activa en 600 azul, grupo «Más» como eyebrow */
+.dir-ac .nav{font:500 15px/1.3 Inter,system-ui,sans-serif;color:#475467}
+.dir-ac .nav.on{font-weight:600;color:var(--b)}
+.dir-ac .navg{font:600 11px Inter,system-ui,sans-serif;letter-spacing:.07em;color:var(--tx2)}
+.dir-ac .amenu .mi{font:500 15px Inter,system-ui,sans-serif}
+/* sin 700 en ningún lado: avatares y énfasis también en web */
+.dir-ac .avatar{font-weight:600}
+.dir-ac b,.dir-ac strong{font-weight:600}
+/* avatares: el tuyo en el azul de acción; los de otras personas en gris (el violeta queda para el modo gestión) */
+.dir-ac .avatar[style*="background:#2563EB"]{background:var(--b)!important}
+.dir-ac .avatar[style*="background:#059669"],.dir-ac .avatar[style*="background:#EA580C"],.dir-ac .avatar[style*="background:#DB2777"]{background:var(--color-surface-muted)!important;color:#344054!important}
+/* tamaños fuera de la escala */
+.dir-ac .web .h1[style*="font-size:30px"],.dir-ac .h1[style*="font-size:26px"]{font-size:28px!important}
+.dir-ac .web .h2[style*="font-size:22px"]{font-size:24px!important;font-variation-settings:'opsz' 32;letter-spacing:-.02em}
+.dir-ac [style*="font:900 23px Nunito"]{font-size:24px!important;font-variation-settings:'opsz' 32!important}
+.dir-ac [style*="font:800 11.5px Nunito"]{font-size:11px!important}
+.dir-ac .toast .act{font-size:15px}
+.dir-ac .lbl[style*="font-weight:700"]{font-weight:600!important;font-size:15px!important}
+.dir-ac [style*="font:500 17px Inter"]{font-size:16px!important}
+/* la racha en web: número en tinta, no en naranja */
+.dir-ac [style*="color:var(--color-motivation-streak-text)"]{color:var(--tx)!important}
+/* rojo solo para errores: el punto de avisos sin leer va en el azul de acción */
+.dir-ac .dot[style*="--primitive-color-red"]{background:var(--b)!important}
+/* grises slate del v2 → grises del sistema */
+.dir-ac [style*="color:var(--primitive-color-slate-700)"]{color:#344054!important}
+.dir-ac [style*="color:#6B7280"]{color:var(--tx2)!important}
+.dir-ac [style*="background:#CBD5E1"]{background:#D0D5DD!important}
+.dir-ac [style*="border:1.5px solid #CBD5E1"],.dir-ac [style*="border:2px solid #CBD5E1"]{border-color:#D0D5DD!important}
+.dir-ac [style*="background:#F1F5F9"],.dir-ac [style*="background:#F8FAFC"],.dir-ac [style*="background:#E9EEF5"]{background:var(--color-surface-muted)!important}
+.dir-ac [style*="background:#E2E8F0"]{background:var(--line)!important}
+.dir-ac [style*="border-color:#E2E8F0"]{border-color:var(--line)!important}
+.dir-ac [style*="background:var(--primitive-color-slate-500)"]{background:var(--tx2)!important}
+.dir-ac [style*="background:var(--primitive-color-slate-400)"]{background:var(--tx2)!important}
+.dir-ac .banner[style*="background:#0F172A"]{background:#101828!important}
+/* barras de avance: verde y riel del sistema (el ámbar es «atrasado») */
+.dir-ac .bar[style*="--primitive-color-amber-100"],.dir-ac .bar[style*="--primitive-color-blue-100"]{background:var(--line)!important}
+.dir-ac .bar>i[style*="background:var(--color-motivation-level)"]{background:var(--color-success-graphic)!important}
+/* celebración web: fondo del sistema, sin el degradé ámbar */
+.dir-ac .wct[style*="linear-gradient(#FFF4D6"],.dir-ac .wct[style*="linear-gradient(rgb(255, 244, 214)"]{background:var(--bg)!important}
+/* tarjeta de opción elegida: aro de 1 px en lugar del canto de 3 px */
+.dir-ac [style*="box-shadow:0 3px 0 var(--b5)"]{box-shadow:0 0 0 1px var(--b5)!important}
+/* brillo de carga en los grises del sistema */
+.dir-ac [style*="linear-gradient(90deg,#E9EEF5"]{background:linear-gradient(90deg,#E4E7EC,#F2F4F7,#E4E7EC)!important;background-size:200% 100%!important}
+/* segunda tanda (misma fecha): grises y azules del v2 escritos con variables o en hex */
+.dir-ac [style*="background:var(--primitive-color-slate-300)"]{background:#D0D5DD!important}
+.dir-ac [style*="solid var(--primitive-color-slate-300)"]{border-color:#D0D5DD!important}
+.dir-ac .tog{background:#D0D5DD}
+.dir-ac .tog.on{background:var(--color-success-graphic)}
+.dir-ac [style*="color:var(--primitive-color-slate-600)"]{color:#475467!important}
+.dir-ac [style*="color:#334155"]{color:#344054!important}
+.dir-ac [style*="color:#0F172A"]{color:var(--tx)!important}
+.dir-ac [style*="background:#2563EB"]{background:var(--b)!important}
+.dir-ac [style*="solid #E2E8F0"]{border-color:var(--line)!important}
+/* sin cantos de 3 px: el menú de cuenta web y la zona para soltar archivos */
+.dir-ac .amenu{border-bottom-width:1px}
+.dir-ac [style*="border:3px dashed"]{border-width:1.5px!important}
+/* esqueletos de carga: solo forma gris. Sin Helu ni corazón, y los días de la racha sin verde ni aro (las reglas de color
+   de la A + C le ganaban al «.skel .skt *» del kit) */
+.dir-ac .skel .mkw,.dir-ac .skel .lvw{visibility:hidden}
+.dir-ac .skel .skt *{background:none!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important}
+.dir-ac .skel .wk-done::after{display:none}
+/* barra fija del Calendario: el eyebrow («AHORA», «PRÓXIMO», «ESTA NOCHE», «HOY · EN 1 HORA») iba en el color del módulo;
+   el de medicamentos es el mismo ámbar de «atrasado». Va en gris; solo «ATRASADA» conserva el ámbar (estado) */
+.dir-ac .ey[style*="color:var(--color-feature-"]{color:var(--tx2)!important}
+/* logo blanco (panel de acceso web): también «Helu» con mayúscula */
+.dir-ac [style*="linear-gradient(#60A5FA,#1D4ED8)"]+span{text-transform:capitalize}
+/* panel de marca del acceso web: los azules del sistema (acción → hondo de la mascota), no los del v2 */
+.dir-ac [style*="linear-gradient(135deg,var(--primitive-color-blue-600)"],.dir-ac [style*="linear-gradient(135deg,#2563EB"]{background:linear-gradient(135deg,#1D4ED8,#18378C)!important}
+/* ───── segunda pasada (2026-11-30) ───── */
+/* texto blanco sobre el botón de éxito: #079455 da 3,91:1 (pide 4,5); el botón pasa a #067647. Los días de la racha
+   siguen en #079455 (son gráfico con ✓, piden 3:1) */
+.dir-ac{--button-success-bg:#067647;--button-success-edge:#067647}
+/* texto secundario sobre el tinte azul (#EEF3FF): #667085 daba 4,48:1; pasa a #475467 */
+.dir-ac [style*="background:var(--b50)"] :is(.s,.sub,.ey),.dir-ac [style*="background:var(--color-brand-tint)"] :is(.s,.sub,.ey){color:#475467}
+/* encabezados de tabla (mapas de acciones): 600, no 700 */
+.dir-ac th{font-weight:600}
+
+/* ═══════════ A + C · comentarios del 2026-12-01 ═══════════ */
+/* Color de módulo en el trazo de los íconos principales, en toda la app (antes solo en el Calendario). El tile sigue gris;
+   el texto, los chips de atributo y los fondos no llevan color de módulo. Tratamiento en violeta, como en los mockups v2. */
+.dir-ac{--color-feature-medication-fg:#B54708;--color-feature-appointment-fg:#C11574;--color-feature-wellbeing-fg:#067647;--color-feature-mission-fg:#1D4ED8;--color-feature-document-fg:#026AA2;--color-feature-backpack-fg:#0E7090;--color-feature-treatment-fg:#6941C6;--color-feature-ai-fg:#6941C6}
+.dir-ac .tile.t-am{color:var(--color-feature-medication-fg)!important}
+.dir-ac .tile.t-pk{color:var(--color-feature-appointment-fg)!important}
+.dir-ac .tile.t-em{color:var(--color-feature-wellbeing-fg)!important}
+.dir-ac .tile.t-sky{color:var(--color-feature-document-fg)!important}
+.dir-ac .tile.t-teal{color:var(--color-feature-backpack-fg)!important}
+.dir-ac .tile.t-vi{color:var(--color-feature-treatment-fg)!important}
+/* Botones: el blanco con un borde que se ve (#858D9D, 3,34:1 sobre blanco; #D0D5DD daba 1,47:1) y las acciones de solo texto
+   («Ahora no», «Omitir este paso», «No pude, reprogramar»…) pasan a botón blanco con borde, del mismo alto. Eliminar: borde rojo. */
+.dir-ac .btn.sec{border-color:#858D9D}
+.dir-ac .btn.ghost{background:#fff;color:#344054;border:1px solid #858D9D;padding:12px 18px;min-height:48px}
+.dir-ac .btn.ghost.sm{padding:8px 14px;min-height:44px}
+.dir-ac .btn.danger{border-color:var(--color-danger-solid)}
+/* Sistema › Estados vacíos (2026-12-01): ejemplo con su anatomía y tabla de los cinco tipos */
+.dsempty{display:flex;flex-direction:column;gap:18px}
+.dsea{display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #E4E7EC;border-radius:20px;padding:24px}
+.dseph{flex:0 0 320px;display:flex;flex-direction:column;align-items:center;text-align:center;background:#F4F5F7;border-radius:16px;padding:28px 20px}
+.dseph .dset{margin-top:10px;font:600 18px/1.3 Inter;color:#101828}
+.dseph .dseb{margin-top:10px;font:400 15px/1.45 Inter;color:#667085;max-width:300px}
+.dseph .btn{margin-top:16px;font:600 15px Inter;box-shadow:none;border-radius:14px;background:#1D4ED8}
+.dsespec{flex:1 1 300px;margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font:400 13px/1.45 Inter;color:#475467}
+.dsespec b{display:block;font:600 13px Inter;color:#101828}
+.dsetab{background:#fff;border:1px solid #E4E7EC;border-radius:16px;overflow:hidden}
+.dser{display:grid;grid-template-columns:.9fr 1.3fr .7fr 1.1fr 1.5fr 1.8fr 1.4fr;gap:12px;padding:12px 16px;border-top:1px solid #EEF0F3;font:400 13px/1.45 Inter;color:#475467}
+.dser:first-child{border-top:0}
+.dser.hd{background:#F9FAFB;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#667085}
+.dser b{font-weight:600;color:#101828}
+@media (max-width:999px){.dser{grid-template-columns:1fr 1fr}.dser.hd{display:none}}
+/* botones con Latido (2026-12-01): en reposo, el hueco de la línea ocupaba lugar aunque estuviera vacío (16 px en el botón chico,
+   más los 8 px de separación) y corría el texto: «Tomar» quedaba 12 px a la derecha, «Iniciar sesión» 4 px. Vacío y en reposo, el
+   hueco no mide nada y no suma separación; al cargar vuelve a medir lo suyo (el ancho del botón no cambia: lo fija lbFit). */
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot.empty{width:0;margin-right:-8px}
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty){width:auto}
+.lb:not(.lb-loading):not(.lb-done):not(.lb-measure) .lb-slot:not(.empty) .lb-line{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* ═══════════ A + C · correcciones del 2026-12-01 (18 comentarios; leyes de UX como criterio) ═══════════ */
+/* 1 · proximidad: el enlace y la ayuda de la contraseña pegados a su campo (8 y 6 px) y a 16 px del botón. El enlace conserva
+   su área táctil de 44 px: se monta 6 px sobre el borde del campo y queda a 2 px del botón */
+.dir-ac .fhelp-link{margin:-20px 0 -12px}
+.dir-ac .fhelp{margin:-8px 0 2px}
+/* 2, 8, 9 · no hay botón verde: «Tomar», «Sí, asistí», «Aceptar»… son primarios azules. El verde es estado («✓ Tomado») */
+.dir-ac{--button-success-bg:var(--b);--button-success-edge:var(--b)}
+/* en la tarjeta «Así se verá» el botón del ejemplo no compite con el primario de la pantalla (von Restorff) */
+.dir-ac [style*="dashed"] .btn{opacity:.5}
+/* 7 · obligatorio */
+.req{color:var(--color-danger-fg,#B91C1C);font-weight:600}
+/* 10 · «›» de las filas que abren un detalle */
+.nav-chev{flex:none;margin-left:2px}
+/* 11 · barra de ánimo con degradado */
+.mood-bar{display:block;width:16px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(16,24,40,.14);flex:none}
+/* 14 · interruptor encendido: azul de acción (un color, un significado: el verde es estado) */
+.dir-ac .tog.on{background:var(--b)}
+/* 15 · cantidad editable: un campo numérico entre − y + */
+.stepnum{width:96px;height:56px;border:1px solid #D0D5DD;border-radius:12px;background:#fff;text-align:center;font:600 32px/1 Inter,system-ui,sans-serif;font-variation-settings:'opsz' 32;letter-spacing:-.025em;color:#101828;font-variant-numeric:tabular-nums;padding:0;outline:0}
+.stepnum:focus{border-color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+[data-step]{cursor:pointer}
+.nav-chev.step-chev{align-self:flex-start;margin-top:15px}
+
+/* ─── laboratorio · controles y confirmar (2026-12-02) ─── */
+/* tocar: lo grande se achica menos que lo chico */
+.stage .tapc,.stage .tapi{transition:transform 150ms var(--motion-ease-out),background-color 150ms}
+.stage .tapc.pressing{transform:scale(.98);background:#FAFAFB;transition-duration:100ms}
+.stage .tapi.pressing{transform:scale(.94);background:#F2F4F7;transition-duration:100ms}
+.stage .tapw{padding:12px 16px;transition:background-color 150ms}
+.stage .tapw.pressing{background:#F2F4F7;transition-duration:100ms}
+/* elegir: el ícono del chip se vuelve ✓ (mismo ancho); el punto del radio crece */
+.stage .cp{transition:background-color 150ms,border-color 150ms,color 150ms,transform 150ms var(--motion-ease-out)}
+.stage .cp.on::before{content:none}
+.stage .cp.pressing{transform:scale(.97);transition-duration:100ms}
+.stage .cpi{display:grid;width:14px;height:14px;flex:none}
+.stage .cpi>svg{grid-area:1/1;transition:opacity 120ms,transform 150ms var(--motion-ease-out)}
+.stage .cpi>svg:last-child{opacity:0}
+.stage .cpi>svg:last-child *{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 100ms}
+.stage .cp.on .cpi>svg:first-child{opacity:0;transform:scale(.6)}
+.stage .cp.on .cpi>svg:last-child{opacity:1}
+.stage .cp.on .cpi>svg:last-child *{stroke-dashoffset:0;transition:stroke-dashoffset 180ms var(--motion-ease-out) 60ms}
+.stage .optc{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 14px;background:#fff;border:1px solid #D0D5DD;border-radius:14px;transition:border-color 150ms,box-shadow 150ms,transform 150ms var(--motion-ease-out)}
+.stage .optc.on{border-color:var(--b5);box-shadow:inset 0 0 0 1px var(--b5)}
+.stage .optc.pressing{transform:scale(.98);transition-duration:100ms}
+.stage .optc .radio{border:1.5px solid #D0D5DD;transition:border-color 150ms}
+.stage .optc .radio.on{border-color:var(--b5)}
+.stage .optc .radio::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--b5);transform:scale(0);transition:transform 150ms var(--motion-ease-out)}
+.stage .optc .radio.on::after{transform:scale(1)}
+/* interruptor: la perilla se estira al apoyar (solo transform) y se desliza; fondo azul */
+.stage .tg2{width:51px;height:31px;border-radius:99px;background:#D0D5DD;position:relative;flex:none;transition:background-color 200ms var(--motion-ease-out)}
+.stage .tg2 i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(16,24,40,.18);transition:transform 200ms var(--motion-ease-out)}
+.stage .tg2.pressing i{transform:translateX(2.7px) scaleX(1.2);transition-duration:150ms}
+.stage .tg2.on{background:var(--b)}
+.stage .tg2.on i{transform:translateX(20px)}
+.stage .tg2.on.pressing i{transform:translateX(17.3px) scaleX(1.2)}
+/* casilla: se llena y el ✓ se dibuja */
+.stage .cbx{width:22px;height:22px;border-radius:7px;border:1.5px solid #D0D5DD;background:#fff;display:grid;place-items:center;flex:none;transition:background-color 120ms,border-color 120ms,transform 150ms var(--motion-ease-out)}
+.stage .cbx.on{background:var(--b);border-color:var(--b)}
+.stage .cbx.pressing{transform:scale(.9);transition-duration:100ms}
+.stage .cbx svg *{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 100ms}
+.stage .cbx.on svg *{stroke-dashoffset:0;transition:stroke-dashoffset 180ms var(--motion-ease-out) 60ms}
+/* campo: foco (halo que crece), error sin sacudida, el mensaje abre y cierra su lugar */
+.stage .fx .inp{box-shadow:0 0 0 0 rgba(29,78,216,0);transition:border-color 150ms,box-shadow 150ms var(--motion-ease-out)}
+.stage .fx .inp.focus{border-color:var(--b5);box-shadow:0 0 0 4px rgba(29,78,216,.12)}
+.stage .fx .inp.err{border-color:var(--color-danger-solid)}
+.stage .fx .inp.err.focus{box-shadow:0 0 0 4px rgba(217,45,32,.12)}
+.stage .fxv.typed{color:var(--tx)}
+.stage .fxc{display:none;width:1.5px;height:18px;background:var(--b5);flex:none}
+.stage .fx .inp.focus .fxc{display:block;animation:fxBlink 1s steps(1) infinite}
+@keyframes fxBlink{50%{opacity:0}}
+.stage .fxm{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 100ms var(--motion-ease-in),opacity 100ms}
+.stage .fxm>div{overflow:hidden;min-height:0}
+.stage .fxm.on{grid-template-rows:1fr;opacity:1;transition:grid-template-rows 150ms var(--motion-ease-out),opacity 150ms}
+.stage .fx{gap:6px}
+.stage .fxm .row{transform:translateY(-4px);transition:transform 150ms var(--motion-ease-out)}
+.stage .fxm.on .row{transform:none}
+.stage .fxb.pressing{transform:scale(.97);filter:brightness(.92);transition-duration:100ms}
+/* aviso: entra desde arriba con la curva de la hoja, sale hacia arriba; uno a la vez */
+.stage .tst{position:absolute;left:12px;right:12px;top:12px;z-index:5;pointer-events:none}
+.stage .tst .toast{position:relative;left:auto;top:auto;margin:0;width:100%;opacity:0;transform:translateY(-16px) scale(.98)}
+.stage .tst .toast.tin{opacity:1;transform:none;transition:opacity 200ms,transform 300ms cubic-bezier(.18,.9,.25,1)}
+.stage .tst .toast.tout{opacity:0;transform:translateY(-8px);transition:opacity 180ms var(--motion-ease-in),transform 180ms var(--motion-ease-in)}
+.stage .tst .toast.tout.quick{transition-duration:120ms}
+.stage .tst .toast .act{transition:opacity 100ms}
+.stage .tst .toast .act.pressing{opacity:.55}
+/* lista: el lugar se abre y se cierra (grid 0fr ↔ 1fr); la tarjeta entera se desvanece */
+.stage .clp{display:grid;grid-template-rows:1fr;transition:grid-template-rows 200ms var(--motion-ease-out)}
+.stage .clp>div{overflow:hidden;min-height:0;padding:0 6px 10px;margin:0 -6px}
+.stage .clp.gone{grid-template-rows:0fr}
+.stage .svnew{transition-duration:250ms}
+.stage .clp.gone .card{opacity:0}
+.stage .clp .card{transition:opacity 150ms,transform 150ms var(--motion-ease-in)}
+.stage .card.fadeout{opacity:0;transform:scale(.98)}
+.stage .card.hl{animation:hlFade 1500ms linear both}
+@keyframes hlFade{0%,20%{background:#EEF3FF}100%{background:var(--card-bg,#fff)}}
+.stage .clp:not(.gone) .card.hl{transition:opacity 150ms}
+/* hoja de «Nueva cita» */
+[data-v="saved"].open .ov{opacity:1;transition:opacity 250ms}
+[data-v="saved"].open .sh{transform:translateY(0);transition:transform 380ms cubic-bezier(.18,.9,.25,1)}
+[data-v="saved"] .sh{z-index:3}[data-v="saved"] .ov{z-index:2}
+@media (prefers-reduced-motion:reduce){.stage .card.hl{animation:none}.stage .fx .inp.focus .fxc{animation:none}}
+.stage .clp>div{transition:padding-bottom 200ms var(--motion-ease-out)}
+.stage .clp.gone>div{padding-bottom:0}
+
+/* ─── laboratorio · carga y esperas (2026-12-02) ─── */
+/* esqueleto: bloques grises con un solo pulso para toda la pantalla; el contenido llega con fundido cruzado, sin moverse */
+.stage .skb2{display:block;background:var(--color-border);border-radius:6px;flex:none}
+.stage .sklayer{position:absolute;inset:0;animation:skPulse 1.6s ease-in-out infinite;transition:opacity 150ms linear}
+.stage .sklist:not(.loaded) .skreal{opacity:0}
+.stage .skreal{transition:opacity 150ms linear}
+.stage .sklist.loaded .sklayer{opacity:0;animation:none}
+@keyframes skPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stage .sklate{display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(4px);transition:opacity 150ms,transform 150ms var(--motion-ease-out)}
+.stage .sklate.on{opacity:1;transform:none}
+/* subir un documento y la IA lee (pantallas «Subir documento · subiendo» y «Subir documento»): escenario alto con la barra fija del botón */
+.stage.tall{height:560px}
+.stage .dkbar{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 16px;z-index:4}
+.stage .dkbtn{transition:opacity 150ms}
+.stage .upbar2 i{transform-origin:left center;transform:scaleX(0);transition:transform 200ms var(--motion-ease-out),background-color 200ms}
+.stage .upbar2.bad i{background:var(--color-danger-solid)!important}
+.stage .upn{transition:opacity 100ms}
+.stage .upn.swap{opacity:0}
+.stage .aisp{display:flex;animation:aiBreath 1.4s ease-in-out infinite}
+@keyframes aiBreath{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+.stage .dk .inp{transition:background-color 150ms,border-color 150ms}
+.stage .dk .inp>*{transition:opacity 150ms}
+.stage .dk .inp.skl{background:var(--color-surface-muted)!important;border-color:transparent!important;box-shadow:none!important;animation:skPulse 1.6s ease-in-out infinite}
+.stage .dk .inp.skl>*{opacity:0}
+.stage .aimax,.stage .aich{opacity:0;transition:opacity 150ms}
+.stage .aifile.read .aimax,.stage .aifile.read .aich{opacity:1}
+.stage .aino,.stage .aibn{display:grid;transition:grid-template-rows 250ms var(--motion-ease-out),opacity 150ms}
+.stage .aino{grid-template-rows:1fr}
+.stage .aibn{grid-template-rows:0fr;opacity:0}
+.stage .aino>div,.stage .aibn>div{overflow:hidden;min-height:0}
+.stage .aifile.read .aino{grid-template-rows:0fr;opacity:0}
+.stage .aifile.read .aibn{grid-template-rows:1fr;opacity:1;transition-delay:0ms,100ms}
+@media (prefers-reduced-motion:reduce){.stage .aisp,.stage .dk .inp.skl{animation:none}}
+/* buscar: lo de antes se atenúa; el Latido en lugar de la ✕ */
+.stage .srt{display:grid;place-items:center;width:22px;height:22px;flex:none}
+.stage .srt>*{grid-area:1/1;transition:opacity 150ms}
+.stage .srx{opacity:0;display:flex}
+.stage .srb.typed .srx{opacity:1}
+.stage .srl{opacity:0}
+.stage .srb.busy .srx{opacity:0}
+.stage .srb.busy .srl{opacity:1}
+.stage .srlist{transition:opacity 150ms}
+.stage .srlist.dim{opacity:.5}
+.stage .srempty{position:absolute;left:16px;right:16px;top:96px;opacity:0;transition:opacity 150ms;pointer-events:none}
+.stage .srempty.on{opacity:1}
+/* tirar para actualizar: el contenido baja con el dedo; la píldora aparece cuando ya hay lugar */
+.stage .plbody{transition:transform 250ms var(--motion-ease-out);background:var(--bg,#F6F8FC);position:relative;z-index:1}
+.stage.pulling .plbody{transform:translateY(72px);transition:transform 900ms cubic-bezier(.2,.6,.35,1)}
+.stage.held .plbody{transform:translateY(56px);transition:transform 250ms var(--motion-ease-out)}
+.stage .plpill{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;background:var(--card-bg,#fff);border:1px solid var(--color-border);font:600 13px Inter;color:var(--color-text-secondary);opacity:0;transition:opacity 150ms;white-space:nowrap}
+.stage .plpill.on{opacity:1}
+.stage .plpill>.plic,.stage .plpill>.pll{display:grid}
+.stage .plpill .pll{display:none}
+.stage .plpill.live .plic{display:none}
+.stage .plpill.live .pll{display:grid}
+.stage .plt{transition:opacity 100ms}
+@media (prefers-reduced-motion:reduce){.stage .sklayer{animation:none}}
+
+/* ───────── laboratorio · errores que terminan bien (2026-12-02) ───────── */
+.stage .ebw>div{padding-bottom:12px}
+.stage .ebw .banner{transition:opacity 150ms,transform 200ms var(--motion-ease-out),background-color 200ms,color 200ms,border-color 200ms}
+.stage .ebw.gone .banner{opacity:0;transform:translateY(-6px)}
+.stage .ebn.ok{background:var(--color-success-bg)!important;color:var(--color-success-fg)!important;border-color:var(--color-success-solid)!important}
+.stage .ebn .ebi,.stage .ebn .ebt{transition:opacity 150ms linear}
+.stage .ebn .out{opacity:0;transition-duration:100ms}
+.stage .ofx{display:inline-grid;justify-items:end;align-items:center;flex:none}
+.stage .ofx>*{grid-area:1/1;transition:opacity 150ms linear 100ms}
+.stage .ofx.done>.btn,.stage .ofx:not(.done)>.chip{opacity:0;transition:opacity 100ms linear;pointer-events:none}
+.stage .ofc{display:inline-flex;opacity:0;transition:opacity 150ms linear}
+.stage .ofc.on{opacity:1}
+.stage .lfe{transition:opacity 150ms linear,transform 150ms var(--motion-ease-out)}
+.stage .lfe.out{opacity:0;transform:translateY(4px);transition-duration:100ms;pointer-events:none}
+.stage .lfl{opacity:0;transition:opacity 150ms linear}
+.stage .lfl.on{opacity:1}
+.stage .dfw>div>*{transition:opacity 150ms linear}
+.stage .dfw.fade>div>*{opacity:0}
+.stage .inp.hlb{animation:hlBorder 1500ms linear both}
+@keyframes hlBorder{0%,20%{border-color:var(--color-brand-focus,var(--b));box-shadow:0 0 0 4px rgba(37,99,235,.16)}}
+.stage .plpill.bad{color:var(--color-text-primary)}
+.stage .plpill .plt{transition:opacity 100ms linear}
+@media (prefers-reduced-motion:reduce){.stage .inp.hlb{animation:none;border-color:var(--color-brand-focus,var(--b))}}
+.stage .ofc{flex:none}
+.stage .ofcw>div{padding-bottom:4px}
+
+/* ───────── laboratorio · progreso (2026-12-02) ───────── */
+.stage .msr{position:relative;align-items:stretch;gap:14px}
+.stage .msrail{align-items:center;gap:0;width:40px;flex:none}
+.stage .mseg{width:3px;border-radius:2px;background:var(--line);position:relative;overflow:hidden;flex:1 1 0;min-height:6px;margin-top:6px;transition:flex-grow 200ms var(--motion-ease-out),min-height 200ms var(--motion-ease-out),margin 200ms var(--motion-ease-out)}
+.stage .mseg>i{position:absolute;inset:0;background:var(--color-success-graphic);transform:scaleY(0);transform-origin:top;transition:transform 500ms var(--motion-ease-out)}
+.stage .mseg.top>i{transition-duration:200ms}
+.stage .mseg.on>i{transform:none}
+.stage .mseg.top{flex-grow:0;min-height:0;margin:0}
+.stage .msr.cur .mseg.top{flex-grow:1;min-height:10px;margin-bottom:6px}
+.stage .msn{width:40px;height:40px;flex:none;display:grid;place-items:center;margin:-5px 0}
+.stage .msr.cur .msn{margin:0}
+.stage .nd{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transform:scale(.75);background:var(--card-bg,#fff);border:2px solid var(--color-border);color:var(--color-text-muted);box-shadow:0 0 0 0 var(--color-brand-tint);transition:transform 250ms var(--motion-ease-out),background-color 200ms,border-color 200ms,color 200ms,box-shadow 250ms var(--motion-ease-out)}
+.stage .nd-c{transform:none;background:var(--color-brand-solid);border-color:var(--color-brand-solid);color:#fff;box-shadow:0 0 0 5px var(--color-brand-tint)}
+.stage .nd-d{background:var(--color-success-graphic);border-color:var(--color-success-graphic);color:#fff}
+.stage .nd-k{background:var(--color-surface-muted);border-style:dashed}
+.stage .ndl{grid-area:1/1;display:grid;place-items:center;opacity:0;transition:opacity 150ms linear}
+.stage .nd-d .ndc,.stage .nd-c .ndi,.stage .nd-o .ndi,.stage .nd-k .ndk{opacity:1}
+.stage .ndk{font:600 20px Inter;line-height:1}
+.stage .ndc svg *{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 180ms var(--motion-ease-out) 80ms}
+.stage .nd-d .ndc svg *{stroke-dashoffset:0}
+.stage .msr .clp>div{padding:0;margin:0}
+.stage .mplin{display:flex;flex-direction:column;gap:3px;padding:4px 26px 22px 8px;margin-left:-8px;border-radius:10px;transition:background-color 150ms}
+.stage .msr.pressing .mplin{background:var(--color-surface-muted)}
+.stage .mpt{font-size:15px;color:var(--tx3);font-weight:500;transition:color 150ms}
+.stage .mps{color:var(--tx3);transition:color 150ms}
+.stage .msr.d .mpt{color:var(--tx);font-weight:600}
+.stage .msr.d .mps{color:var(--color-success-fg)}
+.stage .mcuin{padding:14px 0}
+.stage .mcbox{background:var(--b50);border:1px solid var(--b100);border-radius:16px;padding:12px;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity 150ms linear,transform 150ms var(--motion-ease-out)}
+.stage .msr.lit .mcbox{opacity:1}
+.stage .mcbox.pressing{transform:scale(.98);transition-duration:100ms}
+.stage .msch{position:absolute;right:0;top:5px;display:flex;opacity:0;transition:opacity 150ms linear}
+.stage .msr.d .msch{opacity:1}
+.stage .msbar i{transform-origin:left center;transition:transform 600ms var(--motion-ease-out)}
+.stage .fto{opacity:0}
+.stage .mssig{transition:opacity 150ms linear}
+.stage .mssig.fto{transition-duration:100ms}
+.stage .sprc{transition:stroke-dashoffset 600ms var(--motion-ease-out)}
+.stage .ofx.done>svg{opacity:0;transition:opacity 100ms linear}
+.stage .ofx:not(.done)>.chip{opacity:0}
+.stage .spw>div{padding-bottom:12px}
+.stage .spw .card.fadeout{opacity:0;transition:opacity 150ms linear}
+@media (prefers-reduced-motion:reduce){.stage .mseg>i,.stage .nd,.stage .sprc,.stage .msbar i{transition:none}}
+/* la línea de tiempo completa de una misión no entra en 560 px a 305 de ancho: el grupo Progreso usa 680 */
+#demo-mstep .stage,#demo-setup .stage{height:680px}
+/* paso bloqueado: gesto de «todavía no» (2026-12-02, pedido del usuario). Amplitud chica que se apaga, curva de salida,
+   sin pasarse ni rebotar; solo el nodo. Con movimiento reducido no se mueve (el aviso basta). */
+.stage .msn.no{animation:ndNo 320ms var(--motion-ease-out)}
+@keyframes ndNo{0%{transform:none}18%{transform:translateX(-4px)}42%{transform:translateX(4px)}66%{transform:translateX(-2px)}84%{transform:translateX(1px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.stage .msn.no{animation:none}}
+
+/* ───────── laboratorio · navegación (2026-12-02) ───────── */
+.stage:has(>.mini),.stage:has(>.wmini){padding:0}
+.stage .mini{width:390px;flex:none;transform-origin:top left}
+.stage .mini .phone{min-height:0}
+.stage .wmini{width:1440px;flex:none;transform-origin:top left}
+.stage .fbo{opacity:0;transition:opacity 100ms linear}
+.stage .fbi{opacity:0;transform:translateY(4px);transition:none!important}
+.stage .mgc,.stage .sgc{transition:opacity 250ms linear,transform 250ms var(--motion-ease-out)}
+.stage .mgc.fbo,.stage .sgc.fbo{transition:opacity 100ms linear}
+/* la barra de estado queda encima de pantallas que entran (iOS); el velo de diálogo la cubre */
+.stage .mini .sbar{z-index:8}
+/* volver */
+.stage .bksh{position:absolute;inset:0;background:rgba(16,24,40,.14);z-index:6;transition:opacity 250ms linear}
+.stage .bkd{position:absolute;inset:0;background:var(--bg);padding:54px 16px 0;display:flex;flex-direction:column;gap:14px;z-index:7;box-shadow:-12px 0 28px rgba(16,24,40,0);transition:transform 250ms var(--motion-ease-out),opacity 180ms var(--motion-ease-in),box-shadow 200ms}
+.stage .bkd.drag{transition:transform 480ms linear,box-shadow 150ms;box-shadow:-12px 0 28px rgba(16,24,40,.14)}
+.stage .bkd.back{transition-duration:200ms}
+.stage .bkd.out{opacity:0;transform:translateY(10px);transition:opacity 180ms var(--motion-ease-in),transform 180ms var(--motion-ease-in)}
+.stage .tch{position:absolute;left:10px;top:46%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(16,24,40,.18);border:2px solid rgba(255,255,255,.85);opacity:0;z-index:8;pointer-events:none;transition:opacity 150ms linear,transform 250ms var(--motion-ease-out)}
+.stage .tch.on{opacity:1}
+.stage .tch.drag{transition:opacity 150ms linear,transform 480ms linear}
+/* pestañas internas */
+.stage .sgx{position:relative}
+.stage .sgx>div{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;transition:color 150ms linear}
+.stage .sgx>div.pressing{opacity:.7}
+.stage .sgi{position:absolute;left:0;top:4px;bottom:4px;border-radius:9px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.08);transition:transform 250ms var(--motion-ease-out)}
+/* formulario de creación */
+.stage .crsh{position:absolute;inset:0;background:var(--bg);padding:54px 16px 0;display:flex;flex-direction:column;gap:14px;z-index:7;transform:translateY(100%);transition:transform 350ms var(--motion-ease-out)}
+.stage .crsh.on{transform:none}
+.stage .crsh.closing{transition:transform 250ms var(--motion-ease-in)}
+.stage .crov{position:absolute;inset:0;background:rgba(15,23,42,.5);z-index:8;opacity:0;pointer-events:none;transition:opacity 200ms linear}
+.stage .crov.on{opacity:1}
+.stage .crdlg{position:absolute;left:20px;right:20px;top:300px;z-index:9;background:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity 200ms var(--motion-ease-out),transform 200ms var(--motion-ease-out)}
+.stage .crdlg.on{opacity:1;transform:none}
+.stage .crdlg.out,.stage .crov.out{transition-duration:150ms;transition-timing-function:var(--motion-ease-in)}
+/* modal web */
+/* el modal web ocupa todo el ancho del grupo: a escala de tarjeta (0,33) no se leía */
+#demo-webmodal{grid-column:1/-1}
+.stage .wov{opacity:0;transition:opacity 250ms linear}
+.stage .wov.on{opacity:1}
+.stage .wmd{opacity:0;transform:scale(.96);transition:opacity 250ms var(--motion-ease-out),transform 250ms var(--motion-ease-out)}
+.stage .wmd.on{opacity:1;transform:none}
+.stage .wov.out,.stage .wmd.out{transition-duration:150ms;transition-timing-function:var(--motion-ease-in)}
+.stage .wtrg{transition:box-shadow 150ms}
+.stage .wtrg.focus{box-shadow:0 0 0 4px rgba(29,78,216,.35)}
+.stage .inp.wf1{transition:border-color 150ms,box-shadow 150ms}
+.stage .inp.wf1.focus{box-shadow:0 0 0 4px rgba(29,78,216,.16)}
+.stage .kbd{position:absolute;right:12px;bottom:12px;font:600 12px Inter;color:var(--tx);padding:4px 9px;border-radius:7px;background:#fff;border:1px solid var(--line);border-bottom-width:2px;opacity:0;transition:opacity 150ms linear;z-index:9}
+.stage .kbd.on{opacity:1}
+/* modo gestión */
+.stage .tab.center .tw{transition:border-color 250ms linear,box-shadow 250ms linear}
+.stage .tab.center .tw>*{transition:opacity 150ms linear}
+.stage .tab.center .tw.twout>*{opacity:0;transition-duration:100ms}
+@media (prefers-reduced-motion:reduce){.stage .tch{display:none}}
+
+/* ─── gestos (2026-12-02) ─── */
+.stage .gfg{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(16,24,40,.18);border:2px solid rgba(255,255,255,.85);opacity:0;z-index:12;pointer-events:none;transition:opacity 150ms linear}
+.stage .gfg.on{opacity:1}
+.stage .gsh{will-change:transform}
+.stage .gsh::after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:inherit}
+.stage .swr{position:relative}
+.stage .swc{position:relative;z-index:1;will-change:transform}
+.stage .swa{position:absolute;top:0;bottom:0;width:0;display:flex;overflow:hidden}
+.stage .swa.R{right:0;border-radius:0 18px 18px 0;padding-left:20px;background:var(--primitive-color-slate-500,#64748B)}
+.stage .swa.L{left:0;border-radius:18px 0 0 18px;padding-right:20px;background:var(--button-success-bg,var(--color-brand-solid))}
+.stage .swa.R.apply,.stage .swa.R.peek{background:var(--color-brand-solid);transition:background-color 150ms var(--motion-ease-out)}
+.stage .swp{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 12.5px Inter,sans-serif;color:#fff;transition:flex-grow 150ms var(--motion-ease-out)}
+.stage .swp.swmore{background:var(--primitive-color-slate-500,#64748B)}
+.stage .swp.swmain{background:var(--color-brand-solid)}
+.stage .swp.swok{background:var(--button-success-bg,var(--color-brand-solid))}
+.stage .swa.apply .swp.swmore,.stage .swa.peek .swp.swmore{flex-grow:0}
+.stage .swp>svg,.stage .swp>span:first-child{transition:transform 150ms var(--motion-ease-out)}
+.stage .swa.apply .swp.swmain>svg,.stage .swa.apply .swp.swmain>span:first-child{transform:scale(1.15)}
+.stage .swa.peek .swp.swmain>*{opacity:0}
+.stage .ghint{opacity:0;transform:translateY(4px);transition:opacity 250ms var(--motion-ease-out),transform 250ms var(--motion-ease-out)}
+.stage .ghint.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.stage .swp,.stage .swp>*{transition:none}}
+
+/* ─── háptica (2026-12-02) ─── */
+.demo .hapi{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:500 12px Inter,sans-serif;color:#667085;background:#F2F4F7;border-radius:999px;padding:5px 11px 5px 9px;min-height:32px;white-space:nowrap;transition:color 150ms linear,background-color 150ms linear}
+.hw{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:14px;min-width:14px;color:#98A2B3}
+.hw i{display:block;width:3px;border-radius:2px;background:currentColor}
+.hw.go i{animation:hapPulse 260ms var(--motion-ease-out) both}
+@keyframes hapPulse{0%{opacity:.25;transform:scaleY(.5)}40%{opacity:1;transform:none}100%{opacity:.8;transform:none}}
+.demo .hapi.on{color:#101828;background:#fff;box-shadow:inset 0 0 0 1px #E4E7EC}
+.k-selection .hw,.k-light .hw,.k-medium .hw{color:var(--color-brand-solid,#1D4ED8)}
+.k-success .hw{color:var(--color-success-solid,#079455)}
+.k-warning .hw{color:#DC6803}
+.k-error .hw{color:var(--color-danger-solid,#D92D20)}
+.dshap{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#101828}
+#demo-hapkit{grid-column:1/-1}
+#demo-hapkit .stage{height:auto;min-height:0}
+.stage .hkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:stretch}
+.stage .hkr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px #E4E7EC;cursor:pointer;opacity:0;transform:translateY(4px);transition:opacity 200ms var(--motion-ease-out),transform 200ms var(--motion-ease-out),box-shadow 150ms linear,background-color 150ms linear}
+.stage .hkr.on{opacity:1;transform:none}
+.stage .hkr.nv{cursor:default}
+.stage .hkr .hw{height:22px;margin-top:1px;gap:4px}
+.stage .hkr .hw i{width:4px}
+.stage .hkr.go{box-shadow:inset 0 0 0 1.5px currentColor}
+.stage .hkr.k-selection.go,.stage .hkr.k-light.go,.stage .hkr.k-medium.go{color:var(--color-brand-solid,#1D4ED8);background:#F5F8FF}
+.stage .hkr.k-success.go{color:var(--color-success-solid,#079455);background:#F6FEF9}
+.stage .hkr.k-warning.go{color:#DC6803;background:#FFFCF5}
+.stage .hkr.k-error.go{color:var(--color-danger-solid,#D92D20);background:#FFFBFA}
+.stage .hkr:focus-visible{outline:2px solid var(--color-brand-solid,#1D4ED8);outline-offset:2px}
+.stage .hkr .hz{width:16px!important;height:2px;border-radius:1px}
+.stage .hkn{display:block;font:600 14px/1.3 Inter,sans-serif;color:#101828}
+.stage .hka{display:block;font:500 11.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#667085;margin-top:1px}
+.stage .hkw{display:block;font:400 12.5px/1.4 Inter,sans-serif;color:#475467;margin-top:3px}
+@media (prefers-reduced-motion:reduce){.hw.go i{animation:none}.stage .hkr{transition:none}}
+
+/* acciones destructivas (2026-12-03): `.dir-a .link` pintaba de azul también el enlace rojo del kit («Cancelar misión»,
+   «Eliminar documento», «Revocar acceso»…). El enlace destructivo vuelve al color de peligro. */
+.dir-a .link.red{color:var(--color-danger-fg)}
+
+/* estándar de errores (2026-12-05): el error vive donde ocurrió. Un solo ícono «!» en danger-solid; el rojo va en el ícono,
+   el borde y el título, y el cuerpo en gris oscuro para que se lea. */
+.dir-a .inp.err{border:1.5px solid var(--color-danger-solid);padding:11.5px 13.5px}
+.dir-a .inp.err.focus{box-shadow:0 0 0 4px rgba(217,45,32,.12)}
+.dir-a .errm{color:var(--color-danger-fg);align-items:flex-start}
+.dir-a .errm>svg{flex:none;margin-top:2px}
+.dir-a .banner.errb{background:var(--color-danger-bg);border:1px solid var(--color-danger-border);color:#475467;align-items:flex-start}
+.dir-a .banner.errb>svg,.dir-a .banner.errb .ebi{flex:none;margin-top:0}
+.dir-a .banner.errb .et{font:600 15px/20px Inter;color:var(--color-danger-fg)}
+.dir-a .banner.errb .s{color:#475467;margin-top:2px}
+.dir-a .banner.offb{align-items:flex-start}
+.dir-a .banner.offb>.btn{align-self:center}
+.dir-a .banner.offb>svg{flex:none}
+.dir-a .banner.offb .grow>div:first-child{font:600 15px/20px Inter!important}
+.dir-a .banner.offb .s{color:var(--primitive-color-slate-300)}
+.stage .ebn.errb.ok{border-color:#ABEFC6!important}
+.stage .ebn.ok .et,.stage .ebn.ok .s{color:inherit!important}

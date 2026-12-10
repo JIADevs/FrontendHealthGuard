@@ -1,0 +1,51 @@
+/* Helu · Sistema A + C — Helu y el Latido (mascota viva, 2026-11-27; concepto validado el 2026-11-28).
+   El movimiento lo calcula mascota.js cuadro a cuadro; aquí solo van el layout de la sección, la entrada de los
+   mensajes en los contextos y el ✓ de «celebra». El estado vive en data-s del contenedor .mkw. */
+
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:18px}
+@media (max-width:620px){.mgrid{grid-template-columns:1fr}}
+.mopt{background:#fff;border:1px solid #DDE1E8;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mopt .mh{display:flex;align-items:flex-start;gap:10px}
+.mopt .mh .k{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#64748B}
+.mopt .mh h3{font:600 20px/1.2 Inter;letter-spacing:-.02em;margin:2px 0 4px;font-variation-settings:'opsz' 32}
+.mopt .mh p{font:400 14px/1.5 Inter;color:#475569}
+.mstage{display:flex;align-items:center;gap:18px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;flex-wrap:wrap}
+.mstage .big{width:112px;height:112px;display:grid;place-items:center;flex:none}
+.mstage .mside{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.mstage .mside .lb{font:600 12px Inter;color:#64748B}
+.mstates{display:flex;flex-wrap:wrap;gap:6px}
+.mstates button,.mplay{font:500 12px Inter;border:1px solid #DDE1E8;background:#fff;color:#475569;border-radius:999px;padding:6px 11px;cursor:pointer;min-height:32px}
+.mstates button.on{background:#0F172A;color:#fff;border-color:#0F172A}
+.mplay{display:inline-flex;align-items:center;gap:6px;border-radius:9px;color:#0F172A;font-weight:600}
+.mstate-note{font:400 12.5px/1.45 Inter;color:#64748B}
+.msizes{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.msizes>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.msizes span{font:500 11px Inter;color:#64748B}
+.mctx{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:var(--bg);border-radius:16px;padding:12px}
+.mctx .card{gap:10px}
+.mctx .cap2{font:600 11px Inter;letter-spacing:.07em;text-transform:uppercase;color:#64748B;margin-bottom:-2px}
+.mmsg{font:400 15px/1.5 Inter;color:var(--tx)}
+.mnotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+@media (max-width:620px){.mnotes{grid-template-columns:1fr}}
+.mnotes div{font:400 13px/1.5 Inter;color:#475569}
+.mnotes b{display:block;font:600 11px Inter;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin-bottom:2px}
+.lvw{display:grid;place-items:center}
+
+/* entrada del mensaje en los contextos */
+.mx .mkw{opacity:0;transform:scale(.6)}
+.mx.enter .mkw{animation:mIn .35s cubic-bezier(.2,0,0,1) both}
+@keyframes mIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.mx .msg{opacity:0;transform:translateY(6px)}
+.mx.on .msg{opacity:1;transform:none;transition:opacity .3s linear .12s,transform .3s cubic-bezier(.2,0,0,1) .12s}
+.mx .p2{display:none}
+.mx.done .p1{display:none}
+.mx.done .p2{display:flex}
+
+/* marca: el ✓ de «celebra» se dibuja */
+.mk{overflow:visible;display:block}
+.mk .ck{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
+.mk .ck.g{stroke:var(--color-success-solid)}
+[data-s="cele"] .mk .ck{opacity:1;animation:mDraw .35s cubic-bezier(.2,0,0,1) .3s forwards}
+@keyframes mDraw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){.mk *,.mx .mkw,.mx .msg{animation:none!important;transition:none!important}.mx .mkw{opacity:1;transform:none}}

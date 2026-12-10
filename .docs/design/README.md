@@ -23,6 +23,7 @@ La v1 (2026-11-17) se reemplazó por esta versión el 2026-11-20 y queda en el h
 | [`audit/`](./audit/) | [Índice del checklist UX](./audit/checklist-ux.md) (132 ítems + 7 de escritorio) e [informe de la auditoría web](./audit/web-grupo-a.md) | Auditar pantallas con la misma numeración |
 | [`CHANGELOG.md`](./CHANGELOG.md) | Cada cambio de la v2, con la pantalla y el ítem que lo motivó, y las decisiones pendientes | Saber por qué algo es como es |
 | [`archive/`](./archive/) | Prototipo gamificado descartado (estilo tipo Duolingo) y scripts de Figma no usados | Solo histórico |
+| [`exploration/premium/`](./exploration/premium/README.md) | **Sistema vigente (v3, A + C «Sereno preciso»):** principios, color, tipografía, componentes, todas las pantallas, la mascota y el laboratorio de movimiento | Referencia visual y de movimiento de cada pantalla |
 
 ## Cómo verlo
 

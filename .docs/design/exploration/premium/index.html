@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helu · Sistema de diseño «Sereno preciso» (A + C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../system/tokens.css">
+<link rel="stylesheet" href="../../mockups/kit.css?v=36">
+<link rel="stylesheet" href="premium.css?v=97">
+<link rel="stylesheet" href="mascota.css?v=7">
+</head>
+<body>
+<div class="page">
+  <aside class="toc" aria-label="Índice">
+    <a class="toc-brand" href="#top">Helu · A + C</a>
+    <nav aria-label="Secciones"><ul id="toc-list"></ul></nav>
+    <div class="toc-zoom"><span>Teléfonos</span><div class="ctl" id="zoom" aria-label="Zoom de los teléfonos"><button class="on" data-z="0">Auto</button><button data-z="0.5">50 %</button><button data-z="0.75">75 %</button><button data-z="1">100 %</button></div></div>
+  </aside>
+  <main class="main" id="top">
+  <header class="hero">
+    <h1>Sistema de diseño «Sereno preciso» (A + C)</h1>
+    <p>La dirección elegida el 2026-11-27 para que Helu se sienta calmada, profesional y premium sin mover nada de lugar: la base A (Inter, superficies blancas sobre gris frío, sombra suave en lugar del canto) con reglas de C (tiles grises, color solo para estado y acción; desde el 2026-12-01 el trazo del ícono principal lleva el color de su módulo) y cifras tabulares. Helu, la mascota, es la cara de los mensajes; el Latido, la respuesta del sistema en los botones.</p>
+    <p style="font:500 13px/1.5 Inter;color:#475467;background:#fff;border:1px solid #DDE1E8;border-radius:12px;padding:10px 14px;max-width:860px">Exploración validada, todavía no vigente: <code>system/MASTER.md</code>, <code>tokens.css</code> y <code>@helu/ui</code> siguen con la v2 hasta que se pase este sistema.</p>
+  </header>
+
+  <section class="psec" id="sistema">
+    <h2>1 · Sistema</h2>
+    <p class="lead">Principios, color, tipografía, espacio y forma, íconos, componentes, movimiento, accesibilidad y lo que no se hace.</p>
+    <div id="sistema-ds"></div>
+  </section>
+
+  <section class="psec" id="pantallas">
+    <h2>2 · Pantallas</h2>
+    <p class="lead">Pantallas reales de los mockups v2 con el sistema aplicado; ninguna cambia de estructura. Los teléfonos se escalan para entrar en el ancho; con «100 %» se ven al tamaño real. Están todas las pantallas de los mockups v2, móviles y web (223 + 61, con cuatro pantallas de prueba). Van por módulo, en el orden de la app (Acceso, Inicio, Agenda, Misiones, Documentos, Mochilas, Compartir, Dependientes y Cuenta), y después los estados transversales (confirmaciones y errores, carga y vacíos) y los selectores de formulario y las acciones al deslizar. Cada módulo agrupa sus pantallas por flujo y cierra con las de web, dos por fila en «Auto». Los botones con el Latido («Iniciar sesión», «Tomar», «Cuéntanos cómo estás», «Así me siento») se tocan solos cada pocos segundos.</p>
+    <div id="dirs"></div>
+  </section>
+
+  <section class="psec" id="mascota">
+    <h2>3 · Mascota</h2>
+    <p class="lead">Dos piezas con dos roles (concepto validado el 2026-11-28, <a href="mascota-concepto.md" style="color:#1D4ED8;font-weight:600">mascota-concepto.md</a>). Helu habla: aparece cuando la app tiene algo propio que decir. El Latido responde: es la línea que late dentro de un botón mientras el servidor trabaja. Las dos se mueven con resortes, sin rebote de juguete, y quedan quietas con movimiento reducido o fuera de pantalla.</p>
+    <div id="vivas" class="mgrid dir-a dir-ac"></div>
+  </section>
+
+  <section class="psec" id="lab">
+    <h2>4 · Movimiento</h2>
+    <p class="lead">Las interacciones del sistema, en vivo. Donde hay más de un botón son estados de la misma animación (por ejemplo, la racha diaria, el hito y el error), no alternativas. «Reproducir» la repite. Todas respetan <code>prefers-reduced-motion</code>.</p>
+    <div id="labgrid" class="lab"></div>
+  </section>
+
+  <p class="foot">Siguiente paso: pasar este sistema a <code>system/MASTER.md</code> (§3–§7, §9 y §10) y <code>pages/movimiento-interacciones.md</code>, regenerar <code>tokens.json</code> / <code>tokens.css</code>, ajustar <code>mockups/kit.css</code> y después <code>@helu/ui</code>. Los selectores <code>[style*="…"]</code> de <code>premium.css</code> pisan estilos en línea de los mockups: son un atajo de exploración, no un patrón para el código.</p>
+  </main>
+</div>
+
+<script src="../../mockups/kit.js?v=35"></script>
+<script>/* la mascota del kit marca su pose (data-pose) para que Helu sepa qué estado tomar en los mockups A + C */
+{ const _mas = mas; mas = function (z, pose = 'happy', cele = false) { return _mas(z, pose, cele).replace('<svg class="mascot', '<svg data-pose="' + (cele ? 'cele' : pose) + '" class="mascot'); }; }</script>
+<script src="../../mockups/m1-acceso-inicio.js?v=37"></script>
+<script src="../../mockups/m2-agenda.js?v=35"></script>
+<script src="../../mockups/m3-misiones.js?v=71"></script>
+<script src="../../mockups/m4-documentos.js?v=36"></script>
+<script src="../../mockups/m5-mochilas-compartir.js?v=35"></script>
+<script src="../../mockups/m6-cuenta.js?v=40"></script>
+<script src="../../mockups/m7-estados.js?v=35"></script>
+<script src="../../mockups/m8-carga.js?v=35"></script>
+<script src="../../mockups/m9-vacios.js?v=35"></script>
+<script src="../../mockups/m10-selectores.js?v=4"></script>
+<script src="../../mockups/m11-deslizar.js?v=11"></script>
+<script src="../../mockups/m12-agenda-foco.js?v=31"></script>
+<script src="premium.js?v=124"></script>
+<script src="mascota.js?v=64"></script>
+<script>renderPremium();renderVivas();buildToc()</script>
+</body>
+</html>

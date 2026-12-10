@@ -11,7 +11,7 @@ export function Medal({ code, earned, size = 46 }: { code: string; earned: boole
   const t = useAppTheme();
   const copy = badgeCopy(code);
   const Icon = copy?.icon;
-  const tone = copy ? copy.colors(t) : { bg: t.motivation.level };
+  const tone: { bg: string; fg?: string } = copy ? copy.colors(t) : { bg: t.surface.muted, fg: t.text.onMuted };
   const iconSize = Math.round(size * (earned ? 0.44 : 0.42));
   return (
     <View
@@ -27,7 +27,7 @@ export function Medal({ code, earned, size = 46 }: { code: string; earned: boole
       }}
     >
       {earned && Icon ? (
-        <Icon size={iconSize} strokeWidth={2.4} color={t.text.onSolid} />
+        <Icon size={iconSize} strokeWidth={2.4} color={tone.fg ?? t.text.onSolid} />
       ) : (
         <Lock size={iconSize} strokeWidth={2.2} color={t.text.muted} />
       )}

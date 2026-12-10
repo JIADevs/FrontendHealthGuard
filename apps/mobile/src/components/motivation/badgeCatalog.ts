@@ -13,12 +13,13 @@ export interface BadgeCopy {
   earnedTextOther: string;
   icon: LucideIcon;
   /** Fill of the medal. */
-  colors: (t: ThemeContextValue) => { bg: string };
+  colors: (t: ThemeContextValue) => { bg: string; fg?: string };
 }
 
-const level = (t: ThemeContextValue) => ({ bg: t.motivation.level });
+// A + C (premium.css): the level medal is muted gray with a slate icon, the streak one near-black (#169).
+const level = (t: ThemeContextValue) => ({ bg: t.surface.muted, fg: t.text.onMuted });
 const brand = (t: ThemeContextValue) => ({ bg: t.brand.focus });
-const streak = (t: ThemeContextValue) => ({ bg: t.motivation.streak });
+const streak = (t: ThemeContextValue) => ({ bg: t.mode === "dark" ? t.motivation.streak : t.text.primary });
 const success = (t: ThemeContextValue) => ({ bg: t.status.successGraphic });
 
 export const BADGE_CATALOG: Record<string, BadgeCopy> = {

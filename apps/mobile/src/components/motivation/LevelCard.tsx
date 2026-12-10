@@ -24,7 +24,7 @@ export function LevelCard({ points, level, managedName }: { points: number; leve
   return (
     <View style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}>
       <View style={styles.row}>
-        <IconTile tone="warning" icon={<Star size={22} strokeWidth={2.2} color={t.motivation.level} fill={t.motivation.level} />} />
+        <IconTile tone="neutral" icon={<Star size={22} strokeWidth={2.2} color={t.text.onMuted} fill={t.text.onMuted} />} />
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: t.text.primary }]} accessibilityRole="header">
             Nivel {level.number} · {level.name}
@@ -51,13 +51,13 @@ export function LevelBar({ ratio }: { ratio: number }) {
   const animated = useAnimatedStyle(() => ({ transform: [{ scaleX: grow.value }] }));
   return (
     <View
-      style={[styles.track, { backgroundColor: t.mode === "dark" ? t.motivation.track : t.status.warningBg }]}
+      style={[styles.track, { backgroundColor: t.motivation.track }]}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
     >
       {/* Never starts empty, like the mission bar (misiones.md v2 · Progreso). */}
       <Animated.View
-        style={[styles.fill, { width: `${Math.max(ratio, 0.04) * 100}%`, backgroundColor: t.motivation.level, transformOrigin: "left" }, animated]}
+        style={[styles.fill, { width: `${Math.max(ratio, 0.04) * 100}%`, backgroundColor: t.status.successGraphic, transformOrigin: "left" }, animated]}
       />
     </View>
   );

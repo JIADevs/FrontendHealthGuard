@@ -17,7 +17,6 @@ import type { ThemeContextValue } from "@helu/ui";
 import { useWellbeingScreen } from "../../hooks/useWellbeingScreen";
 import { DailyCheckInForm } from "./DailyCheckInForm";
 import { DailyCheckInListItem, DailyCheckInListItemSkeleton } from "./DailyCheckInListItem";
-import { Fab } from "../Fab";
 import { AgendaEmpty } from "./AgendaEmpty";
 import { Flame } from "../home/Flame";
 import { useProfileQuery } from "@helu/api/hooks";
@@ -139,8 +138,6 @@ export function WellbeingTab() {
     <View style={styles.tabContent}>
       {renderList()}
 
-      {/* One primary action: the empty state already offers «Registrar check-in» (MASTER §2). */}
-      {empty ? null : <Fab icon={Heart} onPress={() => setFormTarget("new")} accessibilityLabel="Registrar check-in" />}
 
       {formTarget !== null && (
         <DailyCheckInForm

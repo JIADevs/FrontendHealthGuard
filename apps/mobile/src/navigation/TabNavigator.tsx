@@ -76,7 +76,7 @@ function CenterTabIcon({ focused }: { focused: boolean }) {
           style={[
             styles.centerTab,
             {
-              backgroundColor: focused ? t.brand.fg : t.text.muted,
+              backgroundColor: focused ? t.brand.solid : t.text.muted,
               borderWidth: 3,
               borderColor: ringColor,
             },
@@ -95,7 +95,7 @@ function CenterTabIcon({ focused }: { focused: boolean }) {
         style={[
           styles.centerTab,
           {
-            backgroundColor: focused ? t.brand.fg : t.text.muted,
+            backgroundColor: focused ? t.brand.solid : t.text.muted,
             borderWidth: 3,
             borderColor: ringColor,
             shadowColor: ringColor,
@@ -116,14 +116,7 @@ function CenterTabIcon({ focused }: { focused: boolean }) {
       style={[
         styles.centerTab,
         focused
-          ? {
-              backgroundColor: t.brand.fg,
-              shadowColor: t.brand.fg,
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
-              shadowRadius: 8,
-              elevation: 6,
-            }
+          ? { backgroundColor: t.brand.solid, boxShadow: "0 6px 14px -6px rgba(29, 78, 216, 0.5)" }
           : { backgroundColor: t.text.muted },
       ]}
     >
@@ -154,7 +147,7 @@ export function TabNavigator() {
         </TabSceneFade>
       )}
       screenOptions={{
-        tabBarActiveTintColor: t.brand.fg,
+        tabBarActiveTintColor: t.brand.solid,
         tabBarInactiveTintColor: t.text.muted,
         headerShown: false,
         // Kit `.tab`: Inter 500 11 px, never cut. With larger system text «Documentos» showed as
@@ -178,21 +171,17 @@ export function TabNavigator() {
           paddingVertical: spacing[1],
           gap: 2,
         },
+        // A + C `.tabbar`: flat white bar, 1 px line on top, no radius or shadow.
         tabBarStyle: {
           backgroundColor: t.surface.bgCard,
-          borderTopWidth: 0,
-          borderTopLeftRadius: radii.xl,
-          borderTopRightRadius: radii.xl,
+          borderTopWidth: 1,
+          borderTopColor: t.border.default,
           height: 60 + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: spacing[2],
           paddingHorizontal: spacing[2],
-          // Elevated shadow
-          elevation: 12,
-          shadowColor: colors.black,
-          shadowOffset: { width: 0, height: -6 },
-          shadowOpacity: 0.08,
-          shadowRadius: 16,
+          elevation: 0,
+          shadowOpacity: 0,
         },
       }}
     >

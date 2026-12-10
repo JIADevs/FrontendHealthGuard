@@ -19,7 +19,6 @@ import type { SwipeRowGroupHandle, ThemeContextValue } from "@helu/ui";
 import { CalendarDays } from "lucide-react-native";
 
 import { useAppointmentsList } from "../../hooks/useAppointmentsList";
-import { AgendaFAB } from "./AgendaFAB";
 import { AgendaEmpty } from "./AgendaEmpty";
 import { useAgendaNavigation } from "./AgendaNavigation";
 import { AppointmentCard } from "./AppointmentCard";
@@ -164,8 +163,6 @@ export function AppointmentsTab() {
         />
       ) : null}
 
-      {/* One primary action (MASTER §2): an empty list already offers «Agregar …» in its empty state. */}
-      {!showSkeleton && !(appts.isError && !appts.data) && items.length === 0 && !hasActiveFilter && !search ? null : <AgendaFAB onPress={nav.newAppointment} />}
     </View>
   );
 }

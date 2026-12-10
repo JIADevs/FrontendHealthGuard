@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TabTitle } from "../TabTitle";
 import { useFocusEffect } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { Activity, Bell, ChevronRight, LogOut, Pill, Route, Settings as SettingsIcon, Share2, Users } from "lucide-react-native";
@@ -88,9 +89,7 @@ export function More(props: MoreProps) {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title} accessibilityRole="header">
-          Más
-        </Text>
+        <TabTitle title="Más" />
 
         {profile.isPending && !profile.data ? (
           <SkeletonGroup label="Cargando tu perfil" style={[styles.card, styles.profileRow]}>
@@ -214,7 +213,6 @@ function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: t.surface.bg },
     content: { padding: spacing[4], paddingTop: spacing[3], gap: spacing[4], paddingBottom: spacing[12] + 40 },
-    title: { fontSize: 26, lineHeight: 30, fontFamily: nativeFont("heading", 900), color: t.text.primary },
     card: {
       backgroundColor: t.surface.bgCard,
       borderColor: elevation.cardBorder,

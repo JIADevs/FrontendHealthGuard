@@ -20,14 +20,14 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { AlertCircle, ArrowDown, Check } from 'lucide-react-native';
-import { motion, nativeFont } from '../tokens/tokens';
+import { elevation, motion, nativeFont } from '../tokens/tokens';
+import { Latido } from './motion.native';
 import { useAppTheme } from '../tokens/ThemeProvider';
-import { Spinner } from '../primitives/Spinner/Spinner.native';
 
 /**
  * Tirar para actualizar v2.12 (movimiento-interacciones.md · «Tirar para actualizar»).
  * El spinner nativo se oculta; en su lugar una píldora del kit dice qué pasa:
- * tirando → «Actualizado hace 3 min»; actualizando → `Spinner` + «Actualizando…»;
+ * tirando → «Actualizado hace 3 min»; actualizando → Latido + «Actualizando…»;
  * listo → «Actualizado ahora» (1 s, luego se desvanece); error → «No pudimos actualizar».
  * Solo el gesto muestra la píldora: las recargas en segundo plano no (§6c).
  */
@@ -171,7 +171,7 @@ export function PullRefreshIndicator({ state, top = 0 }: PullRefreshIndicatorPro
   const ink = phase === 'error' ? t.status.errorFg : t.text.secondary;
   const icon =
     phase === 'refreshing' ? (
-      <Spinner size="sm" />
+      <Latido height={12} color={t.brand.solid} />
     ) : phase === 'done' ? (
       <Check size={15} strokeWidth={3} color={t.status.successGraphic} />
     ) : phase === 'error' ? (
@@ -193,7 +193,7 @@ export function PullRefreshIndicator({ state, top = 0 }: PullRefreshIndicatorPro
       <Animated.View
         style={[
           styles.pill,
-          { backgroundColor: t.surface.bgCard, borderColor: t.border.default },
+          { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder, boxShadow: elevation.card },
           style,
         ]}
       >
@@ -221,10 +221,9 @@ const styles = StyleSheet.create({
     paddingRight: 14,
     borderRadius: 999,
     borderWidth: 1,
-    borderBottomWidth: 2,
   },
   label: {
-    fontSize: 12.5,
-    fontFamily: nativeFont('heading', 700),
+    fontSize: 13,
+    fontFamily: nativeFont('body', 600),
   },
 });

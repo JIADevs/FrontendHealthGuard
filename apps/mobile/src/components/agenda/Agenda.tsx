@@ -5,6 +5,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TabTitle } from "../TabTitle";
 import Animated from "react-native-reanimated";
 
 import { useMedicationIntakeIntent } from "../../hooks/useMedicationIntakeIntent";
@@ -32,7 +33,6 @@ import {
   HeluAgendaCalendar,
   SegmentedControl,
   useFadeThrough,
-  nativeFont,
   resolveCycleForDay,
 } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
@@ -40,7 +40,6 @@ import type { ThemeContextValue } from "@helu/ui";
 import {
   DailyCheckInForm,
   WellbeingTab,
-  AgendaFAB,
   AgendaAddSheet,
   MedicationIntakeModal,
   AppointmentsTab,
@@ -150,7 +149,7 @@ export function Agenda({ params }: AgendaProps) {
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Mockup «Agenda»: título H1 y las 4 pestañas siempre visibles (control segmentado). */}
       <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">Agenda</Text>
+        <TabTitle title="Agenda" onAdd={() => setAddSheetOpen(true)} addLabel="Agregar a la agenda" />
         <SegmentedControl
           accessibilityLabel="Vista de la agenda"
           options={AGENDA_TABS}
@@ -185,10 +184,8 @@ export function Agenda({ params }: AgendaProps) {
       )}
       </Animated.View>
 
-      {view === "calendar" && !intentLoading ? (
+      {!intentLoading ? (
         <>
-          <AgendaFAB onPress={() => setAddSheetOpen(true)} />
-
           <AgendaAddSheet
             visible={addSheetOpen}
             onClose={() => setAddSheetOpen(false)}
@@ -314,7 +311,6 @@ function makeStyles(t: ThemeContextValue) {
       gap: spacing[3],
       backgroundColor: t.surface.bg,
     },
-    title:              { fontSize: 26, lineHeight: 30, fontFamily: nativeFont("heading", 900), color: t.text.primary },
     tabContent:         { flex: 1 },
     hint:               { paddingHorizontal: spacing[4] },
     skeletonList:       { gap: spacing[3], paddingHorizontal: spacing[4], paddingTop: spacing[3] },

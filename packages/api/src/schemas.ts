@@ -225,6 +225,11 @@ export const TreatmentSchema = z.object({
     startDate: z.string().nullable().optional(),
     endDate: z.string().nullable().optional(),
     createdAt: z.string().nullable().optional(),
+    // Only on list rows (GET /treatments): how much is linked, for the row chips (#169).
+    appointmentsCount: z.number().optional(),
+    medicationsCount: z.number().optional(),
+    documentsCount: z.number().optional(),
+    checkinsCount: z.number().optional(),
 });
 export const TreatmentPageSchema = createPageSchema(TreatmentSchema);
 

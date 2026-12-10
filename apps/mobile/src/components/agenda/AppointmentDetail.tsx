@@ -286,7 +286,7 @@ export function AppointmentDetail({ id, onEdit, onAddDocument, onOpenMission }: 
 
   const isExam = appointment.type === "EXAM";
   const title = appointment.name || appointment.specialty || (isExam ? "Examen médico" : "Cita médica");
-  const who = [appointment.doctor, appointment.specialty].filter(Boolean).join(" · ");
+  const who = [appointment.doctor, appointment.specialty].filter((part) => part && part !== title).join(" · ");
   const date = appointment.date?.slice(0, 10) ?? "";
   const time = appointment.time?.slice(0, 5) ?? "";
   const startMs = new Date(`${date}T${time || "00:00"}`).getTime();

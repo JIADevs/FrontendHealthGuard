@@ -7,6 +7,7 @@ import { useAppTheme } from "../../tokens/ThemeProvider";
 import { eventDetailLine, eventKey, eventLabel, eventTimeLabel, type AgendaEvent } from "./mapCalendarApiToEvents";
 import { groupLabel, isResolved, type DayPlan } from "./dayPlan";
 import { SwipeRow } from "../../containers/SwipeRow/SwipeRow.native";
+import { CardOptionsButton } from "../../primitives/IconButton/IconButton.native";
 import type { SwipeAction, SwipeHaptic } from "../../containers/SwipeRow/SwipeRow.types";
 
 /**
@@ -29,6 +30,8 @@ interface DayPlanListProps {
     /** The pending check-in row («¿Cómo te sientes hoy?») */
     onCheckIn?: () => void;
     eventSwipe?: (event: AgendaEvent) => AgendaEventSwipe | null;
+    /** Opens the row's «Más» sheet from its «›» button (#169); `undefined` = the row has no sheet */
+    eventMore?: (event: AgendaEvent) => (() => void) | undefined;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
 }
 
@@ -36,7 +39,7 @@ interface DayPlanListProps {
  * Lista del día A + C (mockup m12 «lo importante primero»): grupos con nombre (#41) en tarjetas, filas neutras con
  * el ícono del módulo en un tile gris (#117) y enteras tocables (#13); lo hecho plegado al final (#45).
  */
-export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe, onSwipeHaptic }: DayPlanListProps) {
+export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe, eventMore, onSwipeHaptic }: DayPlanListProps) {
     const t = useAppTheme();
     const nothingLeft = plan.groups.length === 0;
     // Con todo hecho, lo hecho queda abierto: ya no hay otra cosa que mostrar (L13).
@@ -50,6 +53,7 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
             index={index}
             onPress={() => onEventPress?.(event)}
             swipe={eventSwipe?.(event) ?? null}
+            onMore={eventMore?.(event)}
             onSwipeHaptic={onSwipeHaptic}
         />
     );
@@ -61,7 +65,7 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
                 return (
                     <Group key={group.key} label={groupLabel(group.key, isToday)}>
                         {withCheckIn ? (
-                            <PlainRow first icon="checkin" title="¿Cómo te sientes hoy?" meta="Bienestar · 1 minuto" onPress={onCheckIn} />
+                            <PlainRow icon="checkin" title="¿Cómo te sientes hoy?" meta="Bienestar · 1 minuto" onPress={onCheckIn} />
                         ) : null}
                         {group.events.map((event, i) => row(event, i + (withCheckIn ? 1 : 0)))}
                     </Group>
@@ -95,6 +99,16 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
     );
 }
 
+/**
+ * L13: «7:00 a. m. · Toma» when done (the «✓ Hecho» on the right already says it, so no «Tomado» or
+ * «Completada»; «Tomado tarde» stays), and «Bien · 8:12 a. m.» for the mood.
+ */
+function rowMeta(event: AgendaEvent, resolved: boolean): string {
+    const detail = eventDetailLine(event);
+    if (event.type === "checkin") return [detail.replace(/^Bienestar( · )?/, ""), eventTimeLabel(event)].filter(Boolean).join(" · ");
+    return `${eventTimeLabel(event)} · ${resolved ? detail.replace(/ · (Tomado|Completada)$/, "") : detail}`;
+}
+
 function doneSummary(done: AgendaEvent[]): string {
     if (done.length === 1) return `${eventLabel(done[0]!)} · ${eventTimeLabel(done[0]!)}`;
     return done.map((e) => eventLabel(e).split(" ")[0]).join(" · ");
@@ -116,7 +130,8 @@ function Group({ label, children, onLabelPress }: { label: string; children: Rea
             ) : (
                 eyebrow
             )}
-            <View style={[styles.card, styles.groupCard, { backgroundColor: t.surface.bgCard }]}>{children}</View>
+            {/* One card per row, 8 px apart (#169) */}
+            <View style={styles.groupRows}>{children}</View>
         </View>
     );
 }
@@ -147,16 +162,16 @@ export function ModuleTile({ kind }: { kind: ModuleKind }) {
 }
 
 function PlainRow({
-    first,
     icon,
     title,
     meta,
     trailing,
     done,
+    status,
     nested,
     onPress,
+    onMore,
 }: {
-    first: boolean;
     /** Inside a SwipeRow, which carries the label: keep VoiceOver from reading the row twice */
     nested?: boolean;
     icon: ModuleKind;
@@ -164,7 +179,11 @@ function PlainRow({
     meta: string;
     trailing?: ReactNode;
     done?: boolean;
+    /** Read after the meta: «hecho» left the visible meta for the «✓ Hecho» tag, VoiceOver still says it */
+    status?: string;
     onPress?: () => void;
+    /** «›» as its own button that opens the «Más» sheet (#169); without it the «›» only says the row opens */
+    onMore?: () => void;
 }) {
     const t = useAppTheme();
     return (
@@ -172,8 +191,8 @@ function PlainRow({
             onPress={onPress}
             accessible={!nested}
             accessibilityRole="button"
-            accessibilityLabel={`${title}, ${meta}`}
-            style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: t.border.default }]}
+            accessibilityLabel={[title, meta, status].filter(Boolean).join(", ")}
+            style={[styles.card, styles.row, { backgroundColor: t.surface.bgCard }]}
         >
             <ModuleTile kind={icon} />
             <View style={styles.copy}>
@@ -184,7 +203,12 @@ function PlainRow({
                     {meta}
                 </Text>
             </View>
-            {trailing ?? <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />}
+            {trailing}
+            {onMore ? (
+                <CardOptionsButton accessibilityLabel={`Opciones de ${title}`} onPress={onMore} />
+            ) : (
+                <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />
+            )}
         </PressableScale>
     );
 }
@@ -193,19 +217,22 @@ function EventRow({
     event,
     index,
     onPress,
+    onMore,
     swipe,
     onSwipeHaptic,
 }: {
     event: AgendaEvent;
     index: number;
     onPress: () => void;
+    onMore?: () => void;
     swipe: AgendaEventSwipe | null;
     onSwipeHaptic?: (kind: SwipeHaptic) => void;
 }) {
     const t = useAppTheme();
     const resolved = isResolved(event);
     const missed = event.type === "medication" && event.intake?.status === "NOT_TAKEN";
-    const meta = `${eventTimeLabel(event)} · ${eventDetailLine(event)}`;
+    const meta = rowMeta(event, resolved);
+    const status = resolved && !missed ? "hecho" : undefined;
     // Estado en texto e ícono, nunca solo color (#117): «✓ Hecho» o el ✕ de «No tomada» (el motivo va en el metadato).
     const trailing = missed ? (
         <View accessibilityLabel="No tomada" style={[styles.missed, { backgroundColor: t.status.errorBg }]}>
@@ -222,21 +249,22 @@ function EventRow({
     const swipes = !!swipe && ((swipe.endActions?.length ?? 0) > 0 || !!swipe.startAction);
     const content = (
         <PlainRow
-            first={index === 0}
             nested={swipes}
             icon={moduleKind(event)}
             title={eventLabel(event)}
             meta={meta}
             trailing={trailing}
             done={resolved}
+            status={status}
             onPress={onPress}
+            onMore={onMore}
         />
     );
     if (!swipes || !swipe) return content;
     return (
         <SwipeRow
             id={eventKey(event, index)}
-            accessibilityLabel={`${eventLabel(event)}, ${meta}`}
+            accessibilityLabel={[eventLabel(event), meta, status].filter(Boolean).join(", ")}
             onPress={onPress}
             endActions={swipe.endActions}
             startAction={swipe.startAction}
@@ -270,9 +298,9 @@ const styles = StyleSheet.create({
         borderColor: elevation.cardBorder,
         boxShadow: elevation.card,
     },
-    groupCard: { paddingVertical: 2, paddingHorizontal: 14 },
+    groupRows: { gap: spacing[2] },
     doneLine: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
-    row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingVertical: 10 },
+    row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
     tile: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     copy: { flex: 1, gap: 2 },
     title: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600) },

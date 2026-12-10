@@ -21,7 +21,7 @@ const tileN = (k) => `<div class="tile" style="background:var(--color-surface-mu
 const sDone = `<span class="row" style="gap:4px;color:var(--color-success-fg);font:700 14px Inter">${ic('check', 15, 'currentColor', 3)}Hecho</span>`;
 const sNow = `<span style="font:700 14px Inter;color:var(--color-brand-text)">Ahora</span>`;
 const uRow = (k, title, meta, status = '', { done = false, first = false } = {}) => `<div class="row" style="min-height:64px;padding:10px 0;${first ? '' : 'border-top:1px solid var(--color-border)'}">${tileN(k)}<div class="grow"><div class="ell" style="${T16};${done ? 'color:var(--color-text-secondary)' : ''}">${title}</div><div class="ell" style="${M14}">${meta}</div></div>${status}${ic('chevR', 18, 'var(--color-text-muted)', 2.4)}</div>`;
-const uGroup = (label, rows) => `<div class="col" style="gap:6px;flex:none"><div class="ey" style="color:var(--color-text-secondary)">${label}</div>${card(rows.join(''), 'tight', 'gap:0;padding:2px 14px')}</div>`;
+const uGroup = (label, rows) => `<div class="col" style="gap:6px;flex:none"><div class="ey" style="color:var(--color-text-secondary)">${label}</div><div class="col" style="gap:8px">${rows.map((r) => card(first(r), 'tight', 'gap:0;padding:2px 14px')).join('')}</div></div>`; /* 2026-12-10 (#169): una carta por fila, 8 px entre ellas */
 const R_LOS = (first = true) => uRow('med', 'Losartán 50 mg', '7:00 a. m. · Toma', sDone, { done: true, first });
 const R_MET = (st = sNow, done = false) => uRow('med', 'Metformina 850 mg', '1:00 p. m. · Toma · 1 tableta', st, { first: true, done });
 const R_CHK = (st = '', done = false) => uRow('well', 'Check-in diario', 'Bienestar · 1 minuto', st, { done });

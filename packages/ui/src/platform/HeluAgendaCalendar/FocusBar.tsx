@@ -16,6 +16,8 @@ export interface FocusBarProps {
     todayPlan: DayPlan | null;
     /** «HOY, JUEVES 10» */
     todayLabel: string;
+    /** First thing tomorrow, for «Mañana: Losartán 50 mg a las 7:00 a. m.» when today is done (L13). */
+    tomorrowFirst?: AgendaEvent;
     takingCycleId?: string;
     onTake: (doses: Med[]) => void;
     /** «⋯»: la hoja de toma (No la tomé, Cambiar hora) o el detalle de la tarea */
@@ -35,6 +37,12 @@ function span(ms: number): string {
     if (min < 60) return min === 1 ? "1 minuto" : `${min} minutos`;
     const h = Math.round(min / 60);
     return h === 1 ? "1 hora" : `${h} horas`;
+}
+
+function tomorrowLine(event: AgendaEvent | undefined): string {
+    if (!event) return "Nada más por hoy.";
+    const time = eventMs(event) === null ? "" : ` a las ${eventTimeLabel(event)}`;
+    return `Mañana: ${eventLabel(event)}${time}`;
 }
 
 /** «1 tableta», «Dra. Ruiz»: el detalle sin el tipo («Toma · », «Cita · »). */
@@ -128,7 +136,7 @@ export function FocusBar(props: FocusBarProps) {
                 <Row
                     eyebrow="CUANDO QUIERAS"
                     eyebrowColor={t.accent.wellbeingFg}
-                    title="Check-in diario"
+                    title="¿Cómo te sientes hoy?"
                     sub="¿Cómo te sientes hoy? · 1 minuto"
                     action={<Button onPress={props.onCheckIn}>Hacer</Button>}
                 />
@@ -161,7 +169,7 @@ export function FocusBar(props: FocusBarProps) {
                     <Check size={28} strokeWidth={3} color={t.status.successFg} />
                     <View style={styles.copy}>
                         <Text style={[styles.allDone, { color: t.status.successFg }]}>¡Todo al día!</Text>
-                        <Text style={[styles.sub, { color: t.text.muted }]}>Nada más por hoy.</Text>
+                        <Text style={[styles.sub, { color: t.text.muted }]}>{tomorrowLine(props.tomorrowFirst)}</Text>
                     </View>
                 </View>
             );

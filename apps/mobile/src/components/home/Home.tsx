@@ -140,7 +140,7 @@ export function Home({ nav }: { nav: HomeNavigation }) {
 
             {medsSkeleton && !data.showSetup ? (
               <MedsSkeleton />
-            ) : medsSkeleton || (data.showSetup && data.todayMeds.length === 0) ? null : (
+            ) : medsSkeleton || (data.showSetup && data.todayMeds.length === 0) || data.allDone ? null : (
               <Animated.View entering={contentEntering} layout={homeBlockLayout}>
                 <TodayMedsCard
                   events={data.todayMeds}

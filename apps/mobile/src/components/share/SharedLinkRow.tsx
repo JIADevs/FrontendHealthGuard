@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Backpack, Copy, Ellipsis, Link2 } from "lucide-react-native";
 import type { ShareLink } from "@helu/api";
-import { Chip, IconTile, PressableScale, SwipeRow, fontSize, nativeFont, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
+import { CardOptionsButton, Chip, IconTile, PressableScale, SwipeRow, fontSize, nativeFont, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { swipeHaptic } from "../../lib/haptics";
 import { shareLinkMeta } from "./shareUtils";
 
@@ -57,6 +57,7 @@ export function SharedLinkRow({ link, onPress, onCopy, onMore, peek }: SharedLin
         </Text>
       </View>
       <Chip label={active ? "Activo" : "Expirado"} tone={active ? "success" : "neutral"} />
+      {swipes ? <CardOptionsButton accessibilityLabel="Opciones del enlace" onPress={onMore} /> : null}
     </PressableScale>
   );
 

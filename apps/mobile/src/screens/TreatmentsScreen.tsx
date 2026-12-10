@@ -6,6 +6,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Activity, ChevronRight, Plus } from "lucide-react-native";
 import {
   Button,
+  Chip,
+  IconButton,
   IconTile,
   PressableScale,
   SearchField,
@@ -68,9 +70,7 @@ export function TreatmentsScreen() {
     <ScreenHeader
       title="Tratamientos"
       right={
-        <Button size="sm" onPress={create} accessibilityLabel="Crear tratamiento" icon={<Plus size={15} strokeWidth={2.6} color={t.text.onSolid} />}>
-          Crear
-        </Button>
+        <IconButton icon={<Plus size={20} strokeWidth={2.6} color={t.brand.solid} />} accessibilityLabel="Crear tratamiento" onPress={create} />
       }
     />
   );
@@ -138,8 +138,17 @@ export function TreatmentsScreen() {
   );
 }
 
+const plural = (n: number | undefined, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : null);
+
 function TreatmentCard({ treatment, onPress }: { treatment: Treatment; onPress: () => void }) {
   const t = useAppTheme();
+  // Mockup «Tratamientos»: gray chips with what is linked, only the ones that are not zero.
+  const counts = [
+    plural(treatment.medicationsCount, "medicamento", "medicamentos"),
+    plural(treatment.documentsCount, "documento", "documentos"),
+    plural(treatment.appointmentsCount, "cita", "citas"),
+    plural(treatment.checkinsCount, "estado de ánimo", "estados de ánimo"),
+  ].filter((c): c is string => c !== null);
   const meta = [treatment.startDate ? `Desde ${shortDate(treatment.startDate)}` : null, treatment.description]
     .filter(Boolean)
     .join(" · ");
@@ -147,21 +156,30 @@ function TreatmentCard({ treatment, onPress }: { treatment: Treatment; onPress: 
     <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={meta ? `${treatment.name}, ${meta}` : treatment.name}
+      accessibilityLabel={[treatment.name, meta, ...counts].filter(Boolean).join(", ")}
       style={[styles.card, { backgroundColor: t.surface.bgCard }]}
     >
-      <IconTile tone="neutral" icon={<Activity size={20} strokeWidth={2.2} color={t.accent.treatmentFg} />} />
-      <View style={styles.copy}>
-        <Text style={[styles.title, { color: t.text.primary }]} numberOfLines={1}>
-          {treatment.name}
-        </Text>
-        {meta ? (
-          <Text style={[styles.meta, { color: t.text.muted }]} numberOfLines={2}>
-            {meta}
+      <View style={styles.row}>
+        <IconTile tone="neutral" icon={<Activity size={20} strokeWidth={2.2} color={t.accent.treatmentFg} />} />
+        <View style={styles.copy}>
+          <Text style={[styles.title, { color: t.text.primary }]} numberOfLines={1}>
+            {treatment.name}
           </Text>
-        ) : null}
+          {meta ? (
+            <Text style={[styles.meta, { color: t.text.muted }]} numberOfLines={2}>
+              {meta}
+            </Text>
+          ) : null}
+        </View>
+        <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />
       </View>
-      <ChevronRight size={18} strokeWidth={2.4} color={t.text.muted} />
+      {counts.length ? (
+        <View style={styles.chips}>
+          {counts.map((c) => (
+            <Chip key={c} label={c} tone="neutral" />
+          ))}
+        </View>
+      ) : null}
     </PressableScale>
   );
 }
@@ -171,8 +189,6 @@ const styles = StyleSheet.create({
   controls: { gap: spacing[3], paddingHorizontal: spacing[4], paddingBottom: spacing[3] },
   list: { gap: spacing[3], paddingHorizontal: spacing[4], paddingBottom: spacing[8] },
   card: {
-    flexDirection: "row",
-    alignItems: "center",
     gap: spacing[3],
     minHeight: 72,
     padding: 14,
@@ -181,6 +197,8 @@ const styles = StyleSheet.create({
     borderColor: elevation.cardBorder,
     boxShadow: elevation.card,
   },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing[3] },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing[2] },
   copy: { flex: 1, gap: 2 },
   title: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600) },
   meta: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400) },

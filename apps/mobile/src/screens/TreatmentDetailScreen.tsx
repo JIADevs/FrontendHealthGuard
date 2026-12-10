@@ -163,7 +163,7 @@ export function TreatmentDetailScreen() {
           <EmptyHero
             pose="think"
             title="Todavía no tiene nada asociado"
-            description="Asócialo desde un medicamento, una cita, un documento o un check-in."
+            description="Asócialo desde un medicamento, una cita, un documento o un estado de ánimo."
           />
         ) : (
           <>
@@ -209,7 +209,7 @@ export function TreatmentDetailScreen() {
               ))}
             </RelatedSection>
 
-            <RelatedSection title="Check-ins" empty={treatment.dailyCheckins.length === 0}>
+            <RelatedSection title="Estados de ánimo" empty={treatment.dailyCheckins.length === 0}>
               {treatment.dailyCheckins.map((checkIn) => (
                 <RelatedRow
                   key={checkIn.id}

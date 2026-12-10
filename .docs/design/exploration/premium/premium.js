@@ -1758,6 +1758,33 @@ function errorsInMockups(root = document.getElementById('dir-ac')) {
   });
 }
 
+/* 2026-12-10 (#169, pedido del usuario): las cartas con hoja «Más» (cita, documento, mochila) terminan en un botón «›» que
+   abre esa hoja desde abajo; reemplaza al «⋮». Tocar el resto de la carta sigue abriendo el detalle. En las pantallas de
+   deslizar, las cartas que no tenían nada al final también lo llevan. Medicamentos, Compartidos y el Calendario ya tenían «›», salvo el medicamento con «Tomar» en la carta. */
+const OPTIONS_LBL = /^Opciones (de la cita|del documento|de la mochila)$/;
+const OPTIONS_CAPS = ['Cita · deslizar a la izquierda', 'Documento y mochila · deslizar', 'D1 · Asomo la primera vez', 'D2 · Mantener presionado'];
+function optionsChevronInMockups(root = document.getElementById('dir-ac')) {
+  if (!root) return;
+  const chev = () => ic('chevR', 18, 'var(--color-text-muted)', 2);
+  root.querySelectorAll('.ghostbtn').forEach(b => { if (OPTIONS_LBL.test(b.getAttribute('aria-label') || '')) b.innerHTML = chev(); });
+  root.querySelectorAll('.pv').forEach(pv => {
+    if (!OPTIONS_CAPS.includes((pv.querySelector(':scope > .cap') || {}).textContent)) return;
+    pv.firstElementChild.querySelectorAll('.card .row').forEach(r => {
+      const t = r.querySelector(':scope > .tile'); if (!t || !r.querySelector(':scope > .grow') || r.children.length !== 2 || r.closest('.sheet')) return;
+      const lbl = t.classList.contains('t-pk') ? 'Opciones de la cita' : t.classList.contains('t-teal') ? 'Opciones de la mochila' : t.classList.contains('t-sky') ? 'Opciones del documento' : '';
+      if (lbl) r.insertAdjacentHTML('beforeend', `<div class="iconbtn ghostbtn" aria-label="${lbl}">${chev()}</div>`);
+    });
+  });
+  /* medicamento con «Tomar» en la carta: el «›» va después del botón */
+  root.querySelectorAll('.pv').forEach(pv => {
+    if (!['Medicamentos', 'Medicamento · deslizar a la derecha', '«Más» · Medicamento'].includes((pv.querySelector(':scope > .cap') || {}).textContent)) return;
+    pv.firstElementChild.querySelectorAll('.card > .row:first-child').forEach(r => {
+      if (r.closest('.sheet') || !r.querySelector(':scope > .tile.t-am') || !(r.lastElementChild || {}).classList?.contains('btn')) return;
+      r.insertAdjacentHTML('beforeend', `<div class="iconbtn ghostbtn" aria-label="Opciones del medicamento">${chev()}</div>`);
+    });
+  });
+}
+
 function renderPremium() {
   document.getElementById('sistema-ds').innerHTML = dsSection();
   if (window.mountLive) mountLive(document.getElementById('sistema-ds')); /* Helu del ejemplo de estado vacío */
@@ -1765,6 +1792,7 @@ function renderPremium() {
   missionIconsInMockups();
   plusInMockups();
   requiredInMockups();
+  optionsChevronInMockups();
   chevronsInMockups();
   dangerInMockups();
   dangerRowsInMockups();

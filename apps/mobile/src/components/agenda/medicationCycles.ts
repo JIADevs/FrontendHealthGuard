@@ -175,6 +175,23 @@ export function recentAdherence(cycle: MedicationCycle, now = Date.now(), days =
   return due > 0 ? { taken, due, days: covered } : null;
 }
 
+/**
+ * «Meta semanal» of the Medicamentos tab (mockup «Medicamentos»): doses taken of those due since
+ * Monday, across the active cycles. Same slot rules as `recentAdherence`. Null when nothing was due.
+ * shortcut: a cycle that ended earlier this week drops out, fine while weeks rarely cross a cycle end.
+ */
+export function weekAdherence(medications: Medication[], now = Date.now()): RecentAdherence | null {
+  const days = ((new Date(now).getDay() + 6) % 7) + 1; // Monday = 1 … Sunday = 7
+  let taken = 0;
+  let due = 0;
+  for (const cycle of medications.flatMap((m) => m.cycles ?? []).filter((c) => isCycleActive(c, now))) {
+    const week = recentAdherence(cycle, now, days);
+    taken += week?.taken ?? 0;
+    due += week?.due ?? 0;
+  }
+  return due > 0 ? { taken, due, days } : null;
+}
+
 const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 /** «21 nov», plus the year when it is not the current one. Reads the calendar day the API stores. */

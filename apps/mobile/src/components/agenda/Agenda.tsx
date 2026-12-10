@@ -157,13 +157,15 @@ export function Agenda({ params }: AgendaProps) {
           onAdd={() => setAddSheetOpen(true)}
           addLabel="Agregar a la agenda"
           actions={
-            view === "calendar" ? (
-              <IconButton
-                icon={<CalendarDays size={19} strokeWidth={2.2} color={t.text.icon} />}
-                accessibilityLabel="Ir a una fecha"
-                onPress={() => setMonthSheetOpen(true)}
-              />
-            ) : null
+            // On every tab, as in the mockups: a date lives in the calendar, so it switches there (#169).
+            <IconButton
+              icon={<CalendarDays size={19} strokeWidth={2.2} color={t.text.icon} />}
+              accessibilityLabel="Ir a una fecha"
+              onPress={() => {
+                setView("calendar");
+                setMonthSheetOpen(true);
+              }}
+            />
           }
         />
         <SegmentedControl
@@ -297,6 +299,7 @@ function CalendarTab({
           const first = events.find((e) => swipe.eventSwipe(e));
           setFirstSwipeKey(first ? swipeKey(first) : null);
         }}
+        eventMore={swipe.eventMore}
         onSwipeHaptic={swipeHaptic}
         onSwipeRowOpen={discovery.dismiss}
         dayListHeader={discovery.hint ? <View style={styles.hint}>{discovery.hint}</View> : null}

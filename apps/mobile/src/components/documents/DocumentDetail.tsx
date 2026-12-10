@@ -234,8 +234,11 @@ function Preview({ doc, uri, loading, pages, onOpen }: { doc: Document; uri?: st
   const format = resolveDocFormat(doc.format ?? "");
   return (
     <PressableScale onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Abrir ${doc.title} en pantalla completa`} style={styles.preview}>
-      {loading || !uri ? (
+      {loading ? (
         <Skeleton height={PREVIEW_HEIGHT} radius={18} />
+      ) : !uri ? (
+        // The file URL failed or there is no file: say so instead of an endless skeleton (#169).
+        <Text style={[styles.sub, styles.center]}>No pudimos cargar la vista previa.</Text>
       ) : format === "image" ? (
         <Image source={{ uri }} style={styles.previewImage} resizeMode="contain" accessibilityIgnoresInvertColors />
       ) : format === "pdf" ? (

@@ -124,6 +124,8 @@ export function useHomeData() {
     !setup.isLoading && !anyAppointment.isLoading && typeof dash.medTotal === "number" && typeof dash.docTotal === "number";
   const showSetup = setupKnown && !setup.hidden && !(setupState.medication && setupState.appointment && setupState.document);
 
+  const allDone = doses.open.length === 0 && doneToday && todayAppointments.length === 0;
+
   const greeting = useMemo((): { pose: MascotPose; title: string; message: string } => {
     const name = dash.userFirstName;
     const hello = name ? `¡Hola, ${name}!` : "¡Hola!";
@@ -133,7 +135,7 @@ export function useHomeData() {
     if (managing) {
       const title = managedTitle(name);
       if (showSetup) return { pose: "wave", title, message: managedSetupMessage(setupState) };
-      if (doses.open.length === 0 && doneToday && todayAppointments.length === 0) {
+      if (allDone) {
         return { pose: "joy", title, message: "Todo al día por hoy." };
       }
       const nextDose = doses.open[0]?.event;
@@ -141,7 +143,7 @@ export function useHomeData() {
         ? `${nextDose.data.name.trim()} ${atClock(nextDose.intakeTime)}`
         : todayAppointments[0]
           ? `la cita de ${todayAppointments[0].name || todayAppointments[0].specialty || "hoy"}`
-          : "el check-in de hoy";
+          : "contarnos cómo estás";
       return {
         pose: "wave",
         title,
@@ -151,11 +153,10 @@ export function useHomeData() {
 
     if (showSetup) return { pose: "wave", title: hello, message: "Empecemos por lo que más te sirve." };
 
-    const allDone = doses.open.length === 0 && doneToday && todayAppointments.length === 0;
     if (allDone) {
       const tookPart = meds.today.length > 0
-        ? `Tomaste ${plural(meds.today.length, "tu medicamento", `tus ${meds.today.length} medicamentos`)} e hiciste tu check-in.`
-        : "Hiciste tu check-in.";
+        ? `Tomaste ${plural(meds.today.length, "tu medicamento", `tus ${meds.today.length} medicamentos`)} y nos contaste cómo estás.`
+        : "Nos contaste cómo estás.";
       const nextDose = meds.tomorrow[0];
       const nextAppt = dash.upcomingAppts[0];
       const next = nextDose
@@ -168,16 +169,16 @@ export function useHomeData() {
 
     const left = `${pendingCount} ${plural(pendingCount, "cosa", "cosas")}`;
     if (celebrateKey > 0 && doneToday) {
-      return { pose: "joy", title: "¡Así se hace!", message: `Check-in listo. ${pendingCount === 1 ? "Queda 1 cosa" : `Quedan ${left}`} para hoy.` };
+      return { pose: "joy", title: "¡Así se hace!", message: `Gracias por contarnos. ${pendingCount === 1 ? "Queda 1 cosa" : `Quedan ${left}`} para hoy.` };
     }
     const nextDose = doses.open[0]?.event;
     const next = nextDose
       ? `tu ${nextDose.data.name.trim()} ${atClock(nextDose.intakeTime)}`
       : todayAppointments[0]
         ? `tu cita de ${todayAppointments[0].name || todayAppointments[0].specialty || "hoy"}`
-        : "tu check-in de hoy";
+        : "contarnos cómo estás";
     return { pose: "wave", title: hello, message: sentence(`Tienes ${left} para hoy. Lo siguiente: ${next}`) };
-  }, [managing, dash.userFirstName, dash.upcomingAppts, showSetup, setupState.medication, setupState.appointment, setupState.document, doses.open, doneToday, todayAppointments, meds, pendingCount, celebrateKey]);
+  }, [managing, dash.userFirstName, dash.upcomingAppts, showSetup, setupState.medication, setupState.appointment, setupState.document, doses.open, doneToday, todayAppointments, meds, pendingCount, celebrateKey, allDone]);
 
   const unread = (notifications.data?.items ?? []).filter((n) => !n.isRead).length;
 
@@ -199,6 +200,8 @@ export function useHomeData() {
     unread,
     todayMeds: meds.today,
     takenCount: doses.taken,
+    // «Inicio · todo al día» drops «Medicamentos de hoy»: the greeting already says they were taken (#169).
+    allDone: !greetingLoading && !showSetup && allDone,
     streak: {
       current: profile.data?.currentStreak ?? 0,
       longest: profile.data?.longestStreak ?? 0,

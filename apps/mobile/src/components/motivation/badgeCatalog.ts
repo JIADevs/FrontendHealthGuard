@@ -13,12 +13,13 @@ export interface BadgeCopy {
   earnedTextOther: string;
   icon: LucideIcon;
   /** Fill of the medal. */
-  colors: (t: ThemeContextValue) => { bg: string };
+  colors: (t: ThemeContextValue) => { bg: string; fg?: string };
 }
 
-const level = (t: ThemeContextValue) => ({ bg: t.motivation.level });
+// A + C (premium.css): the level medal is muted gray with a slate icon, the streak one near-black (#169).
+const level = (t: ThemeContextValue) => ({ bg: t.surface.muted, fg: t.text.onMuted });
 const brand = (t: ThemeContextValue) => ({ bg: t.brand.focus });
-const streak = (t: ThemeContextValue) => ({ bg: t.motivation.streak });
+const streak = (t: ThemeContextValue) => ({ bg: t.mode === "dark" ? t.motivation.streak : t.text.primary });
 const success = (t: ThemeContextValue) => ({ bg: t.status.successGraphic });
 
 export const BADGE_CATALOG: Record<string, BadgeCopy> = {
@@ -52,15 +53,15 @@ export const BADGE_CATALOG: Record<string, BadgeCopy> = {
   },
   streak_7: {
     label: "Racha de 7",
-    earnedText: "Hiciste check-in 7 días seguidos.",
-    earnedTextOther: "Hizo check-in 7 días seguidos.",
+    earnedText: "Nos contaste cómo estás 7 días seguidos.",
+    earnedTextOther: "Nos contó cómo está 7 días seguidos.",
     icon: Flame,
     colors: streak,
   },
   streak_30: {
     label: "Racha de 30",
-    earnedText: "Hiciste check-in 30 días seguidos.",
-    earnedTextOther: "Hizo check-in 30 días seguidos.",
+    earnedText: "Nos contaste cómo estás 30 días seguidos.",
+    earnedTextOther: "Nos contó cómo está 30 días seguidos.",
     icon: Flame,
     colors: streak,
   },

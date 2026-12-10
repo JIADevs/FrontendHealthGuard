@@ -1,11 +1,11 @@
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { useMemo, useState, type ComponentProps } from "react";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Monitor, Moon, Sun } from "lucide-react-native";
+import { Monitor, Moon, Sun, Trash2 } from "lucide-react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getPreference, isApiError, setPreference, useUpdateMotivationPreferencesMutation, useUserProgressQuery } from "@helu/api";
-import { useUiStore } from "@helu/stores";
-import { SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
+import { deleteMe, getPreference, isApiError, setPreference, useUpdateMotivationPreferencesMutation, useUserProgressQuery } from "@helu/api";
+import { useAuthStore, useUiStore } from "@helu/stores";
+import { ConfirmModal, IconTile, PasswordField, SegmentedControl, nativeFont, radii, spacing, useAppTheme, type ThemeContextValue, elevation } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import { MascotHint } from "../brand/MascotHint";
 import { notify } from "../../lib/notify";
@@ -18,7 +18,7 @@ const NOTIFICATION_TOGGLES: { label: string; types: string[] }[] = [
   { label: "Recordatorios de medicamentos", types: ["MEDICATION", "MEDICATION_FOLLOWUP"] },
   { label: "Recordatorios de citas", types: ["APPOINTMENT", "APPOINTMENT_FOLLOWUP"] },
   { label: "Recordatorios de tareas", types: ["AGENDA_TASK", "AGENDA_TASK_FOLLOWUP"] },
-  { label: "Check-in diario", types: ["CHECKIN"] },
+  { label: "Estado de ánimo diario", types: ["CHECKIN"] },
 ];
 
 type NotificationPrefs = Record<string, boolean>;
@@ -71,6 +71,33 @@ export function Settings() {
       onError: () => notify({ tone: "error", message: "No se pudo guardar", description: "Revisa tu conexión e intenta de nuevo." }),
     });
 
+  const logout = useAuthStore((s) => s.logout);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string>();
+  const remove = useMutation({
+    mutationFn: deleteMe,
+    onSuccess: () => {
+      // The account is gone on the server (sessions and push tokens with it): drop everything here.
+      qc.clear();
+      logout();
+      notify({ tone: "success", message: "Tu cuenta se eliminó" });
+    },
+    onError: (err) => {
+      if (isApiError(err) && err.status === 403) setPasswordError("La contraseña no es correcta.");
+      else notify({ tone: "error", message: "No se pudo eliminar tu cuenta", description: "Revisa tu conexión e intenta de nuevo." });
+    },
+  });
+  const confirmDelete = () => {
+    if (!password) return setPasswordError("Escribe tu contraseña.");
+    remove.mutate(password);
+  };
+  const closeDelete = () => {
+    setDeleteOpen(false);
+    setPassword("");
+    setPasswordError(undefined);
+  };
+
   const current = prefs.data ?? {};
   const isOn = (types: string[]) => types.every((type) => current[type] !== false);
   const toggle = (types: string[], on: boolean) => {
@@ -108,7 +135,7 @@ export function Settings() {
               {i > 0 ? <View style={styles.divider} /> : null}
               <View style={styles.toggleRow}>
                 <Text style={styles.label}>{item.label}</Text>
-                <Switch
+                <RowSwitch
                   value={isOn(item.types)}
                   onValueChange={(on) => toggle(item.types, on)}
                   disabled={prefs.isLoading}
@@ -129,7 +156,7 @@ export function Settings() {
               <Text style={styles.label}>Mostrar racha y nivel</Text>
               <Text style={styles.hint}>Puedes ocultarlos si prefieres una vista más simple</Text>
             </View>
-            <Switch
+            <RowSwitch
               value={progress.data?.showProgress ?? true}
               onValueChange={(on) => setMotivation({ showProgress: on })}
               disabled={!progress.data}
@@ -143,7 +170,7 @@ export function Settings() {
               <Text style={styles.label}>Celebraciones</Text>
               <Text style={styles.hint}>Animación al completar una misión</Text>
             </View>
-            <Switch
+            <RowSwitch
               value={progress.data?.celebrationsEnabled ?? true}
               onValueChange={(on) => setMotivation({ celebrationsEnabled: on })}
               disabled={!progress.data}
@@ -153,9 +180,67 @@ export function Settings() {
           </View>
         </View>
 
+        {/* Mockup «Configuración» · Cuenta. «Mi plan» and «Descargar mis datos» wait for the backend (#169). */}
+        <View style={styles.card}>
+          <Text style={styles.h3} accessibilityRole="header">
+            Cuenta
+          </Text>
+          <Pressable
+            onPress={() => setDeleteOpen(true)}
+            style={({ pressed }) => [styles.toggleRow, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Eliminar mi cuenta"
+          >
+            <IconTile tone="danger" icon={<Trash2 size={18} color={t.status.errorFg} />} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.label, { color: t.status.errorFg }]}>Eliminar mi cuenta</Text>
+              <Text style={styles.hint}>Se borran tu cuenta y tus datos</Text>
+            </View>
+          </Pressable>
+        </View>
+
         <MascotHint pose="happy" text="Los cambios se guardan al instante." />
       </ScrollView>
+
+      {deleteOpen ? (
+        <ConfirmModal
+          title="¿Eliminar tu cuenta?"
+          message="Se borran tus documentos, tu agenda y tus enlaces compartidos. No se puede deshacer. Si tienes un plan activo, se cancela sin nuevos cobros."
+          keepLabel="Conservar mi cuenta"
+          confirmLabel="Eliminar mi cuenta"
+          icon={<Trash2 />}
+          loading={remove.isPending}
+          onConfirm={confirmDelete}
+          onCancel={closeDelete}
+        >
+          <PasswordField
+            mode="login"
+            label="Escribe tu contraseña para confirmar"
+            value={password}
+            onChange={(v) => {
+              setPassword(v);
+              setPasswordError(undefined);
+            }}
+            error={passwordError}
+            returnKeyType="go"
+            onSubmitEditing={confirmDelete}
+          />
+        </ConfirmModal>
+      ) : null}
     </SafeAreaView>
+  );
+}
+
+/**
+ * iOS 26 draws the native switch at the top of the box React Native lays out for it, so in a
+ * 44 pt row it sat ~8 pt above the label (#169). A box of the switch's own height, centered by
+ * the row, puts it back in line with the text.
+ */
+function RowSwitch(props: ComponentProps<typeof Switch>) {
+  return (
+    <View style={{ height: 31, justifyContent: "center" }}>
+      <Switch {...props} />
+    </View>
   );
 }
 

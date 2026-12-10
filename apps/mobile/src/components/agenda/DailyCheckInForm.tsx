@@ -95,13 +95,13 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
 
     const toastStreak = (streak: number) => {
         if (!showProgress) {
-            notify({ message: "Check-in registrado" });
+            notify({ message: "Gracias por contarnos" });
         } else if (streak >= 2) {
             notify({ tone: "streak", message: `¡${streak} días seguidos cuidándote!` });
         } else if (streak === 1) {
-            notify({ tone: "streak", message: "Check-in registrado", description: "Es el primer día de tu racha." });
+            notify({ tone: "streak", message: "Gracias por contarnos", description: "Es el primer día de tu racha." });
         } else {
-            notify({ message: "Check-in registrado" });
+            notify({ message: "Gracias por contarnos" });
         }
     };
 
@@ -124,10 +124,10 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                 {
                     onSuccess: () => {
                         onClose();
-                        notify({ message: "Check-in actualizado" });
+                        notify({ message: "Estado de ánimo actualizado" });
                     },
                     onError: () => {
-                        notify({ tone: "error", message: "No se pudo actualizar el check-in", description: "Revisa tu conexión e intenta de nuevo." });
+                        notify({ tone: "error", message: "No se pudo actualizar tu estado de ánimo", description: "Revisa tu conexión e intenta de nuevo." });
                     },
                 },
             );
@@ -145,12 +145,12 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
             .then(
                 // Not optimistic (another day): confirm with the server's streak, as before.
                 () => {
-                    if (!optimistic) void notifyStreak().catch(() => notify({ message: "Check-in registrado" }));
+                    if (!optimistic) void notifyStreak().catch(() => notify({ message: "Gracias por contarnos" }));
                 },
                 () => {
                     failed = true;
                     optimistic?.rollback();
-                    notify({ tone: "error", message: "No se pudo registrar el check-in", description: "Revisa tu conexión e intenta de nuevo." });
+                    notify({ tone: "error", message: "No pudimos guardar cómo te sientes", description: "Revisa tu conexión e intenta de nuevo." });
                 },
             );
         if (optimistic) {
@@ -167,10 +167,10 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
             onSuccess: () => {
                 setShowDeleteConfirm(false);
                 onClose();
-                notify({ message: "Check-in eliminado" });
+                notify({ message: "Estado de ánimo eliminado" });
             },
             onError: () => {
-                notify({ tone: "error", message: "No se pudo eliminar el check-in", description: "Revisa tu conexión e intenta de nuevo." });
+                notify({ tone: "error", message: "No se pudo eliminar tu estado de ánimo", description: "Revisa tu conexión e intenta de nuevo." });
             },
         });
     };
@@ -184,7 +184,7 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
         <>
             <BottomSheet
                 eyebrow={isEdit ? "CHECK-IN" : "ESTADO DE ÁNIMO"}
-                title={isEdit ? "Editar check-in" : "¿Cómo te sientes hoy?"}
+                title={isEdit ? "Editar estado de ánimo" : "¿Cómo te sientes hoy?"}
                 icon={
                     <IconTile
                         tone="neutral"
@@ -241,7 +241,7 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                     </Button>
                     {isEdit ? (
                         <DangerLink
-                            label="Eliminar check-in"
+                            label="Eliminar estado de ánimo"
                             icon={<Trash2 size={16} color={t.status.dangerSolid} />}
                             onPress={() => setShowDeleteConfirm(true)}
                             disabled={isPending}
@@ -257,9 +257,9 @@ export function DailyCheckInForm({ onClose, initialValues }: DailyCheckInFormPro
                 {/* Rendered inside the sheet: iOS can't present a second Modal next to an open one. */}
                 {showDeleteConfirm && (
                     <ConfirmModal
-                        title="¿Eliminar este check-in?"
+                        title="¿Eliminar este estado de ánimo?"
                         message="Se borra de tu historial de bienestar. No se puede deshacer."
-                        keepLabel="Mantener check-in"
+                        keepLabel="Mantenerlo"
                         confirmLabel="Eliminar"
                         loading={deleteMutation.isPending}
                         onConfirm={handleDelete}

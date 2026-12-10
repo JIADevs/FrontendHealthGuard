@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Pill, Check, CircleX, Ellipsis, History, Pencil, Plus, Trash2 } from "lucide-react-native";
 import type { Medication } from "@helu/api";
 import {
+  CardOptionsButton,
   ActionSheet,
   Button,
   Card,
@@ -150,6 +151,7 @@ export function MedicationCard({
                 ) : (
                   <Chip label="Finalizado" tone="neutral" />
                 )}
+                <CardOptionsButton accessibilityLabel="Opciones del medicamento" onPress={() => setSheet(true)} />
               </View>
             }
             footerDivider={false}

@@ -130,6 +130,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .dir-a .pick{box-shadow:none;border:1px solid #D0D5DD;font:500 13px Inter;border-radius:10px}
 .dir-a .pick.on{box-shadow:none;border-color:var(--b5)}
 .dir-a .iconbtn{background:#fff;border:1px solid var(--line)}
+.dir-a .ghostbtn{background:transparent;border:0;box-shadow:none} /* #169: el «›» de opciones va sin borde, como en la app */
 .dir-a .divider{background:var(--line)}
 .dir-a .tabbar{box-shadow:none;border-top:1px solid var(--line);border-radius:0}
 .dir-a .tab{font:500 11px Inter;color:#667085} /* 4,97:1 sobre blanco; #98A2B3 daba 2,58:1 */
@@ -518,6 +519,7 @@ html::-webkit-scrollbar-thumb:active{background:#475467}
 .dir-ac [style*="solid var(--primitive-color-slate-300)"]{border-color:#D0D5DD!important}
 .dir-ac .tog{background:#D0D5DD}
 .dir-ac .tog.on{background:var(--color-success-graphic)}
+.dir-ac{--primitive-color-slate-600:#475467} /* #169: tokens.css no la define y los trazos de íconos (stroke=) quedaban en blanco */
 .dir-ac [style*="color:var(--primitive-color-slate-600)"]{color:#475467!important}
 .dir-ac [style*="color:#334155"]{color:#344054!important}
 .dir-ac [style*="color:#0F172A"]{color:var(--tx)!important}

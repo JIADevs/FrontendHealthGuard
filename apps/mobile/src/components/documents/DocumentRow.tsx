@@ -4,6 +4,7 @@ import Animated from "react-native-reanimated";
 import { Backpack, Download, Ellipsis, ExternalLink, Eye, Pencil, Share2, Trash2 } from "lucide-react-native";
 import type { Document } from "@helu/api";
 import {
+  CardOptionsButton,
   ActionSheet,
   Chip,
   IconTile,
@@ -100,6 +101,7 @@ export function DocumentRow({
                 {meta}
               </Text>
             </View>
+            <CardOptionsButton accessibilityLabel="Opciones del documento" onPress={openSheet} />
           </View>
           {document.customTags.length > 0 ? (
             <View style={styles.chips}>

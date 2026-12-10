@@ -10,7 +10,6 @@ import { useAuthStore, useUnreadCount } from "@helu/stores";
 import { isDelegationInbound, useUserProgressQuery } from "@helu/api";
 import { useManagedUsersQuery, useManagersQuery, useProfileQuery } from "@helu/api/hooks";
 import {
-  Button,
   Chip,
   ConfirmModal,
   IconTile,
@@ -122,15 +121,15 @@ export function More(props: MoreProps) {
         )}
 
         <Group title={managingSomeone ? "Su salud" : "Tu salud"}>
-          <MenuRow icon={<Route size={18} color={t.text.onMuted} />} label="Misiones" onPress={props.onMissions} />
+          <MenuRow icon={<Route size={18} color={t.accent.missionFg} />} label="Misiones" onPress={props.onMissions} />
           <MenuRow icon={<Activity size={18} color={t.text.onMuted} />} label="Tratamientos" onPress={props.onTreatments} />
-          <MenuRow icon={<Pill size={18} color={t.text.onMuted} />} label="Medicamentos" onPress={props.onMedications} />
+          <MenuRow icon={<Pill size={18} color={t.accent.medFg} />} label="Medicamentos" onPress={props.onMedications} />
           <MenuRow icon={<Share2 size={18} color={t.text.onMuted} />} label="Compartidos" onPress={props.onShared} />
           <MenuRow
             icon={<Users size={18} color={t.text.onMuted} />}
             label="Dependientes"
             onPress={props.onDependents}
-            trailing={pendingRequests > 0 ? <Chip label={pendingRequests === 1 ? "1 solicitud" : `${pendingRequests} solicitudes`} tone="danger" /> : undefined}
+            trailing={pendingRequests > 0 ? <Chip label={pendingRequests === 1 ? "1 solicitud" : `${pendingRequests} solicitudes`} tone="neutral" /> : undefined}
           />
         </Group>
 
@@ -139,21 +138,28 @@ export function More(props: MoreProps) {
             icon={<Bell size={18} color={t.text.onMuted} />}
             label="Notificaciones"
             onPress={props.onNotifications}
-            trailing={unread > 0 ? <Chip label={unread === 1 ? "1 nueva" : `${unread} nuevas`} tone="danger" /> : undefined}
+            trailing={unread > 0 ? <Chip label={unread === 1 ? "1 nueva" : `${unread} nuevas`} tone="neutral" /> : undefined}
           />
           <MenuRow icon={<SettingsIcon size={18} color={t.text.onMuted} />} label="Configuración" onPress={props.onSettings} />
         </Group>
 
-        <Button
-          variant="ghost"
-          fullWidth
-          icon={<LogOut size={18} color={t.text.secondary} />}
-          onPress={() => setConfirmLogout(true)}
-          loading={loggingOut}
-          loadingLabel="Cerrando sesión…"
-        >
-          Cerrar sesión
-        </Button>
+        {/* Mockup «Más»: a red row in its own card, with what it does underneath (#169). */}
+        <View style={styles.tightCard}>
+          <Pressable
+            onPress={() => setConfirmLogout(true)}
+            disabled={loggingOut}
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar sesión"
+            accessibilityState={{ busy: loggingOut }}
+          >
+            <IconTile tone="danger" icon={<LogOut size={18} color={t.status.errorFg} />} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.rowLabel, { color: t.status.errorFg }]}>Cerrar sesión</Text>
+              <Text style={styles.rowSub}>{loggingOut ? "Cerrando sesión…" : "Sales de Helu en este teléfono"}</Text>
+            </View>
+          </Pressable>
+        </View>
       </ScrollView>
 
       {confirmLogout ? (
@@ -245,5 +251,6 @@ function makeStyles(t: ThemeContextValue) {
     row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 52, paddingVertical: 4 },
     trailing: { alignSelf: "center", flexDirection: "row", alignItems: "center" },
     rowLabel: { flex: 1, fontSize: 15, fontFamily: nativeFont("body", 600), color: t.text.primary },
+    rowSub: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.secondary },
   });
 }

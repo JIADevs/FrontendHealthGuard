@@ -5,6 +5,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { CalendarDays, Check, Clock } from "lucide-react-native";
 import type { Appointment } from "@helu/api";
 import {
+  CardOptionsButton,
   Chip,
   SwipeRow,
   IconTile,
@@ -57,8 +58,9 @@ export function AppointmentCard({
   }, [justSaved]);
 
   const dateLabel = appointmentDateLabel(a);
-  const who = [a.doctor, a.specialty].filter(Boolean).join(" · ");
   const title = appointmentTitle(a);
+  // The title falls back to the specialty: don't repeat it on the second line (#169).
+  const who = [a.doctor, a.specialty].filter((part) => part && part !== title).join(" · ");
 
   return (
     <>
@@ -86,6 +88,7 @@ export function AppointmentCard({
               <Text style={styles.title} numberOfLines={2}>{title}</Text>
               {who ? <Text style={styles.sub} numberOfLines={2}>{who}</Text> : null}
             </View>
+            <CardOptionsButton accessibilityLabel="Opciones de la cita" onPress={() => setSheet(true)} />
           </View>
           <View style={styles.chips}>
             <Chip label={dateLabel} tone="neutral" icon={<Clock size={12} color={t.text.onMuted} />} />

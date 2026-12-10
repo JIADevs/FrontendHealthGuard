@@ -9,11 +9,15 @@ export function initialsOf(nameOrEmail: string): string {
   return (words[0] ?? "?").slice(0, 2).toUpperCase();
 }
 
-/** A person's round avatar: their initials on the color chosen for them. */
-export function PersonAvatar({ label, color, size = 44 }: { label: string; color: string; size?: number }) {
+/**
+ * A person's round avatar: their initials on the color chosen for them. Without a chosen color it is
+ * muted gray with dark initials, as in the A + C mockup «Dependientes» (#169).
+ */
+export function PersonAvatar({ label, color, size = 44 }: { label: string; color?: string; size?: number }) {
+  const t = useAppTheme();
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: color }]}>
-      <Text style={[styles.initials, { fontSize: size * 0.36 }]}>{initialsOf(label)}</Text>
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size / 2, backgroundColor: color ?? t.surface.muted }]}>
+      <Text style={[styles.initials, { fontSize: size * 0.36 }, !color && { color: t.text.label }]}>{initialsOf(label)}</Text>
     </View>
   );
 }
@@ -31,7 +35,7 @@ export function PersonCard({
 }: {
   name: string;
   detail: string;
-  color: string;
+  color?: string;
   right?: ReactNode;
   footer?: ReactNode;
 }) {

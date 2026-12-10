@@ -4,7 +4,7 @@ import type { MissionSummary } from "@helu/api";
 import { Chip, nativeFont, spacing, useAppTheme, PressableScale, elevation } from "@helu/ui";
 import { ProgressRing } from "../home/ProgressRing";
 import { MissionTypeIcon } from "./MissionTypeIcon";
-import { missionTypeShort, nextActionLabel, relativeDay, shortDate } from "./missionCopy";
+import { missionTypeLabel, nextActionLabel, relativeDay, shortDate } from "./missionCopy";
 
 /**
  * Fila de misión de la lista H2 (mockup «Misiones», DU-37): anillo, chip de tipo gris, objetivo y
@@ -45,7 +45,7 @@ export function MissionRow({ mission, onPress }: { mission: MissionSummary; onPr
       <View style={styles.copy}>
         <View style={styles.chips}>
           <Chip
-            label={missionTypeShort[mission.type]}
+            label={missionTypeLabel[mission.type]}
             tone="neutral"
             icon={<MissionTypeIcon type={mission.type} size={12} color={t.text.onMuted} />}
           />

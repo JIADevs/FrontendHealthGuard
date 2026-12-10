@@ -12,15 +12,12 @@ import {
   spacing,
   useAppTheme,
   type BottomSheetHandle,
+  todayLocalDateKey,
 } from "@helu/ui";
 import { Mascot } from "../brand";
 import { SelectField } from "../SelectField";
 import { useDocumentForm } from "../../hooks/useDocumentForm";
 
-function todayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 /** «https://www.colsanitas.com/resultados» → «Colsanitas». */
 export function portalName(url: string): string | null {
@@ -48,7 +45,7 @@ export function PortalLinkSheet({ onClose }: { onClose: () => void }) {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [user, setUser] = useState("");
-  const [date, setDate] = useState(todayKey());
+  const [date, setDate] = useState(todayLocalDateKey());
   const [treatmentId, setTreatmentId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [urlTouched, setUrlTouched] = useState(false);

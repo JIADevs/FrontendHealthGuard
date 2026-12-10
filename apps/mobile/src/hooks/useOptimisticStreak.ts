@@ -2,10 +2,7 @@ import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@helu/stores";
 import type { UserProfile } from "@helu/api";
-
-function localKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+import { localDateKey } from "@helu/ui";
 
 export interface OptimisticStreak {
   /** The streak the server will report once it saves today's check-in. */
@@ -33,7 +30,7 @@ export function useOptimisticStreak() {
       const key = ["me", activePatientId ?? "self"] as const;
       const prev = qc.getQueryData<UserProfile>(key);
       const now = new Date();
-      const today = localKey(now);
+      const today = localDateKey(now);
       if (!prev || recordedDayKey !== today) return null;
 
       const yesterdayDate = new Date(now);
@@ -43,7 +40,7 @@ export function useOptimisticStreak() {
       const streak =
         last === today
           ? Math.max(current, 1)
-          : last === localKey(yesterdayDate)
+          : last === localDateKey(yesterdayDate)
             ? current + 1
             : 1;
 

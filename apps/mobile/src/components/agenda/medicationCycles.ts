@@ -1,13 +1,7 @@
 import type { Medication, MedicationCycle } from "@helu/api";
-import { findIntakeForSlot, formatClock, formatShortDay, generateIntakeTimesForDay } from "@helu/ui";
+import { findIntakeForSlot, formatClock, formatShortDay, generateIntakeTimesForDay, localDateKey } from "@helu/ui";
 
 const DAY_MS = 86_400_000;
-
-/** «YYYY-MM-DD» of a local date (the calendar's day key). */
-function localDateKey(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /**
  * Local midnight of a date. A bare «YYYY-MM-DD» is read as a local date; a full timestamp
@@ -205,9 +199,7 @@ export type CycleStatus = "active" | "ends-today" | "finished";
  */
 export function cycleStatus(cycle: MedicationCycle, now = Date.now()): CycleStatus {
   if (!isCycleActive(cycle, now)) return "finished";
-  const d = new Date(now);
-  const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  return cycle.endDate?.slice(0, 10) === todayKey ? "ends-today" : "active";
+  return cycle.endDate?.slice(0, 10) === localDateKey(new Date(now)) ? "ends-today" : "active";
 }
 
 export const CYCLE_STATUS_CHIP: Record<CycleStatus, { label: string; tone: "brand" | "warning" | "neutral" }> = {
@@ -215,9 +207,3 @@ export const CYCLE_STATUS_CHIP: Record<CycleStatus, { label: string; tone: "bran
   "ends-today": { label: "Termina hoy", tone: "warning" },
   finished: { label: "Finalizado", tone: "neutral" },
 };
-
-/** Today as `YYYY-MM-DD` in the device's time zone (the end date of a cycle finished today). */
-export function localTodayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}

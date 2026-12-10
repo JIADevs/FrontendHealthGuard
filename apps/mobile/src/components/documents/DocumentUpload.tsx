@@ -15,6 +15,7 @@ import {
   useAppTheme,
   type ThemeContextValue,
   elevation,
+  todayLocalDateKey,
 } from "@helu/ui";
 import { ScreenHeader } from "../ScreenHeader";
 import type { SubscribeBeforeLeave } from "../agenda/AppointmentForm";
@@ -33,10 +34,6 @@ export function friendlySize(bytes: number | undefined): string {
   return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
 
-function todayKey(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 /**
  * The picked or current file: tile, name, size and the limit, and «Cambiar» / «Reemplazar». While
@@ -139,7 +136,7 @@ export function DocumentUpload({ onClose, subscribeBeforeLeave, backpackId, back
   } });
   const treatments = useTreatmentsQuery(1, 100).data?.items ?? [];
   const [file, setFile] = useState<FileSource | null>(null);
-  const [date, setDate] = useState(todayKey());
+  const [date, setDate] = useState(todayLocalDateKey());
   const [treatmentId, setTreatmentId] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [titleTouched, setTitleTouched] = useState(false);

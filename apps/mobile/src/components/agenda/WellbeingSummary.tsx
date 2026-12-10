@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import type { DailyCheckIn } from "@helu/api";
 import { useDailyCheckInsQuery } from "@helu/api/hooks";
 import { LinearGradient } from "expo-linear-gradient";
-import { Skeleton, SkeletonGroup, elevation, nativeFont, radii, spacing, useAppTheme, useSkeletonVisible } from "@helu/ui";
+import { Skeleton, SkeletonGroup, elevation, localDateKey, nativeFont, radii, spacing, useAppTheme, useSkeletonVisible } from "@helu/ui";
 import type { ThemeContextValue } from "@helu/ui";
 import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
 import { HeluMood, MOOD_COLORS } from "../brand/HeluMood";
@@ -18,10 +18,6 @@ interface MoodDay {
     label: string;
     /** Every check-in of the day, as an index into MOOD_ORDER, worst first (the best ends on top). */
     moods: number[];
-}
-
-function localKey(d: Date): string {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** The last 7 days (oldest first, today last) with the latest mood logged each day. */
@@ -40,13 +36,13 @@ function useMoodWeek() {
     const days = useMemo<MoodDay[]>(() => {
         const byDay = new Map<string, number[]>();
         for (const checkIn of query.data?.items ?? []) {
-            const key = localKey(new Date(checkIn.recordedAt));
+            const key = localDateKey(new Date(checkIn.recordedAt));
             byDay.set(key, [...(byDay.get(key) ?? []), MOOD_ORDER.indexOf(checkIn.mood)]);
         }
         return Array.from({ length: 7 }, (_, i) => {
             const day = new Date(range.start);
             day.setDate(day.getDate() + i);
-            const key = localKey(day);
+            const key = localDateKey(day);
             const moods = (byDay.get(key) ?? []).sort((a, b) => a - b);
             return { key, label: i === 6 ? "Hoy" : WEEKDAY_INITIALS[day.getDay()], moods };
         });

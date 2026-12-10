@@ -23,4 +23,4 @@ export {
     NOT_TAKEN_REASON_LABELS_ES,
     formatMedDose,
 } from "./medicationIntakeUtils";
-export { todayLocalDateKey, localDateKeyFromISO } from "./calendarDateUtils";
+export { localDateKey, todayLocalDateKey, localDateKeyFromISO } from "./calendarDateUtils";

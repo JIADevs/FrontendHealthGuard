@@ -23,6 +23,7 @@ import {
   useSkeletonVisible,
   type ThemeContextValue,
   elevation,
+  todayLocalDateKey,
 } from "@helu/ui";
 import {
   useDeleteMedicationCycleMutation,
@@ -48,7 +49,6 @@ import {
   formatNextDose,
   withScheduledNext,
   isCycleActive,
-  localTodayKey,
 } from "./medicationCycles";
 
 export interface CycleDetailProps {
@@ -188,7 +188,7 @@ export function CycleDetail({ cycleId, medicationId, medicationName, onEdit, onB
 
   const finish = () =>
     updateMut.mutate(
-      { id: cycleId, cycle: { endDate: localTodayKey() } },
+      { id: cycleId, cycle: { endDate: todayLocalDateKey() } },
       {
         onSuccess: () => {
           setConfirm(null);

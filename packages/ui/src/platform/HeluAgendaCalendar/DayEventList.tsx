@@ -61,7 +61,7 @@ export function DayPlanList({ plan, isToday, onEventPress, onCheckIn, eventSwipe
                 return (
                     <Group key={group.key} label={groupLabel(group.key, isToday)}>
                         {withCheckIn ? (
-                            <PlainRow first icon="checkin" title="¿Cómo te sientes hoy?" meta="Bienestar · 1 minuto" onPress={onCheckIn} />
+                            <PlainRow icon="checkin" title="¿Cómo te sientes hoy?" meta="Bienestar · 1 minuto" onPress={onCheckIn} />
                         ) : null}
                         {group.events.map((event, i) => row(event, i + (withCheckIn ? 1 : 0)))}
                     </Group>
@@ -116,7 +116,8 @@ function Group({ label, children, onLabelPress }: { label: string; children: Rea
             ) : (
                 eyebrow
             )}
-            <View style={[styles.card, styles.groupCard, { backgroundColor: t.surface.bgCard }]}>{children}</View>
+            {/* One card per row, 8 px apart (#169) */}
+            <View style={styles.groupRows}>{children}</View>
         </View>
     );
 }
@@ -147,7 +148,6 @@ export function ModuleTile({ kind }: { kind: ModuleKind }) {
 }
 
 function PlainRow({
-    first,
     icon,
     title,
     meta,
@@ -156,7 +156,6 @@ function PlainRow({
     nested,
     onPress,
 }: {
-    first: boolean;
     /** Inside a SwipeRow, which carries the label: keep VoiceOver from reading the row twice */
     nested?: boolean;
     icon: ModuleKind;
@@ -173,7 +172,7 @@ function PlainRow({
             accessible={!nested}
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${meta}`}
-            style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: t.border.default }]}
+            style={[styles.card, styles.row, { backgroundColor: t.surface.bgCard }]}
         >
             <ModuleTile kind={icon} />
             <View style={styles.copy}>
@@ -222,7 +221,6 @@ function EventRow({
     const swipes = !!swipe && ((swipe.endActions?.length ?? 0) > 0 || !!swipe.startAction);
     const content = (
         <PlainRow
-            first={index === 0}
             nested={swipes}
             icon={moduleKind(event)}
             title={eventLabel(event)}
@@ -270,9 +268,9 @@ const styles = StyleSheet.create({
         borderColor: elevation.cardBorder,
         boxShadow: elevation.card,
     },
-    groupCard: { paddingVertical: 2, paddingHorizontal: 14 },
+    groupRows: { gap: spacing[2] },
     doneLine: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
-    row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingVertical: 10 },
+    row: { flexDirection: "row", alignItems: "center", gap: spacing[3], minHeight: 64, paddingHorizontal: 14, paddingVertical: 10 },
     tile: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     copy: { flex: 1, gap: 2 },
     title: { fontSize: 16, lineHeight: 21, fontFamily: nativeFont("body", 600) },

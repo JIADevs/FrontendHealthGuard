@@ -29,19 +29,25 @@ function buildTheme(s: SemanticTokens, sidebar: Sidebar, brand: BrandExtras, bor
       onMuted:   s["text-on-muted"],
       /** v2: texto sobre rellenos sólidos */
       onSolid:   s["text-on-solid"],
+      /** v3: etiquetas de campo y texto del botón secundario */
+      label:     s["text-label"],
+      /** v3: íconos sin módulo */
+      icon:      s["text-icon"],
     },
     border: {
       default: s["border"],
       light:   border.light,
       medium:  border.medium,
+      /** v3: borde del campo */
+      input:   s["border-input"],
+      /** v3: borde del botón blanco */
+      button:  s["border-button"],
     },
     brand: {
       /** Relleno de botón primario, FAB, navegación activa (blanco encima ≥ 4,5:1) */
       solid:      s["brand-solid"],
       /** Hover / presionado del relleno */
       solidAlt:   brand.solidAlt,
-      /** v2: canto inferior de 3 px del botón primario */
-      edge:       s["brand-edge"],
       /** Fondo de tinte — chips, contenedores de ícono, ítem activo */
       tint:       s["brand-tint"],
       /** Tinte medio — fondo de ítem activo, filas resaltadas */
@@ -60,6 +66,10 @@ function buildTheme(s: SemanticTokens, sidebar: Sidebar, brand: BrandExtras, bor
       fg:         brand.fg,
       /** v2: borde y anillo de foco */
       focus:      s["brand-focus"],
+      /** v3: logo, Helu y corazón de la racha (volumen claro → oscuro) */
+      helu:       s["brand-helu"],
+      heluLight:  s["brand-helu-light"],
+      heluDark:   s["brand-helu-dark"],
     },
     status: {
       errorBg:      s["danger-bg"],
@@ -73,10 +83,8 @@ function buildTheme(s: SemanticTokens, sidebar: Sidebar, brand: BrandExtras, bor
       infoBg:         s["info-bg"],
       infoFg:         s["info-fg"],
       successSolid:   s["success-solid"],
-      successEdge:    s["success-edge"],
       successGraphic: s["success-graphic"],
       dangerSolid:    s["danger-solid"],
-      dangerEdge:     s["danger-edge"],
       dangerBorder:   s["danger-border"],
     },
     accent: {
@@ -108,12 +116,12 @@ function buildTheme(s: SemanticTokens, sidebar: Sidebar, brand: BrandExtras, bor
       streakBorder: s["motivation-streak-border"],
       streakText:   s["motivation-streak-text"],
       streakSolid:  s["motivation-streak-solid"],
-      streakEdge:   s["motivation-streak-edge"],
       level:        s["motivation-level"],
-      levelEdge:    s["motivation-level-edge"],
       progress:     s["motivation-progress"],
       track:        s["motivation-track"],
     },
+    /** v3 (MASTER §4.4): escala de ánimo, Muy mal → Excelente */
+    mood: [s["mood-1"], s["mood-2"], s["mood-3"], s["mood-4"], s["mood-5"]] as const,
   };
 }
 
@@ -138,7 +146,7 @@ export const darkTheme = buildTheme(
   semanticDark,
   { bgSidebar: colors.slate[950], bgSidebarHover: colors.slate[700] },
   {
-    solidAlt:   semanticDark["brand-edge"],
+    solidAlt:   semanticDark["brand-text"],
     tintMed:    "rgba(59, 130, 246, 0.18)",
     tintStrong: palette.brand[200],
     onSolid:    palette.brand[200],

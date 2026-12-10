@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
 
 * {
   box-sizing: border-box;
@@ -17,9 +15,15 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* v2 (MASTER §5): títulos en Nunito (next/font, ver layout.tsx) */
+/* v3 (MASTER §5): títulos en Inter 600; el título de pantalla en Inter Display (opsz 32) */
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
+  font-weight: 600;
+}
+
+h1 {
+  font-variation-settings: "opsz" 32;
+  letter-spacing: -0.02em;
 }
 
 a {
@@ -109,12 +113,10 @@ a {
   width: 100%;
   background: var(--color-brand-solid);
   color: var(--color-text-on-solid);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-brand-edge);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  filter: brightness(0.92);
   transform: translateY(-1px);
 }
 

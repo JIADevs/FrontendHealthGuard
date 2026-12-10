@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { Plus, type LucideIcon } from "lucide-react-native";
-import { PressableScale, spacing, useAppTheme } from "@helu/ui";
+import { PressableScale, elevation, spacing, useAppTheme } from "@helu/ui";
 
 interface FabProps {
   onPress: () => void;
@@ -9,7 +9,7 @@ interface FabProps {
   icon?: LucideIcon;
 }
 
-/** Kit `.fab`: 58 px, radio 20 y canto inferior de 4 px del tono «edge». Agenda y Documentos. */
+/** Kit `.fab` (A + C): 58 px, radio 18 y la única sombra con color. Agenda y Documentos. */
 export function Fab({ onPress, accessibilityLabel, icon: Icon = Plus }: FabProps) {
   const t = useAppTheme();
   // The anchor is absolute, not the button: PressableScale puts its style on an inner view, so the
@@ -18,7 +18,7 @@ export function Fab({ onPress, accessibilityLabel, icon: Icon = Plus }: FabProps
   return (
     <View style={styles.anchor} pointerEvents="box-none">
       <PressableScale
-        style={[styles.fab, { backgroundColor: t.brand.solid, borderBottomColor: t.brand.edge }]}
+        style={[styles.fab, { backgroundColor: t.brand.solid }]}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -39,8 +39,8 @@ const styles = StyleSheet.create({
   fab: {
     width: 58,
     height: 58,
-    borderRadius: 20,
-    borderBottomWidth: 4,
+    borderRadius: 18,
+    boxShadow: elevation.fab,
     alignItems: "center",
     justifyContent: "center",
   },

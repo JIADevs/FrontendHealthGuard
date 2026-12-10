@@ -226,15 +226,21 @@ export const radii = {
   lg:   16,
   xl:   20,
   full: 9999,
-  /** v2 (MASTER §6): campos y botones */
-  input: 14,
-  /** v2: tarjetas */
-  card:  18,
-  /** v2: modal web */
-  modal: 24,
-  /** v2: hoja inferior (esquinas superiores) */
-  sheet: 28,
-} as const;
+  /** v3 (MASTER §6): campos */
+  input: 12,
+  /** v3: botón (el chico usa `md`) */
+  button: 14,
+  /** v3: tarjeta */
+  card:  20,
+  /** v3: tarjeta compacta */
+  cardTight: 18,
+  /** v3: modal web */
+  modal: 20,
+  /** v3: hoja inferior (esquinas superiores) */
+  sheet: 24,
+  /** v3: selector */
+  selector: 10,
+} as const
 
 // ─── Espaciado ───────────────────────────────────────────────────────────────
 
@@ -274,20 +280,24 @@ export const fontWeight = {
 } as const;
 
 /**
- * Web: `--font-inter` y `--font-nunito` los define `next/font` en apps/web (layout.tsx).
- * Títulos, botones y etiquetas usan `heading` (Nunito); el cuerpo usa `body` (Inter). MASTER §5.
+ * v3 (MASTER §5): una sola familia, Inter. `display` es Inter Display (opsz 32) en web;
+ * `heading` queda como alias de Inter para el código que todavía lo pide.
  */
 export const fontFamily = {
   inherit: 'inherit',
   sans:    'var(--font-inter), Inter, system-ui, sans-serif',
   body:    'var(--font-inter), Inter, system-ui, sans-serif',
-  heading: 'var(--font-nunito), Nunito, system-ui, sans-serif',
+  heading: 'var(--font-inter), Inter, system-ui, sans-serif',
+  display: 'var(--font-inter), Inter, system-ui, sans-serif',
   mono:    'JetBrains Mono, Menlo, monospace',
 } as const;
 
 /**
  * React Native no acepta fallbacks CSS ni elige el archivo por `fontWeight` en Android:
  * cada peso cargado con expo-font es una familia distinta (apps/mobile/App.tsx).
+ * v3: sin 700; `heading` y `display` son Inter 600.
+ * shortcut: `display` usa Inter 600 sin el tamaño óptico de Inter Display (no hay archivo en
+ * @expo-google-fonts/inter); agregar InterDisplay-SemiBold como asset si se quiere el corte exacto.
  */
 export const nativeFontFamily = {
   sans: 'Inter_400Regular',
@@ -298,13 +308,14 @@ export const nativeFontFamily = {
     600: 'Inter_600SemiBold',
   },
   heading: {
-    700: 'Nunito_700Bold',
-    800: 'Nunito_800ExtraBold',
-    900: 'Nunito_900Black',
+    600: 'Inter_600SemiBold',
+  },
+  display: {
+    600: 'Inter_600SemiBold',
   },
 } as const;
 
-export type NativeFontRole = 'body' | 'heading';
+export type NativeFontRole = 'body' | 'heading' | 'display';
 
 /** Familia nativa para un rol y un peso: toma el peso cargado más cercano. */
 export function nativeFont(role: NativeFontRole, weight: number | string = 400): string {
@@ -323,25 +334,47 @@ export function nativeFont(role: NativeFontRole, weight: number | string = 400):
 export const motion = {
   instant: 100,
   fast: 150,
+  /** ✓ dibujado */
+  check: 180,
+  /** Interruptor, error de red */
+  control: 200,
   base: 250,
+  /** Entrar a un detalle */
+  detail: 280,
+  /** Aviso */
+  toast: 300,
   slow: 350,
-  /** Salida de hojas y modales (60–70 % de la entrada) */
+  /** Hoja inferior */
+  sheet: 380,
+  /** Anillos y barras */
+  ring: 600,
+  /** Salida de la hoja (DS_MOTION «Arrastrar una hoja»: 220 ms al cerrar) */
   exit: 220,
   emphasis: 700,
-  celebration: 1200,
+  /** Misión completada (Helu salta y el ✓) */
+  celebration: 800,
   /** Resaltado de «esto es nuevo» */
   highlight: 1200,
-  /** Escalonado entre grupos, máximo 6 */
-  stagger: 40,
-  /** Brillo del esqueleto */
-  shimmer: 1400,
+  /** Escalonado entre grupos de una lista */
+  stagger: 90,
+  /** Pulso único del esqueleto */
+  shimmer: 1600,
+  /** El esqueleto aparece solo si la espera pasa de esto y dura al menos `skeletonMin` */
+  skeletonDelay: 200,
+  skeletonMin: 400,
+  /** Escalas al presionar */
+  pressScale: 0.97,
+  cardPressScale: 0.98,
+  iconPressScale: 0.94,
   easeOut: [0.2, 0, 0, 1] as const,
   easeIn: [0.4, 0, 1, 1] as const,
   easeStandard: [0.2, 0, 0, 1] as const,
-  easeSpring: [0.34, 1.56, 0.64, 1] as const,
-  /** Resorte nativo de hojas y gestos */
-  sheetSpring: { damping: 18, stiffness: 220, mass: 1 },
-} as const;
+  /** v3: sin rebotes; queda como alias de la curva de la hoja */
+  easeSpring: [0.18, 0.9, 0.25, 1] as const,
+  easeSheet: [0.18, 0.9, 0.25, 1] as const,
+  /** Resorte nativo de hojas y gestos: amortiguado, sin rebote */
+  sheetSpring: { damping: 26, stiffness: 260, mass: 1, overshootClamping: true },
+} as const
 
 // ─── Overlays ────────────────────────────────────────────────────────────────
 
@@ -385,6 +418,19 @@ export const shadows = {
     elevation:     4,
   },
 } as const;
+
+/** v3 (MASTER §6): elevación A + C como `boxShadow` (RN ≥ 0.76 y CSS aceptan la misma cadena). */
+export const elevation = {
+  /** Tarjeta: va con borde 1 px `cardBorder` */
+  card: '0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 32px -22px rgba(16, 24, 40, 0.22)',
+  cardBorder: 'rgba(16, 24, 40, 0.06)',
+  /** Barra de acción fija */
+  actionBar: '0 -1px 0 #E4E7EC, 0 -16px 40px -24px rgba(16, 24, 40, 0.25)',
+  /** Aviso (toast) */
+  toast: '0 10px 30px -12px rgba(16, 24, 40, 0.3)',
+  /** FAB: la única sombra con color */
+  fab: '0 10px 24px -10px rgba(29, 78, 216, 0.6)',
+} as const
 
 // ─── Tema completo (export agrupado) ─────────────────────────────────────────
 

@@ -93,7 +93,7 @@ semantic = {
 }
 
 component = {
-    "button": {"height": D("52px"), "height-sm": D("44px"), "radius": D("{primitive.radius.md}"),
+    "button": {"height": D("48px"), "height-sm": D("44px"), "radius": D("{primitive.radius.md}"),
                "radius-sm": D("{primitive.radius.sm}"), "font": F("{primitive.font.body}"), "weight": W("600"),
                "font-size": D("15px"), "pressed-scale": D("0.97"),
                "primary-bg": C("{semantic.color.brand.solid}"),

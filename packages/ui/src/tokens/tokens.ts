@@ -348,8 +348,8 @@ export const motion = {
   sheet: 380,
   /** Anillos y barras */
   ring: 600,
-  /** Salida (detalle, aviso) */
-  exit: 180,
+  /** Salida de la hoja (DS_MOTION «Arrastrar una hoja»: 220 ms al cerrar) */
+  exit: 220,
   emphasis: 700,
   /** Misión completada (Helu salta y el ✓) */
   celebration: 800,

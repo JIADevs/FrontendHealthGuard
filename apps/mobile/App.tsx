@@ -159,7 +159,7 @@ export default function App() {
   if (!isHydrated || (!fontsLoaded && !fontError)) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color={palette.brand[600]} />
+        <ActivityIndicator size="large" color={palette.brand[700]} />
       </View>
     );
   }

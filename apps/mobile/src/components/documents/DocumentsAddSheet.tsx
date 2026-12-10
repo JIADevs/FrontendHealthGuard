@@ -43,7 +43,7 @@ export function DocumentsAddSheet({ visible, onClose, onScan, onUpload, onPortal
       ref={sheetRef}
       eyebrow="DOCUMENTOS"
       title="Agregar documento"
-      icon={<IconTile tone="document" size="lg" round icon={<FilePlus2 size={24} strokeWidth={2.4} color={t.accent.docFg} />} />}
+      icon={<IconTile tone="neutral" size="lg" round icon={<FilePlus2 size={24} strokeWidth={2.4} color={t.accent.docFg} />} />}
       onClose={onClose}
     >
       <View style={styles.list}>
@@ -56,7 +56,7 @@ export function DocumentsAddSheet({ visible, onClose, onScan, onUpload, onPortal
             accessibilityLabel={`${title}, ${subtitle}`}
             style={[styles.card, { backgroundColor: t.surface.bgCard, borderColor: elevation.cardBorder }]}
           >
-            <IconTile tone={tone} icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tone, t.mode).fg} />} />
+            <IconTile tone="neutral" icon={<Icon size={19} strokeWidth={2.2} color={toneColors(tone, t.mode).fg} />} />
             <View style={styles.copy}>
               <Text style={[styles.title, { color: t.text.primary }]}>{title}</Text>
               <Text style={[styles.subtitle, { color: t.text.secondary }]}>{subtitle}</Text>

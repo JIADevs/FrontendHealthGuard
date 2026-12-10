@@ -16,6 +16,7 @@ import {
   nativeFont,
   radii,
   spacing,
+  localDateKeyFromISO,
   useAppTheme,
   useSkeletonVisible,
   type ThemeContextValue,
@@ -38,9 +39,9 @@ function fileNameOf(doc: Document): string {
   return last.replace(/^[0-9a-f-]{36}_/i, "") || doc.title;
 }
 
+/** The document's day on the local calendar: uploadedAt is UTC (02:31Z is the day before in Bogotá). */
 function dayKey(doc: Document): string {
-  const raw = doc.documentDate ?? doc.uploadedAt;
-  return raw.slice(0, 10);
+  return doc.documentDate ? doc.documentDate.slice(0, 10) : localDateKeyFromISO(doc.uploadedAt);
 }
 
 function validUrl(value: string): boolean {
@@ -259,7 +260,7 @@ export function DocumentEdit({ id, onClose, subscribeBeforeLeave }: DocumentEdit
                 <View style={styles.card}>
                   <Text style={styles.lbl}>Portal de resultados</Text>
                   <SkeletonField label="URL del portal" />
-                  <SkeletonField label="Usuario o código de acceso (opcional)" />
+                  <SkeletonField label="Usuario o código de acceso" />
                 </View>
               ) : (
                 <View style={styles.group}>
@@ -270,13 +271,13 @@ export function DocumentEdit({ id, onClose, subscribeBeforeLeave }: DocumentEdit
               <View style={[styles.card, { gap: spacing[4] }]}>
                 <Text style={[styles.h3, { fontSize: 16 }]}>Datos del documento</Text>
                 <SkeletonField label="Título" />
-                <SkeletonField label="Tipo (opcional)" />
-                <SkeletonField label="Fecha (opcional)" />
+                <SkeletonField label="Tipo" />
+                <SkeletonField label="Fecha" />
                 <View style={styles.group}>
-                  <Text style={styles.lbl}>Etiquetas (opcional)</Text>
+                  <Text style={styles.lbl}>Etiquetas</Text>
                   <Skeleton width={96} height={44} radius={12} />
                 </View>
-                <SkeletonField label="Descripción (opcional)" height={84} />
+                <SkeletonField label="Descripción" height={84} />
               </View>
             </SkeletonGroup>
             <BottomActionBar primary={{ label: "Guardar cambios", onPress: () => undefined, disabled: true }} />
@@ -298,6 +299,7 @@ export function DocumentEdit({ id, onClose, subscribeBeforeLeave }: DocumentEdit
                   <Text style={styles.lbl}>Portal de resultados</Text>
                   <TextField
                     label="URL del portal"
+                    required
                     value={portalUrl}
                     onChange={setPortalUrl}
                     autoCapitalize="none"
@@ -305,7 +307,7 @@ export function DocumentEdit({ id, onClose, subscribeBeforeLeave }: DocumentEdit
                     leadingIcon={<Link2 size={18} color={t.text.muted} />}
                     error={urlError}
                   />
-                  <TextField label="Usuario o código de acceso (opcional)" value={portalUser} onChange={setPortalUser} autoCapitalize="none" />
+                  <TextField label="Usuario o código de acceso" value={portalUser} onChange={setPortalUser} autoCapitalize="none" />
                 </View>
               ) : (
                 <View style={styles.group}>
@@ -330,6 +332,7 @@ export function DocumentEdit({ id, onClose, subscribeBeforeLeave }: DocumentEdit
                 addingTagCategoryId={form.addingTag}
                 titleError={titleError}
                 typeError={typeError}
+                typeRequired={!isLink}
                 titleRef={titleRef}
                 loading={form.catalogsLoading}
               />

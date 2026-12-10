@@ -33,8 +33,8 @@ const SUBTYPE_MISSION: Record<string, MissionType> = {
 
 /** Label of the subtype field for the document types that suggest a mission (mockup 4c «D1»). */
 const SUBTYPE_LABEL: Record<string, string> = {
-  medical_order: "Orden de (opcional)",
-  eps_authorization: "Autorización para (opcional)",
+  medical_order: "Orden de",
+  eps_authorization: "Autorización para",
 };
 
 export interface DocumentFieldValues {
@@ -69,6 +69,8 @@ export interface DocumentFieldsProps {
   titleError?: string;
   /** «Elige el tipo del documento.»: the type is required (it decides the mission suggestion). */
   typeError?: string;
+  /** Portal links are saved without a type, so there it is not marked required. */
+  typeRequired?: boolean;
   onTitleBlur?: () => void;
   titleRef?: Ref<unknown>;
   /** While the file uploads and the AI reads it, the fields are a skeleton. */
@@ -78,7 +80,7 @@ export interface DocumentFieldsProps {
 /**
  * Card «Datos del documento» (mockups «Subir documento» and «Editar documento»): one column with
  * Título, Tipo, Fecha, Especialidad, Tratamiento, Etiquetas and Descripción, everything but the
- * title and the type marked «(opcional)». Server lists (type, specialty, treatment) use the selector
+ * title and the type marked required with «*». Server lists (type, specialty, treatment) use the selector
  * sheet with search; the subtype, four fixed options, uses option chips (formularios.md §2).
  */
 export function DocumentFields({
@@ -92,6 +94,7 @@ export function DocumentFields({
   aiFilled,
   titleError,
   typeError,
+  typeRequired = true,
   onTitleBlur,
   titleRef,
   loading,
@@ -132,6 +135,7 @@ export function DocumentFields({
         <View>
           <TextField
             label="Título"
+            required
             value={values.title}
             onChange={(title) => onChange({ title })}
             placeholder="Ej: Orden médica · Resonancia de rodilla"
@@ -147,6 +151,7 @@ export function DocumentFields({
         <View>
           <SelectField
             label="Tipo"
+            required={typeRequired}
             placeholder="Elige el tipo"
             sheetTitle="Tipo de documento"
             options={[...types]
@@ -192,12 +197,12 @@ export function DocumentFields({
           </View>
         ) : null}
 
-        <DatePicker label="Fecha (opcional)" value={values.date} onChange={(date) => onChange({ date })} />
+        <DatePicker label="Fecha" value={values.date} onChange={(date) => onChange({ date })} />
 
         {specialties.length > 0 ? (
           <View>
             <SelectField
-              label="Especialidad (opcional)"
+              label="Especialidad"
               placeholder="Elige la especialidad"
               options={specialties.map((s) => ({ value: s.id, label: s.name }))}
               value={values.specialtyId}
@@ -209,7 +214,7 @@ export function DocumentFields({
 
         {treatments.length > 0 ? (
           <SelectField
-            label="Tratamiento (opcional)"
+            label="Tratamiento"
             placeholder="Sin tratamiento"
             options={treatments.map((tr) => ({ value: tr.id, label: tr.name }))}
             value={values.treatmentId ?? undefined}
@@ -218,7 +223,7 @@ export function DocumentFields({
         ) : null}
 
         <View style={styles.group}>
-          <Text style={styles.lbl}>Etiquetas (opcional)</Text>
+          <Text style={styles.lbl}>Etiquetas</Text>
           <View style={styles.chips}>
             {values.tagIds.map((id) => (
               <Pressable
@@ -241,7 +246,7 @@ export function DocumentFields({
         </View>
 
         <TextField
-          label="Descripción (opcional)"
+          label="Descripción"
           value={values.description}
           onChange={(description) => onChange({ description })}
           placeholder="Ej: Orden del Dr. Mejía para la rodilla"
@@ -290,7 +295,7 @@ function makeStyles(t: ThemeContextValue) {
     h3: { fontSize: 16, fontFamily: nativeFont("heading", 800), color: t.text.primary },
     fields: { gap: spacing[4] },
     group: { gap: spacing[2] },
-    lbl: { fontSize: 13, fontFamily: nativeFont("heading", 800), color: t.text.primary },
+    lbl: { fontSize: 13, fontFamily: nativeFont("body", 500), color: t.text.label },
     help: { fontSize: 13, lineHeight: 18, fontFamily: nativeFont("body", 400), color: t.text.secondary },
     chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing[2], alignItems: "center" },
   });

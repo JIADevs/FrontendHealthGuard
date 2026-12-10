@@ -7,7 +7,6 @@ import {
   Button,
   DatePicker,
   IconTile,
-  Select,
   TextField,
   nativeFont,
   spacing,
@@ -15,6 +14,7 @@ import {
   type BottomSheetHandle,
 } from "@helu/ui";
 import { Mascot } from "../brand";
+import { SelectField } from "../SelectField";
 import { useDocumentForm } from "../../hooks/useDocumentForm";
 
 function todayKey(): string {
@@ -87,6 +87,7 @@ export function PortalLinkSheet({ onClose }: { onClose: () => void }) {
       <View style={styles.body}>
         <TextField
           label="URL del portal"
+          required
           value={url}
           onChange={setUrl}
           onBlur={() => setUrlTouched(true)}
@@ -99,7 +100,7 @@ export function PortalLinkSheet({ onClose }: { onClose: () => void }) {
           autoFocus
         />
         <TextField
-          label="Título (opcional)"
+          label="Título"
           value={title}
           onChange={setTitle}
           placeholder={portalName(url) ? `Resultados · ${portalName(url)}` : "Ej: Resultados · Colsanitas"}
@@ -107,16 +108,16 @@ export function PortalLinkSheet({ onClose }: { onClose: () => void }) {
           autoCapitalize="sentences"
         />
         <TextField
-          label="Usuario o código de acceso (opcional)"
+          label="Usuario o código de acceso"
           value={user}
           onChange={setUser}
           placeholder="Ej: número de orden"
           autoCapitalize="none"
         />
-        <DatePicker label="Fecha (opcional)" value={date} onChange={setDate} />
+        <DatePicker label="Fecha" value={date} onChange={setDate} />
         {treatments.length > 0 ? (
-          <Select
-            label="Tratamiento (opcional)"
+          <SelectField
+            label="Tratamiento"
             placeholder="Sin tratamiento"
             options={treatments.map((tr) => ({ value: tr.id, label: tr.name }))}
             value={treatmentId ?? undefined}

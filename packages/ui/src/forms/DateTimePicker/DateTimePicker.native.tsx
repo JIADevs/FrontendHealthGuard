@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, Modal, Platform, StyleSheet } from 'react-native';
 import RNDateTimePicker from '@react-native-community/datetimepicker';
 import { CalendarDays } from 'lucide-react-native';
-import { colors, palette, spacing, fontSize, fontWeight, radii } from '../../tokens/tokens';
+import { palette, spacing, fontSize, fontWeight, radii } from '../../tokens/tokens';
 import { useAppTheme } from '../../tokens/ThemeProvider';
 import type { DateTimePickerProps } from './DateTimePicker.types';
 import { fieldBox, FieldErrorText, FieldLabel, fieldTextStyle } from '../fieldKit.native';

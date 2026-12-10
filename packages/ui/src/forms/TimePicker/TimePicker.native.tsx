@@ -74,7 +74,7 @@ export function TimePicker({
         accessibilityLabel={label}
         accessibilityHint={error}
         style={[
-          fieldBox(t, { error: !!error, disabled }),
+          fieldBox(t, { error: !!error, disabled, focused: show }),
           { flexDirection: 'row', alignItems: 'center', gap: 10 },
         ]}
       >

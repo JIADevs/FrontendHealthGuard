@@ -114,14 +114,12 @@ function makeStyles(t: ThemeContextValue) {
             paddingBottom: 9,
             borderRadius: 16,
             borderWidth: 1,
-            borderBottomWidth: 4,
             borderColor: t.border.default,
             backgroundColor: t.surface.bgCard,
         },
         daySelected: {
             backgroundColor: t.brand.solid,
-            borderColor: t.brand.text,
-            borderBottomColor: t.brand.edge,
+            borderColor: t.brand.solid,
         },
         dayToday: {
             borderColor: t.brand.solid,

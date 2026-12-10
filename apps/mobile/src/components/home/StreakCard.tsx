@@ -75,7 +75,7 @@ function StreakCardFull({ current, longest, week, doneToday, confirmedToday, onC
   // card they fail contrast, so text uses streak-text there (#FB923C). Light keeps the kit tones.
   const dark = t.mode === "dark";
   const streakStrong = dark ? t.motivation.streakText : t.motivation.streakSolid;
-  const streakSoft = dark ? t.motivation.streakText : t.motivation.streakEdge;
+  const streakSoft = dark ? t.motivation.streakText : t.text.secondary;
 
   const flameStyle = useAnimatedStyle(() => ({ transform: [{ scale: flame.value }] }));
   const numberStyle = useAnimatedStyle(() => ({ transform: [{ scale: number.value }] }));

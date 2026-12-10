@@ -6,33 +6,29 @@ import { useAppTheme, type ThemeContextValue } from '../../tokens/ThemeProvider'
 import { FadeThrough, motionEasing, useReducedMotion } from '../../motion/motion.native';
 import type { ButtonProps, ButtonVariant, ButtonSize } from './Button.types';
 
-/** Canto inferior de 3 px (MASTER §6, elevación 2). Se dibuja dentro del alto: el botón no cambia de tamaño al presionarlo. */
-const EDGE = 3;
-
 const minHeightBySize: Record<ButtonSize, number> = { sm: 44, md: 48, lg: 52 };
 const paddingHorizontalBySize: Record<ButtonSize, number> = { sm: spacing[4], md: spacing[5], lg: spacing[6] };
-const fontSizeBySize: Record<ButtonSize, number> = { sm: 14, md: fontSize.base, lg: fontSize.md };
+const fontSizeBySize: Record<ButtonSize, number> = { sm: 14, md: fontSize.base, lg: fontSize.base };
 
-type VariantColors = { bg: string; fg: string; edge: string; border?: string };
+type VariantColors = { bg: string; fg: string; border?: string };
 
+/** v3 (MASTER §7): un solo color de acción. `success` y `streak` quedan como alias del primario. */
 function colorsFor(t: ThemeContextValue, variant: ButtonVariant): VariantColors {
   switch (variant) {
-    case 'primary':   return { bg: t.brand.solid, fg: t.text.onSolid, edge: t.brand.edge };
-    case 'success':   return { bg: t.status.successSolid, fg: t.text.onSolid, edge: t.status.successEdge };
-    case 'streak':    return { bg: t.motivation.streakSolid, fg: t.text.onSolid, edge: t.motivation.streakEdge };
-    case 'danger':    return { bg: t.status.dangerSolid, fg: t.text.onSolid, edge: t.status.dangerEdge };
-    case 'secondary': return { bg: t.surface.bgCard, fg: t.brand.text, edge: t.border.default, border: t.border.default };
-    case 'ghost':     return { bg: 'transparent', fg: t.brand.text, edge: 'transparent' };
+    case 'primary':
+    case 'success':
+    case 'streak':    return { bg: t.brand.solid, fg: t.text.onSolid };
+    case 'danger':    return { bg: t.status.dangerSolid, fg: t.text.onSolid };
+    case 'secondary':
+    case 'ghost':     return { bg: t.surface.bgCard, fg: t.text.label, border: t.border.button };
   }
 }
 
 /**
- * Botón v2 (movimiento-interacciones.md §5):
- * - Presionado: el relleno baja 3 px con `translateY` y tapa el canto (100 ms abajo con `ease-out`,
- *   150 ms arriba). Solo se anima `transform`; el alto nunca cambia (§8).
- * - Cargando: el texto pasa a gerundio con fundido y aparece el spinner; el ancho no cambia.
- *   Queda bloqueado (sin doble envío) pero conserva su color: no es un botón deshabilitado.
- * - Deshabilitado: opacidad 0,5 y sin canto.
+ * Botón v3 (A + C, MASTER §7 y §10):
+ * - Presionado: escala 0,97 y −8 % de brillo (100 ms al bajar, 150 ms al soltar). Solo `transform` y `opacity`.
+ * - Cargando: el texto pasa a gerundio con fundido; el ancho no cambia. Bloqueado pero con su color.
+ * - Deshabilitado: opacidad 0,5.
  * Con movimiento reducido el presionado cambia sin animar.
  */
 export function Button({
@@ -54,12 +50,12 @@ export function Button({
   const blocked = disabled || loading;
   // Muchas pantallas pasan `disabled={isPending}` junto con `loading`: cargando nunca se ve deshabilitado.
   const dimmed = disabled && !loading;
-  const hasEdge = variant !== 'ghost' && !dimmed;
-  const radius = size === 'sm' ? 10 : radii.input;
+  const radius = size === 'sm' ? radii.md : radii.button;
   const minHeight = minHeightBySize[size];
 
   const press = useSharedValue(0);
-  const fillStyle = useAnimatedStyle(() => ({ transform: [{ translateY: press.value }] }));
+  const fillStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - (1 - motion.pressScale) * press.value }] }));
+  const shadeStyle = useAnimatedStyle(() => ({ opacity: press.value * 0.08 }));
   const pressTo = (to: number, duration: number) => {
     press.value = reduced ? to : withTiming(to, { duration, easing: to > 0 ? motionEasing.out : motionEasing.standard });
   };
@@ -90,7 +86,7 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={blocked}
-      onPressIn={() => hasEdge && pressTo(EDGE, motion.instant)}
+      onPressIn={() => pressTo(1, motion.instant)}
       onPressOut={() => pressTo(0, motion.fast)}
       onLayout={(e) => {
         if (!loading) setRestWidth(e.nativeEvent.layout.width);
@@ -105,25 +101,22 @@ export function Button({
         opacity: dimmed ? 0.5 : 1,
       }}
     >
-      {/* Canto: una capa del color del borde, corrida 3 px hacia abajo, fija detrás del relleno. */}
-      {hasEdge ? (
-        <View style={[StyleSheet.absoluteFill, { top: EDGE, borderRadius: radius, backgroundColor: c.edge }]} />
-      ) : null}
       <Animated.View
         style={[
           styles.fill,
           {
-            minHeight: minHeight - (hasEdge ? EDGE : 0),
-            marginBottom: hasEdge ? EDGE : 0,
+            minHeight,
             backgroundColor: c.bg,
             borderRadius: radius,
-            borderWidth: c.border ? 1.5 : 0,
+            borderWidth: c.border ? 1 : 0,
             borderColor: c.border ?? 'transparent',
-            paddingHorizontal: variant === 'ghost' ? spacing[2] : paddingHorizontalBySize[size],
+            paddingHorizontal: paddingHorizontalBySize[size],
           },
           fillStyle,
         ]}
       >
+        {/* −8 % de brillo al presionar */}
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.shade, { borderRadius: radius }, shadeStyle]} />
         <FadeThrough value={loading}>{content}</FadeThrough>
       </Animated.View>
     </Pressable>
@@ -132,6 +125,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   fill: {
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -141,5 +135,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing[2],
   },
-  label: { fontFamily: nativeFont('heading', 800) },
+  shade: { backgroundColor: '#000' },
+  label: { fontFamily: nativeFont('body', 600) },
 });

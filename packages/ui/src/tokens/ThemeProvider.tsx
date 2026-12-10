@@ -23,16 +23,7 @@ export function ThemeProvider({ children, preference = "system" }: ThemeProvider
   const osMode: ThemeMode = scheme === "dark" ? "dark" : "light";
   const mode: ThemeMode = preference === "system" ? osMode : preference;
   const theme = mode === "dark" ? darkTheme : lightTheme;
-  const value: ThemeContextValue = {
-    surface: { ...theme.surface },
-    text:    { ...theme.text },
-    border:  { ...theme.border },
-    brand:   { ...theme.brand },
-    status:  { ...theme.status },
-    accent:  { ...theme.accent },
-    motivation: { ...theme.motivation },
-    mode,
-  };
+  const value: ThemeContextValue = { ...theme, mode };
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

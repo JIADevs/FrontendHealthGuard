@@ -1,4 +1,4 @@
-import { colors, radii, overlay, fontFamily } from "./tokens";
+import { colors, radii, overlay, fontFamily, elevation } from "./tokens";
 import { palette } from "./tokens";
 import { lightTheme, darkTheme } from "./theme";
 import { semanticLight, semanticDark, type SemanticTokens } from "./semantic";
@@ -31,7 +31,7 @@ function hexToRgb(hex: string): string {
  * Cambiar palette.brand en tokens.ts actualiza automáticamente web y mobile.
  *
  * v2: además de los nombres de la v1 (que se mantienen como alias con los valores nuevos),
- * emite las variables `--color-*`, `--font-heading` / `--font-body` y los radios de la v2.
+ * emite las variables `--color-*`, `--font-*`, los radios y la elevación del sistema.
  * El CSS nuevo usa las `--color-*`; el de la v1 se migra en la Fase 4 (issue #35).
  */
 export function generateCssVariables(): string {
@@ -230,16 +230,27 @@ ${colorVars(semanticDark, "    ")}
   --radius-card:  ${radii.card}px;
   --radius-modal: ${radii.modal}px;
   --radius-sheet: ${radii.sheet}px;
+  --radius-card-tight: ${radii.cardTight}px;
+  --radius-button: ${radii.button}px;
+  --radius-selector: ${radii.selector}px;
+
+  /* v3 (MASTER §6): elevación A + C */
+  --elevation-card: ${elevation.card};
+  --elevation-card-border: ${elevation.cardBorder};
+  --elevation-action-bar: ${elevation.actionBar};
+  --elevation-toast: ${elevation.toast};
+  --elevation-fab: ${elevation.fab};
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
 
-  /* Font families (v2: Nunito para títulos, Inter para el cuerpo; next/font define --font-inter y --font-nunito) */
+  /* Font families (v3: solo Inter; next/font define --font-inter con el eje opsz para Inter Display) */
   --font-sans:    ${fontFamily.sans};
   --font-body:    ${fontFamily.body};
   --font-heading: ${fontFamily.heading};
+  --font-display: ${fontFamily.display};
   --font-mono:    ${fontFamily.mono};
 
   /* Transition */

@@ -318,7 +318,7 @@ function MonthSheet({ selectedDate, onPick, onClose }: { selectedDate: string; o
                                             style={({ pressed }) => [
                                                 styles.monthCell,
                                                 selected
-                                                    ? { backgroundColor: t.brand.solid, borderColor: t.brand.text, borderBottomColor: t.brand.edge, borderBottomWidth: 3 }
+                                                    ? { backgroundColor: t.brand.solid, borderColor: t.brand.text }
                                                     : cell.isToday
                                                       ? { backgroundColor: t.brand.tint, borderColor: t.brand.focus, borderWidth: 2 }
                                                       : { backgroundColor: t.surface.bgCard, borderColor: t.border.default },

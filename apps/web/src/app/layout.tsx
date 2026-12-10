@@ -1,23 +1,15 @@
 import type { Metadata } from "next";
-import { Inter, Nunito } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Providers } from "./providers";
 import { generateCssVariables } from "@helu/ui";
 import "./globals.css";
 
-// v2 (MASTER §5): Inter para el cuerpo y Nunito para títulos, botones y etiquetas.
-// `--font-inter` y `--font-nunito` los consumen `--font-body` / `--font-sans` y
-// `--font-heading` (generateCssVariables, @helu/ui).
+// v3 (MASTER §5): una sola familia, Inter. El eje `opsz` da Inter Display (opsz 32) en
+// títulos y números grandes. `--font-inter` lo consumen las variables `--font-*` de @helu/ui.
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  axes: ["opsz"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["700", "800", "900"],
-  variable: "--font-nunito",
   display: "swap",
 });
 
@@ -33,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${nunito.variable}`}>
+    <html lang="es" className={inter.variable}>
       <head>
         <style dangerouslySetInnerHTML={{ __html: generateCssVariables() }} />
       </head>

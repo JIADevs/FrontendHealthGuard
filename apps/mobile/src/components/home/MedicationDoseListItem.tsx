@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from "react-native";
 import { Pill, Check } from "lucide-react-native";
-import { Button, Chip, FadeThrough, IconTile, spacing, fontSize, nativeFont, useAppTheme, formatMedDose, formatClock } from "@helu/ui";
+import { Button, Chip, FadeThrough, IconTile, spacing, fontSize, nativeFont, useAppTheme, formatMedDose, formatClock, eventMs } from "@helu/ui";
 import type { ThemeContextValue, AgendaEvent } from "@helu/ui";
 import { doseStateForEvent } from "../agenda/doseRowState";
 
@@ -21,16 +21,21 @@ export function MedicationDoseListItem({ event, onPress, onTake, taking = false,
   const styles = useMemo(() => makeStyles(t), [t]);
 
   const dose = formatMedDose(event.data.doseAmount, event.data.doseUnit, event.data.dosage);
+  // A pending dose whose time already passed is late, not just «Tomar» (QA #171, Flujo 3).
+  const late = doseState.kind === "pending" && (eventMs(event) ?? Infinity) < Date.now();
+  // Largest accessibility sizes: the status goes under the text instead of squeezing it letter by letter (Flujo 32).
+  const stacked = useWindowDimensions().fontScale >= 1.6;
 
   return (
-    <View style={[styles.item, !isLast && styles.itemBorder]}>
-      <TouchableOpacity style={styles.row} activeOpacity={0.7} onPress={onPress}>
+    <View style={[styles.item, stacked && styles.itemStacked, !isLast && styles.itemBorder]}>
+      <TouchableOpacity style={[styles.row, stacked && styles.rowStacked]} activeOpacity={0.7} onPress={onPress}>
         {/* Mockup «Medicamentos de hoy»: cuadro ámbar de 40 px; el estado va a la derecha en texto. */}
         <IconTile tone="medication" icon={<Pill size={19} strokeWidth={2.2} color={t.accent.medFg} />} />
         <View style={styles.info}>
           <Text style={[styles.title, { color: t.text.primary }]} numberOfLines={1}>{event.data.name}</Text>
           <Text style={[styles.subtitle, { color: t.text.secondary }]}>
             {formatClock(event.intakeTime)} · {dose}
+            {late ? <Text style={{ color: t.status.warningFg, fontFamily: nativeFont("body", 600) }}> · Atrasada</Text> : null}
           </Text>
         </View>
       </TouchableOpacity>
@@ -70,6 +75,15 @@ function makeStyles(t: ThemeContextValue) {
       gap: spacing[3],
       paddingVertical: spacing[3],
       paddingHorizontal: spacing[1],
+    },
+    itemStacked: {
+      flexDirection: "column",
+      alignItems: "flex-start",
+    },
+    // Full width, sized by its content: `flex: 1` in a column let the text collapse to one letter per line.
+    rowStacked: {
+      flex: 0,
+      alignSelf: "stretch",
     },
     itemBorder: {
       borderBottomWidth: 1,

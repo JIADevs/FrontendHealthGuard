@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { CalendarDays, Check, ChevronDown, ChevronRight, Heart, Pill, Route, X } from "lucide-react-native";
+import { CalendarDays, Check, CheckSquare, ChevronDown, ChevronRight, Heart, Pill, X } from "lucide-react-native";
 import { PressableScale } from "../../motion/motion.native";
 import { elevation, radii, spacing, nativeFont } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
@@ -155,7 +155,7 @@ export function ModuleTile({ kind }: { kind: ModuleKind }) {
             ) : kind === "checkin" ? (
                 <Heart {...icon} color={t.accent.wellbeingFg} />
             ) : (
-                <Route {...icon} color={t.accent.missionFg} />
+                <CheckSquare {...icon} color={t.accent.missionFg} />
             )}
         </View>
     );

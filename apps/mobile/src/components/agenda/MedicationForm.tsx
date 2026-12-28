@@ -654,7 +654,7 @@ function MedicationFormBody({
                       label="Fin"
                       value={form.endDate}
                       onChange={form.setEndDate}
-                      placeholder="Ej: 3 dic"
+                      placeholder="Opcional"
                       error={errors.endDate}
                     />
                   </View>
@@ -681,7 +681,7 @@ function MedicationFormBody({
                   label="Fin"
                   value={form.endDate}
                   onChange={form.setEndDate}
-                  placeholder="Ej: 3 dic"
+                  placeholder="Opcional"
                   error={errors.endDate}
                 />
               </>

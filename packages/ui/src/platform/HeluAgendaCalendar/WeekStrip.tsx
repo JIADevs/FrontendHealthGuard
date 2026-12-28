@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { Pill, CalendarDays, Heart, Route } from "lucide-react-native";
+import { Pill, CalendarDays, Heart, CheckSquare } from "lucide-react-native";
 import { nativeFont, spacing } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
 import type { ThemeContextValue } from "../../tokens/ThemeProvider";
@@ -20,7 +20,8 @@ export const CALENDAR_TYPE_ICONS: Record<IconKind, typeof Pill> = {
     medication: Pill,
     appointment: CalendarDays,
     checkin: Heart,
-    task: Route,
+    // Same icon as the task detail and the focus bar (QA #171, Flujo 15).
+    task: CheckSquare,
 };
 
 /** Color de módulo por tipo. Las tareas usan el acento de misiones (marca), no el de mochilas. */

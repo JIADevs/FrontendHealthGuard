@@ -54,7 +54,7 @@ export function BackpackDetail({ id, onClose, onEdit, onAddDocuments, onShare, o
   const docsQuery = useInfiniteBackpackDocuments(id);
   const removeWithUndo = useBackpackDocRemoveWithUndo(id);
   const deleteWithUndo = useBackpackDeleteWithUndo();
-  // Phase 11: «Compartida N veces» counts the links made for this backpack (revoked ones are gone).
+  // Phase 11: «Compartida N veces» counts the links made for this backpack, revoked ones included.
   const shares = useShareHistoryQuery();
   const timesShared = (shares.data ?? []).filter((l) => l.resourceType === "backpack" && l.resourceId === id).length;
   const [confirmDelete, setConfirmDelete] = useState(false);

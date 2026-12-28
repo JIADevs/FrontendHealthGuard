@@ -7,6 +7,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useQueryClient } from "@tanstack/react-query";
 import { Activity, Bell, ChevronRight, LogOut, Pill, Route, Settings as SettingsIcon, Share2, Users } from "lucide-react-native";
 import { useAuthStore, useUnreadCount } from "@helu/stores";
+import { displayName } from "../../lib/displayName";
 import { isDelegationInbound, useUserProgressQuery } from "@helu/api";
 import { useManagedUsersQuery, useManagersQuery, useProfileQuery } from "@helu/api/hooks";
 import {
@@ -71,7 +72,7 @@ export function More(props: MoreProps) {
   );
 
   const email = (profile.data?.email ?? storeEmail ?? "").toLowerCase();
-  const name = profile.data?.name?.trim() || "Sin nombre";
+  const name = displayName(profile.data?.name, profile.data?.email);
   const pendingRequests = [...(managed.data ?? []), ...(managers.data ?? [])].filter(
     (d) => d.status === "PENDING" && isDelegationInbound(d, email),
   ).length;

@@ -15,6 +15,7 @@ import {
   Menu,
 } from "lucide-react-native";
 import { useAuthStore } from "@helu/stores";
+import { displayName } from "../lib/displayName";
 import {
   colors,
   palette,
@@ -87,7 +88,7 @@ function CenterTabIcon({ focused }: { focused: boolean }) {
       );
     }
 
-    const name = activeDelegate?.linkedUserName ?? activeDelegate?.linkedUserEmail ?? "";
+    const name = displayName(activeDelegate?.linkedUserName, activeDelegate?.linkedUserEmail, "");
     const initials = name ? initialsOf(name) : "?";
 
     return (

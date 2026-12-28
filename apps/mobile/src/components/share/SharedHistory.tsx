@@ -54,8 +54,8 @@ export interface SharedHistoryProps {
 
 /**
  * Mockup «Compartidos» (module 7) and m9 «Compartidos · vacío»: back bar with a small «Nuevo»,
- * segmented «Todos · Activos · Inactivos» (inactive = expired; revoked links are deleted, #61
- * decision 4) and one row per link.
+ * segmented «Todos · Activos · Inactivos» (inactive = expired or revoked: the API keeps a revoked
+ * link as expired, QA #171 Flujo 10) and one row per link.
  */
 export function SharedHistory({ onOpen, onNew, onShowQr }: SharedHistoryProps) {
   const t = useAppTheme();

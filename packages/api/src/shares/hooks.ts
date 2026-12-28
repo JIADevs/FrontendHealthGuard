@@ -76,8 +76,10 @@ export function useRevokeShareMutation() {
         mutationFn: ({ linkId, resourceType }: { linkId: string; resourceType: ShareResourceType }) =>
             revokeShare(linkId, resourceType),
         onSuccess: (_, { linkId }) => {
+            // The API keeps a revoked link as expired, so it moves to «Inactivos» (QA #171, Flujo 10).
+            const now = new Date().toISOString();
             qc.setQueriesData<ShareLink[]>({ queryKey: shareQK.all() }, (old) =>
-                old ? old.filter((row) => row.linkId !== linkId) : old,
+                old?.map((row) => (row.linkId === linkId ? { ...row, status: "expired", expiresAt: now } : row)),
             );
             invalidateShareQueries(qc);
         },

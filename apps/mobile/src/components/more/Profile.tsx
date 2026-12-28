@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -31,6 +31,7 @@ import { useManagingSomeone } from "../home/useManagingSomeone";
 import { BadgesCard } from "../motivation/BadgesCard";
 import { LevelCard } from "../motivation/LevelCard";
 import { LevelChip, ProfileStats } from "../motivation/ProfileProgress";
+import { navigateTo } from "../../navigation/navigationRef";
 
 const GENDERS = [
   { value: "F", label: "Femenino" },
@@ -75,6 +76,8 @@ export function Profile() {
   const saved = profile.data;
   const dirty = Boolean(saved) && FIELDS.some((k) => (form[k] ?? "") !== ((saved?.[k] as string | null | undefined) ?? ""));
   const allowLeave = useRef(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const badgesY = useRef(0);
   const [askDiscard, setAskDiscard] = useState(false);
   const pendingAction = useRef<Parameters<typeof navigation.dispatch>[0] | null>(null);
 
@@ -128,6 +131,7 @@ export function Profile() {
           keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
         >
           <ScrollView
+            ref={scrollRef}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[styles.content, { paddingBottom: BOTTOM_ACTION_BAR_HEIGHT + insets.bottom + spacing[8] }]}
           >
@@ -146,7 +150,11 @@ export function Profile() {
                 </View>
                 <LevelChip progress={progress.data} />
               </View>
-              {progress.isError ? null : <ProfileStats progress={progress.data} />}
+              {progress.isError ? null : <ProfileStats
+                  progress={progress.data}
+                  onMissions={() => navigateTo("Missions")}
+                  onBadges={() => scrollRef.current?.scrollTo({ y: Math.max(0, badgesY.current - spacing[4]), animated: true })}
+                />}
             </View>
 
             <FormCard title="Información personal">
@@ -203,7 +211,9 @@ export function Profile() {
                 {progress.data.showProgress ? (
                   <LevelCard points={progress.data.points} level={progress.data.level} managedName={managing ? name : null} />
                 ) : null}
-                <BadgesCard badges={progress.data.badges} earned={progress.data.badgesEarned} total={progress.data.badgesTotal} />
+                <View onLayout={(e) => (badgesY.current = e.nativeEvent.layout.y)}>
+                  <BadgesCard badges={progress.data.badges} earned={progress.data.badgesEarned} total={progress.data.badgesTotal} />
+                </View>
               </>
             ) : progress.isPending ? (
               <SkeletonGroup label="Cargando tu progreso" style={{ gap: spacing[4] }}>

@@ -408,12 +408,15 @@ export function MissionDetail({
             <Text style={[styles.goal, { color: t.text.primary }]}>
               {mission.status === "completed" ? "¡Misión completada!" : missionGoal[mission.type]}
             </Text>
-            <Text style={[styles.sub, { color: t.text.secondary }]}>{mission.title}</Text>
+            {/* A mission without its own name has the goal as title: don't say it twice (Flujo 4). */}
+            {mission.status === "completed" || mission.title !== missionGoal[mission.type] ? (
+              <Text style={[styles.sub, { color: t.text.secondary }]}>{mission.title}</Text>
+            ) : null}
             {/* Therapy without a total has no progress to show (RF-40, mockup «Misión de terapia»). */}
             {progress?.unit === "sessions" && !progress.total ? null : (
             <View style={[styles.track, { backgroundColor: t.motivation.track }]}>
-              {/* The bar never starts empty (misiones.md v2 · Progreso). */}
-              <ProgressFill ratio={Math.max(ratio, 0.08)} color={mission.status === "paused" ? t.text.muted : t.status.successGraphic} />
+              {/* A started bar never looks empty (misiones.md v2 · Progreso), but 0 steps shows no green (Flujo 18). */}
+              <ProgressFill ratio={ratio > 0 ? Math.max(ratio, 0.08) : 0} color={mission.status === "paused" ? t.text.muted : t.status.successGraphic} />
             </View>
             )}
             <Text style={[styles.meta, { color: t.text.secondary }]}>

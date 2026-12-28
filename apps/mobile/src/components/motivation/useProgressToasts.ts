@@ -25,6 +25,7 @@ interface Seen {
 export function useProgressToasts(enabled: boolean) {
   const progress = useUserProgressQuery(enabled);
   const patientId = useAuthStore((s) => s.activePatientId);
+  const userId = useAuthStore((s) => s.user?.id);
   const managing = useAuthStore((s) => s.isManaging && !!s.activePatientId);
   const qc = useQueryClient();
   const seen = useRef(new Map<string, Seen>());
@@ -32,7 +33,9 @@ export function useProgressToasts(enabled: boolean) {
   useEffect(() => {
     const data = progress.data;
     if (!data || progress.isFetching) return;
-    const key = patientId ?? "self";
+    if (!userId) return;
+    // Per account too: after logging in with another account, its badges are not «new» (Flujo 29).
+    const key = `${userId}:${patientId ?? "self"}`;
     const earned = new Set(data.badges.filter((b) => b.earned).map((b) => b.code));
     const before = seen.current.get(key);
     seen.current.set(key, { level: data.level.number, badges: earned });
@@ -63,5 +66,5 @@ export function useProgressToasts(enabled: boolean) {
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [progress.data, progress.isFetching, patientId]);
+  }, [progress.data, progress.isFetching, patientId, userId]);
 }

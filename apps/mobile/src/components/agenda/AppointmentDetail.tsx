@@ -323,11 +323,13 @@ export function AppointmentDetail({ id, onEdit, onAddDocument, onOpenMission }: 
       <ScreenHeader
         title={isExam ? "Examen" : "Cita"}
         right={
-          <IconButton
-            icon={<Edit size={17} color={t.text.onMuted} />}
-            accessibilityLabel="Editar cita"
-            onPress={handleEdit}
-          />
+          cancelled ? undefined : (
+            <IconButton
+              icon={<Edit size={17} color={t.text.onMuted} />}
+              accessibilityLabel="Editar cita"
+              onPress={handleEdit}
+            />
+          )
         }
       />
 
@@ -425,7 +427,7 @@ export function AppointmentDetail({ id, onEdit, onAddDocument, onOpenMission }: 
               icon={grayIcon(Video)}
               title="Videollamada"
               meta={appointment.videoCallLink}
-              right={<InlineLink t={t} label="Abrir" onPress={() => void Linking.openURL(appointment.videoCallLink!)} />}
+              right={cancelled ? undefined : <InlineLink t={t} label="Abrir" onPress={() => void Linking.openURL(appointment.videoCallLink!)} />}
             />
           ) : address ? (
             <InfoRow
@@ -435,11 +437,13 @@ export function AppointmentDetail({ id, onEdit, onAddDocument, onOpenMission }: 
               title={appointment.location || appointment.clinic || ""}
               meta={appointment.location && appointment.clinic ? appointment.clinic : undefined}
               right={
-                <InlineLink
-                  t={t}
-                  label="Cómo llegar"
-                  onPress={() => void Linking.openURL(`http://maps.apple.com/?q=${encodeURIComponent(address)}`)}
-                />
+                cancelled ? undefined : (
+                  <InlineLink
+                    t={t}
+                    label="Cómo llegar"
+                    onPress={() => void Linking.openURL(`http://maps.apple.com/?q=${encodeURIComponent(address)}`)}
+                  />
+                )
               }
             />
           ) : null}

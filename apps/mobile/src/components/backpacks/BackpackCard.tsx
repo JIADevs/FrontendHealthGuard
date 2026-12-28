@@ -3,6 +3,7 @@ import { Keyboard, StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { Backpack as BackpackIcon, Clock, Ellipsis, Eye, FileText, Pencil, Plus, QrCode, Share2, Trash2 } from "lucide-react-native";
 import type { Backpack } from "@helu/api";
+import { useShareHistoryQuery } from "@helu/api/hooks";
 import {
   CardOptionsButton,
   ActionSheet,
@@ -52,6 +53,10 @@ export function BackpackCard({
   const t = useAppTheme();
   const styles = useMemo(() => makeStyles(t), [t]);
   const count = backpack.documentCount ?? 0;
+  // Same count as the detail, from the cached share history (QA #171, Flujo 10).
+  const timesShared = (useShareHistoryQuery().data ?? []).filter(
+    (l) => l.resourceType === "backpack" && l.resourceId === backpack.id,
+  ).length;
 
   const [sheet, setSheet] = useState(false);
   const WHITE = { size: 22, strokeWidth: 2.2, color: t.text.onSolid };
@@ -106,6 +111,13 @@ export function BackpackCard({
           <View style={styles.chips}>
             <Chip label={documentCountLabel(count)} tone="neutral" icon={<FileText size={12} color={t.text.onMuted} />} />
             {temporary ? <Chip label="Temporal" tone="warning" icon={<Clock size={12} color={t.status.warningFg} />} /> : null}
+            {timesShared > 0 ? (
+              <Chip
+                label={timesShared === 1 ? "Compartida 1 vez" : `Compartida ${timesShared} veces`}
+                tone="neutral"
+                icon={<Share2 size={12} color={t.text.onMuted} />}
+              />
+            ) : null}
           </View>
           <Animated.View pointerEvents="none" style={highlight} />
         </PressableScale>

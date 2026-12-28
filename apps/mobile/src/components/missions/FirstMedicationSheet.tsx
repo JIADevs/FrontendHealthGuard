@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useAuthStore } from "@helu/stores";
 import { StyleSheet, Text, View } from "react-native";
 import { Check, Pill, Route } from "lucide-react-native";
 import { BottomSheet, Button, IconTile, nativeFont, spacing, useAppTheme, type BottomSheetHandle, PressableScale } from "@helu/ui";
@@ -21,6 +22,8 @@ export function FirstMedicationSheet({
   const t = useAppTheme();
   const ref = useRef<BottomSheetHandle>(null);
   const [choice, setChoice] = useState<Choice>("need");
+  // While managing someone the medication goes to their list (QA #171, Flujo 24).
+  const managing = useAuthStore((s) => s.isManaging && !!s.activePatientId);
 
   const option = (value: Choice, title: string, hint: string, icon: React.ReactNode, tone: "success" | "medication") => {
     const selected = choice === value;
@@ -56,7 +59,7 @@ export function FirstMedicationSheet({
       onClose={onClose}
     >
       <View style={styles.body} accessibilityRole="radiogroup">
-        {option("have", "Ya lo tengo", "Lo agregamos a tus medicamentos para tus tomas", <Check size={19} strokeWidth={2.4} color={t.status.successFg} />, "success")}
+        {option("have", "Ya lo tengo", managing ? "Lo agregamos a sus medicamentos para sus tomas" : "Lo agregamos a tus medicamentos para tus tomas", <Check size={19} strokeWidth={2.4} color={t.status.successFg} />, "success")}
         {option("need", "Necesito conseguirlo", "Creamos una misión: autorización, reclamo y recepción", <Route size={19} strokeWidth={2.2} color={t.text.secondary} />, "medication")}
         <Button variant="primary" fullWidth onPress={() => ref.current?.close(choice === "have" ? onHave : onNeed)}>
           Seguir

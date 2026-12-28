@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { MoreVertical, Palette, UserPlus, Users, X } from "lucide-react-native";
 import { useAuthStore } from "@helu/stores";
+import { displayName } from "../../lib/displayName";
 import {
   useDelegationContextColorsQuery,
   useManagedUsersQuery,
@@ -178,7 +179,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
                 const patientId = d.dependentUserId ?? d.id;
                 // The picker needs a starting color; the avatar only shows one the user chose.
                 const color = resolveDelegationRingColor(contextColors, patientId, i);
-                const name = d.linkedUserName ?? d.linkedUserEmail;
+                const name = displayName(d.linkedUserName, d.linkedUserEmail);
                 return (
                   <Animated.View key={d.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.base)} layout={LinearTransition.duration(motion.base)}>
                     <PersonCard
@@ -212,7 +213,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
           {carers.length > 0 ? (
             <Section title="Quién gestiona mi cuenta">
               {carers.map((m) => {
-                const name = m.linkedUserName ?? m.linkedUserEmail;
+                const name = displayName(m.linkedUserName, m.linkedUserEmail);
                 return (
                   <Animated.View key={m.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.base)} layout={LinearTransition.duration(motion.base)}>
                     <PersonCard
@@ -233,7 +234,7 @@ export function Dependientes({ onManage, onExitManaging }: DependientesProps) {
           {pending.length > 0 ? (
             <Section title="Solicitudes pendientes">
               {inbound.map((d) => {
-                const name = d.linkedUserName ?? d.linkedUserEmail;
+                const name = displayName(d.linkedUserName, d.linkedUserEmail);
                 const theyManageMe = managerIds.has(d.id);
                 return (
                   <Animated.View key={d.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.base)} layout={LinearTransition.duration(motion.base)}>

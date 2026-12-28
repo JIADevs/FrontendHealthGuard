@@ -193,6 +193,8 @@ export function RootNavigator() {
       <StatusBar barStyle={t.mode === 'dark' ? 'light-content' : 'dark-content'} />
       {/* «Sin conexión»: in the flow, above every screen (m7). */}
       {token ? <OfflineBanner /> : null}
+      {/* «Gestionando a X · Salir»: stays above every screen while managing someone (QA #171, Flujo 24). */}
+      {token ? <ManagementBanner /> : null}
       <BelowOfflineBanner>
       <Stack.Navigator
       screenOptions={{
@@ -343,8 +345,6 @@ export function RootNavigator() {
       )}
     </Stack.Navigator>
       </BelowOfflineBanner>
-      {/* «Gestionando a …» slides over everything for a second when you switch accounts. */}
-      {token ? <ManagementBanner /> : null}
     </View>
   );
 }

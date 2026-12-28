@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Route, Star } from "lucide-react-native";
 import { Chip, Skeleton, nativeFont, spacing, useAppTheme } from "@helu/ui";
 import type { UserProgress } from "@helu/api";
@@ -24,7 +24,16 @@ export function LevelChip({ progress }: { progress: UserProgress | undefined }) 
  * The three boxes under the profile card: «Racha», «Misiones», «Insignias» (mockup m6). With
  * «Mostrar racha y nivel» off the streak box leaves; missions and badges stay (RF-93).
  */
-export function ProfileStats({ progress }: { progress: UserProgress | undefined }) {
+export function ProfileStats({
+  progress,
+  onMissions,
+  onBadges,
+}: {
+  progress: UserProgress | undefined;
+  /** With these, «Misiones» and «Insignias» open what they count; «Racha» stays a flat stat (QA #171, Flujo 12). */
+  onMissions?: () => void;
+  onBadges?: () => void;
+}) {
   const t = useAppTheme();
   if (!progress) {
     return (
@@ -46,28 +55,44 @@ export function ProfileStats({ progress }: { progress: UserProgress | undefined 
       // Only completed missions count, so the label says so (QA #171, Flujos 8 and 21).
       value: `${progress.missionsCompleted} ${progress.missionsCompleted === 1 ? "misión" : "misiones"}`,
       label: "Completadas",
+      onPress: onMissions,
     },
     {
       key: "badges",
       icon: <Star size={17} strokeWidth={2.4} color={t.text.onMuted} fill={t.text.onMuted} />,
       value: `${progress.badgesEarned} de ${progress.badgesTotal}`,
       label: "Insignias",
+      onPress: onBadges,
     },
   ];
   return (
     <View style={styles.row}>
-      {stats.map((s) => (
-        <View
-          key={s.key}
-          style={[styles.box, { backgroundColor: t.surface.muted }]}
-          accessible
-          accessibilityLabel={`${s.label}: ${s.value}`}
-        >
-          {s.icon}
-          <Text style={[styles.value, { color: t.text.primary }]}>{s.value}</Text>
-          <Text style={[styles.label, { color: t.text.secondary }]}>{s.label}</Text>
-        </View>
-      ))}
+      {stats.map((s) => {
+        const onPress = "onPress" in s ? s.onPress : undefined;
+        const content = (
+          <>
+            {s.icon}
+            <Text style={[styles.value, { color: t.text.primary }]}>{s.value}</Text>
+            <Text style={[styles.label, { color: t.text.secondary }]}>{s.label}</Text>
+          </>
+        );
+        // A plain View when it opens nothing, so a parent card (Más) still gets the tap.
+        return onPress ? (
+          <Pressable
+            key={s.key}
+            onPress={onPress}
+            style={({ pressed }) => [styles.box, { backgroundColor: t.surface.muted }, pressed && { opacity: 0.7 }]}
+            accessibilityRole="button"
+            accessibilityLabel={`${s.label}: ${s.value}`}
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View key={s.key} style={[styles.box, { backgroundColor: t.surface.muted }]} accessible accessibilityLabel={`${s.label}: ${s.value}`}>
+            {content}
+          </View>
+        );
+      })}
     </View>
   );
 }

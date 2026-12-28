@@ -365,7 +365,7 @@ export const AppointmentCreateSchema = z.object({
     specialty: z.string().optional(),
     service: z.string().optional(),
     consultationType: z.string().optional(),
-    duration: z.number().optional(),
+    duration: z.number().int().min(1).optional(),
     doctorId: z.string().uuid().optional(),
     doctor: z.string().optional(),
     clinic: z.string().optional(),

@@ -151,7 +151,7 @@ export function Documents(props: DocumentsProps) {
             <Filter size={18} color={list.hasActiveFilter ? t.brand.text : t.text.onMuted} />
           </Pressable>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
           {CATEGORY_FILTER_OPTIONS.map((o) => (
             <Chip
               key={o.value}

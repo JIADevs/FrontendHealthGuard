@@ -23,7 +23,6 @@ import {
   useSkeletonVisible,
   type ThemeContextValue,
   elevation,
-  todayLocalDateKey,
 } from "@helu/ui";
 import {
   useDeleteMedicationCycleMutation,
@@ -48,6 +47,7 @@ import {
   formatCycleRange,
   formatNextDose,
   withScheduledNext,
+  finishedCycleUpdate,
   isCycleActive,
 } from "./medicationCycles";
 
@@ -188,7 +188,7 @@ export function CycleDetail({ cycleId, medicationId, medicationName, onEdit, onB
 
   const finish = () =>
     updateMut.mutate(
-      { id: cycleId, cycle: { endDate: todayLocalDateKey() } },
+      { id: cycleId, cycle: finishedCycleUpdate() },
       {
         onSuccess: () => {
           setConfirm(null);
@@ -287,7 +287,7 @@ export function CycleDetail({ cycleId, medicationId, medicationName, onEdit, onB
       {confirm === "finish" ? (
         <ConfirmModal
           title="¿Finalizar ciclo?"
-          message="El ciclo termina hoy y dejamos de recordarte las tomas. Seguirás viéndolo en «Anteriores»."
+          message="El ciclo termina ahora y dejamos de recordarte las tomas. Seguirás viéndolo en «Anteriores»."
           keepLabel="Mantener ciclo"
           confirmLabel="Finalizar ciclo"
           confirmVariant="primary"

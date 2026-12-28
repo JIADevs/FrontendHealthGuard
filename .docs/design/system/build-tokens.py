@@ -139,7 +139,9 @@ dark = {
         "bg": C(R("slate.950")), "surface": C(R("slate.800")), "surface-muted": C(R("slate.900")),
         "border": C(R("slate.700")),
         "text": {"primary": C(R("slate.50")), "secondary": C(R("slate.400")), "muted": C(R("slate.400")),
-                 "on-muted": C(R("slate.300")), "on-solid": C(R("white"))},
+                 "on-muted": C(R("slate.300")), "on-solid": C(R("white")),
+                 # Without these two, dark mode inherited #344054 / #475467 (~1.3:1 on the surface): QA #171, Flujo 31.
+                 "label": C(R("slate.300")), "icon": C(R("slate.400"))},
         "success": {"bg": C("rgba(34, 197, 94, 0.12)"), "fg": C(R("dark.green-400"))},
         "warning": {"bg": C("rgba(245, 158, 11, 0.12)"), "fg": C(R("dark.amber-400"))},
         "danger": {"bg": C("rgba(239, 68, 68, 0.12)"), "fg": C(R("dark.red-400"))},

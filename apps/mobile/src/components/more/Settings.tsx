@@ -237,9 +237,17 @@ export function Settings() {
  * the row, puts it back in line with the text.
  */
 function RowSwitch(props: ComponentProps<typeof Switch>) {
+  const t = useAppTheme();
+  // iOS paints the off track with ios_backgroundColor, not trackColor.false: in dark mode it stayed
+  // the system's near-black on the card. border-button keeps ≥3:1 to the card and the thumb (#171, Flujo 31).
+  const offTrack = t.mode === "dark" ? t.border.button : undefined;
   return (
     <View style={{ height: 31, justifyContent: "center" }}>
-      <Switch {...props} />
+      <Switch
+        {...props}
+        ios_backgroundColor={offTrack}
+        trackColor={offTrack ? { ...props.trackColor, false: offTrack } : props.trackColor}
+      />
     </View>
   );
 }

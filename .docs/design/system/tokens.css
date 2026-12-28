@@ -248,6 +248,8 @@
   --color-text-muted: #94A3B8;
   --color-text-on-muted: #CBD5E1;
   --color-text-on-solid: #FFFFFF;
+  --color-text-label: #CBD5E1;
+  --color-text-icon: #94A3B8;
   --color-success-bg: rgba(34, 197, 94, 0.12);
   --color-success-fg: #4ADE80;
   --color-warning-bg: rgba(245, 158, 11, 0.12);

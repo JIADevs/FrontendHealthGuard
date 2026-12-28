@@ -28,6 +28,12 @@ export const missionGoal: Record<MissionType, string> = {
     therapy: "Vamos a terminar tu terapia",
 };
 
+/** «orden_resonancia.pdf» → «Orden resonancia»: a document title is often the raw file name (Flujo 18). */
+export function nameFromFileTitle(title: string): string {
+    const clean = title.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim();
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
 /** Tinte del módulo en el chip del tipo (cita rosa, medicamento ámbar, examen sky, terapia violeta). */
 export const missionTypeTone: Record<MissionType, Tone> = {
     medical_appointment: "appointment",

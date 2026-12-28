@@ -43,8 +43,9 @@ export function ProfileStats({ progress }: { progress: UserProgress | undefined 
     {
       key: "missions",
       icon: <Route size={17} strokeWidth={2.4} color={t.status.successGraphic} />,
-      value: String(progress.missionsCompleted),
-      label: "Misiones",
+      // Only completed missions count, so the label says so (QA #171, Flujos 8 and 21).
+      value: `${progress.missionsCompleted} ${progress.missionsCompleted === 1 ? "misión" : "misiones"}`,
+      label: "Completadas",
     },
     {
       key: "badges",

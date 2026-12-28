@@ -18,10 +18,10 @@ const shell: React.CSSProperties = {
   alignItems: "center",
   justifyContent: "flex-start",
   padding: "32px 16px",
-  background: "var(--gray-50, #f9fafb)",
+  background: "var(--bg)",
 };
 
-const card: React.CSSProperties = { width: "100%", maxWidth: 720, background: "#fff", borderRadius: 12, padding: 24 };
+const card: React.CSSProperties = { width: "100%", maxWidth: 720, background: "var(--bg-card)", border: "1px solid var(--border)", borderRadius: 12, padding: 24 };
 
 function ShareDocInner() {
   const searchParams = useSearchParams();
@@ -31,6 +31,9 @@ function ShareDocInner() {
     queryKey: ["shared-document", token],
     queryFn: () => consumeSharedDocument(token!),
     enabled: Boolean(token),
+    retry: (count, err) => !(isApiError(err) && (err.status === 400 || err.status === 404)) && count < 2,
+    // Each read records a view: do not refetch on focus.
+    refetchOnWindowFocus: false,
   });
 
   const signedQuery = useQuery({
@@ -76,13 +79,15 @@ function ShareDocInner() {
 
   if (consumeQuery.isError || signedQuery.isError) {
     const error = consumeQuery.error ?? signedQuery.error;
-    const msg = isApiError(error)
-      ? error.message
-      : "No pudimos cargar este documento.";
+    // Expired (400) or revoked/wrong token (404): same message as the shared backpack, never the API's English text.
+    const gone = isApiError(error) && (error.status === 400 || error.status === 404);
+    const msg = gone
+      ? "Venció o la persona lo revocó. Pídele a quien te lo compartió que genere uno nuevo desde Helu."
+      : "No pudimos cargar este documento. Intenta de nuevo en un momento.";
     return (
       <div style={shell}>
         <div style={card}>
-          <Typography variant="h3">No disponible</Typography>
+          <Typography variant="h3">{gone ? "Este enlace ya no está disponible" : "No pudimos abrirlo"}</Typography>
           <Typography variant="bodySm" color="secondary" style={{ marginTop: 8 }}>
             {msg}
           </Typography>

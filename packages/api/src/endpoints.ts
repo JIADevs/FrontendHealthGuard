@@ -14,6 +14,7 @@ import {
     UserProfileSchema,
     DocumentPageSchema,
     DocumentSchema,
+    DocumentSharedSchema,
     DocumentActiveShareSchema,
     AppointmentPageSchema,
     AppointmentSchema,
@@ -209,7 +210,7 @@ export async function revokeDocumentShare(linkId: string) {
 /** Load document metadata for a public share link (no auth required; token is the capability). */
 export async function consumeSharedDocument(token: string) {
     const { data } = await apiClient.get("/documents/shared/consume", { params: { token } });
-    return DocumentSchema.parse(data);
+    return DocumentSharedSchema.parse(data);
 }
 
 /** Signed URL to preview a shared file (view-only; no download). */

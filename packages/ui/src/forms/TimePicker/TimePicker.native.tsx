@@ -105,7 +105,7 @@ export function TimePicker({
                 mode="time"
                 display="spinner"
                 onChange={(_e, d) => d && setTempDate(d)}
-                locale="es-ES"
+                locale="es-CO"
                 themeVariant={t.mode}
                 textColor={t.text.primary}
                 style={styles.spinner}
@@ -121,6 +121,7 @@ export function TimePicker({
           value={tempDate}
           mode="time"
           display="default"
+          is24Hour={false}
           onChange={handleChange}
         />
       )}

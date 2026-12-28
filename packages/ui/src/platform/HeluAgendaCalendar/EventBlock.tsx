@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { Stethoscope, FlaskConical, Pill, CheckCircle2, XCircle, ListTodo } from "lucide-react-native";
+import { Stethoscope, FlaskConical, Pill, CheckCircle2, XCircle, CheckSquare } from "lucide-react-native";
 import { spacing, fontSize, fontWeight, radii } from "../../tokens/tokens";
 import { useAppTheme } from "../../tokens/ThemeProvider";
 import type { ThemeContextValue } from "../../tokens/ThemeProvider";
@@ -55,7 +55,7 @@ export function EventBlock({ event, compact = false, onPress }: EventBlockProps)
                     <Pill size={14} color={t.accent.medFg} />
                 ) : null}
                 {!compact && event.type === "task" ? (
-                    <ListTodo size={14} color={t.accent.missionFg} />
+                    <CheckSquare size={14} color={t.accent.missionFg} />
                 ) : null}
                 {event.type === "checkin" ? (
                     <Text style={styles.emoji}>{MOOD_EMOJI[event.data.mood]}</Text>

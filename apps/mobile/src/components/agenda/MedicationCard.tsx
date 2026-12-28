@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Pill, Check, CircleX, Ellipsis, History, Pencil, Plus, Trash2 } from "lucide-react-native";
 import type { Medication } from "@helu/api";
+import { useTreatmentsQuery } from "@helu/api/hooks";
 import {
   CardOptionsButton,
   ActionSheet,
@@ -75,9 +76,18 @@ export function MedicationCard({
   const canTake = !!cycle && doseState?.kind === "pending" && !intakePending;
   const take = () => cycle && onIntake(cycle.id, cycle.nextIntakeTime);
 
-  const subtitle = active && cycle
-    ? `${formatDose(cycle.doseAmount, cycle.doseUnit, cycle.dosage)} · ${formatFrequency(cycle.frequency, cycle.frequencyUnit)}`
-    : formatCycleEnd(cycle);
+  // The card says which treatment it belongs to (QA #171, Flujo 9); the list query is shared and cached.
+  const treatments = useTreatmentsQuery(1, 100).data?.items ?? [];
+  const treatmentNames = (cycle?.treatmentIds ?? [])
+    .map((id) => treatments.find((tr) => tr.id === id)?.name)
+    .filter(Boolean)
+    .join(", ");
+  const subtitle = [
+    active && cycle
+      ? `${formatDose(cycle.doseAmount, cycle.doseUnit, cycle.dosage)} · ${formatFrequency(cycle.frequency, cycle.frequencyUnit)}`
+      : formatCycleEnd(cycle),
+    treatmentNames,
+  ].filter(Boolean).join(" · ");
 
   const nextDose = active ? formatNextDose(cycle?.nextIntakeTime) : "";
   // A pending dose whose slot already passed is overdue, not «next» (the API keeps the oldest untaken slot).

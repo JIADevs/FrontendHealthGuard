@@ -184,7 +184,7 @@ export function MedicationIntakeModal({ event, onClose, initialStep }: Medicatio
                     </View>
                     <View style={styles.hint}>
                         <Mascot pose="point" size={32} />
-                        <Text style={styles.hintText}>Cada toma a tiempo suma a tu meta semanal.</Text>
+                        <Text style={styles.hintText}>Cada toma suma a tu meta semanal.</Text>
                     </View>
                 </View>
             ) : step === "time" ? (

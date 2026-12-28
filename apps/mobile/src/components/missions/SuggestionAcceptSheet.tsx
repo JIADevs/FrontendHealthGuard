@@ -32,6 +32,7 @@ import {
   missionTypeLabel,
   missionTypeShort,
   missionTypeTone,
+  nameFromFileTitle,
   originPhrase,
   shortDate,
 } from "./missionCopy";
@@ -68,7 +69,7 @@ export function SuggestionAcceptSheet({
   const docs = useSuggestionSourceDocumentsQuery(document ? undefined : suggestion.id);
   const docsSkeleton = useSkeletonVisible(docs.isLoading && !document);
   const field = missionField[type];
-  const [value, setValue] = useState(document?.title ?? "");
+  const [value, setValue] = useState(nameFromFileTitle(document?.title ?? ""));
   const [touched, setTouched] = useState(false);
   const [selected, setSelected] = useState<Set<string> | null>(null);
 

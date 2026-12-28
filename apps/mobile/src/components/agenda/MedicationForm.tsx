@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Check, Pill, X } from "lucide-react-native";
+import { Check, ChevronDown, Pill, X } from "lucide-react-native";
 import {
   BOTTOM_ACTION_BAR_HEIGHT,
   BottomActionBar,
@@ -43,12 +43,12 @@ import {
 import type { DoseUnit, FrequencyUnit, Medication, MedicationCycle, PharmaceuticalForm } from "@helu/api";
 import { ScreenHeader } from "../ScreenHeader";
 import { SkeletonChips, SkeletonField } from "../SkeletonPieces";
-import { SelectField } from "../SelectField";
 import { notify } from "../../lib/notify";
 import { haptics } from "../../lib/haptics";
 import { FormCard, FormLabel, MoreDetailsToggle } from "./FormCard";
 import { FORM_UNIT, FREQ_UNITS, doseSummary, parseAmount } from "./medicationFormat";
 import type { SubscribeBeforeLeave } from "./AppointmentForm";
+import { ChipTag, PickerModal } from "./LinkPicker";
 
 // ─── Catalogues (mockup «Nuevo medicamento») ─────────────────────────────────
 
@@ -67,7 +67,6 @@ const FORM_LABEL: Record<PharmaceuticalForm, string> = {
   POWDER: "Polvo",
 };
 
-const NO_TREATMENT = "Sin tratamiento";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -495,7 +494,11 @@ function MedicationFormBody({
   ];
 
   const treatments = useTreatmentsQuery(1, 100).data?.items ?? [];
-  const treatmentName = treatments.find((tr) => tr.id === form.treatmentIds[0])?.name ?? "";
+  // Same multi-select «Tratamientos» sheet as the appointment form (QA #171, Flujo 9).
+  const [showTreatmentPicker, setShowTreatmentPicker] = useState(false);
+  const treatmentItems = treatments
+    .filter((tr) => tr.status === "ACTIVE" || form.treatmentIds.includes(tr.id))
+    .map((tr) => ({ id: tr.id, label: tr.name, sub: tr.description ?? undefined }));
 
   const [moreOpen, setMoreOpen] = useState(Boolean(form.reason || form.notes || form.price));
 
@@ -654,7 +657,7 @@ function MedicationFormBody({
                       label="Fin"
                       value={form.endDate}
                       onChange={form.setEndDate}
-                      placeholder="Ej: 3 dic"
+                      placeholder="Opcional"
                       error={errors.endDate}
                     />
                   </View>
@@ -681,7 +684,7 @@ function MedicationFormBody({
                   label="Fin"
                   value={form.endDate}
                   onChange={form.setEndDate}
-                  placeholder="Ej: 3 dic"
+                  placeholder="Opcional"
                   error={errors.endDate}
                 />
               </>
@@ -704,18 +707,40 @@ function MedicationFormBody({
             />
           </FormCard>
 
-          <FormCard title="Tratamiento">
-            <SelectField
-              label="Tratamiento"
-              value={treatmentName}
-              placeholder="Agregar tratamiento"
-              options={[NO_TREATMENT, ...treatments.map((tr) => tr.name)]}
-              onChange={(name) => {
-                const match = treatments.find((tr) => tr.name === name);
-                form.setTreatmentIds(match ? [match.id] : []);
-              }}
-            />
+          <FormCard title="Tratamientos">
+            <Pressable
+              style={styles.selectBox}
+              onPress={() => setShowTreatmentPicker(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Agregar tratamiento"
+            >
+              <Text style={styles.selectPlaceholder}>Agregar tratamiento</Text>
+              <ChevronDown size={18} color={t.text.muted} />
+            </Pressable>
+            {form.treatmentIds.length > 0 ? (
+              <View style={styles.chipRow}>
+                {form.treatmentIds.map((id) => (
+                  <ChipTag
+                    key={id}
+                    label={treatments.find((tr) => tr.id === id)?.name ?? "Tratamiento"}
+                    onRemove={() => form.setTreatmentIds(form.treatmentIds.filter((x) => x !== id))}
+                  />
+                ))}
+              </View>
+            ) : null}
           </FormCard>
+          <PickerModal
+            visible={showTreatmentPicker}
+            onClose={() => setShowTreatmentPicker(false)}
+            title="Tratamientos"
+            items={treatmentItems}
+            selected={form.treatmentIds}
+            onToggle={(id) =>
+              form.setTreatmentIds(
+                form.treatmentIds.includes(id) ? form.treatmentIds.filter((x) => x !== id) : [...form.treatmentIds, id],
+              )
+            }
+          />
 
           <MoreDetailsToggle
             title="Más detalles"
@@ -776,6 +801,13 @@ function MedicationFormBody({
 function makeStyles(t: ThemeContextValue) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: t.surface.bg },
+    // Same trigger and chips as the appointment form's treatment picker.
+    selectBox: {
+      flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingHorizontal: 14,
+      borderRadius: radii.input, borderWidth: 1.5, borderColor: t.border.default, backgroundColor: t.surface.bg,
+    },
+    selectPlaceholder: { flex: 1, fontSize: 15, fontFamily: nativeFont("body", 400), color: t.text.muted },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing[2], marginTop: spacing[2] },
     content: { padding: spacing[4], gap: spacing[4] },
     group: { gap: spacing[2] },
     row: { flexDirection: "row", gap: spacing[2] },

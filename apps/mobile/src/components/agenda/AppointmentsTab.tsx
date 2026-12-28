@@ -177,11 +177,14 @@ function appointmentStartMs(appointment: Appointment): number {
 
 function splitAppointments(items: Appointment[]) {
   const now = Date.now();
+  // A cancelled appointment is history: it goes to «Anteriores» even when its date is still ahead.
+  const isUpcoming = (appointment: Appointment) =>
+    appointment.status !== "CANCELADA" && appointmentStartMs(appointment) >= now;
   const upcoming = items
-    .filter((appointment) => appointmentStartMs(appointment) >= now)
+    .filter(isUpcoming)
     .sort((a, b) => appointmentStartMs(a) - appointmentStartMs(b));
   const previous = items
-    .filter((appointment) => appointmentStartMs(appointment) < now)
+    .filter((appointment) => !isUpcoming(appointment))
     .sort((a, b) => appointmentStartMs(b) - appointmentStartMs(a));
   return [
     upcoming.length > 0 ? { title: "Próximas", data: upcoming } : null,

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useAuthStore } from "@helu/stores";
 import { useManagedUsersQuery } from "@helu/api/hooks";
+import { notify } from "../lib/notify";
 
 /**
  * Clears patient impersonation when the active delegation is no longer ACTIVE
@@ -24,6 +25,7 @@ export function usePatientContextGuard() {
 
         if (!stillActive) {
             switchPatientContext(null);
+            notify({ tone: "info", message: "Ya no tienes acceso a esa cuenta", description: "Volviste a tu cuenta." });
         }
     }, [
         isManaging,

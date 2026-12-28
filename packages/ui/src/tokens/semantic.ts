@@ -106,6 +106,8 @@ export const semanticDark: SemanticTokens = {
   'text-secondary': '#94A3B8',
   'text-muted': '#94A3B8',
   'text-on-muted': '#CBD5E1',
+  'text-label': '#CBD5E1',
+  'text-icon': '#94A3B8',
   'success-bg': 'rgba(34, 197, 94, 0.12)',
   'success-fg': '#4ADE80',
   'warning-bg': 'rgba(245, 158, 11, 0.12)',

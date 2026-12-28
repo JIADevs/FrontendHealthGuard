@@ -16,7 +16,6 @@ import {
   PullRefreshIndicator,
   usePullRefresh,
   SwipeRowGroup,
-  todayLocalDateKey,
 } from "@helu/ui";
 import type { SwipeRowGroupHandle, ThemeContextValue } from "@helu/ui";
 import { Pill, Trash2 } from "lucide-react-native";
@@ -27,7 +26,7 @@ import { useAgendaNavigation } from "./AgendaNavigation";
 import { MedicationCard, MedicationCardSkeleton } from "./MedicationCard";
 import { MedicationsFilterSheet } from "./MedicationsFilterSheet";
 import { useTakeDose } from "./useTakeDose";
-import { currentCycleOf, isMedicationActive } from "./medicationCycles";
+import { currentCycleOf, finishedCycleUpdate, isMedicationActive } from "./medicationCycles";
 import { WeeklyGoalCard } from "./WeeklyGoalCard";
 import { haptics } from "../../lib/haptics";
 import { useSwipeDiscovery } from "../../lib/swipeDiscovery";
@@ -107,7 +106,7 @@ export function MedicationsTab() {
     if (!finishTarget) return;
     const { medication, cycleId } = finishTarget;
     finishMut.mutate(
-      { id: cycleId, cycle: { endDate: todayLocalDateKey() } },
+      { id: cycleId, cycle: finishedCycleUpdate() },
       {
         onSuccess: () => {
           setFinishTarget(null);
@@ -223,7 +222,7 @@ export function MedicationsTab() {
       {finishTarget ? (
         <ConfirmModal
           title="¿Finalizar ciclo?"
-          message="El ciclo termina hoy y dejamos de recordarte las tomas. Seguirás viéndolo en «Anteriores»."
+          message="El ciclo termina ahora y dejamos de recordarte las tomas. Seguirás viéndolo en «Anteriores»."
           keepLabel="Mantener ciclo"
           confirmLabel="Finalizar ciclo"
           confirmVariant="primary"

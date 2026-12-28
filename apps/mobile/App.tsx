@@ -1,7 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
 import NetInfo from "@react-native-community/netinfo";
 import { NavigationContainer } from "@react-navigation/native";
 import { HeluToast } from "./src/components/ToastConfig";
@@ -18,7 +18,7 @@ import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { View, ActivityIndicator } from "react-native";
 import { usePushNotifications } from "./src/hooks/usePushNotifications";
 import { setApiAuthProviders, isApiError } from "@helu/api";
-import { useNotificationsQuery } from "@helu/api/hooks";
+import { delegationKeys, useNotificationsQuery } from "@helu/api/hooks";
 import { ThemeProvider, palette } from "@helu/ui";
 
 setApiAuthProviders({
@@ -39,6 +39,15 @@ onlineManager.setEventListener((setOnline) =>
 );
 
 const queryClient = new QueryClient({
+  // A 403 while managing may mean the delegation was revoked: refetch the delegations so
+  // usePatientContextGuard leaves management mode (and clears the dependent's cache) if it was.
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (isApiError(error) && error.status === 403 && useAuthStore.getState().isManaging) {
+        void queryClient.invalidateQueries({ queryKey: delegationKeys.all() });
+      }
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000,

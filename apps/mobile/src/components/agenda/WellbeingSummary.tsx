@@ -10,7 +10,7 @@ import { MOOD_CONFIG, MOOD_ORDER } from "./moodConfig";
 import { HeluMood, MOOD_COLORS } from "../brand/HeluMood";
 
 const WEEKDAY_INITIALS = ["D", "L", "M", "M", "J", "V", "S"];
-/** A + C chart: always 118 px tall; one bar per day whose height is the number of check-ins (18 px each at most). */
+/** A + C chart: always 118 px tall; one bar per day whose height is the number of check-ins, scaled so the busiest day fills it (QA #171, Flujo 5). */
 const CHART_H = 118;
 const MIN_BAR = 16;
 
@@ -69,7 +69,7 @@ export function WellbeingSummary() {
     const { days, latest, isLoading } = useMoodWeek();
     const showSkeleton = useSkeletonVisible(isLoading);
     // One scale for the whole week: the busiest day fits the chart exactly.
-    const unit = Math.min(18, CHART_H / Math.max(1, ...days.map((d) => d.moods.length)));
+    const unit = CHART_H / Math.max(1, ...days.map((d) => d.moods.length));
 
     return (
         <View style={styles.card}>

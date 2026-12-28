@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Bell, Calendar, CheckSquare, Heart, Pill, Settings as SettingsIcon, Users } from "lucide-react-native";
@@ -168,20 +168,34 @@ export function Notifications({ onOpenSettings }: { onOpenSettings: () => void }
     );
   }
 
+  const refreshControl = (
+    <RefreshControl
+      refreshing={pulling}
+      onRefresh={() => {
+        setPulling(true);
+        void screen.refetch().finally(() => setPulling(false));
+      }}
+      tintColor={t.brand.fg}
+    />
+  );
+
   if (screen.notifications.length === 0) {
     return (
       <SafeAreaView style={styles.container} edges={["top"]}>
         {header}
-        <EmptyHero
-          pose="happy"
-          top={96}
-          title="Sin notificaciones"
-          description="Aquí aparecerán tus recordatorios de citas, medicamentos y más."
-        >
-          <Button variant="secondary" fullWidth icon={<SettingsIcon size={16} color={t.brand.solid} />} onPress={onOpenSettings}>
-            Ajustar notificaciones
-          </Button>
-        </EmptyHero>
+        {/* Pull to refresh here too: the empty state was the one place with no way to reload. */}
+        <ScrollView contentContainerStyle={{ flexGrow: 1 }} refreshControl={refreshControl}>
+          <EmptyHero
+            pose="happy"
+            top={96}
+            title="Sin notificaciones"
+            description="Aquí aparecerán tus recordatorios de citas, medicamentos y más."
+          >
+            <Button variant="secondary" fullWidth icon={<SettingsIcon size={16} color={t.brand.solid} />} onPress={onOpenSettings}>
+              Ajustar notificaciones
+            </Button>
+          </EmptyHero>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -229,16 +243,7 @@ export function Notifications({ onOpenSettings }: { onOpenSettings: () => void }
             )}
           </View>
         )}
-        refreshControl={
-          <RefreshControl
-            refreshing={pulling}
-            onRefresh={() => {
-              setPulling(true);
-              void screen.refetch().finally(() => setPulling(false));
-            }}
-            tintColor={t.brand.fg}
-          />
-        }
+        refreshControl={refreshControl}
         onEndReached={() => {
           if (screen.hasNextPage && !screen.isFetchingNextPage) void screen.fetchNextPage();
         }}

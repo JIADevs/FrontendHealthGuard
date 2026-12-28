@@ -25,6 +25,17 @@ export function isCycleActive(cycle: MedicationCycle, now = Date.now()): boolean
   return startOfLocalDay(cycle.endDate) + DAY_MS > now;
 }
 
+/**
+ * «Finalizar ciclo»: the cycle ends yesterday, so it is no longer active and today's pending doses
+ * leave Agenda at once (an end date is a whole day). The next dose goes null because the server's
+ * reminders only look at ``nextIntakeTime``, never at the end date (QA #171, Flujo 17).
+ */
+export function finishedCycleUpdate(now = Date.now()): { endDate: string; nextIntakeTime: null } {
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  return { endDate: localDateKey(yesterday), nextIntakeTime: null };
+}
+
 /** A medication is active when any of its cycles is (inicio-agenda.md · Medicamentos v2). */
 export function isMedicationActive(medication: Medication, now = Date.now()): boolean {
   return (medication.cycles ?? []).some((cycle) => isCycleActive(cycle, now));

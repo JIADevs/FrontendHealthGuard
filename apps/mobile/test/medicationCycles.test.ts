@@ -4,6 +4,7 @@ import type { MedicationCycle } from "@helu/api";
 import {
   cycleDayProgress,
   cycleStatus,
+  finishedCycleUpdate,
   formatNextDose,
   isCycleActive,
   scheduledNextIntake,
@@ -85,4 +86,16 @@ test("the weekly goal counts doses due since Monday, not the last 7 days", () =>
 
 test("the weekly goal is empty when nothing was due yet", () => {
   assert.equal(weekAdherence([], at(2026, 12, 10, 20, 0)), null);
+});
+
+// QA #171, Flujo 17: «Finalizar ciclo» must drop today's pending doses and stop the reminders.
+test("finishing a cycle ends it yesterday, so it is no longer active today", () => {
+  const now = at(2026, 12, 27, 10, 0);
+  const update = finishedCycleUpdate(now);
+  assert.deepEqual(update, { endDate: "2026-12-26", nextIntakeTime: null });
+  assert.equal(isCycleActive(cycle(update), now), false);
+});
+
+test("finishing a cycle just after midnight ends it on the previous local day", () => {
+  assert.equal(finishedCycleUpdate(at(2027, 1, 1, 0, 30)).endDate, "2026-12-31");
 });

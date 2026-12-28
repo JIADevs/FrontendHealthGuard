@@ -11,6 +11,9 @@ export function useNotificationsScreen() {
     queryFn: ({ pageParam = 1 }) =>
       getNotifications({ page: pageParam as number, limit: LIMIT }),
     initialPageParam: 1,
+    // The bell reads another query (["notifications", page]): without this, an inbox cached empty
+    // stayed «Sin notificaciones» for 5 min (staleTime) while the bell showed unread ones.
+    refetchOnMount: "always",
     getNextPageParam: (lastPage, allPages) => {
       const fetched = allPages.length * LIMIT;
       return fetched < lastPage.total ? allPages.length + 1 : undefined;

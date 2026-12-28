@@ -44,6 +44,7 @@ import { EmptyHero } from "../components/states/EmptyHero";
 import { LoadError } from "../components/states/LoadError";
 import { HeluMood } from "../components/brand/HeluMood";
 import { MOOD_CONFIG, MOOD_ORDER } from "../components/agenda/moodConfig";
+import { localizeDosage } from "../components/agenda/medicationFormat";
 import type { RootStackParamList } from "../navigation/RootNavigator";
 
 
@@ -163,7 +164,7 @@ export function TreatmentDetailScreen() {
           <EmptyHero
             pose="think"
             title="Todavía no tiene nada asociado"
-            description="Asócialo desde un medicamento, una cita, un documento o un estado de ánimo."
+            description="Asócialo desde un medicamento, una cita o un documento."
           />
         ) : (
           <>
@@ -173,7 +174,7 @@ export function TreatmentDetailScreen() {
                   key={cycle.id}
                   icon={<Pill size={18} color={t.accent.medFg} />}
                   title={cycle.medicationName}
-                  subtitle={[cycle.dosage, formatDate(cycle.startDate)].filter(Boolean).join(" · ")}
+                  subtitle={[cycle.dosage ? localizeDosage(cycle.dosage) : null, formatDate(cycle.startDate)].filter(Boolean).join(" · ")}
                   onPress={() =>
                     navigation.navigate("CycleDetail", {
                       cycleId: cycle.id,

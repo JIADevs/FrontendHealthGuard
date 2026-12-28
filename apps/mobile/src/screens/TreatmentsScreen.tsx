@@ -129,7 +129,8 @@ export function TreatmentsScreen() {
           )}
           ListEmptyComponent={
             <Text style={[styles.empty, { color: t.text.muted }]}>
-              {search.trim() ? `Ningún tratamiento coincide con «${search.trim()}».` : `No tienes tratamientos ${tabLabel}.`}
+              {/* An empty tab says so even while searching: «nothing matches» would suggest there is something (Flujo 22). */}
+              {search.trim() && all.some((item) => item.status === tab) ? `Ningún tratamiento coincide con «${search.trim()}».` : `No tienes tratamientos ${tabLabel}.`}
             </Text>
           }
         />

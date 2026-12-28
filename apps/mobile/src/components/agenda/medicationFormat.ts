@@ -21,6 +21,24 @@ export function formatFrequency(freq: number, unit: string): string {
   return `cada ${freq} ${freq === 1 ? s : p}`;
 }
 
+const DOSAGE_UNIT_WORDS: Record<string, [string, string]> = {
+  tablet: ["tableta", "tabletas"],
+  drops: ["gota", "gotas"],
+  grams: ["gramo", "gramos"],
+  units: ["unidad", "unidades"],
+};
+
+/**
+ * «1 tablet 50 mg» → «1 tableta 50 mg». The stored `dosage` string carries the raw unit code (the
+ * form builds it from the enum), so places that only get that string translate it here (QA #171, Flujos 9 and 20).
+ */
+export function localizeDosage(dosage: string): string {
+  return dosage.replace(/(\d+(?:[.,]\d+)?)\s+(tablet|drops|grams|units)\b/gi, (_, n: string, word: string) => {
+    const [one, many] = DOSAGE_UNIT_WORDS[word.toLowerCase()]!;
+    return `${n} ${Number(n.replace(",", ".")) === 1 ? one : many}`;
+  });
+}
+
 export function formatDose(
   doseAmount: number | null | undefined,
   doseUnit: string | null | undefined,

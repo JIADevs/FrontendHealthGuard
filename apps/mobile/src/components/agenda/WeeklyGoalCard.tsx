@@ -4,7 +4,7 @@ import { elevation, nativeFont, spacing, useAppTheme } from "@helu/ui";
 import { ProgressRing } from "../home/ProgressRing";
 import { weekAdherence } from "./medicationCycles";
 
-/** Mockup «Medicamentos»: «META SEMANAL · Tomas a tiempo · Llevas 12 de 14 esta semana» with its ring (#169). */
+/** Mockup «Medicamentos»: «META SEMANAL · Tomas de la semana · Llevas 12 de 14 esta semana» with its ring (#169). */
 export function WeeklyGoalCard({ medications }: { medications: Medication[] }) {
   const t = useAppTheme();
   const week = weekAdherence(medications);
@@ -20,7 +20,7 @@ export function WeeklyGoalCard({ medications }: { medications: Medication[] }) {
       </ProgressRing>
       <View style={{ flex: 1, gap: 4 }}>
         <Text style={[styles.eyebrow, { color: t.status.successFg }]}>META SEMANAL</Text>
-        <Text style={[styles.title, { color: t.text.primary }]}>Tomas a tiempo</Text>
+        <Text style={[styles.title, { color: t.text.primary }]}>Tomas de la semana</Text>
         <Text style={[styles.sub, { color: t.text.secondary }]}>
           Llevas {week.taken} de {week.due} esta semana.
         </Text>

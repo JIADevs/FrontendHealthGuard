@@ -150,11 +150,13 @@ export function TabNavigator() {
         tabBarActiveTintColor: t.brand.solid,
         tabBarInactiveTintColor: t.text.muted,
         headerShown: false,
-        // Kit `.tab`: Inter 500 11 px, never cut. With larger system text «Documentos» showed as
-        // «Document…»: the label shrinks just enough to fit its tab instead of truncating.
+        // Kit `.tab`: Inter 500 11 px, never cut. Like the system tab bar, labels don't grow with Dynamic
+        // Type, so all five stay the same size instead of «Documentos» shrinking alone (QA #171, Flujo 32).
+        // Shrinking to fit stays as a fallback for narrow screens.
         tabBarLabel: ({ color, children }) => (
           <Text
             numberOfLines={1}
+            maxFontSizeMultiplier={1}
             adjustsFontSizeToFit
             minimumFontScale={0.75}
             style={{

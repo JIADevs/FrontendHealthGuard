@@ -110,7 +110,7 @@ export function DateTimePicker({
                 minimumDate={minDate ? new Date(minDate) : undefined}
                 maximumDate={maxDate ? new Date(maxDate) : undefined}
                 onChange={(_e, d) => d && setTempDate(d)}
-                locale="es-ES"
+                locale="es-CO"
                 themeVariant={t.mode}
                 textColor={t.text.primary}
                 style={styles.spinner}
@@ -126,6 +126,7 @@ export function DateTimePicker({
           value={tempDate}
           mode={androidMode}
           display="default"
+          is24Hour={false}
           minimumDate={minDate ? new Date(minDate) : undefined}
           maximumDate={maxDate ? new Date(maxDate) : undefined}
           onChange={handleChange}

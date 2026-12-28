@@ -93,6 +93,7 @@ export function FocusBar(props: FocusBarProps) {
                             : [focus.kind === "late-take" && at !== null ? `Hace ${span(now - at)}` : null, detail(first!)].filter(Boolean).join(" · ")
                     }
                     more={focus.kind === "late-take" ? () => props.onMore(first!) : undefined}
+                    open={doses.length === 1 ? () => props.onOpen(first!) : undefined}
                     action={
                         <Button
                             variant="success"
@@ -114,6 +115,7 @@ export function FocusBar(props: FocusBarProps) {
                     title={eventLabel(first)}
                     sub="Tarea"
                     more={() => props.onMore(first)}
+                    open={() => props.onOpen(first)}
                     action={
                         <Button icon={<Check size={18} strokeWidth={3} color={t.text.onSolid} />} onPress={() => props.onCompleteTask(first)}>
                             Completar
@@ -137,7 +139,7 @@ export function FocusBar(props: FocusBarProps) {
                     eyebrow="CUANDO QUIERAS"
                     eyebrowColor={t.accent.wellbeingFg}
                     title="¿Cómo te sientes hoy?"
-                    sub="¿Cómo te sientes hoy? · 1 minuto"
+                    sub="Registra tu estado de ánimo · 1 minuto"
                     action={<Button onPress={props.onCheckIn}>Hacer</Button>}
                 />
             );
@@ -161,6 +163,7 @@ export function FocusBar(props: FocusBarProps) {
                     title={eventLabel(first)}
                     sub={[at !== null ? `En ${span(at - now)}` : null, detail(first)].filter(Boolean).join(" · ")}
                     action={action}
+                    open={() => props.onOpen(first)}
                 />
             );
         } else if (allDone) {
@@ -209,6 +212,7 @@ function Row({
     sub,
     action,
     more,
+    open,
 }: {
     eyebrow: string;
     eyebrowColor: string;
@@ -216,11 +220,20 @@ function Row({
     sub?: string;
     action: ReactNode;
     more?: () => void;
+    /** Tapping the text opens the event, as a row of the list does (QA #171, Flujo 15). */
+    open?: () => void;
 }) {
     const t = useAppTheme();
     return (
         <View style={styles.row}>
-            <View style={styles.copy}>
+            <Pressable
+                style={styles.copy}
+                onPress={open}
+                disabled={!open}
+                accessibilityRole={open ? "button" : undefined}
+                accessibilityLabel={open ? `${eyebrow}, ${title}${sub ? `, ${sub}` : ""}` : undefined}
+                accessibilityHint={open ? "Abre el detalle" : undefined}
+            >
                 <Text style={[styles.eyebrow, { color: eyebrowColor }]}>{eyebrow}</Text>
                 <Text style={[styles.title, { color: t.text.primary }]} numberOfLines={1}>
                     {title}
@@ -230,7 +243,7 @@ function Row({
                         {sub}
                     </Text>
                 ) : null}
-            </View>
+            </Pressable>
             <View style={styles.actions}>
                 {more ? (
                     <Pressable

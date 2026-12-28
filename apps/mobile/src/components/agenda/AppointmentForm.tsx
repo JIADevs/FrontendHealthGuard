@@ -242,7 +242,7 @@ function AppointmentFormBody({
   const fieldErrorCount = Object.keys(form.fieldErrors).length;
   useEffect(() => {
     if (saveAttempt === 0 || fieldErrorCount === 0) return;
-    const firstY = form.fieldErrors.date || form.fieldErrors.time ? sectionY.current.dateTime : sectionY.current.place;
+    const firstY = form.fieldErrors.date || form.fieldErrors.time || form.fieldErrors.duration ? sectionY.current.dateTime : sectionY.current.place;
     haptics.warning();
     scrollViewRef.current?.scrollTo({ y: Math.max(0, firstY - spacing[4]), animated: true });
     AccessibilityInfo.announceForAccessibility(fieldErrorCount === 1 ? "Revisa 1 campo" : `Revisa ${fieldErrorCount} campos`);
@@ -371,7 +371,7 @@ function AppointmentFormBody({
                 <TimePicker label="Hora" value={form.time} onChange={form.setTime} placeholder="Elige la hora" required error={form.fieldErrors.time} />
               </View>
             </View>
-            <TextField label="Duración" value={form.duration} onChange={form.setDuration} placeholder="30" keyboardType="number-pad" unit="min" />
+            <TextField label="Duración" value={form.duration} onChange={form.setDuration} placeholder="30" keyboardType="number-pad" unit="min" error={form.fieldErrors.duration} />
           </View>
 
           <View style={styles.card}>

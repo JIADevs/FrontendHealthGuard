@@ -61,8 +61,8 @@ export interface AppointmentFormState {
   isEdit: boolean;
 }
 
-export type AppointmentField = "date" | "time" | "location" | "videoCallLink";
-export type AppointmentFieldErrors = Partial<Record<AppointmentField, string>>;
+import { validateAppointmentFields, type AppointmentFieldErrors } from "./appointmentValidation";
+export type { AppointmentField, AppointmentFieldErrors } from "./appointmentValidation";
 
 export interface AppointmentFormActions {
   setName: (v: string) => void;
@@ -179,14 +179,11 @@ export function useAppointmentFormCore({
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  // Mensajes con causa + cómo arreglarlo (formularios.md §6).
-  const validationErrors: AppointmentFieldErrors = {};
-  if (!date) validationErrors.date = "Elige la fecha de la cita.";
-  if (!time) validationErrors.time = "Elige la hora de la cita.";
-  if (modality === "PRESENCIAL" && !location.trim()) validationErrors.location = "Escribe el lugar de la cita.";
-  if (modality === "VIRTUAL" && !videoCallLink.trim()) {
-    validationErrors.videoCallLink = "Escribe el enlace de la videollamada.";
-  }
+  const { errors: validationErrors, message: summary } = validateAppointmentFields({
+    date, time, modality, location, videoCallLink, duration,
+  });
+  // The summary line follows the fields: it goes away as soon as they are fixed (QA #171, Flujo 4).
+  const validationMessage = submitted ? summary : null;
   const fieldErrors: AppointmentFieldErrors = submitted ? validationErrors : {};
 
   const createMut = useCreateAppointmentMutation();
@@ -201,22 +198,8 @@ export function useAppointmentFormCore({
 
   function handleSave() {
     setSubmitted(true);
-    if (!date || !time) {
-      setError("Fecha y hora son obligatorios.");
-      return;
-    }
-
-    if (modality === "PRESENCIAL" && !location.trim()) {
-      setError("El lugar es obligatorio para citas presenciales.");
-      return;
-    }
-
-    if (modality === "VIRTUAL" && !videoCallLink.trim()) {
-      setError("El link de videollamada es obligatorio para citas virtuales.");
-      return;
-    }
-
     setError(null);
+    if (Object.keys(validationErrors).length > 0) return;
 
     let resolvedOffsets: number[];
     if (reminderMode === "none") resolvedOffsets = [];
@@ -233,7 +216,7 @@ export function useAppointmentFormCore({
       specialty: specialty.trim() || undefined,
       service: service.trim() || undefined,
       consultationType: consultationType.trim() || undefined,
-      duration: duration.trim() ? parseInt(duration) : undefined,
+      duration: duration.trim() ? Number(duration.trim()) : undefined,
       doctorId: doctorId.trim() || undefined,
       doctor: doctor.trim() || undefined,
       clinic: clinic.trim() || undefined,
@@ -279,7 +262,7 @@ export function useAppointmentFormCore({
     type, status, examType, cost, notes, customReminder, treatmentTags,
     treatmentIds, preDocumentIds, postDocumentIds, preBackpackIds, postBackpackIds,
     reminderMode, reminderOffsets,
-    error, fieldErrors, saving, isEdit,
+    error: error ?? validationMessage, fieldErrors, saving, isEdit,
     setName, setDate, setTime, setModality, setLocation, setVideoCallLink,
     setSpecialty, setService, setConsultationType, setDuration, setDoctorId, setDoctor, setClinic,
     setType, setStatus, setExamType, setCost, setNotes, setCustomReminder, setTreatmentTags,
